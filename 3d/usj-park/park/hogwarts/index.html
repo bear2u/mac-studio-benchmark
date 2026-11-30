@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voxel Hogwarts</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 70% 18%, #f6eee2 0, #dbe4e5 28%, #aebdc2 62%, #83969d 100%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .panel {
+      position: fixed;
+      z-index: 10;
+      color: #f8f1df;
+      background: rgba(25, 32, 35, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .title {
+      top: 22px;
+      left: 22px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    .title h1 {
+      margin: 0 0 4px;
+      font-size: clamp(18px, 2.5vw, 28px);
+      letter-spacing: 0.02em;
+      font-weight: 700;
+    }
+
+    .title p {
+      margin: 0;
+      color: #d6d7cd;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      right: 22px;
+      bottom: 22px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      color: #e9e3d5;
+      font-size: 12px;
+      line-height: 1.7;
+      pointer-events: none;
+    }
+
+    .controls strong {
+      color: #fff4d7;
+      font-weight: 650;
+    }
+
+    .hint {
+      position: fixed;
+      z-index: 10;
+      left: 22px;
+      bottom: 22px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(25, 32, 35, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      pointer-events: none;
+    }
+
+    @media (max-width: 650px) {
+      .title {
+        top: 12px;
+        left: 12px;
+      }
+
+      .controls {
+        right: 12px;
+        bottom: 12px;
+      }
+
+      .hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="panel title">
+    <h1>Voxel Hogwarts</h1>
+    <p>A block-built lakeside castle</p>
+  </div>
+
+  <div class="panel controls">
+    <strong>Drag</strong> orbit<br>
+    <strong>Shift + drag / right drag</strong> pan<br>
+    <strong>Wheel / pinch</strong> zoom<br>
+    <strong>Double-click</strong> reset view
+  </div>
+
+  <div class="hint">MOVING CAMERA • BLOCK BY BLOCK</div>
+
+  <script type="module">
+    import * as THREE from
+      "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js";
+
+    // ------------------------------------------------------------
+    // Renderer, scene and camera
+    // ------------------------------------------------------------
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#b8c5c8");
+    scene.fog = new THREE.Fog("#b8c5c8", 80, 180);
+
+    const camera = new THREE.PerspectiveCamera(
+      42,
+      innerWidth / innerHeight,
+      0.1,
+      250
+    );
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: "high-performance"
+    });
+
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    document.body.appendChild(renderer.domElement);
+
+    // ------------------------------------------------------------
+    // Warm, soft lighting
+    // ------------------------------------------------------------
+
+    const hemisphere = new THREE.HemisphereLight(
+      "#d9e5e5",
+      "#6b5947",
+      1.65
+    );
+    scene.add(hemisphere);
+
+    const sun = new THREE.DirectionalLight("#fff0d1", 3.0);
+    sun.position.set(-30, 48, 35);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -55;
+    sun.shadow.camera.right = 55;
+    sun.shadow.camera.top = 55;
+    sun.shadow.camera.bottom = -55;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 140;
+    sun.shadow.bias = -0.0008;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight("#b7cbd0", 0.65);
+    fill.position.set(35, 20, -25);
+    scene.add(fill);
+
+    // ------------------------------------------------------------
+    // Voxel batcher: all scene geometry is built from cubes
+    // ------------------------------------------------------------
+
+    const batch = new Map();
+
+    function voxel(
+      x, y, z,
+      width, height, depth,
+      color,
+      rotationY = 0
+    ) {
+      if (!batch.has(color)) {
+        batch.set(color, {
+          matrices: [],
+          material: new THREE.MeshStandardMaterial({
+            color,
+            roughness: 0.88,
+            metalness: 0.0
+          })
+        });
+      }
+
+      const matrix = new THREE.Matrix4();
+      const position = new THREE.Vector3(x, y, z);
+      const quaternion = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(0, rotationY, 0)
+      );
+      const scale = new THREE.Vector3(width, height, depth);
+
+      matrix.compose(position, quaternion, scale);
+      batch.get(color).matrices.push(matrix);
+    }
+
+    function flushVoxels() {
+      const geometry = new THREE.BoxGeometry(1, 1, 1);
+
+      for (const [color, entry] of batch) {
+        const mesh = new THREE.InstancedMesh(
+          geometry,
+          entry.material,
+          entry.matrices.length
+        );
+
+        entry.matrices.forEach((matrix, index) => {
+          mesh.setMatrixAt(index, matrix);
+        });
+
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.frustumCulled = false;
+        scene.add(mesh);
+      }
+
+      batch.clear();
+    }
+
+    // ------------------------------------------------------------
+    // Deterministic random helpers
+    // ------------------------------------------------------------
+
+    let randomSeed = 73129;
+
+    function random() {
+      randomSeed =
+        (randomSeed * 1664525 + 1013904223) >>> 0;
+      return randomSeed / 4294967296;
+    }
+
+    function choice(list) {
+      return list[Math.floor(random() * list.length)];
+    }
+
+    // ------------------------------------------------------------
+    // Palettes
+    // ------------------------------------------------------------
+
+    const castleStone = [
+      "#8d8677",
+      "#9a9180",
+      "#817965",
+      "#a29887",
+      "#7c766a"
+    ];
+
+    const cliffStone = [
+      "#665d50",
+      "#716557",
+      "#594f44",
+      "#7d715f",
+      "#665b4d"
+    ];
+
+    const slate = [
+      "#3f4b55",
+      "#4b5963",
+      "#35434c",
+      "#55636b"
+    ];
+
+    const snow = [
+      "#eeeadc",
+      "#f5f1df",
+      "#e5e1d3"
+    ];
+
+    const windowDark = [
+      "#172b34",
+      "#1d3740",
+      "#213c42",
+      "#14262e"
+    ];
+
+    const warmLight = "#e0b45c";
+    const bark = "#59483a";
+    const foliage = [
+      "#536c4a",
+      "#5e7950",
+      "#6b8558",
+      "#465e43"
+    ];
+
+    const cobble = [
+      "#7d7669",
+      "#8a8171",
+      "#6e695f",
+      "#948b79"
+    ];
+
+    // ------------------------------------------------------------
+    // Calm lake and shoreline
+    // ------------------------------------------------------------
+
+    const water = new THREE.Mesh(
+      new THREE.BoxGeometry(105, 1.1, 66),
+      new THREE.MeshStandardMaterial({
+        color: "#183c40",
+        roughness: 0.28,
+        metalness: 0.18
+      })
+    );
+
+    water.position.set(0, -0.62, 16);
+    water.receiveShadow = true;
+    scene.add(water);
+
+    // Subtle voxel ripples on the water.
+    const rippleColors = ["#477176", "#3d6669", "#527e7c"];
+
+    for (let i = 0; i < 85; i++) {
+      const x = -48 + random() * 96;
+      const z = 1 + random() * 44;
+      const width = 1 + random() * 5;
+      const depth = 0.12 + random() * 0.3;
+
+      voxel(
+        x,
+        0.015,
+        z,
+        width,
+        0.035,
+        depth,
+        choice(rippleColors)
+      );
+    }
+
+    // Far shore.
+    for (let x = -49; x <= 49; x += 2.2) {
+      voxel(
+        x,
+        -0.18,
+        -1.2,
+        2.25,
+        0.7,
+        4.5,
+        choice(["#5c554b", "#665e52", "#716958"])
+      );
+    }
+
+    // ------------------------------------------------------------
+    // Rocky cliff beneath the castle
+    // ------------------------------------------------------------
+
+    for (let x = -17; x <= 17; x += 2.05) {
+      for (let z = -26; z <= -3.5; z += 2.05) {
+        const height =
+          12.2 -
+          Math.abs(x) * 0.075 -
+          Math.max(0, z + 12) * 0.075;
+
+        const blockCount = Math.max(2, Math.ceil(height / 2.15));
+
+        for (let level = 0; level < blockCount; level++) {
+          const y = 1.05 + level * 2.15;
+          if (y > height + 0.8) break;
+
+          const edge = Math.abs(x) > 14 || z > -5;
+
+          voxel(
+            x + (random() - 0.5) * 0.18,
+            y,
+            z + (random() - 0.5) * 0.18,
+            2.12,
+            2.18,
+            2.12,
+            choice(edge ? cliffStone : castleStone)
+          );
+        }
+      }
+    }
+
+    // Large front rocks.
+    for (let i = 0; i < 28; i++) {
+      const x = -22 + i * 1.65;
+      const y = 0.4 + random() * 1.3;
+      const z = -3.4 + random() * 0.8;
+
+      voxel(
+        x,
+        y,
+        z,
+        1.8 + random() * 1.1,
+        1.3 + random() * 1.8,
+        1.5 + random() * 1.2,
+        choice(cliffStone)
+      );
+    }
+
+    // ------------------------------------------------------------
+    // Castle architecture
+    // ------------------------------------------------------------
+
+    // Main keep and long facade.
+    voxel(0, 14.0, -15.0, 22.5, 4.6, 7.2, choice(castleStone));
+    voxel(-15.5, 13.7, -14.7, 5.2, 3.8, 6.2, choice(castleStone));
+    voxel(15.5, 13.7, -14.7, 5.2, 3.8, 6.2, choice(castleStone));
+
+    // Central tower.
+    voxel(1.5, 21.0, -15.0, 6.2, 11.0, 5.8, choice(castleStone));
+
+    // Side towers.
+    voxel(-9.5, 17.0, -15.0, 4.2, 9.0, 5.2, choice(castleStone));
+    voxel(10.5, 17.0, -15.0, 4.2, 9.0, 5.2, choice(castleStone));
+
+    // Smaller corner turrets.
+    voxel(-17.0, 15.2, -14.2, 3.3, 6.4, 3.8, choice(castleStone));
+    voxel(17.0, 15.2, -14.2, 3.3, 6.4, 3.8, choice(castleStone));
+
+    // Stepped voxel roofs and spires.
+    function voxelSpire(
+      x, z, baseY,
+      baseWidth, baseDepth,
+      height, layers,
+      material,
+      snowy = false
+    ) {
+      for (let layer = 0; layer < layers; layer++) {
+        const t = layer / layers;
+        const width = baseWidth * (1 - t * 0.84);
+        const depth = baseDepth * (1 - t * 0.84);
+        const y = baseY + height * (layer + 0.5) / layers;
+
+        voxel(
+          x,
+          y,
+          z,
+          width,
+          height / layers + 0.08,
+          depth,
+          layer === layers - 1 && snowy
+            ? choice(snow)
+            : choice(material)
+        );
+      }
+    }
+
+    voxelSpire(1.5, -15.0, 26.4, 7.0, 6.5, 13.2, 7, slate);
+    voxelSpire(-9.5, -15.0, 21.4, 4.8, 5.4, 8.0, 5, slate);
+    voxelSpire(10.5, -15.0, 21.4, 4.8, 5.4, 8.0, 5, slate);
+    voxelSpire(-17.0, -14.2, 18.4, 3.8, 4.1, 5.5, 4, slate);
+    voxelSpire(17.0, -14.2, 18.4, 3.8, 4.1, 5.5, 4, slate);
+
+    // Additional roof sections behind the main facade.
+    for (let x = -12; x <= 12; x += 2.1) {
+      const height = 2.2 + random() * 1.4;
+
+      voxel(
+        x,
+        16.5 + height * 0.5,
+        -17.1,
+        2.05,
+        height,
+        2.3,
+        choice(slate)
+      );
+    }
+
+    // Battlements along the front.
+    for (let x = -11; x <= 11; x += 1.25) {
+      if (Math.abs(x - 1.5) < 4.0) continue;
+
+      voxel(
+        x,
+        16.65,
+        -11.55,
+        0.82,
+        0.95,
+        0.9,
+        choice(castleStone)
+      );
+    }
+
+    // Windows on the long facade.
+    function windowOnFacade(x, y, z, lit = false) {
+      voxel(x, y, z, 0.9, 2.0, 0.18, lit ? warmLight : choice(windowDark));
+      voxel(x, y + 1.12, z + 0.03, 1.2, 0.24, 0.25, choice(castleStone));
+    }
+
+    for (let x = -10.5; x <= 10.5; x += 1.5) {
+      if (Math.abs(x - 1.5) < 3.5) continue;
+      windowOnFacade(x, 14.5, -11.33, random() > 0.72);
+    }
+
+    for (let x = -10.5; x <= 10.5; x += 2.0) {
+      if (Math.abs(x - 1.5) < 3.5) continue;
+      windowOnFacade(x, 16.0, -11.33, random() > 0.78);
+    }
+
+    // Central tower windows.
+    for (let y = 18.0; y <= 24.0; y += 2.0) {
+      windowOnFacade(1.5, y, -12.03, y > 22.0);
+    }
+
+    // Side tower windows.
+    for (let y = 15.0; y <= 19.0; y += 1.7) {
+      windowOnFacade(-9.5, y, -12.27, false);
+      windowOnFacade(10.5, y, -12.27, false);
+    }
+
+    // Tower clock.
+    voxel(1.5, 23.5, -11.98, 1.8, 1.8, 0.26, choice(castleStone));
+    voxel(1.5, 23.5, -11.82, 1.2, 1.2, 0.12, warmLight);
+
+    // Castle chimneys.
+    function chimney(x, z, baseY, height = 2.4) {
+      voxel(x, baseY + height * 0.5, z, 0.72, height, 0.72, choice(castleStone));
+      voxel(x, baseY + height + 0.16, z, 1.0, 0.32, 1.0, choice(castleStone));
+    }
+
+    chimney(-7.0, -16.0, 16.7, 2.2);
+    chimney(7.8, -16.2, 16.7, 2.6);
+    chimney(12.0, -16.0, 16.4, 2.0);
+
+    // ------------------------------------------------------------
+    // Village houses: blocky walls, stepped slate roofs and snow
+    // ------------------------------------------------------------
+
+    function house(
+      x, z,
+      width, depth,
+      wallHeight,
+      wallColor,
+      roofColor,
+      snowy = true
+    ) {
+      voxel(
+        x,
+        wallHeight * 0.5,
+        z,
+        width,
+        wallHeight,
+        depth,
+        choice(wallColor)
+      );
+
+      // Stepped roof.
+      const roofLayers = 4;
+      const roofHeight = 2.55;
+
+      for (let layer = 0; layer < roofLayers; layer++) {
+        const t = layer / roofLayers;
+
+        voxel(
+          x,
+          wallHeight + roofHeight * (layer + 0.5) / roofLayers,
+          z,
+          width + 1.25 - t * 2.0,
+          roofHeight / roofLayers + 0.08,
+          depth + 1.1 - t * 1.8,
+          choice(roofColor)
+        );
+      }
+
+      if (snowy) {
+        voxel(
+          x,
+          wallHeight + roofHeight + 0.13,
+          z,
+          width * 0.57,
+          0.26,
+          depth * 0.55,
+          choice(snow)
+        );
+      }
+
+      // Chimney.
+      chimney(
+        x + width * 0.26,
+        z - depth * 0.16,
+        wallHeight + 1.6,
+        2.1
+      );
+
+      // Front windows and door.
+      const frontZ = z + depth * 0.5 + 0.1;
+      const windowY = wallHeight * 0.58;
+
+      for (const offset of [-width * 0.28, width * 0.28]) {
+        voxel(
+          x + offset,
+          windowY,
+          frontZ,
+          0.95,
+          1.35,
+          0.16,
+          random() > 0.48 ? warmLight : choice(windowDark)
+        );
+
+        voxel(
+          x + offset,
+          windowY + 0.78,
+          frontZ + 0.03,
+          1.2,
+          0.18,
+          0.25,
+          choice(wallColor)
+        );
+      }
+
+      voxel(
+        x,
+        0.95,
+        frontZ,
+        1.15,
+        1.9,
+        0.18,
+        "#3d3933"
+      );
+
+      // Narrow timber frame details.
+      voxel(
+        x,
+        wallHeight * 0.58,
+        frontZ + 0.04,
+        0.12,
+        2.0,
+        0.08,
+        "#5f4b39"
+      );
+
+      // Small shop awning.
+      voxel(
+        x,
+        wallHeight * 0.83,
+        frontZ + 0.35,
+        width * 0.65,
+        0.22,
+        0.8,
+        choice(["#7d493e", "#53665a", "#6e5b70"])
+      );
+    }
+
+    const houseWalls = [
+      ["#8b806d", "#9a8e78", "#7b7468"],
+      ["#877967", "#998a75", "#796f61"],
+      ["#8d8170", "#a0947e", "#80776a"]
+    ];
+
+    house(7.0, -2.8, 6.2, 5.8, 4.0, houseWalls[0], slate, true);
+    house(14.0, -3.2, 6.8, 6.0, 4.5, houseWalls[1], slate, true);
+    house(21.5, -2.7, 6.0, 5.7, 4.1, houseWalls[2], slate, true);
+    house(28.5, -3.4, 7.0, 6.2, 4.7, houseWalls[0], slate, true);
+    house(35.5, -2.6, 6.2, 5.8, 4.0, houseWalls[1], slate, false);
+
+    // Cobblestone street in front of the houses.
+    for (let x = 3; x <= 40; x += 1.2) {
+      for (let z = 2.0; z <= 5.4; z += 1.1) {
+        voxel(
+          x + (random() - 0.5) * 0.12,
+          0.12,
+          z,
+          1.16,
+          0.24,
+          1.06,
+          choice(cobble)
+        );
+      }
+    }
+
+    // Low stone curb and retaining wall.
+    for (let x = 2; x <= 42; x += 1.15) {
+      voxel(
+        x,
+        0.35,
+        0.8,
+        1.1,
+        0.7,
+        0.7,
+        choice(castleStone)
+      );
+    }
+
+    // ------------------------------------------------------------
+    // Right-side stone walkway and simple black railings
+    // ------------------------------------------------------------
+
+    for (let z = -7; z <= 24; z += 1.25) {
+      for (let x = 38; x <= 44; x += 1.25) {
+        voxel(
+          x,
+          0.22,
+          z,
+          1.2,
+          0.44,
+          1.2,
+          choice(cobble)
+        );
+      }
+    }
+
+    for (let z = -5; z <= 22; z += 2.1) {
+      voxel(37.6, 0.9, z, 0.18, 1.5, 0.18, "#20262a");
+      voxel(43.9, 0.9, z, 0.18, 1.5, 0.18, "#20262a");
+    }
+
+    for (const z of [-5, 1, 7, 13, 19]) {
+      voxel(37.6, 1.35, z, 0.14, 0.12, 4.2, "#20262a");
+      voxel(43.9, 1.35, z, 0.14, 0.12, 4.2, "#20262a");
+    }
+
+    // ------------------------------------------------------------
+    // Block-built trees
+    // ------------------------------------------------------------
+
+    function tree(x, z, scale = 1) {
+      const s = scale;
+
+      voxel(
+        x,
+        1.5 * s,
+        z,
+        0.75 * s,
+        3.0 * s,
+        0.75 * s,
+        bark
+      );
+
+      voxel(
+        x,
+        3.8 * s,
+        z,
+        2.7 * s,
+        2.4 * s,
+        2.7 * s,
+        choice(foliage)
+      );
+
+      voxel(
+        x,
+        5.6 * s,
+        z,
+        1.9 * s,
+        1.7 * s,
+        1.9 * s,
+        choice(foliage)
+      );
+
+      voxel(
+        x,
+        6.6 * s,
+        z,
+        1.0 * s,
+        0.9 * s,
+        1.0 * s,
+        choice(foliage)
+      );
+    }
+
+    // Trees around the cliff and far shore.
+    for (let i = 0; i < 18; i++) {
+      tree(
+        -30 + random() * 23,
+        -3.4 + random() * 2.4,
+        0.8 + random() * 0.65
+      );
+    }
+
+    for (let i = 0; i < 12; i++) {
+      tree(
+        38 + random() * 10,
+        -3.2 + random() * 2.4,
+        0.8 + random() * 0.65
+      );
+    }
+
+    for (let i = 0; i < 10; i++) {
+      tree(
+        -20 + random() * 12,
+        -7.0 + random() * 2.0,
+        0.75 + random() * 0.55
+      );
+    }
+
+    for (let i = 0; i < 7; i++) {
+      tree(
+        43 + random() * 8,
+        -4 + random() * 5,
+        0.8 + random() * 0.6
+      );
+    }
+
+    // ------------------------------------------------------------
+    // Tiny voxel visitors
+    // ------------------------------------------------------------
+
+    const coatColors = [
+      "#6f4b3d",
+      "#435d5d",
+      "#75604a",
+      "#594c68",
+      "#8a795f",
+      "#4d6574",
+      "#9b6250"
+    ];
+
+    function person(x, z, coat, scale = 1) {
+      const s = scale;
+
+      voxel(x - 0.18 * s, 0.34 * s, z, 0.18 * s, 0.68 * s, 0.23 * s, "#34383a");
+      voxel(x + 0.18 * s, 0.34 * s, z, 0.18 * s, 0.68 * s, 0.23 * s, "#34383a");
+      voxel(x, 1.03 * s, z, 0.64 * s, 0.72 * s, 0.42 * s, coat);
+      voxel(x, 1.63 * s, z, 0.43 * s, 0.43 * s, 0.43 * s, "#c49b7b");
+      voxel(x, 1.87 * s, z, 0.45 * s, 0.17 * s, 0.45 * s, "#4b3b31");
+    }
+
+    for (let i = 0; i < 18; i++) {
+      person(
+        4 + i * 1.8,
+        2.7 + random() * 1.3,
+        choice(coatColors),
+        0.8 + random() * 0.35
+      );
+    }
+
+    for (let i = 0; i < 9; i++) {
+      person(
+        31 + random() * 10,
+        7 + i * 1.8,
+        choice(coatColors),
+        0.8 + random() * 0.35
+      );
+    }
+
+    // A few people near the village entrance.
+    person(5.8, 3.4, "#5f4a60", 1.05);
+    person(6.7, 3.7, "#7b5a46", 0.95);
+    person(39.7, 6.0, "#4d646b", 0.95);
+
+    // ------------------------------------------------------------
+    // Flush all voxel geometry
+    // ------------------------------------------------------------
+
+    flushVoxels();
+
+    // ------------------------------------------------------------
+    // Custom orbit, pan and zoom controls — no external controls
+    // ------------------------------------------------------------
+
+    const target = new THREE.Vector3(0, 10, -5);
+    const desiredTarget = target.clone();
+
+    const view = {
+      theta: 0.55,
+      phi: 1.13,
+      radius: 73,
+      desiredTheta: 0.55,
+      desiredPhi: 1.13,
+      desiredRadius: 73
+    };
+
+    const defaultView = {
+      theta: 0.55,
+      phi: 1.13,
+      radius: 73,
+      target: new THREE.Vector3(0, 10, -5)
+    };
+
+    let dragging = false;
+    let panning = false;
+    let lastX = 0;
+    let lastY = 0;
+    let activePointers = new Map();
+    let pinchDistance = 0;
+
+    const canvas = renderer.domElement;
+
+    function pointerDistance() {
+      const points = [...activePointers.values()];
+      if (points.length < 2) return 0;
+      return Math.hypot(
+        points[0].x - points[1].x,
+        points[0].y - points[1].y
+      );
+    }
+
+    function updateCamera() {
+      const sinPhi = Math.sin(view.phi);
+
+      camera.position.set(
+        target.x + view.radius * sinPhi * Math.sin(view.theta),
+        target.y + view.radius * Math.cos(view.phi),
+        target.z + view.radius * sinPhi * Math.cos(view.theta)
+      );
+
+      camera.lookAt(target);
+    }
+
+    function resetView() {
+      desiredTarget.copy(defaultView.target);
+      view.desiredTheta = defaultView.theta;
+      view.desiredPhi = defaultView.phi;
+      view.desiredRadius = defaultView.radius;
+    }
+
+    canvas.addEventListener("pointerdown", (event) => {
+      activePointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+
+      if (activePointers.size === 2) {
+        pinchDistance = pointerDistance();
+        dragging = true;
+        panning = false;
+        return;
+      }
+
+      dragging = true;
+      panning = event.shiftKey || event.button === 2;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      canvas.setPointerCapture(event.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!activePointers.has(event.pointerId)) return;
+
+      activePointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+
+      if (activePointers.size >= 2) {
+        const distance = pointerDistance();
+
+        if (pinchDistance > 0) {
+          view.desiredRadius = THREE.MathUtils.clamp(
+            view.desiredRadius * (pinchDistance / distance),
+            24,
+            135
+          );
+        }
+
+        pinchDistance = distance;
+        return;
+      }
+
+      if (!dragging) return;
+
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
+      lastX = event.clientX;
+      lastY = event.clientY;
+
+      if (panning) {
+        const forward = new THREE.Vector3();
+        camera.getWorldDirection(forward);
+        forward.y = 0;
+        forward.normalize();
+
+        const right = new THREE.Vector3().crossVectors(
+          forward,
+          camera.up
+        ).normalize();
+
+        const vertical = new THREE.Vector3(
+          0,
+          1,
+          0
+        );
+
+        const scale = view.radius * 0.0013;
+
+        desiredTarget.addScaledVector(
+          right,
+          -dx * scale
+        );
+        desiredTarget.addScaledVector(
+          vertical,
+          dy * scale
+        );
+
+        desiredTarget.x = THREE.MathUtils.clamp(
+          desiredTarget.x,
+          -45,
+          45
+        );
+        desiredTarget.z = THREE.MathUtils.clamp(
+          desiredTarget.z,
+          -35,
+          30
+        );
+      } else {
+        view.desiredTheta -= dx * 0.005;
+        view.desiredPhi = THREE.MathUtils.clamp(
+          view.desiredPhi - dy * 0.005,
+          0.28,
+          1.46
+        );
+      }
+    });
+
+    function endPointer(event) {
+      activePointers.delete(event.pointerId);
+
+      if (activePointers.size === 0) {
+        dragging = false;
+        panning = false;
+        pinchDistance = 0;
+      }
+    }
+
+    canvas.addEventListener("pointerup", endPointer);
+    canvas.addEventListener("pointercancel", endPointer);
+    canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
+    canvas.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+
+        view.desiredRadius = THREE.MathUtils.clamp(
+          view.desiredRadius * Math.exp(event.deltaY * 0.001),
+          24,
+          135
+        );
+      },
+      { passive: false }
+    );
+
+    canvas.addEventListener("dblclick", resetView);
+
+    // ------------------------------------------------------------
+    // Resize and animation
+    // ------------------------------------------------------------
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const damping = 1 - Math.exp(-delta * 10);
+
+      view.theta += (view.desiredTheta - view.theta) * damping;
+      view.phi += (view.desiredPhi - view.phi) * damping;
+      view.radius += (view.desiredRadius - view.radius) * damping;
+      target.lerp(desiredTarget, damping);
+
+      updateCamera();
+      renderer.render(scene, camera);
+    }
+
+    updateCamera();
+    animate();
+  </script>
+</body>
+</html>

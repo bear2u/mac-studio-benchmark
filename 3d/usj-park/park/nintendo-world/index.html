@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Voxel Kingdom</title>
+
+  <style>
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #dce8e7;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .hud {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 10;
+      padding: 12px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 14px;
+      color: #263a3b;
+      background: rgba(255, 255, 255, 0.68);
+      box-shadow: 0 8px 28px rgba(38, 58, 59, 0.14);
+      backdrop-filter: blur(12px);
+      user-select: none;
+    }
+
+    .hud strong {
+      display: block;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+    }
+
+    .hud span {
+      display: block;
+      margin-top: 4px;
+      color: #4d6261;
+      font-size: 12px;
+    }
+
+    #reset {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 12px;
+      color: white;
+      background: #2f8f78;
+      box-shadow: 0 7px 20px rgba(38, 58, 59, 0.22);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    #reset:hover {
+      background: #287c67;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hud">
+    <strong>Voxel Kingdom</strong>
+    <span>Drag to orbit · Scroll to zoom · Shift/right-drag to pan</span>
+  </div>
+
+  <button id="reset">Reset view</button>
+
+  <script type="module">
+    import * as THREE from
+      "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js";
+
+    // ---------------------------------------------------------------------
+    // Renderer and scene
+    // ---------------------------------------------------------------------
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#dce8e7");
+    scene.fog = new THREE.Fog("#dce8e7", 42, 95);
+
+    const camera = new THREE.PerspectiveCamera(
+      46,
+      innerWidth / innerHeight,
+      0.1,
+      180
+    );
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: "high-performance"
+    });
+
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    document.body.prepend(renderer.domElement);
+
+    // ---------------------------------------------------------------------
+    // Lighting
+    // ---------------------------------------------------------------------
+
+    const hemisphere = new THREE.HemisphereLight(
+      "#fff5dc",
+      "#5f7f78",
+      2.0
+    );
+    scene.add(hemisphere);
+
+    const sun = new THREE.DirectionalLight("#fff0c7", 3.1);
+    sun.position.set(-18, 34, 22);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -38;
+    sun.shadow.camera.right = 38;
+    sun.shadow.camera.top = 34;
+    sun.shadow.camera.bottom = -34;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 100;
+    sun.shadow.bias = -0.00015;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight("#bfe8ff", 0.65);
+    fill.position.set(24, 14, -18);
+    scene.add(fill);
+
+    // ---------------------------------------------------------------------
+    // Voxel batching
+    // ---------------------------------------------------------------------
+
+    const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const batches = new Map();
+    const materials = new Map();
+    const dummy = new THREE.Object3D();
+
+    function materialFor(color) {
+      if (!materials.has(color)) {
+        materials.set(
+          color,
+          new THREE.MeshStandardMaterial({
+            color,
+            roughness: 0.86,
+            metalness: 0.0
+          })
+        );
+      }
+      return materials.get(color);
+    }
+
+    function box(x, y, z, sx, sy, sz, color, rot = [0, 0, 0]) {
+      if (!batches.has(color)) {
+        batches.set(color, []);
+      }
+
+      dummy.position.set(x, y, z);
+      dummy.rotation.set(rot[0], rot[1], rot[2]);
+      dummy.scale.set(sx, sy, sz);
+      dummy.updateMatrix();
+
+      batches.get(color).push(dummy.matrix.clone());
+    }
+
+    function buildBatches() {
+      for (const [color, matrices] of batches) {
+        const mesh = new THREE.InstancedMesh(
+          boxGeometry,
+          materialFor(color),
+          matrices.length
+        );
+
+        matrices.forEach((matrix, index) => {
+          mesh.setMatrixAt(index, matrix);
+        });
+
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Palette
+    // ---------------------------------------------------------------------
+
+    const C = {
+      ivory: "#e9e1cf",
+      ivoryLight: "#f4eadb",
+      ivoryShade: "#d4cbb8",
+      stone: "#c8c0b1",
+      stoneDark: "#aaa394",
+      pink: "#f06d9b",
+      pinkDark: "#d94f80",
+      pinkLight: "#ff8eae",
+      grass: "#72bd55",
+      grassLight: "#91d96a",
+      grassDark: "#4e9a45",
+      grassDeep: "#3b7d43",
+      plaza: "#e4c24e",
+      plazaLight: "#f1d76a",
+      plazaGreen: "#43a94b",
+      plazaGreenLight: "#60c75b",
+      red: "#d94b38",
+      redDark: "#a93630",
+      redLight: "#f06a50",
+      blue: "#3a9bdc",
+      blueDark: "#2476b5",
+      blueLight: "#67c4f1",
+      yellow: "#f3c94d",
+      yellowDark: "#c9912f",
+      cyan: "#58d0d0",
+      cyanDark: "#2c9ea8",
+      teal: "#3ab8a8",
+      brown: "#8a5936",
+      brownDark: "#60402b",
+      leaf: "#2e8d45",
+      leafLight: "#57b95a",
+      leafDark: "#236f39",
+      white: "#f8f5e9",
+      black: "#263237"
+    };
+
+    // ---------------------------------------------------------------------
+    // Base terrain and plaza
+    // ---------------------------------------------------------------------
+
+    box(0, -0.42, -1, 78, 0.8, 64, "#b9aa82");
+    box(0, -0.08, -1, 74, 0.32, 60, "#d7c69b");
+
+    // Broad plaza areas.
+    box(0, 0.13, 5, 34, 0.28, 23, C.plazaGreen);
+    box(-3, 0.18, 3, 29, 0.26, 12, C.plazaGreenLight);
+    box(8, 0.16, 8, 25, 0.25, 14, C.plaza);
+    box(-10, 0.17, 7, 18, 0.25, 14, C.plazaLight);
+
+    // Stepped green hills behind the castle.
+    const hillTiers = [
+      [-15, 50, 0.8, 3.4],
+      [-12, 46, 1.4, 2.6],
+      [-9, 40, 2.0, 1.9],
+      [-6.5, 34, 2.5, 1.3]
+    ];
+
+    for (let row = 0; row < hillTiers.length; row++) {
+      const [z, width, y, height] = hillTiers[row];
+
+      box(0, y - height / 2, z, width, height, 5.8, row % 2 ? C.grass : C.grassDark);
+      box(0, y + 0.08, z, width, 0.18, 5.8, C.grassLight);
+
+      // Blocky terrain texture.
+      for (let x = -width / 2; x < width / 2; x += 2.1) {
+        const h = 0.16 + ((x * 7 + row * 3) % 5) * 0.025;
+        box(
+          x,
+          y + 0.2,
+          z - 2.5,
+          1.9,
+          h,
+          0.28,
+          (x + row) % 2 ? C.grass : C.grassLight
+        );
+      }
+    }
+
+    // Side hills.
+    for (let side of [-1, 1]) {
+      for (let i = 0; i < 4; i++) {
+        const x = side * (23 + i * 2.2);
+        const y = 0.9 + i * 0.45;
+        const h = 2.4 + i * 0.55;
+
+        box(x, y - h / 2, -12 + i * 0.8, 9, h, 13, i % 2 ? C.grass : C.grassDark);
+        box(x, y + 0.06, -12 + i * 0.8, 9, 0.14, 13, C.grassLight);
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Castle
+    // ---------------------------------------------------------------------
+
+    const castleZ = -5.5;
+
+    // Main platform and broad stone base.
+    box(0, 0.55, castleZ, 24, 1.1, 13, C.ivoryShade);
+    box(0, 1.18, castleZ, 23, 0.35, 12, C.ivory);
+
+    // Main wall and central block.
+    box(0, 3.15, castleZ, 19, 4.0, 8.5, C.ivory);
+    box(0, 2.25, castleZ + 4.35, 19, 2.0, 0.8, C.ivoryLight);
+
+    // Left and right castle wings.
+    box(-6.5, 3.15, castleZ - 0.4, 6.2, 4.0, 8.0, C.ivory);
+    box(6.5, 3.15, castleZ - 0.4, 6.2, 4.0, 8.0, C.ivory);
+
+    // Battlements.
+    for (let x = -9; x <= 9; x += 1.35) {
+      box(x, 5.5, castleZ + 4.1, 1.05, 0.9, 1.0, C.ivoryLight);
+    }
+
+    for (let x = -9; x <= 9; x += 1.35) {
+      box(x, 5.5, castleZ - 4.1, 1.05, 0.9, 1.0, C.ivoryShade);
+    }
+
+    // Central tower.
+    box(0, 5.7, castleZ - 0.4, 6.2, 5.0, 5.8, C.ivory);
+    box(0, 8.25, castleZ - 0.4, 6.6, 0.4, 6.2, C.ivoryLight);
+
+    // Stepped pink roof.
+    const roofLevels = [
+      [6.3, 0.55, C.pink],
+      [5.6, 0.55, C.pink],
+      [4.9, 0.55, C.pink],
+      [4.2, 0.55, C.pinkDark],
+      [3.5, 0.55, C.pinkDark],
+      [2.8, 0.55, C.pink],
+      [2.0, 0.55, C.pink],
+      [1.2, 0.55, C.pinkLight]
+    ];
+
+    let roofY = 8.7;
+    for (const [size, height, color] of roofLevels) {
+      box(0, roofY, castleZ - 0.4, size, height, size, color);
+      roofY += height;
+    }
+
+    // Side towers.
+    for (const x of [-6.8, 6.8]) {
+      box(x, 4.35, castleZ - 0.8, 3.6, 4.0, 3.6, C.ivory);
+      box(x, 6.4, castleZ - 0.8, 3.9, 0.3, 3.9, C.ivoryLight);
+
+      let y = 6.55;
+      const sizes = [4.0, 3.5, 3.0, 2.5, 1.8, 1.1];
+      for (let i = 0; i < sizes.length; i++) {
+        box(x, y, castleZ - 0.8, sizes[i], 0.48, sizes[i], i < 3 ? C.pink : C.pinkDark);
+        y += 0.48;
+      }
+    }
+
+    // Smaller front turrets.
+    for (const x of [-9.6, 9.6]) {
+      box(x, 3.75, castleZ + 0.8, 2.4, 3.4, 2.4, C.ivoryShade);
+
+      let y = 5.45;
+      for (let i = 0; i < 5; i++) {
+        const size = 2.7 - i * 0.38;
+        box(x, y, castleZ + 0.8, size, 0.43, size, i % 2 ? C.pink : C.pinkDark);
+        y += 0.43;
+      }
+    }
+
+    // Dark arched windows and doors.
+    function darkWindow(x, y, z, width = 1.0, height = 1.6, rotY = 0) {
+      box(x, y, z, width, height, 0.18, "#24343b", [0, rotY, 0]);
+      box(x, y + height * 0.5, z, width + 0.25, 0.25, 0.3, C.yellowDark, [0, rotY, 0]);
+      box(x, y, z + 0.04, 0.12, height, 0.3, C.yellowDark, [0, rotY, 0]);
+    }
+
+    darkWindow(0, 3.15, castleZ + 4.45, 2.0, 2.5);
+    darkWindow(-6.5, 3.0, castleZ + 4.45, 1.0, 1.8);
+    darkWindow(6.5, 3.0, castleZ + 4.45, 1.0, 1.8);
+    darkWindow(0, 6.3, castleZ + 2.98, 1.6, 2.1);
+
+    // Flags.
+    function flag(x, y, z, color = C.pink) {
+      box(x, y + 1.55, z, 0.14, 3.1, 0.14, C.brownDark);
+      box(x + 0.38, y + 2.72, z, 0.76, 0.48, 0.1, color, [0, 0, -0.08]);
+      box(x + 0.72, y + 2.45, z, 0.44, 0.34, 0.1, color, [0, 0, -0.32]);
+    }
+
+    flag(0, 10.0, castleZ - 0.4, C.pink);
+    flag(-6.8, 8.1, castleZ - 0.8, C.pinkDark);
+    flag(6.8, 8.1, castleZ - 0.8, C.pinkDark);
+    flag(-9.6, 6.7, castleZ + 0.8, C.pink);
+    flag(9.6, 6.7, castleZ + 0.8, C.pink);
+
+    // Stone details.
+    for (let x = -8; x <= 8; x += 1.4) {
+      box(x, 2.1, castleZ + 4.82, 0.9, 0.16, 0.16, C.stoneDark);
+    }
+
+    // ---------------------------------------------------------------------
+    // Brick platform with arched opening
+    // ---------------------------------------------------------------------
+
+    const brickX = -11.5;
+    const brickZ = 6.8;
+
+    box(brickX, 0.55, brickZ, 7.4, 1.1, 5.2, C.redDark);
+    box(brickX, 1.18, brickZ, 7.7, 0.25, 5.5, C.redLight);
+
+    // Fake arch opening.
+    box(brickX, 0.88, brickZ + 2.65, 2.2, 2.0, 0.28, "#342d31");
+    box(brickX, 1.82, brickZ + 2.7, 2.0, 0.5, 0.3, "#342d31");
+
+    // Individual bricks.
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 13; col++) {
+        const x = brickX - 3.45 + col * 0.58;
+        const y = 0.28 + row * 0.34;
+
+        if (Math.abs(x - brickX) < 1.2 && y < 1.7) {
+          continue;
+        }
+
+        box(
+          x,
+          y,
+          brickZ + 2.72 + (row % 2) * 0.03,
+          0.52,
+          0.29,
+          0.22,
+          (row + col) % 3 === 0 ? C.redDark : C.red,
+          [0, 0, (row % 2) * 0.035]
+        );
+      }
+    }
+
+    // Brick-platform trim.
+    box(brickX - 3.8, 1.42, brickZ, 0.25, 0.45, 5.7, C.yellow);
+    box(brickX + 3.8, 1.42, brickZ, 0.25, 0.45, 5.7, C.yellow);
+
+    // ---------------------------------------------------------------------
+    // Large voxel pipes
+    // ---------------------------------------------------------------------
+
+    function voxelPipe(x, z, height, scale = 1) {
+      const width = 2.25 * scale;
+
+      for (let y = 0; y < height; y += 0.72 * scale) {
+        box(
+          x,
+          0.36 + y,
+          z,
+          width,
+          0.76 * scale,
+          width,
+          Math.floor(y / scale) % 2 ? C.grassDark : C.grass
+        );
+      }
+
+      // Square rim and dark interior.
+      const rimY = height + 0.12 * scale;
+      const rim = 0.28 * scale;
+
+      box(x - width * 0.43, rimY, z, rim, 0.38 * scale, width, C.grassDark);
+      box(x + width * 0.43, rimY, z, rim, 0.38 * scale, width, C.grassDark);
+      box(x, rimY, z - width * 0.43, width, 0.38 * scale, rim, C.grassDark);
+      box(x, rimY, z + width * 0.43, width, 0.38 * scale, rim, C.grassDark);
+      box(x, rimY - 0.1 * scale, z, width - 0.55 * scale, 0.2 * scale, width - 0.55 * scale, "#1e5136");
+    }
+
+    voxelPipe(-18.5, 1.8, 5.6, 1.15);
+    voxelPipe(15.5, 4.5, 6.8, 1.2);
+    voxelPipe(-7.8, 3.4, 3.8, 0.8);
+    voxelPipe(20.0, -3.2, 4.8, 0.95);
+    voxelPipe(-21.0, -7.0, 4.2, 0.9);
+
+    // ---------------------------------------------------------------------
+    // Floating yellow blocks
+    // ---------------------------------------------------------------------
+
+    function questionBlock(x, y, z, size = 1) {
+      box(x, y, z, size, size, size, C.yellow);
+      box(x, y + size * 0.36, z, size * 0.72, size * 0.25, size * 0.72, C.yellowDark);
+      box(x, y - size * 0.36, z, size * 0.72, size * 0.25, size * 0.72, C.yellowDark);
+
+      // Blocky question mark.
+      box(x - size * 0.12, y + size * 0.18, z + size * 0.52, size * 0.24, size * 0.24, size * 0.08, "#7d4c22");
+      box(x + size * 0.12, y + size * 0.05, z + size * 0.52, size * 0.24, size * 0.24, size * 0.08, "#7d4c22");
+      box(x + size * 0.12, y - size * 0.12, z + size * 0.52, size * 0.24, size * 0.24, size * 0.08, "#7d4c22");
+      box(x - size * 0.12, y - size * 0.18, z + size * 0.52, size * 0.24, size * 0.24, size * 0.08, "#7d4c22");
+      box(x - size * 0.12, y - size * 0.32, z + size * 0.52, size * 0.24, size * 0.24, size * 0.08, "#7d4c22");
+    }
+
+    questionBlock(-16.5, 5.2, -2.5, 1.35);
+    questionBlock(11.8, 7.0, -8.0, 1.15);
+    questionBlock(18.0, 4.8, -7.0, 1.25);
+    questionBlock(-23.0, 3.6, -8.0, 1.0);
+
+    // ---------------------------------------------------------------------
+    // Round voxel trees
+    // ---------------------------------------------------------------------
+
+    function roundTree(x, z, scale = 1) {
+      const trunkHeight = 2.8 * scale;
+
+      box(x, trunkHeight / 2, z, 0.75 * scale, trunkHeight, 0.75 * scale, C.brown);
+      box(x, trunkHeight * 0.78, z, 1.6 * scale, 0.65 * scale, 1.4 * scale, C.brownDark);
+
+      const crownY = trunkHeight + 0.8 * scale;
+      const size = 1.15 * scale;
+
+      for (let y = -1; y <= 1; y++) {
+        for (let xOffset = -1; xOffset <= 1; xOffset++) {
+          for (let zOffset = -1; zOffset <= 1; zOffset++) {
+            const distance = Math.abs(xOffset) + Math.abs(zOffset) + Math.abs(y);
+            if (distance > 2) continue;
+
+            const shade = (xOffset + y + zOffset) % 3;
+            const color = shade === 0 ? C.leaf : shade === 1 ? C.leafLight : C.leafDark;
+
+            box(
+              x + xOffset * size * 0.88,
+              crownY + y * size * 0.72,
+              z + zOffset * size * 0.88,
+              size * 0.96,
+              size * 0.96,
+              size * 0.96,
+              color,
+              [0, ((xOffset * 3 + y * 5 + zOffset * 7) % 9) * 0.025, 0]
+            );
+          }
+        }
+      }
+    }
+
+    roundTree(-25, 5, 1.2);
+    roundTree(24, 7, 1.35);
+    roundTree(-22, -12, 1.0);
+    roundTree(22, -14, 1.15);
+    roundTree(-15, -10, 0.8);
+    roundTree(17, -11, 0.9);
+    roundTree(-5, -16, 0.8);
+    roundTree(7, -16, 0.85);
+
+    // ---------------------------------------------------------------------
+    // Lamp posts
+    // ---------------------------------------------------------------------
+
+    function lamp(x, z, height = 3.2) {
+      box(x, height * 0.5, z, 0.18, height, 0.18, C.cyanDark);
+      box(x, height * 0.5, z, 0.38, 0.28, 0.38, C.cyan);
+      box(x, height + 0.18, z, 0.8, 0.45, 0.8, C.white);
+      box(x, height + 0.47, z, 0.45, 0.16, 0.45, C.cyanLight);
+      box(x, height + 0.61, z, 0.14, 0.22, 0.14, C.cyanDark);
+    }
+
+    lamp(-8, 5.4, 3.4);
+    lamp(-1.5, 4.8, 3.2);
+    lamp(6.5, 5.6, 3.5);
+    lamp(13, 2.4, 3.1);
+    lamp(-16, 3.2, 3.0);
+    lamp(18, 0.2, 3.3);
+
+    // ---------------------------------------------------------------------
+    // Colorful block installations
+    // ---------------------------------------------------------------------
+
+    // Blue and red block towers on the left.
+    box(-20, 2.1, -3.5, 4.2, 4.2, 4.2, C.red);
+    box(-20, 4.5, -3.5, 4.4, 0.3, 4.4, C.redDark);
+
+    box(-16.8, 1.8, -4.2, 3.6, 3.6, 3.6, C.blue);
+    box(-16.8, 3.75, -4.2, 3.8, 0.3, 3.8, C.blueDark);
+
+    box(-17.0, 2.4, -1.0, 3.4, 2.4, 3.4, C.yellow);
+    box(-17.0, 3.7, -1.0, 3.6, 0.25, 3.6, C.yellowDark);
+
+    // Green block installation.
+    box(20, 2.6, -1.5, 4.5, 5.2, 4.5, C.grass);
+    box(20, 5.3, -1.5, 4.7, 0.25, 4.7, C.grassDark);
+
+    // Colorful kiosks.
+    box(-12.5, 1.1, 10.2, 3.2, 2.2, 2.2, C.blue);
+    box(-12.5, 2.35, 10.2, 3.5, 0.25, 2.5, C.blueDark);
+    box(-12.5, 1.1, 11.35, 1.5, 1.5, 0.15, C.white);
+
+    box(9.0, 0.95, 9.2, 3.0, 1.9, 2.0, C.red);
+    box(9.0, 1.95, 9.2, 3.3, 0.25, 2.3, C.yellow);
+
+    // ---------------------------------------------------------------------
+    // Mushroom-like voxel decorations
+    // ---------------------------------------------------------------------
+
+    function mushroom(x, z, scale = 1) {
+      const stem = 2.3 * scale;
+
+      box(x, stem / 2, z, 0.8 * scale, stem, 0.8 * scale, C.ivory);
+      box(x, stem + 0.2 * scale, z, 3.2 * scale, 0.65 * scale, 3.2 * scale, C.red);
+      box(x, stem + 0.72 * scale, z, 2.4 * scale, 0.5 * scale, 2.4 * scale, C.redLight);
+      box(x, stem + 1.0 * scale, z, 1.4 * scale, 0.45 * scale, 1.4 * scale, C.red);
+
+      const spots = [
+        [-0.9, -0.7],
+        [0.8, -0.8],
+        [-0.2, 0.8],
+        [1.0, 0.6]
+      ];
+
+      for (const [sx, sz] of spots) {
+        box(
+          x + sx * scale,
+          stem + 0.98 * scale,
+          z + sz * scale,
+          0.42 * scale,
+          0.18 * scale,
+          0.42 * scale,
+          C.white
+        );
+      }
+    }
+
+    mushroom(-8.5, 10.8, 1.1);
+    mushroom(15.8, 8.6, 0.9);
+
+    // ---------------------------------------------------------------------
+    // Crowd: all blocky, no spheres
+    // ---------------------------------------------------------------------
+
+    let seed = 12345;
+
+    function random() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+
+    const skinColors = ["#e8b58c", "#c88a67", "#8d5a42", "#f0c8a3"];
+    const shirtColors = [
+      C.red,
+      C.blue,
+      C.yellow,
+      C.cyan,
+      C.pink,
+      C.teal,
+      "#7354a7",
+      C.leaf
+    ];
+
+    function person(x, z, scale = 1) {
+      const shirt = shirtColors[Math.floor(random() * shirtColors.length)];
+      const skin = skinColors[Math.floor(random() * skinColors.length)];
+      const pants = random() > 0.5 ? "#34475a" : "#4a3c4b";
+      const height = (1.1 + random() * 0.45) * scale;
+
+      box(x, 0.18 * scale, z, 0.28 * scale, 0.36 * scale, 0.28 * scale, pants);
+      box(x, 0.7 * scale, z, 0.42 * scale, 0.72 * scale, 0.32 * scale, shirt);
+      box(x, 1.25 * scale, z, 0.36 * scale, 0.34 * scale, 0.34 * scale, skin);
+      box(x - 0.29 * scale, 0.68 * scale, z, 0.16 * scale, 0.58 * scale, 0.18 * scale, shirt);
+      box(x + 0.29 * scale, 0.68 * scale, z, 0.16 * scale, 0.58 * scale, 0.18 * scale, shirt);
+      box(x - 0.16 * scale, 0.22 * scale, z, 0.15 * scale, 0.44 * scale, 0.18 * scale, pants);
+      box(x + 0.16 * scale, 0.22 * scale, z, 0.15 * scale, 0.44 * scale, 0.18 * scale, pants);
+    }
+
+    // Main plaza crowd.
+    for (let i = 0; i < 160; i++) {
+      const x = -18 + random() * 36;
+      const z = -0.5 + random() * 18;
+
+      // Leave the castle entrance clearer.
+      if (Math.abs(x) < 3 && z < 1) continue;
+
+      person(x, z, 0.72 + random() * 0.34);
+    }
+
+    // Crowds near the castle stairs.
+    for (let i = 0; i < 60; i++) {
+      person(
+        -8 + random() * 16,
+        -0.4 + random() * 2.3,
+        0.68 + random() * 0.28
+      );
+    }
+
+    // ---------------------------------------------------------------------
+    // Final detail: small flowers and paving blocks
+    // ---------------------------------------------------------------------
+
+    for (let i = 0; i < 90; i++) {
+      const x = -24 + random() * 48;
+      const z = -8 + random() * 24;
+
+      if (Math.abs(x) < 3 && z < 1) continue;
+
+      const color = random() > 0.5 ? C.pinkLight : C.yellowLight;
+      box(x, 0.38, z, 0.13, 0.18, 0.13, color);
+    }
+
+    for (let i = 0; i < 55; i++) {
+      const x = -15 + random() * 30;
+      const z = 2 + random() * 14;
+      box(x, 0.34, z, 0.28, 0.12, 0.28, i % 2 ? C.plazaLight : C.plaza);
+    }
+
+    // ---------------------------------------------------------------------
+    // Build all instanced voxel geometry
+    // ---------------------------------------------------------------------
+
+    buildBatches();
+
+    // ---------------------------------------------------------------------
+    // Custom orbit camera controls
+    // ---------------------------------------------------------------------
+
+    const controls = {
+      target: new THREE.Vector3(0, 4.2, -2.5),
+      azimuth: 0.58,
+      elevation: 0.37,
+      distance: 43,
+      defaultTarget: new THREE.Vector3(0, 4.2, -2.5),
+      defaultAzimuth: 0.58,
+      defaultElevation: 0.37,
+      defaultDistance: 43
+    };
+
+    function updateCamera() {
+      const cosElevation = Math.cos(controls.elevation);
+
+      camera.position.set(
+        controls.target.x + controls.distance * cosElevation * Math.sin(controls.azimuth),
+        controls.target.y + controls.distance * Math.sin(controls.elevation),
+        controls.target.z + controls.distance * cosElevation * Math.cos(controls.azimuth)
+      );
+
+      camera.lookAt(controls.target);
+    }
+
+    updateCamera();
+
+    let dragging = false;
+    let panning = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    renderer.domElement.addEventListener("pointerdown", (event) => {
+      dragging = true;
+      panning = event.shiftKey || event.button === 2;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      renderer.domElement.setPointerCapture(event.pointerId);
+    });
+
+    renderer.domElement.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
+
+      lastX = event.clientX;
+      lastY = event.clientY;
+
+      if (panning) {
+        const scale = controls.distance * 0.0015;
+        const right = new THREE.Vector3();
+        const forward = new THREE.Vector3();
+
+        camera.getWorldDirection(forward);
+        right.crossVectors(forward, camera.up).normalize();
+
+        controls.target.addScaledVector(right, -dx * scale);
+        controls.target.addScaledVector(camera.up, dy * scale);
+      } else {
+        controls.azimuth -= dx * 0.006;
+        controls.elevation = THREE.MathUtils.clamp(
+          controls.elevation + dy * 0.004,
+          0.08,
+          1.25
+        );
+      }
+
+      updateCamera();
+    });
+
+    function endDrag(event) {
+      dragging = false;
+      panning = false;
+
+      if (renderer.domElement.hasPointerCapture(event.pointerId)) {
+        renderer.domElement.releasePointerCapture(event.pointerId);
+      }
+    }
+
+    renderer.domElement.addEventListener("pointerup", endDrag);
+    renderer.domElement.addEventListener("pointercancel", endDrag);
+    renderer.domElement.addEventListener("contextmenu", (event) => event.preventDefault());
+
+    renderer.domElement.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        controls.distance = THREE.MathUtils.clamp(
+          controls.distance * Math.exp(event.deltaY * 0.001),
+          16,
+          85
+        );
+        updateCamera();
+      },
+      { passive: false }
+    );
+
+    function resetCamera() {
+      controls.target.copy(controls.defaultTarget);
+      controls.azimuth = controls.defaultAzimuth;
+      controls.elevation = controls.defaultElevation;
+      controls.distance = controls.defaultDistance;
+      updateCamera();
+    }
+
+    document.getElementById("reset").addEventListener("click", resetCamera);
+    renderer.domElement.addEventListener("dblclick", resetCamera);
+
+    // ---------------------------------------------------------------------
+    // Resize and animation
+    // ---------------------------------------------------------------------
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    renderer.setAnimationLoop(() => {
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>

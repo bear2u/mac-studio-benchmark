@@ -68,9 +68,12 @@ const LAYOUT = {
   'lagoon':           { x: 0,    z: 0,    size: 105, rot: 0 },
   'coaster':          { x: 128,  z: 28,   size: 64,  rot: -90 },
   'jurassic':         { x: 118,  z: -118, size: 80,  rot: -45 },
-  'castle':           { x: -118, z: -118, size: 80,  rot: 45 },
+  'hogwarts':         { x: -118, z: -118, size: 84,  rot: 45 },
+  'nintendo-world':   { x: -130, z: 28,   size: 66,  rot: 90 },
   'park-overview':    { x: -62,  z: 182,  size: 20,  rot: 0, pedestal: true },
 };
+
+const SPOKES = ['coaster', 'jurassic', 'hogwarts', 'nintendo-world']; // zones reached by a path off the lagoon ring
 
 // ---------------- renderer, camera, controls ----------------
 const canvas = document.getElementById('world');
@@ -139,7 +142,7 @@ function strip(a, b, w = 12) {
 const ring = new THREE.Mesh(new THREE.RingGeometry(70, 82, 64), pathMat);
 ring.rotation.x = -Math.PI / 2; ring.position.y = 0.22; ring.receiveShadow = true; scene.add(ring);
 strip({ x: 0, z: 290 }, { x: 0, z: 76 }, 16);
-for (const id of ['coaster', 'jurassic', 'castle']) { const L = LAYOUT[id]; const d = Math.hypot(L.x, L.z); strip({ x: L.x * 76 / d, z: L.z * 76 / d }, L, 10); }
+for (const id of SPOKES) { const L = LAYOUT[id]; const d = Math.hypot(L.x, L.z); strip({ x: L.x * 76 / d, z: L.z * 76 / d }, L, 10); }
 strip({ x: 0, z: 182 }, { x: -62, z: 182 }, 8);
 for (const [id, L] of Object.entries(LAYOUT)) {
   if (id === 'lagoon') continue;
@@ -159,7 +162,7 @@ function clear(x, z) {
   if (Math.abs(x) < 16 && z > 70) return false;
   const r = Math.hypot(x, z); if (r < 90) return false;
   for (const L of Object.values(LAYOUT)) if (Math.hypot(x - L.x, z - L.z) < L.size * 0.75) return false;
-  for (const id of ['coaster', 'jurassic', 'castle']) { // spokes
+  for (const id of SPOKES) { // spokes
     const L = LAYOUT[id], len = Math.hypot(L.x, L.z), t = (x * L.x + z * L.z) / (len * len);
     if (t > 0 && t < 1 && Math.hypot(x - L.x * t, z - L.z * t) < 12) return false;
   }
@@ -187,7 +190,7 @@ const pingPong = (a, b) => ({ len: 2 * Math.hypot(b.x - a.x, b.z - a.z),
   at: t => { const k = 0.5 - 0.5 * Math.cos(t * Math.PI * 2); return new THREE.Vector3(a.x + (b.x - a.x) * k, 0, a.z + (b.z - a.z) * k); } });
 routes.push(pingPong({ x: 0, z: 288 }, { x: 0, z: 78 }));                                                        // main avenue
 routes.push({ len: 2 * Math.PI * 76, at: t => { const a = t * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * 76, 0, Math.sin(a) * 76); } }); // lagoon ring
-for (const id of ['coaster', 'jurassic', 'castle']) { const L = LAYOUT[id], d = Math.hypot(L.x, L.z);
+for (const id of SPOKES) { const L = LAYOUT[id], d = Math.hypot(L.x, L.z);
   routes.push(pingPong({ x: L.x * 76 / d, z: L.z * 76 / d }, { x: L.x * 0.78, z: L.z * 0.78 })); }
 const WALK = 1.3; // m/s, an unhurried theme-park stroll (visitors are ~3 m tall voxels, so this reads as a slow walk)
 const NV = 220, vBody = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, 2.2, 0.9), new THREE.MeshStandardMaterial({ roughness: 0.8 }), NV);
