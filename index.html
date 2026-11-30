@@ -135,6 +135,23 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
 .workflow-guide a { color: var(--accent); text-underline-offset: .17em; }
 .workflow-guide .workflow-title { font-weight: 750; }
 .workflow-guide p { margin: .16rem 0 0; color: var(--muted); font-size: .9rem; }
+.updates { margin-top: 1.55rem; background: var(--paper); border: 1px solid var(--line); border-radius: .65rem; overflow: hidden; }
+.updates h2 { margin: 0; padding: .8rem 1.15rem; background: #f8faff; font-size: 1.08rem; letter-spacing: -.035em; }
+.updates ul { list-style: none; padding: 0; margin: 0; }
+.updates li { border-top: 1px solid var(--line); }
+.updates a { display: grid; grid-template-columns: 6rem 2.7rem minmax(0, 1fr); align-items: center; gap: .6rem; min-height: 2.6rem; padding: .35rem 1.15rem; text-decoration: none; }
+.updates a:hover, .updates a:focus-visible { background: #f1f5ff; color: var(--focus); }
+.updates a:focus-visible { outline-offset: -3px; }
+.updates time { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.update-kind { font-size: .85rem; font-weight: 700; color: #32559b; }
+.update-kind[data-kind="수정"] { color: #7c501a; }
+.update-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px) {
+  .updates a { grid-template-columns: 2.9rem 1.9rem minmax(0, 1fr); gap: .35rem; padding-inline: .7rem; min-height: 2.75rem; }
+  .updates h2 { padding-inline: .7rem; }
+  .updates .year { display: none; }
+  .update-title { font-size: .92rem; }
+}
 </style>
 </head>
 <body>
@@ -180,6 +197,10 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     <a href="#group-text">텍스트</a><a href="#group-image">이미지</a>
     <a href="#group-video">비디오</a><a href="#group-upscale">업스케일</a><a href="?section=wemm">상품 사진</a><a href="?section=h3">H3 패밀리</a><a href="#group-other">기타</a><a href="#metric-guide">측정 기준</a>
   </nav>
+  <section class="updates" id="recent-updates" aria-labelledby="updates-title" hidden>
+    <h2 id="updates-title">최근 업데이트</h2>
+    <ul></ul>
+  </section>
   <p id="results" class="sr-only" role="status" aria-live="polite"></p>
   <div id="models"></div>
   <template id="comparison-template">
@@ -1284,6 +1305,42 @@ const h3Family = [
     ['SAM-Audio · 효과음 제거', 'H3가 생성한 10초 영상에 효과음을 추가한 뒤 텍스트와 시간 표시로 분리했습니다.', 'sam-audio'],
   ]],
 ];
+// Record content changes with their publication date and the destination readers should open.
+const recentUpdates = [
+  { date: '2026-11-30', kind: '추가', title: 'WeMM-Ecom 5종 상품 사진 벤치마크', href: '?section=wemm' },
+  { date: '2026-11-28', kind: '추가', title: 'Kandinsky SR 2.0 업스케일 가이드', href: 'upscale/kandinsky-sr/index.html' },
+  { date: '2026-11-28', kind: '추가', title: 'NEON 캐릭터 스왑 가이드', href: 'upscale/neon-swap/index.html' },
+  { date: '2026-11-28', kind: '추가', title: 'H3 롱테이크 제작 가이드', href: 'video/h3-continuity/index.html' },
+  { date: '2026-11-28', kind: '수정', title: '전신 캐릭터 스왑 최종 비교 영상', href: '?section=video#swap-result' },
+  { date: '2026-11-28', kind: '추가', title: 'H3 패밀리 모델·어댑터 모음', href: '?section=h3' },
+  { date: '2026-11-28', kind: '추가', title: 'SAM-Audio 효과음 제거 실측', href: '?section=other#sam-audio' },
+  { date: '2026-11-26', kind: '수정', title: 'Bonsai 27B 속도 측정 당시 메모리 조건', href: '?section=text#bonsai' },
+];
+const updatesPanel = document.querySelector('#recent-updates');
+const updatesList = updatesPanel.querySelector('ul');
+for (const update of recentUpdates.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8)) {
+  const row = document.createElement('li');
+  const link = document.createElement('a');
+  link.href = update.href;
+  const date = document.createElement('time');
+  date.dateTime = update.date;
+  date.setAttribute('aria-label', update.date);
+  const year = document.createElement('span');
+  year.className = 'year';
+  year.textContent = update.date.slice(0, 4) + '.';
+  date.append(year, update.date.slice(5).replace('-', '.'));
+  const kind = document.createElement('span');
+  kind.className = 'update-kind';
+  kind.dataset.kind = update.kind;
+  kind.textContent = update.kind;
+  const title = document.createElement('span');
+  title.className = 'update-title';
+  title.textContent = update.title;
+  link.title = update.title;
+  link.append(date, kind, title);
+  row.append(link);
+  updatesList.append(row);
+}
 const container = document.querySelector('#models');
 const search = document.querySelector('#search');
 const buttons = [...document.querySelectorAll('[data-filter]')];
@@ -1496,6 +1553,7 @@ function renderH3Family(query) {
 
 function render() {
   const query = search.value.trim().toLocaleLowerCase();
+  updatesPanel.hidden = category !== 'all' || Boolean(query);
   if (category === 'h3') {
     renderH3Family(query);
     return;
