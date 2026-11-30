@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voxel Children's Palace</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #9ad8ee;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .hud {
+      position: fixed;
+      left: 18px;
+      top: 18px;
+      z-index: 2;
+      padding: 14px 16px;
+      color: white;
+      background: rgba(20, 57, 82, 0.74);
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+      backdrop-filter: blur(8px);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .hud h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      letter-spacing: 0.02em;
+    }
+
+    .hud p {
+      margin: 0;
+      font-size: 12px;
+      opacity: 0.86;
+    }
+
+    button {
+      position: fixed;
+      right: 18px;
+      top: 18px;
+      z-index: 3;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 15px;
+      color: #12364c;
+      background: rgba(255,255,255,0.9);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.16);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button:hover { background: white; }
+
+    @media (max-width: 600px) {
+      .hud { left: 10px; top: 10px; padding: 10px 12px; }
+      .hud h1 { font-size: 15px; }
+      button { right: 10px; top: 10px; padding: 9px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <h1>Voxel Children's Palace</h1>
+    <p>Drag to orbit · Scroll or pinch to zoom</p>
+  </div>
+  <button id="resetView">Reset View</button>
+
+  <script type="module">
+    import * as THREE from "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js";
+
+    // -------------------------------------------------------------------------
+    // Renderer and scene
+    // -------------------------------------------------------------------------
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9ad8ee);
+    scene.fog = new THREE.Fog(0x9ad8ee, 48, 95);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    document.body.appendChild(renderer.domElement);
+
+    const camera = new THREE.PerspectiveCamera(
+      47,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      140
+    );
+
+    const orbit = {
+      target: new THREE.Vector3(0, 2.4, -0.5),
+      radius: 36,
+      theta: 0.48,
+      phi: 1.08
+    };
+
+    function updateCamera() {
+      const sinPhi = Math.sin(orbit.phi);
+      camera.position.set(
+        orbit.target.x + orbit.radius * sinPhi * Math.sin(orbit.theta),
+        orbit.target.y + orbit.radius * Math.cos(orbit.phi),
+        orbit.target.z + orbit.radius * sinPhi * Math.cos(orbit.theta)
+      );
+      camera.lookAt(orbit.target);
+    }
+
+    updateCamera();
+
+    // -------------------------------------------------------------------------
+    // Lighting
+    // -------------------------------------------------------------------------
+    scene.add(new THREE.HemisphereLight(0xe9f8ff, 0xb99070, 2.1));
+
+    const sun = new THREE.DirectionalLight(0xfff1cf, 3.1);
+    sun.position.set(-16, 27, 18);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -28;
+    sun.shadow.camera.right = 28;
+    sun.shadow.camera.top = 28;
+    sun.shadow.camera.bottom = -28;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 70;
+    sun.shadow.bias = -0.0007;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight(0x8ed8ff, 0.75);
+    fill.position.set(18, 9, -14);
+    scene.add(fill);
+
+    // -------------------------------------------------------------------------
+    // Voxel helpers
+    // -------------------------------------------------------------------------
+    const cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const materialCache = new Map();
+
+    function getMaterial(color) {
+      if (!materialCache.has(color)) {
+        materialCache.set(color, new THREE.MeshStandardMaterial({
+          color,
+          roughness: 0.88,
+          metalness: 0,
+          flatShading: true
+        }));
+      }
+      return materialCache.get(color);
+    }
+
+    const staticCubes = [];
+
+    function staticCube(x, y, z, sx, sy, sz, color, rx = 0, ry = 0, rz = 0) {
+      const quaternion = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(rx, ry, rz)
+      );
+      staticCubes.push({
+        position: new THREE.Vector3(x, y, z),
+        scale: new THREE.Vector3(sx, sy, sz),
+        quaternion,
+        color
+      });
+    }
+
+    function addCube(group, x, y, z, sx, sy, sz, color, rx = 0, ry = 0, rz = 0) {
+      const mesh = new THREE.Mesh(cubeGeometry, getMaterial(color));
+      mesh.position.set(x, y, z);
+      mesh.scale.set(sx, sy, sz);
+      mesh.rotation.set(rx, ry, rz);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      return mesh;
+    }
+
+    function flushStaticCubes() {
+      const batches = new Map();
+
+      for (const cube of staticCubes) {
+        if (!batches.has(cube.color)) batches.set(cube.color, []);
+        batches.get(cube.color).push(cube);
+      }
+
+      for (const [color, cubes] of batches) {
+        const mesh = new THREE.InstancedMesh(
+          cubeGeometry,
+          getMaterial(color),
+          cubes.length
+        );
+
+        const matrix = new THREE.Matrix4();
+
+        cubes.forEach((cube, index) => {
+          matrix.compose(cube.position, cube.quaternion, cube.scale);
+          mesh.setMatrixAt(index, matrix);
+        });
+
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Plaza ground
+    // -------------------------------------------------------------------------
+    staticCube(0, -0.35, 0, 42, 0.7, 34, 0x8bc9df);
+    staticCube(0, -0.02, 0, 40, 0.18, 32, 0xf4d88b);
+
+    const tileColors = [0xffe7ae, 0xf6d88d, 0xffefb8, 0xf2cf83];
+    for (let z = -15; z <= 15; z++) {
+      for (let x = -19; x <= 19; x++) {
+        const color = tileColors[(x * 7 + z * 11 + 200) % tileColors.length];
+        staticCube(x, 0.1, z, 1.98, 0.18, 1.98, color);
+      }
+    }
+
+    // Light-blue safety rails around the central plaza.
+    function railing(x1, z1, x2, z2) {
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const length = Math.hypot(dx, dz);
+      const angle = Math.atan2(dx, dz);
+      const midX = (x1 + x2) * 0.5;
+      const midZ = (z1 + z2) * 0.5;
+
+      staticCube(midX, 1.05, midZ, 0.11, 0.11, length, 0x4fb4d7, 0, angle);
+      staticCube(midX, 0.55, midZ, 0.09, 0.09, length, 0x4fb4d7, 0, angle);
+
+      const count = Math.max(2, Math.round(length / 1.25));
+      for (let i = 0; i <= count; i++) {
+        const t = i / count;
+        staticCube(
+          x1 + dx * t,
+          0.58,
+          z1 + dz * t,
+          0.11,
+          1.12,
+          0.11,
+          0x4fb4d7
+        );
+      }
+    }
+
+    railing(-18, 9, 18, 9);
+    railing(-18, -9, 18, -9);
+    railing(-18, -9, -18, 9);
+    railing(18, -9, 18, 9);
+
+    // -------------------------------------------------------------------------
+    // Pastel background buildings
+    // -------------------------------------------------------------------------
+    function building(x, z, w, h, d, bodyColor, trimColor) {
+      staticCube(x, h / 2 + 0.1, z, w, h, d, bodyColor);
+      staticCube(x, h + 0.18, z, w + 0.4, 0.35, d + 0.4, trimColor);
+      staticCube(x, 0.25, z + d * 0.52, w + 0.25, 0.5, 0.25, trimColor);
+
+      const floors = Math.max(2, Math.floor(h / 2.2));
+      const cols = Math.max(2, Math.floor(w / 1.8));
+
+      for (let floor = 0; floor < floors; floor++) {
+        for (let col = 0; col < cols; col++) {
+          const wx = x - w / 2 + 1 + col * ((w - 2) / Math.max(1, cols - 1));
+          const wy = 1.55 + floor * ((h - 1.5) / Math.max(1, floors - 1));
+          staticCube(wx, wy, z + d * 0.52, 0.72, 0.85, 0.12, 0xe9f4ee);
+          staticCube(wx, wy - 0.5, z + d * 0.59, 0.85, 0.12, 0.18, trimColor);
+        }
+      }
+
+      staticCube(x, 1.0, z + d * 0.54, 1.25, 1.8, 0.16, 0x8d604f);
+      staticCube(x, 2.0, z + d * 0.54, 1.55, 0.2, 0.24, trimColor);
+    }
+
+    building(-13.5, -11.2, 7.4, 6.3, 4.2, 0x66c8d4, 0xe9b7d4);
+    building(-5.8, -11.7, 5.7, 7.7, 4.4, 0xf4dc79, 0x8a70c4);
+    building(2.8, -11.1, 6.5, 6.5, 4.4, 0x6ea7dc, 0xf0d16c);
+    building(10.7, -10.5, 7.2, 7.1, 4.4, 0xf0b6a1, 0x5ca8c2);
+    building(17.8, -8.2, 5.2, 5.6, 3.7, 0xa7d8c3, 0xd88db6);
+
+    // Small rooftop details.
+    staticCube(-14.5, 7.25, -11.2, 2.4, 0.75, 1.5, 0xe9b7d4);
+    staticCube(-4.8, 8.35, -11.7, 2.0, 0.65, 1.4, 0x8a70c4);
+    staticCube(2.8, 7.35, -11.1, 2.5, 0.75, 1.5, 0xf0d16c);
+    staticCube(11.2, 7.95, -10.5, 2.2, 0.65, 1.4, 0x5ca8c2);
+
+    // -------------------------------------------------------------------------
+    // Carousel base and rotating structure
+    // -------------------------------------------------------------------------
+    const carousel = new THREE.Group();
+    carousel.position.set(-1.5, 0, -0.5);
+    scene.add(carousel);
+
+    // Circular floor made from square tiles.
+    for (let ring = 0; ring < 4; ring++) {
+      const radius = 1.35 + ring * 1.25;
+      const count = 12 + ring * 6;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const size = 0.78 + ring * 0.04;
+        addCube(
+          carousel,
+          Math.cos(a) * radius,
+          0.28,
+          Math.sin(a) * radius,
+          size,
+          0.32,
+          size,
+          i % 2 ? 0xf1d7a2 : 0xf8e3ae,
+          0,
+          -a,
+          0
+        );
+      }
+    }
+
+    // Carousel central support and roof.
+    addCube(carousel, 0, 2.2, 0, 1.2, 4.4, 1.2, 0xe5b45f);
+    addCube(carousel, 0, 4.55, 0, 2.0, 0.5, 2.0, 0xf2cf76);
+
+    for (let ring = 0; ring < 5; ring++) {
+      const radius = 1.8 + ring * 0.95;
+      const count = 10 + ring * 6;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const size = 1.3 - ring * 0.06;
+        addCube(
+          carousel,
+          Math.cos(a) * radius,
+          5.05 + ring * 0.23,
+          Math.sin(a) * radius,
+          size,
+          0.34,
+          size,
+          i % 3 === 0 ? 0xf2a1bd : (i % 3 === 1 ? 0xf7e3a0 : 0x8dd0d4),
+          0,
+          -a,
+          0
+        );
+      }
+    }
+
+    addCube(carousel, 0, 6.65, 0, 1.2, 0.9, 1.2, 0xe5b45f);
+    addCube(carousel, 0, 7.3, 0, 2.0, 0.45, 2.0, 0xf2a1bd);
+
+    // Carousel horses.
+    const horses = [];
+
+    function addCarouselHorse(angle, phase) {
+      const horse = new THREE.Group();
+      horse.position.set(Math.cos(angle) * 4.35, 2.0, Math.sin(angle) * 4.35);
+      horse.rotation.y = -angle - Math.PI / 2;
+      carousel.add(horse);
+
+      addCube(horse, 0, 0.1, 0, 1.75, 0.7, 0.65, 0xfff0ca);
+      addCube(horse, 0.88, 0.62, 0, 0.72, 0.85, 0.58, 0xfff0ca);
+      addCube(horse, 1.22, 0.9, 0, 0.45, 0.55, 0.45, 0xfff0ca);
+      addCube(horse, 1.43, 0.72, 0, 0.25, 0.25, 0.25, 0x34424a);
+      addCube(horse, 0.86, 1.08, 0, 0.35, 0.48, 0.36, 0x6c4c3b);
+      addCube(horse, -0.18, 0.54, 0, 0.95, 0.16, 0.75, 0xe45d78);
+      addCube(horse, -0.18, 0.65, 0, 0.95, 0.16, 0.75, 0x6b83d3);
+
+      for (const x of [-0.62, 0.62]) {
+        for (const z of [-0.24, 0.24]) {
+          addCube(horse, x, -0.52, z, 0.23, 0.75, 0.23, 0xfff0ca);
+        }
+      }
+
+      addCube(horse, -0.8, 0.85, 0, 0.75, 0.16, 0.16, 0x6c4c3b, 0, 0, 0.2);
+      horses.push({ group: horse, phase, baseY: horse.position.y });
+    }
+
+    for (let i = 0; i < 8; i++) {
+      addCarouselHorse((i / 8) * Math.PI * 2, i * 0.83);
+    }
+
+    // -------------------------------------------------------------------------
+    // Swinging airplane-shaped rides
+    // -------------------------------------------------------------------------
+    const swingPivots = [];
+
+    function addPlane(pivot, color, phase) {
+      const plane = new THREE.Group();
+      plane.position.y = -2.05;
+      pivot.add(plane);
+
+      // Fuselage and wings, all cubes.
+      addCube(plane, 0, 0, 0, 2.7, 0.62, 0.72, 0xfff8e7);
+      addCube(plane, 1.28, 0.05, 0, 0.65, 0.5, 0.55, 0xfff8e7);
+      addCube(plane, 1.65, 0.05, 0, 0.22, 0.35, 0.38, 0x27333b);
+      addCube(plane, -1.1, 0.18, 0, 0.9, 0.48, 0.55, 0xfff8e7);
+      addCube(plane, 0, 0.08, 0, 1.0, 0.24, 3.3, 0xf4f1e9);
+      addCube(plane, 0, 0.08, -1.5, 0.7, 0.24, 0.75, color);
+      addCube(plane, 0, 0.08, 1.5, 0.7, 0.24, 0.75, color);
+      addCube(plane, -1.1, 0.72, 0, 0.65, 0.6, 0.18, color);
+      addCube(plane, -0.3, 0.45, 0, 0.8, 0.22, 0.38, 0x74c7d4);
+    }
+
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      const pivot = new THREE.Group();
+      pivot.position.set(Math.cos(angle) * 7.55, 3.35, Math.sin(angle) * 7.55);
+      pivot.rotation.y = -angle + Math.PI / 2;
+      carousel.add(pivot);
+
+      // Connecting chain.
+      for (let j = 0; j < 4; j++) {
+        addCube(pivot, 0, -0.35 - j * 0.38, 0, 0.09, 0.38, 0.09, 0x56616a);
+      }
+
+      addPlane(pivot, [0xf0a1bb, 0x74c7d4, 0xf2cf76, 0x9c83d0][i % 4], i * 0.91);
+      swingPivots.push({ pivot, phase: i * 0.91 });
+    }
+
+    // -------------------------------------------------------------------------
+    // Small children's roller coaster
+    // -------------------------------------------------------------------------
+    const coasterCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(5.0, 1.0, -5.7),
+      new THREE.Vector3(7.0, 1.9, -5.1),
+      new THREE.Vector3(9.7, 3.5, -4.0),
+      new THREE.Vector3(12.5, 4.7, -2.5),
+      new THREE.Vector3(14.7, 3.9, -0.2),
+      new THREE.Vector3(13.8, 2.1, 2.4),
+      new THREE.Vector3(10.8, 1.3, 3.5),
+      new THREE.Vector3(7.2, 1.7, 2.4),
+      new THREE.Vector3(5.0, 1.0, 0.0),
+      new THREE.Vector3(4.8, 1.1, -3.4)
+    ], true, 'catmullrom', 0.45);
+
+    // Voxel track rails and supports.
+    for (let i = 0; i < 120; i++) {
+      const t = i / 120;
+      const p = coasterCurve.getPoint(t);
+      const tangent = coasterCurve.getTangent(t);
+      const angle = Math.atan2(tangent.x, tangent.z);
+
+      staticCube(p.x, p.y, p.z, 0.62, 0.18, 0.62, 0x2f8d9b, 0, angle);
+      staticCube(p.x, p.y - 0.22, p.z, 0.18, 0.18, 0.62, 0x287782, 0, angle);
+
+      if (i % 8 === 0) {
+        staticCube(p.x, p.y * 0.5, p.z, 0.25, p.y, 0.25, 0x567b83);
+      }
+    }
+
+    // Colorful train cars.
+    const trainCars = [];
+
+    function addTrainCar(color, index) {
+      const car = new THREE.Group();
+      scene.add(car);
+      addCube(car, 0, 0.25, 0, 1.05, 0.45, 1.65, color);
+      addCube(car, 0, 0.62, 0, 0.72, 0.35, 0.72, 0xfff1c9);
+      addCube(car, 0, 0.85, 0, 0.42, 0.25, 0.42, 0x5d7f9c);
+      addCube(car, -0.58, 0.25, 0, 0.18, 0.42, 1.45, 0x344952);
+      addCube(car, 0.58, 0.25, 0, 0.18, 0.42, 1.45, 0x344952);
+      trainCars.push({ group: car, offset: index * 0.012 });
+    }
+
+    addTrainCar(0xf25f78, 0);
+    addTrainCar(0xf2c84b, 1);
+    addTrainCar(0x63b8d1, 2);
+
+    // -------------------------------------------------------------------------
+    // Flower beds
+    // -------------------------------------------------------------------------
+    function flowerBed(x, z, w, d) {
+      staticCube(x, 0.42, z, w, 0.55, d, 0x9c6a50);
+      staticCube(x, 0.72, z, w - 0.3, 0.15, d - 0.3, 0x5b9c55);
+
+      const flowerColors = [0xf26d9b, 0xffcf4d, 0xf3f0e3, 0x9b78d1];
+      for (let fx = 0; fx < Math.max(2, Math.floor(w)); fx++) {
+        for (let fz = 0; fz < Math.max(2, Math.floor(d)); fz++) {
+          const px = x - w / 2 + 0.55 + fx * ((w - 1.1) / Math.max(1, Math.floor(w) - 1));
+          const pz = z - d / 2 + 0.55 + fz * ((d - 1.1) / Math.max(1, Math.floor(d) - 1));
+          staticCube(px, 1.05, pz, 0.16, 0.7, 0.16, 0x3f8f4f);
+          staticCube(px, 1.42, pz, 0.45, 0.32, 0.45, flowerColors[(fx + fz) % 4]);
+        }
+      }
+    }
+
+    flowerBed(-8.8, 4.7, 5.1, 2.2);
+    flowerBed(7.7, 5.1, 4.4, 2.1);
+    flowerBed(-14.2, -3.8, 2.4, 5.3);
+    flowerBed(14.7, -4.3, 2.5, 5.2);
+
+    // -------------------------------------------------------------------------
+    // Balloons, also built from cubes
+    // -------------------------------------------------------------------------
+    const balloonColors = [0xf16f91, 0x64bfd3, 0xf3c84a, 0x9c83d0, 0xf4f0df];
+
+    function addBalloon(x, y, z, color, phase) {
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+      scene.add(group);
+
+      addCube(group, 0, 0.75, 0, 0.68, 0.62, 0.68, color);
+      addCube(group, 0, 1.08, 0, 0.48, 0.18, 0.48, color);
+      addCube(group, 0, 0.43, 0, 0.12, 0.22, 0.12, color);
+      addCube(group, 0, 0.15, 0, 0.05, 1.1, 0.05, 0x68747b);
+      addCube(group, 0.18, 0.85, 0.18, 0.16, 0.12, 0.12, 0xffffff);
+
+      return { group, phase, baseY: y };
+    }
+
+    const balloons = [
+      addBalloon(-8.0, 2.7, 2.4, 0xf16f91, 0.1),
+      addBalloon(-7.45, 3.2, 2.8, 0x64bfd3, 1.0),
+      addBalloon(-8.65, 3.0, 2.9, 0xf3c84a, 1.9),
+      addBalloon(-7.8, 3.7, 2.25, 0x9c83d0, 2.8),
+      addBalloon(7.4, 2.8, 3.8, 0xf16f91, 0.4),
+      addBalloon(8.0, 3.35, 4.1, 0x64bfd3, 1.4),
+      addBalloon(7.0, 3.15, 4.35, 0xf3c84a, 2.2)
+    ];
+
+    // -------------------------------------------------------------------------
+    // Voxel family visitors, intentionally featureless
+    // -------------------------------------------------------------------------
+    function addPerson(x, z, scale, shirtColor, pantsColor, skinColor, rot = 0) {
+      const person = new THREE.Group();
+      person.position.set(x, 0.2, z);
+      person.scale.setScalar(scale);
+      person.rotation.y = rot;
+      scene.add(person);
+
+      addCube(person, 0, 1.55, 0, 0.58, 0.62, 0.58, skinColor);
+      addCube(person, 0, 1.92, 0, 0.65, 0.16, 0.65, 0x4d3a32);
+      addCube(person, 0, 1.12, 0, 0.72, 0.72, 0.45, shirtColor);
+
+      addCube(person, -0.23, 0.42, 0, 0.24, 0.82, 0.27, pantsColor);
+      addCube(person, 0.23, 0.42, 0, 0.24, 0.82, 0.27, pantsColor);
+      addCube(person, -0.23, 0.05, 0.06, 0.34, 0.16, 0.55, 0x303943);
+      addCube(person, 0.23, 0.05, 0.06, 0.34, 0.16, 0.55, 0x303943);
+
+      addCube(person, -0.51, 1.12, 0, 0.22, 0.68, 0.24, shirtColor, 0, 0, -0.15);
+      addCube(person, 0.51, 1.12, 0, 0.22, 0.68, 0.24, shirtColor, 0, 0, 0.15);
+      addCube(person, -0.58, 0.77, 0, 0.22, 0.22, 0.24, skinColor);
+      addCube(person, 0.58, 0.77, 0, 0.22, 0.22, 0.24, skinColor);
+
+      return person;
+    }
+
+    addPerson(-0.2, 6.4, 0.94, 0x344b8c, 0x29384d, 0xc98b63, 0.25);
+    addPerson(1.25, 6.1, 0.76, 0xe46f91, 0x5b6b91, 0xe0ad83, -0.3);
+    addPerson(2.15, 6.65, 0.66, 0x4a9a78, 0x394b61, 0xb97753, -0.15);
+    addPerson(9.2, 7.1, 0.98, 0x2d3035, 0x202733, 0x9d684b, 0.2);
+
+    // Backpack and small bag.
+    const backpack = new THREE.Group();
+    backpack.position.set(-0.2, 1.15, 6.67);
+    scene.add(backpack);
+    addCube(backpack, 0, 0, 0, 0.64, 0.75, 0.28, 0x4c6ee0);
+    addCube(backpack, 0, -0.03, 0.18, 0.48, 0.42, 0.16, 0x66d7e6);
+    addCube(backpack, 0, 0.33, 0.18, 0.26, 0.12, 0.18, 0x2d3c88);
+
+    // -------------------------------------------------------------------------
+    // Trees, lamps and decorative cubes
+    // -------------------------------------------------------------------------
+    function addTree(x, z, scale = 1) {
+      staticCube(x, 1.15 * scale, z, 0.45 * scale, 2.3 * scale, 0.45 * scale, 0x8a6044);
+      staticCube(x, 2.75 * scale, z, 1.9 * scale, 1.3 * scale, 1.9 * scale, 0x4c9b58);
+      staticCube(x - 0.55 * scale, 3.1 * scale, z, 1.25 * scale, 0.95 * scale, 1.25 * scale, 0x61ad65);
+      staticCube(x + 0.55 * scale, 3.05 * scale, z + 0.1, 1.25 * scale, 1.0 * scale, 1.25 * scale, 0x3f8f4f);
+      staticCube(x, 3.8 * scale, z, 1.55 * scale, 0.9 * scale, 1.55 * scale, 0x6fb968);
+    }
+
+    addTree(-17, 5.8, 1.0);
+    addTree(17.5, 5.7, 1.1);
+    addTree(-17.5, -5.8, 0.9);
+    addTree(17.3, -5.7, 0.95);
+    addTree(-12.8, -7.4, 0.85);
+
+    for (const x of [-16.8, 16.8]) {
+      staticCube(x, 1.45, 8.0, 0.22, 2.9, 0.22, 0x3d6877);
+      staticCube(x, 2.95, 8.0, 0.65, 0.55, 0.65, 0xf4df92);
+      staticCube(x, 2.98, 8.0, 0.42, 0.35, 0.42, 0xfff2b5);
+    }
+
+    // -------------------------------------------------------------------------
+    // Clouds made from white cubes
+    // -------------------------------------------------------------------------
+    function addCloud(x, y, z, scale) {
+      const cloud = new THREE.Group();
+      cloud.position.set(x, y, z);
+      cloud.scale.setScalar(scale);
+      scene.add(cloud);
+
+      addCube(cloud, 0, 0, 0, 3.6, 1.2, 1.4, 0xffffff);
+      addCube(cloud, -1.65, 0.2, 0, 1.5, 1.0, 1.2, 0xffffff);
+      addCube(cloud, 1.65, 0.25, 0, 1.7, 1.2, 1.3, 0xffffff);
+      addCube(cloud, -0.35, 0.72, 0, 2.3, 1.0, 1.3, 0xffffff);
+      addCube(cloud, 1.0, 0.7, 0, 1.8, 0.9, 1.2, 0xffffff);
+    }
+
+    addCloud(-12, 15, -25, 1.25);
+    addCloud(6, 17, -30, 1.5);
+    addCloud(20, 14, -24, 1.1);
+    addCloud(-24, 13, -18, 0.9);
+
+    flushStaticCubes();
+
+    // -------------------------------------------------------------------------
+    // Animation
+    // -------------------------------------------------------------------------
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      carousel.rotation.y = t * 0.085;
+
+      for (const horse of horses) {
+        horse.group.position.y = horse.baseY + Math.sin(t * 1.8 + horse.phase) * 0.13;
+      }
+
+      for (const swing of swingPivots) {
+        swing.pivot.rotation.z = Math.sin(t * 1.15 + swing.phase) * 0.17;
+      }
+
+      for (const balloon of balloons) {
+        balloon.group.position.y = balloon.baseY + Math.sin(t * 0.9 + balloon.phase) * 0.18;
+        balloon.group.rotation.y = Math.sin(t * 0.45 + balloon.phase) * 0.08;
+      }
+
+      for (const car of trainCars) {
+        const u = (t * 0.018 + car.offset) % 1;
+        const p = coasterCurve.getPoint(u);
+        const tangent = coasterCurve.getTangent(u);
+        car.group.position.copy(p);
+        car.group.position.y += 0.55;
+        car.group.rotation.y = Math.atan2(tangent.x, tangent.z);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // -------------------------------------------------------------------------
+    // Custom orbit controls: pointer drag, wheel zoom, touch pinch
+    // -------------------------------------------------------------------------
+    const pointers = new Map();
+    let lastPinchDistance = 0;
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    renderer.domElement.addEventListener('pointerdown', event => {
+      renderer.domElement.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    });
+
+    renderer.domElement.addEventListener('pointermove', event => {
+      if (!pointers.has(event.pointerId)) return;
+
+      const previous = pointers.get(event.pointerId);
+      const dx = event.clientX - previous.x;
+      const dy = event.clientY - previous.y;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+      if (pointers.size === 1) {
+        orbit.theta -= dx * 0.005;
+        orbit.phi = clamp(orbit.phi - dy * 0.005, 0.28, 1.46);
+      } else if (pointers.size === 2) {
+        const values = [...pointers.values()];
+        const distance = Math.hypot(
+          values[0].x - values[1].x,
+          values[0].y - values[1].y
+        );
+
+        if (lastPinchDistance > 0) {
+          orbit.radius = clamp(
+            orbit.radius * (lastPinchDistance / Math.max(distance, 1)),
+            16,
+            58
+          );
+        }
+        lastPinchDistance = distance;
+      }
+    });
+
+    function endPointer(event) {
+      pointers.delete(event.pointerId);
+      if (pointers.size < 2) lastPinchDistance = 0;
+    }
+
+    renderer.domElement.addEventListener('pointerup', endPointer);
+    renderer.domElement.addEventListener('pointercancel', endPointer);
+    renderer.domElement.addEventListener('lostpointercapture', endPointer);
+
+    renderer.domElement.addEventListener('wheel', event => {
+      event.preventDefault();
+      orbit.radius = clamp(
+        orbit.radius + event.deltaY * 0.025,
+        16,
+        58
+      );
+    }, { passive: false });
+
+    document.getElementById('resetView').addEventListener('click', () => {
+      orbit.target.set(0, 2.4, -0.5);
+      orbit.radius = 36;
+      orbit.theta = 0.48;
+      orbit.phi = 1.08;
+      updateCamera();
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+  </script>
+</body>
+</html>

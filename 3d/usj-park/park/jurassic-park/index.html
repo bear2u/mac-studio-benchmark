@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voxel Wildlife River</title>
+<style>
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #d7ded6;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  #hud {
+    position: fixed;
+    top: 22px;
+    left: 22px;
+    z-index: 10;
+    color: #26352e;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  #hud h1 {
+    margin: 0 0 5px;
+    font-size: clamp(18px, 2.4vw, 30px);
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+
+  #hud p {
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: .08em;
+    opacity: .72;
+  }
+
+  #controls {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 10;
+    display: flex;
+    gap: 8px;
+  }
+
+  button {
+    border: 1px solid rgba(255,255,255,.38);
+    background: rgba(32,52,44,.72);
+    color: #fff8e8;
+    padding: 9px 13px;
+    border-radius: 4px;
+    font: 700 11px/1 ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+
+  button:hover {
+    background: rgba(47,78,61,.9);
+  }
+
+  #vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 42%, transparent 48%, rgba(38,48,38,.18) 100%);
+  }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <h1>Voxel Wildlife River</h1>
+  <p>Drag to orbit · Scroll to zoom · Double-click to reset</p>
+</div>
+
+<div id="controls">
+  <button id="orbitButton">Auto orbit: on</button>
+  <button id="resetButton">Reset</button>
+</div>
+
+<div id="vignette"></div>
+
+<script type="module">
+import * as THREE from
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
+
+/* ------------------------------------------------------------------
+   Renderer, scene, lights
+------------------------------------------------------------------- */
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xd9e2da);
+scene.fog = new THREE.Fog(0xcbd8cf, 48, 100);
+
+const camera = new THREE.PerspectiveCamera(
+  44,
+  innerWidth / innerHeight,
+  0.1,
+  180
+);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+document.body.appendChild(renderer.domElement);
+
+const hemisphere = new THREE.HemisphereLight(
+  0xfff0cf,
+  0x526452,
+  2.0
+);
+scene.add(hemisphere);
+
+const sun = new THREE.DirectionalLight(0xffe6b5, 3.0);
+sun.position.set(-22, 38, 25);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -48;
+sun.shadow.camera.right = 48;
+sun.shadow.camera.top = 48;
+sun.shadow.camera.bottom = -48;
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 100;
+sun.shadow.bias = -0.0008;
+scene.add(sun);
+
+const fill = new THREE.DirectionalLight(0xb8d8c7, 0.65);
+fill.position.set(20, 15, -25);
+scene.add(fill);
+
+/* ------------------------------------------------------------------
+   Materials and voxel utilities
+------------------------------------------------------------------- */
+
+const cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
+
+function standard(color, options = {}) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.92,
+    metalness: 0,
+    flatShading: true,
+    ...options
+  });
+}
+
+const M = {
+  groundA: standard(0x68784b),
+  groundB: standard(0x788454),
+  groundC: standard(0x536b45),
+  foliageA: standard(0x4e7847),
+  foliageB: standard(0x668b50),
+  foliageC: standard(0x789958),
+  foliageD: standard(0x3f6342),
+  palm: standard(0x4d784b),
+  trunk: standard(0x66513c),
+  trunkLight: standard(0x806447),
+  wood: standard(0x503326),
+  woodLight: standard(0x805034),
+  woodDark: standard(0x38271f),
+  stone: standard(0x77746b),
+  stoneDark: standard(0x555a52),
+  stoneLight: standard(0x969284),
+  rock: standard(0x626a5f),
+  yellow: standard(0xe5ae20),
+  yellowLight: standard(0xf2c642),
+  red: standard(0xb94435),
+  black: standard(0x202826),
+  white: standard(0xf4f0dc),
+  skin: standard(0xc9946c),
+  shirtBlue: standard(0x4f7890),
+  shirtWhite: standard(0xe4e2d3),
+  shirtRed: standard(0xb64f3c),
+  dino: standard(0x667a4c),
+  dinoLight: standard(0x82945c),
+  dinoDark: standard(0x435b3d),
+  flame: standard(0xff9c32, {
+    emissive: 0xff6b16,
+    emissiveIntensity: 1.7
+  }),
+  flameHot: standard(0xffe27a, {
+    emissive: 0xffa329,
+    emissiveIntensity: 2
+  }),
+  glass: standard(0x879e96, {
+    transparent: true,
+    opacity: 0.7,
+    roughness: 0.25
+  })
+};
+
+const dummy = new THREE.Object3D();
+
+class VoxelBatch {
+  constructor() {
+    this.buckets = new Map();
+  }
+
+  add(
+    w, h, d,
+    x, y, z,
+    material,
+    rotation = [0, 0, 0]
+  ) {
+    if (!this.buckets.has(material)) {
+      this.buckets.set(material, []);
+    }
+
+    this.buckets.get(material).push({
+      position: new THREE.Vector3(x, y, z),
+      scale: new THREE.Vector3(w, h, d),
+      rotation
+    });
+  }
+
+  build(parent = scene) {
+    for (const [material, items] of this.buckets) {
+      const mesh = new THREE.InstancedMesh(
+        cubeGeometry,
+        material,
+        items.length
+      );
+
+      items.forEach((item, index) => {
+        dummy.position.copy(item.position);
+        dummy.scale.copy(item.scale);
+        dummy.rotation.set(...item.rotation);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(index, dummy.matrix);
+      });
+
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+    }
+  }
+}
+
+function part(
+  w, h, d,
+  x, y, z,
+  material,
+  parent,
+  rotationY = 0
+) {
+  const mesh = new THREE.Mesh(cubeGeometry, material);
+  mesh.scale.set(w, h, d);
+  mesh.position.set(x, y, z);
+  mesh.rotation.y = rotationY;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function seededRandom(seed) {
+  return function () {
+    seed |= 0;
+    seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+const random = seededRandom(73421);
+const randomRange = (a, b) => a + (b - a) * random();
+
+const staticBatch = new VoxelBatch();
+
+/* ------------------------------------------------------------------
+   Terrain and riverbed
+------------------------------------------------------------------- */
+
+staticBatch.add(
+  76, 1.2, 72,
+  0, -1.2, -5,
+  M.groundC
+);
+
+for (let z = -36; z <= 22; z += 2) {
+  for (let x = -34; x <= 34; x += 2) {
+    const river = Math.abs(x) < 8.7 && z > -25;
+    if (river) continue;
+
+    const foliage = random() > 0.5 ? M.groundB : M.groundA;
+    staticBatch.add(
+      2.05, 1.1, 2.05,
+      x, -0.55, z,
+      foliage
+    );
+  }
+}
+
+/* ------------------------------------------------------------------
+   Water
+------------------------------------------------------------------- */
+
+const waterTiles = [];
+
+for (let x = -8.4; x <= 8.4; x += 1.4) {
+  for (let z = -25; z <= 20; z += 1.4) {
+    waterTiles.push({
+      x,
+      z,
+      phase: randomRange(0, Math.PI * 2)
+    });
+  }
+}
+
+const waterMaterial = standard(0xffffff, {
+  roughness: 0.38,
+  metalness: 0.05
+});
+
+const waterMesh = new THREE.InstancedMesh(
+  cubeGeometry,
+  waterMaterial,
+  waterTiles.length
+);
+
+waterMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+waterMesh.receiveShadow = true;
+waterMesh.frustumCulled = false;
+scene.add(waterMesh);
+
+const waterColor = new THREE.Color();
+
+waterTiles.forEach((tile, index) => {
+  waterColor.setHSL(
+    0.43 + randomRange(-0.015, 0.015),
+    randomRange(0.16, 0.25),
+    randomRange(0.27, 0.36)
+  );
+  waterMesh.setColorAt(index, waterColor);
+});
+
+waterMesh.instanceColor.needsUpdate = true;
+
+/* ------------------------------------------------------------------
+   Dense jungle
+------------------------------------------------------------------- */
+
+function jungleTree(x, z, size = 1) {
+  const trunkHeight = randomRange(4.5, 7.0) * size;
+  const levels = Math.round(trunkHeight / 0.85);
+
+  for (let i = 0; i < levels; i++) {
+    staticBatch.add(
+      0.65 * size,
+      0.9,
+      0.65 * size,
+      x + randomRange(-0.12, 0.12),
+      0.45 + i * 0.85,
+      z + randomRange(-0.12, 0.12),
+      M.trunk
+    );
+  }
+
+  const top = trunkHeight + 0.25;
+  const canopyColors = [
+    M.foliageA,
+    M.foliageB,
+    M.foliageC,
+    M.foliageD
+  ];
+
+  for (let i = 0; i < 24; i++) {
+    const angle = randomRange(0, Math.PI * 2);
+    const radius = randomRange(0, 2.5) * size;
+    const s = randomRange(0.9, 2.2) * size;
+
+    staticBatch.add(
+      s,
+      randomRange(0.7, 1.5) * size,
+      s,
+      x + Math.cos(angle) * radius,
+      top + randomRange(-0.65, 1.0) * size,
+      z + Math.sin(angle) * radius,
+      canopyColors[Math.floor(random() * canopyColors.length)]
+    );
+  }
+}
+
+for (let row = 0; row < 7; row++) {
+  for (let col = 0; col < 15; col++) {
+    const x = -31 + col * 4.45 + randomRange(-1.2, 1.2);
+    const z = -22 - row * 2.15 + randomRange(-0.9, 0.9);
+
+    // Leave a breathing space around the gate and central water.
+    if (Math.abs(x) < 8 && z > -25) continue;
+
+    jungleTree(x, z, randomRange(0.82, 1.22));
+  }
+}
+
+for (let i = 0; i < 16; i++) {
+  jungleTree(
+    randomRange(-31, 31),
+    randomRange(-16, -20),
+    randomRange(0.7, 1.05)
+  );
+}
+
+/* ------------------------------------------------------------------
+   Palm trees
+------------------------------------------------------------------- */
+
+function palmTree(x, z, size = 1) {
+  const segments = 7;
+
+  for (let i = 0; i < segments; i++) {
+    staticBatch.add(
+      0.58 * size,
+      0.95,
+      0.58 * size,
+      x + i * 0.07 * size,
+      0.45 + i * 0.9,
+      z + Math.sin(i * 0.7) * 0.035,
+      i % 2 ? M.trunk : M.trunkLight,
+      [0, 0, i * 0.018]
+    );
+  }
+
+  const topY = segments * 0.9 + 0.15;
+
+  for (let frond = 0; frond < 8; frond++) {
+    const angle = frond * Math.PI * 2 / 8 + 0.15;
+
+    for (let segment = 0; segment < 3; segment++) {
+      const radius = (0.65 + segment * 0.95) * size;
+      const droop = -segment * 0.27 * size;
+
+      staticBatch.add(
+        1.45 * size,
+        0.25 * size,
+        0.48 * size,
+        x + Math.cos(angle) * radius,
+        topY + droop,
+        z + Math.sin(angle) * radius,
+        M.palm,
+        [0, angle, -0.08]
+      );
+    }
+  }
+
+  staticBatch.add(
+    1.0 * size,
+    0.75 * size,
+    1.0 * size,
+    x,
+    topY - 0.25,
+    z,
+    M.trunk
+  );
+}
+
+[
+  [-12.5, -13.0, 0.95],
+  [-10.0, -17.0, 0.85],
+  [-14.0, 6.0, 1.0],
+  [-12.0, 11.0, 0.82],
+  [-8.0, 15.0, 0.9],
+  [12.0, 9.0, 0.95],
+  [13.0, 3.0, 1.0],
+  [11.0, -5.0, 0.86],
+  [15.0, -11.0, 0.92],
+  [8.0, -19.0, 0.88]
+].forEach(args => palmTree(...args));
+
+/* ------------------------------------------------------------------
+   Ferns and small undergrowth
+------------------------------------------------------------------- */
+
+for (let i = 0; i < 180; i++) {
+  const x = randomRange(-28, 28);
+  const z = randomRange(-21, 18);
+
+  if (Math.abs(x) < 8.5 && z > -25) continue;
+
+  const size = randomRange(0.45, 1.1);
+
+  for (let leaf = 0; leaf < 4; leaf++) {
+    const angle = randomRange(0, Math.PI * 2);
+
+    staticBatch.add(
+      size * 1.8,
+      0.18 * size,
+      0.34 * size,
+      x + Math.cos(angle) * size * 0.35,
+      0.28 + randomRange(0, 0.5),
+      z + Math.sin(angle) * size * 0.35,
+      random() > 0.45 ? M.foliageB : M.foliageC,
+      [0, angle, randomRange(-0.18, 0.18)]
+    );
+  }
+}
+
+/* ------------------------------------------------------------------
+   Rocky cliffs
+------------------------------------------------------------------- */
+
+function rockyBlock(x, z, width, height, depth, palette) {
+  const count = Math.round(width * depth * 1.7);
+
+  for (let i = 0; i < count; i++) {
+    const px = x + randomRange(-width * 0.42, width * 0.42);
+    const pz = z + randomRange(-depth * 0.42, depth * 0.42);
+    const py = randomRange(0.2, height);
+
+    staticBatch.add(
+      randomRange(0.8, 2.2),
+      randomRange(0.7, 2.0),
+      randomRange(0.8, 2.1),
+      px,
+      py,
+      pz,
+      palette[Math.floor(random() * palette.length)],
+      [0, randomRange(0, Math.PI), 0]
+    );
+  }
+}
+
+const cliffPalette = [M.stone, M.stoneDark, M.stoneLight, M.rock];
+
+rockyBlock(-14.0, -8.0, 6.0, 15.5, 6.0, cliffPalette);
+rockyBlock(-15.0, -2.0, 4.0, 7.0, 4.0, cliffPalette);
+rockyBlock(12.5, -7.0, 5.0, 6.5, 5.0, cliffPalette);
+rockyBlock(13.0, 2.0, 4.0, 4.5, 4.0, cliffPalette);
+rockyBlock(8.8, -14.0, 2.0, 3.0, 2.0, cliffPalette);
+
+/* ------------------------------------------------------------------
+   Waterfall
+------------------------------------------------------------------- */
+
+const waterfallDrops = [];
+
+for (let i = 0; i < 110; i++) {
+  waterfallDrops.push({
+    x: randomRange(-12.75, -11.65),
+    z: randomRange(-8.45, -6.75),
+    y: randomRange(0.5, 14.5),
+    speed: randomRange(5.0, 8.5),
+    size: randomRange(0.12, 0.34)
+  });
+}
+
+const waterfallMesh = new THREE.InstancedMesh(
+  cubeGeometry,
+  M.white,
+  waterfallDrops.length
+);
+
+waterfallMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+waterfallMesh.castShadow = false;
+waterfallMesh.frustumCulled = false;
+scene.add(waterfallMesh);
+
+for (let i = 0; i < 18; i++) {
+  staticBatch.add(
+    randomRange(0.4, 1.0),
+    randomRange(0.12, 0.28),
+    randomRange(0.4, 1.0),
+    randomRange(-13.0, -11.2),
+    0.12,
+    randomRange(-8.6, -6.5),
+    M.white
+  );
+}
+
+/* ------------------------------------------------------------------
+   Giant wooden gate and torch pillars
+------------------------------------------------------------------- */
+
+const gateZ = -16.5;
+
+// Main gate posts.
+[-7.0, 7.0].forEach(x => {
+  staticBatch.add(2.0, 9.4, 2.0, x, 4.7, gateZ, M.wood);
+  staticBatch.add(2.5, 0.6, 2.5, x, 9.4, gateZ, M.woodLight);
+  staticBatch.add(2.5, 0.55, 2.5, x, 0.35, gateZ, M.woodDark);
+
+  for (let y = 1.0; y < 8.6; y += 1.45) {
+    staticBatch.add(2.25, 0.25, 2.25, x, y, gateZ, M.woodLight);
+  }
+});
+
+// Top beam.
+staticBatch.add(16.0, 1.2, 1.8, 0, 8.6, gateZ, M.wood);
+staticBatch.add(15.0, 0.35, 2.0, 0, 9.35, gateZ, M.woodLight);
+staticBatch.add(15.0, 0.35, 2.0, 0, 8.0, gateZ, M.woodDark);
+
+// Open wooden gate panels.
+for (const side of [-1, 1]) {
+  for (let i = 0; i < 9; i++) {
+    staticBatch.add(
+      0.48,
+      7.7,
+      0.55,
+      side * (9.1 + i * 0.72),
+      4.0,
+      gateZ + 0.15,
+      i % 3 === 0 ? M.woodLight : M.wood,
+      [0, side * 0.08, 0]
+    );
+  }
+
+  staticBatch.add(6.4, 0.55, 0.75, side * 11.4, 1.0, gateZ, M.woodDark);
+  staticBatch.add(6.4, 0.55, 0.75, side * 11.4, 7.0, gateZ, M.woodLight);
+}
+
+// Torch pylons.
+[-8.5, 8.5].forEach(x => {
+  staticBatch.add(1.45, 4.8, 1.45, x, 2.4, gateZ + 0.7, M.stone);
+  staticBatch.add(1.75, 0.35, 1.75, x, 4.95, gateZ + 0.7, M.woodDark);
+  staticBatch.add(1.0, 0.75, 1.0, x, 5.45, gateZ + 0.7, M.wood);
+});
+
+const flames = [];
+
+[-8.5, 8.5].forEach((x, index) => {
+  const group = new THREE.Group();
+  group.position.set(x, 6.0, gateZ + 0.7);
+  scene.add(group);
+
+  const outer = part(0.8, 1.0, 0.8, 0, 0, 0, M.flame, group);
+  const inner = part(0.48, 0.72, 0.48, 0, 0.12, 0, M.flameHot, group);
+
+  flames.push({
+    group,
+    outer,
+    inner,
+    phase: index * 1.7
+  });
+
+  const light = new THREE.PointLight(0xff9d3c, 7, 9, 2);
+  light.position.set(x, 5.7, gateZ + 0.7);
+  scene.add(light);
+});
+
+/* ------------------------------------------------------------------
+   Boats
+------------------------------------------------------------------- */
+
+function passenger(parent, x, z, shirtMaterial, height = 1) {
+  part(0.42 * height, 0.55 * height, 0.42 * height,
+    x, 0.55 * height, z, shirtMaterial, parent);
+  part(0.38 * height, 0.38 * height, 0.38 * height,
+    x, 1.0 * height, z, M.skin, parent);
+  part(0.43 * height, 0.18 * height, 0.44 * height,
+    x, 1.22 * height, z, M.black, parent);
+}
+
+function yellowRaft(x, z) {
+  const boat = new THREE.Group();
+  boat.position.set(x, 0.3, z);
+  boat.rotation.y = -0.18;
+  scene.add(boat);
+
+  part(4.8, 0.65, 2.5, 0, 0.25, 0, M.yellow, boat);
+  part(4.35, 0.35, 2.05, 0, 0.62, 0, M.yellowLight, boat);
+  part(4.9, 0.28, 0.32, 0, 0.62, 1.08, M.black, boat);
+  part(4.9, 0.28, 0.32, 0, 0.62, -1.08, M.black, boat);
+  part(0.35, 0.28, 2.1, -2.15, 0.62, 0, M.black, boat);
+  part(0.35, 0.28, 2.1, 2.15, 0.62, 0, M.black, boat);
+
+  [-1.2, 0, 1.2].forEach(seatX => {
+    part(0.7, 0.35, 1.65, seatX, 0.85, 0, M.red, boat);
+    part(0.7, 0.75, 0.22, seatX, 1.22, -0.65, M.red, boat);
+  });
+
+  const shirts = [M.shirtBlue, M.shirtWhite, M.shirtRed, M.skin];
+
+  for (let i = 0; i < 11; i++) {
+    const row = Math.floor(i / 3);
+    const col = i % 3;
+
+    passenger(
+      boat,
+      -1.2 + col * 1.2,
+      -0.35 + row * 0.35,
+      shirts[i % shirts.length],
+      0.72 + randomRange(-0.05, 0.05)
+    );
+  }
+
+  return { group: boat, baseY: 0.3, phase: 0.4 };
+}
+
+function redBoat(x, z, rotation = 0) {
+  const boat = new THREE.Group();
+  boat.position.set(x, 0.3, z);
+  boat.rotation.y = rotation;
+  scene.add(boat);
+
+  part(4.8, 0.75, 2.3, 0, 0.32, 0, M.black, boat);
+  part(4.35, 0.65, 1.95, 0, 0.9, 0, M.red, boat);
+  part(0.28, 0.5, 2.0, -2.15, 0.95, 0, M.black, boat);
+  part(0.28, 0.5, 2.0, 2.15, 0.95, 0, M.black, boat);
+
+  [-1.35, -0.45, 0.45, 1.35].forEach(seatX => {
+    part(0.65, 0.25, 1.65, seatX, 1.32, 0, M.black, boat);
+    part(0.65, 0.65, 0.25, seatX, 1.65, -0.65, M.red, boat);
+  });
+
+  for (let i = 0; i < 10; i++) {
+    const row = Math.floor(i / 3);
+    const col = i % 3;
+
+    passenger(
+      boat,
+      -1.35 + col * 0.9,
+      -0.4 + row * 0.35,
+      i % 2 ? M.shirtBlue : M.shirtWhite,
+      0.65
+    );
+  }
+
+  return { group: boat, baseY: 0.3, phase: 1.8 };
+}
+
+const yellowBoat = yellowRaft(7.8, 1.0);
+const redBoat1 = redBoat(-4.5, -10.0, 0.12);
+const redBoat2 = redBoat(-5.2, -18.5, -0.12);
+
+/* ------------------------------------------------------------------
+   Dinosaurs
+------------------------------------------------------------------- */
+
+function localTransform(lx, ly, lz, x, z, rotation = 0) {
+  const c = Math.cos(rotation);
+  const s = Math.sin(rotation);
+
+  return {
+    x: x + lx * c + lz * s,
+    z: z - lx * s + lz * c
+  };
+}
+
+function sauropod(x, z, rotation, size = 1) {
+  const parts = [
+    [2.0, 1.3, 3.0, 0, 1.7, 0],
+    [1.5, 0.85, 1.4, 0, 2.15, 0.8],
+    [0.65, 2.0, 0.75, 0, 3.0, 1.45],
+    [0.6, 1.6, 0.7, 0, 4.0, 2.0],
+    [0.85, 0.7, 1.05, 0, 4.8, 2.55],
+    [0.65, 0.55, 1.1, 0, 4.85, 3.25],
+    [0.75, 0.55, 0.65, 0, 5.05, 3.8],
+    [0.55, 0.45, 0.55, 0, 5.05, 4.2],
+    [0.8, 0.7, 1.0, 0, 1.0, -1.7],
+    [0.65, 0.6, 1.1, 0, 0.8, -2.6],
+    [0.55, 0.55, 0.9, 0, 0.65, -3.4]
+  ];
+
+  parts.forEach(p => {
+    const t = localTransform(p[3], p[4], p[5], x, z, rotation);
+    staticBatch.add(
+      p[0] * size,
+      p[1] * size,
+      p[2] * size,
+      t.x,
+      p[4] * size,
+      t.z,
+      M.dinoLight,
+      [0, rotation, 0]
+    );
+  });
+
+  [[-0.75, -0.8], [0.75, -0.8], [-0.75, 0.8], [0.75, 0.8]].forEach((p, i) => {
+    const t = localTransform(p[0], 0.55, p[1], x, z, rotation);
+    staticBatch.add(
+      0.55 * size,
+      1.1 * size,
+      0.65 * size,
+      t.x,
+      0.55 * size,
+      t.z,
+      i % 2 ? M.dino : M.dinoDark,
+      [0, rotation, 0]
+    );
+  });
+}
+
+sauropod(-8.2, 1.5, -0.45, 0.9);
+sauropod(6.8, -12.0, 2.55, 0.78);
+
+function buildTRex(x, z, rotation) {
+  const dinosaur = new THREE.Group();
+  dinosaur.position.set(x, 0, z);
+  dinosaur.rotation.y = rotation;
+  scene.add(dinosaur);
+
+  part(2.4, 1.7, 4.2, 0, 2.0, -0.4, M.dino, dinosaur);
+  part(1.8, 1.2, 2.3, 0, 2.35, 1.5, M.dino, dinosaur);
+  part(1.55, 1.45, 1.7, 0, 3.65, 2.6, M.dino, dinosaur);
+  part(1.3, 0.85, 1.8, 0, 3.55, 3.65, M.dino, dinosaur);
+  part(1.05, 0.55, 1.3, 0, 3.75, 4.65, M.dinoDark, dinosaur);
+
+  // Jaw.
+  part(1.1, 0.28, 1.5, 0, 3.28, 3.8, M.dinoDark, dinosaur);
+
+  // Teeth.
+  for (let i = 0; i < 6; i++) {
+    part(0.18, 0.25, 0.25,
+      -0.42 + i * 0.17,
+      3.48,
+      4.45,
+      M.white,
+      dinosaur
+    );
+  }
+
+  // Eyes.
+  part(0.22, 0.25, 0.22, -0.78, 4.0, 2.55, M.black, dinosaur);
+  part(0.22, 0.25, 0.22, 0.78, 4.0, 2.55, M.black, dinosaur);
+
+  // Tiny arms.
+  part(0.32, 0.32, 0.85, -0.75, 2.55, 1.65, M.dinoDark, dinosaur);
+  part(0.32, 0.32, 0.85, 0.75, 2.55, 1.65, M.dinoDark, dinosaur);
+
+  // Legs.
+  part(0.7, 1.7, 0.9, -0.72, 0.95, 0.25, M.dinoDark, dinosaur);
+  part(0.7, 1.7, 0.9, 0.72, 0.95, 0.25, M.dinoDark, dinosaur);
+  part(1.1, 0.4, 1.6, -0.72, 0.2, 0.75, M.dino, dinosaur);
+  part(1.1, 0.4, 1.6, 0.72, 0.2, 0.75, M.dino, dinosaur);
+
+  // Tail.
+  part(1.15, 1.0, 1.7, 0, 1.95, -2.8, M.dino, dinosaur);
+  part(0.82, 0.8, 1.7, 0, 1.65, -4.1, M.dinoDark, dinosaur);
+  part(0.58, 0.6, 1.6, 0, 1.35, -5.2, M.dino, dinosaur);
+  part(0.38, 0.42, 1.4, 0, 1.1, -6.2, M.dinoDark, dinosaur);
+
+  return dinosaur;
+}
+
+const trex = buildTRex(-4.2, -21.0, 0.4);
+
+function buildPterosaur() {
+  const creature = new THREE.Group();
+  creature.position.set(2.5, 12.5, -18.0);
+  scene.add(creature);
+
+  part(1.25, 0.9, 1.0, 0, 0, 0, M.dinoLight, creature);
+  part(0.75, 0.7, 1.0, 0, 0.1, 0.9, M.dino, creature);
+  part(0.42, 0.5, 1.4, 0, 0.05, 1.8, M.dinoDark, creature);
+  part(0.25, 0.25, 0.45, 0, -0.02, 2.7, M.white, creature);
+
+  // Eyes.
+  part(0.12, 0.18, 0.16, -0.42, 0.32, 0.85, M.black, creature);
+  part(0.12, 0.18, 0.16, 0.42, 0.32, 0.85, M.black, creature);
+
+  function wing(side) {
+    const wingGroup = new THREE.Group();
+    creature.add(wingGroup);
+
+    const first = part(3.2, 0.18, 0.55, side * 1.65, 0.15, -0.15,
+      M.dinoLight, wingGroup);
+    const second = part(2.2, 0.15, 0.42, side * 3.4, 0.3, -0.35,
+      M.dino, wingGroup);
+    const tip = part(1.25, 0.12, 0.32, side * 4.45, 0.45, -0.5,
+      M.dinoDark, wingGroup);
+
+    first.rotation.z = side * 0.10;
+    second.rotation.z = side * 0.15;
+    tip.rotation.z = side * 0.22;
+  }
+
+  wing(-1);
+  wing(1);
+
+  return creature;
+}
+
+const pterosaur = buildPterosaur();
+
+/* ------------------------------------------------------------------
+   Additional decorative details
+------------------------------------------------------------------- */
+
+// Small lily pads and floating vegetation.
+for (let i = 0; i < 25; i++) {
+  const x = randomRange(-8, 8);
+  const z = randomRange(-21, 17);
+  const size = randomRange(0.3, 0.8);
+
+  staticBatch.add(
+    size,
+    0.12,
+    size,
+    x,
+    0.12,
+    z,
+    random() > 0.4 ? M.foliageB : M.foliageC,
+    [0, randomRange(0, Math.PI), 0]
+  );
+}
+
+// Foam around the waterfall.
+for (let i = 0; i < 25; i++) {
+  staticBatch.add(
+    randomRange(0.18, 0.7),
+    randomRange(0.08, 0.2),
+    randomRange(0.18, 0.7),
+    randomRange(-13.5, -10.8),
+    randomRange(0.1, 0.35),
+    randomRange(-8.8, -6.3),
+    M.white
+  );
+}
+
+staticBatch.build();
+
+/* ------------------------------------------------------------------
+   Custom orbit camera
+------------------------------------------------------------------- */
+
+const target = new THREE.Vector3(0, 4.3, -7.0);
+let theta = 0.58;
+let phi = 1.05;
+let radius = 52;
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+let autoOrbit = true;
+
+function updateCamera() {
+  const sinPhi = Math.sin(phi);
+
+  camera.position.set(
+    target.x + radius * sinPhi * Math.sin(theta),
+    target.y + radius * Math.cos(phi),
+    target.z + radius * sinPhi * Math.cos(theta)
+  );
+
+  camera.lookAt(target);
+}
+
+updateCamera();
+
+const canvas = renderer.domElement;
+
+canvas.addEventListener('pointerdown', event => {
+  dragging = true;
+  lastX = event.clientX;
+  lastY = event.clientY;
+  autoOrbit = false;
+  canvas.setPointerCapture(event.pointerId);
+  document.getElementById('orbitButton').textContent = 'Auto orbit: off';
+});
+
+canvas.addEventListener('pointermove', event => {
+  if (!dragging) return;
+
+  const dx = event.clientX - lastX;
+  const dy = event.clientY - lastY;
+
+  lastX = event.clientX;
+  lastY = event.clientY;
+
+  theta -= dx * 0.005;
+  phi = THREE.MathUtils.clamp(phi - dy * 0.004, 0.48, 1.42);
+  updateCamera();
+});
+
+canvas.addEventListener('pointerup', event => {
+  dragging = false;
+  if (canvas.hasPointerCapture(event.pointerId)) {
+    canvas.releasePointerCapture(event.pointerId);
+  }
+});
+
+canvas.addEventListener('pointercancel', () => {
+  dragging = false;
+});
+
+canvas.addEventListener('wheel', event => {
+  event.preventDefault();
+  radius = THREE.MathUtils.clamp(
+    radius * Math.exp(event.deltaY * 0.001),
+    24,
+    78
+  );
+  updateCamera();
+}, { passive: false });
+
+function resetCamera() {
+  theta = 0.58;
+  phi = 1.05;
+  radius = 52;
+  autoOrbit = true;
+  updateCamera();
+  document.getElementById('orbitButton').textContent = 'Auto orbit: on';
+}
+
+canvas.addEventListener('dblclick', resetCamera);
+
+document.getElementById('resetButton').addEventListener('click', resetCamera);
+
+document.getElementById('orbitButton').addEventListener('click', () => {
+  autoOrbit = !autoOrbit;
+  document.getElementById('orbitButton').textContent =
+    `Auto orbit: ${autoOrbit ? 'on' : 'off'}`;
+});
+
+/* ------------------------------------------------------------------
+   Animation
+------------------------------------------------------------------- */
+
+const clock = new THREE.Clock();
+
+function animateBoat(boat, time, phaseOffset = 0) {
+  const time2 = time + phaseOffset;
+
+  boat.group.position.y =
+    boat.baseY + Math.sin(time2 * 1.45) * 0.09;
+
+  boat.group.rotation.z =
+    Math.sin(time2 * 0.9) * 0.018;
+
+  boat.group.rotation.x =
+    Math.sin(time2 * 0.7 + 1.0) * 0.012;
+
+  boat.group.position.x +=
+    Math.sin(time2 * 0.13) * 0.002;
+}
+
+function animate() {
+  const time = clock.getElapsedTime();
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  if (autoOrbit && !dragging) {
+    theta += dt * 0.055;
+    updateCamera();
+  }
+
+  // Gentle water waves.
+  waterTiles.forEach((tile, index) => {
+    const wave =
+      Math.sin(time * 1.25 + tile.phase) * 0.045 +
+      Math.sin(time * 0.7 + tile.x * 0.5 + tile.z * 0.35) * 0.025;
+
+    dummy.position.set(tile.x, wave, tile.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1.37, 0.09, 1.37);
+    dummy.updateMatrix();
+    waterMesh.setMatrixAt(index, dummy.matrix);
+  });
+
+  waterMesh.instanceMatrix.needsUpdate = true;
+
+  // Falling waterfall voxels.
+  waterfallDrops.forEach((drop, index) => {
+    drop.y -= drop.speed * dt;
+
+    if (drop.y < 0.1) {
+      drop.y = randomRange(12.8, 15.0);
+      drop.x = randomRange(-12.75, -11.65);
+      drop.z = randomRange(-8.45, -6.75);
+    }
+
+    const wobble = Math.sin(time * 7 + index) * 0.045;
+
+    dummy.position.set(drop.x + wobble, drop.y, drop.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(drop.size, drop.size * 1.8, drop.size);
+    dummy.updateMatrix();
+    waterfallMesh.setMatrixAt(index, dummy.matrix);
+  });
+
+  waterfallMesh.instanceMatrix.needsUpdate = true;
+
+  // Torch flames.
+  flames.forEach(flame => {
+    const flicker =
+      0.86 +
+      Math.sin(time * 9 + flame.phase) * 0.10 +
+      Math.sin(time * 14 + flame.phase * 1.7) * 0.05;
+
+    flame.group.scale.set(flicker, flicker, flicker);
+    flame.group.position.y =
+      6.0 + Math.sin(time * 5 + flame.phase) * 0.08;
+  });
+
+  animateBoat(yellowBoat, time, 0.4);
+  animateBoat(redBoat1, time, 1.8);
+  animateBoat(redBoat2, time, 3.1);
+
+  // T-Rex takes a small, blocky step.
+  trex.position.y = Math.max(0, Math.sin(time * 1.2)) * 0.07;
+  trex.rotation.z = Math.sin(time * 1.2) * 0.012;
+
+  // Flying pterosaur.
+  pterosaur.position.x = 2.5 + Math.sin(time * 0.22) * 4.0;
+  pterosaur.position.y = 12.5 + Math.sin(time * 0.8) * 0.75;
+  pterosaur.position.z = -18.0 + Math.cos(time * 0.18) * 2.0;
+  pterosaur.rotation.z = Math.sin(time * 1.7) * 0.16;
+  pterosaur.rotation.y = Math.sin(time * 0.32) * 0.45;
+
+  renderer.render(scene, camera);
+}
+
+renderer.setAnimationLoop(animate);
+
+/* ------------------------------------------------------------------
+   Resize
+------------------------------------------------------------------- */
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+});
+</script>
+
+</body>
+</html>

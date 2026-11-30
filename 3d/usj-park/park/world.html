@@ -30,6 +30,9 @@
   #pad button:active, #pad button.on { background:#ffe9dc; color:var(--acc) }
   #pad [data-dir=up] { grid-column:2; grid-row:1 } #pad [data-dir=left] { grid-column:1; grid-row:2 } #pad .mid { grid-column:2; grid-row:2; font-size:17px }
   #pad [data-dir=right] { grid-column:3; grid-row:2 } #pad [data-dir=down] { grid-column:2; grid-row:3 }
+  .row .fpcta { background:var(--acc); color:#fff; border-radius:99px; padding:7px 14px; font-weight:700 }
+  body.fp .row .fpcta { background:#2c4f8f }
+  body.fp #ui { opacity:.92 }
   #hint { position:fixed; right:172px; bottom:16px; background:var(--panel); border-radius:99px; padding:6px 12px; font-size:12px; color:var(--mut) }
   @media (max-width:600px) { #ui { top:auto; bottom:12px; left:12px; padding:10px 12px } #ui { max-height:45vh } .zone { grid-template-columns:1fr 30px 60px 30px } #zones small { display:none } #hint { display:none } #pad { bottom:auto; top:12px; right:12px; grid-template-columns:repeat(3,38px); grid-template-rows:repeat(3,38px) } }
 </style>
@@ -45,6 +48,7 @@
   <div id="uiBody">
   <p>로컬 모델이 사진을 보고 만든 구역들을 한 지도 위에 배치했습니다. 이름을 누르면 그 구역으로 날아갑니다.</p>
   <div id="zones"></div>
+  <div class="row"><button id="fpBtn" class="fpcta">🚶 입구에서 1인칭으로 걷기</button></div>
   <div class="row"><button id="allRides">놀이기구 모두 멈춤</button><button id="walkers">방문객 멈춤</button></div>
   <div class="row"><button id="tour">자동 투어</button><button id="all">전체 보기</button><a id="solo" href="index.html">구역 목록 ↗</a></div>
   </div>
@@ -78,14 +82,15 @@ const LAYOUT = {
   'hollywood-street': { x: 0,    z: 122,  size: 58,  rot: 0 },
   'lagoon':           { x: 0,    z: 0,    size: 105, rot: 0 },
   'coaster':          { x: 128,  z: 28,   size: 64,  rot: -90 },
-  'jurassic':         { x: 118,  z: -118, size: 80,  rot: -45 },
+  'jurassic-park':    { x: 118,  z: -118, size: 84,  rot: -45 },
   'hogwarts':         { x: -118, z: -118, size: 84,  rot: 45 },
   'nintendo-world':   { x: -130, z: 28,   size: 66,  rot: 90 },
   'minion-park':      { x: 128,  z: 152,  size: 74,  rot: -60 },
+  'wonderland':       { x: -150, z: 150,  size: 70,  rot: 60 },
   'park-overview':    { x: -62,  z: 182,  size: 20,  rot: 0, pedestal: true },
 };
 
-const SPOKES = ['coaster', 'jurassic', 'hogwarts', 'nintendo-world', 'minion-park']; // zones reached by a path off the lagoon ring
+const SPOKES = ['coaster', 'jurassic-park', 'hogwarts', 'nintendo-world', 'minion-park', 'wonderland']; // zones reached by a path off the lagoon ring
 
 // ---------------- renderer, camera, controls ----------------
 const canvas = document.getElementById('world');
@@ -161,10 +166,12 @@ for (const [id, L] of Object.entries(LAYOUT)) {
   const p = new THREE.Mesh(new THREE.CylinderGeometry(L.size * 0.62, L.size * 0.62, 0.5, 40), plazaMat);
   p.position.set(L.x, 0.25, L.z); p.receiveShadow = true; scene.add(p);
 }
+const gateParts = [];
 { // entrance gate arch at the south edge
   const gm = mat(0x2c4f8f), gold = mat(0xe3b341);
   for (const x of [-14, 14]) { const c = new THREE.Mesh(new THREE.BoxGeometry(5, 22, 5), gm); c.position.set(x, 11, 292); c.castShadow = true; scene.add(c); }
   const top = new THREE.Mesh(new THREE.BoxGeometry(36, 5, 6), gold); top.position.set(0, 24, 292); top.castShadow = true; scene.add(top);
+  gateParts.push(top);
 }
 // pedestal for the park miniature
 { const L = LAYOUT['park-overview']; const p = new THREE.Mesh(new THREE.BoxGeometry(L.size * 1.1, 4, L.size * 1.1), mat(0x8a6a4a)); p.position.set(L.x, 2, L.z); p.castShadow = p.receiveShadow = true; scene.add(p); L.y = 4; }
@@ -226,6 +233,9 @@ function moveWalkers(dt) {
     const bob = w.pause > 0 ? 0 : Math.abs(Math.sin(w.step * 2.4)) * 0.22;
     tmpO.position.copy(p).add(side); tmpO.position.y = 1.5 + bob + 0.4; tmpO.rotation.y = Math.atan2(dir.x, dir.z); tmpO.updateMatrix(); vBody.setMatrixAt(i, tmpO.matrix);
     tmpO.position.y = 3.2 + bob; tmpO.updateMatrix(); vHead.setMatrixAt(i, tmpO.matrix);
+    if (fp && Math.hypot(tmpO.position.x - fp.x, tmpO.position.z - fp.z) < 7) { // don't walk through the first-person camera
+      tmpO.scale.setScalar(0); tmpO.updateMatrix(); vBody.setMatrixAt(i, tmpO.matrix); vHead.setMatrixAt(i, tmpO.matrix); tmpO.scale.setScalar(1);
+    }
   });
   vBody.instanceMatrix.needsUpdate = vHead.instanceMatrix.needsUpdate = true;
 }
@@ -240,6 +250,9 @@ function label(text) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
   s.scale.set(32, 8, 1); s.renderOrder = 10; return s;
 }
+
+const entranceSign = label('🚶 1인칭으로 입장');
+entranceSign.position.set(0, 36, 292); entranceSign.scale.set(44, 11, 1); scene.add(entranceSign);
 
 // ---------------- loading each piece into the shared scene ----------------
 // Each piece is a standalone Three.js page. Its module is re-run here with a shim THREE where
@@ -370,7 +383,7 @@ function drawZones() {
       <input type="range" min="0" max="3" step="0.25" value="${P.speed}" aria-label="${P.title} 속도"><output>${P.speed}×</output>`;
     const go = row.querySelector('.go'), pp = row.querySelector('.pp'), rg = row.querySelector('input'), out = row.querySelector('output');
     if (P.err) go.title = P.err;
-    go.onclick = () => { tour = false; flyTo(id); };
+    go.onclick = () => { tour = false; if (fp) exitFP(false); flyTo(id); };
     pp.onclick = () => { P.playing = !P.playing; pp.textContent = P.playing ? '❚❚' : '▶'; pp.setAttribute('aria-label', `${P.title} 움직임 ${P.playing ? '멈춤' : '재생'}`); };
     rg.oninput = () => { P.speed = +rg.value; out.textContent = `${P.speed}×`; };
     zonesEl.append(row);
@@ -395,9 +408,9 @@ function flyTo(id) {
   document.getElementById('solo').href = `view.html?id=${id}`; document.getElementById('solo').textContent = `${P.title} 단독으로 보기 ↗`;
 }
 function flyHome() { fly = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: HOME.pos.clone(), q1: HOME.target.clone() }; }
-document.getElementById('all').onclick = () => { tour = false; flyHome(); };
+document.getElementById('all').onclick = () => { tour = false; if (fp) exitFP(); else flyHome(); };
 let tour = false, tourI = 0, tourT = 0;
-document.getElementById('tour').onclick = () => { tour = !tour; tourT = 0; document.getElementById('tour').textContent = tour ? '투어 멈춤' : '자동 투어'; };
+document.getElementById('tour').onclick = () => { if (fp) exitFP(false); tour = !tour; tourT = 0; document.getElementById('tour').textContent = tour ? '투어 멈춤' : '자동 투어'; };
 controls.addEventListener('start', () => { fly = null; });
 
 // ---------------- arrow pad + keyboard: slide the camera over the ground ----------------
@@ -405,7 +418,7 @@ const held = new Set();
 const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 for (const b of document.querySelectorAll('#pad button')) {
   const dir = b.dataset.dir;
-  if (dir === 'home') { b.onclick = () => { tour = false; flyHome(); }; continue; }
+  if (dir === 'home') { b.onclick = () => { tour = false; fp ? exitFP() : flyHome(); }; continue; }
   const stop = () => { held.delete(dir); b.classList.remove('on'); };
   b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} held.add(dir); b.classList.add('on'); tour = false; fly = null; });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, stop);
@@ -414,7 +427,62 @@ addEventListener('keydown', e => { const d = KEYS[e.code]; if (!d || e.target.cl
 addEventListener('keyup', e => { const d = KEYS[e.code]; if (d) held.delete('k' + d); });
 addEventListener('blur', () => held.clear());
 const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _move = new THREE.Vector3();
+// ---------------- first-person walk: start at the entrance gate, arrows walk and turn, drag to look ----------------
+const EYE = 5.2, FP_SPEED = 9, FP_TURN = 1.5; // m, m/s, rad/s (visitors are ~3 m tall voxels)
+const FP_START = { x: 0, z: 312, yaw: 0 };   // just outside the gate, facing into the park (-z)
+let fp = null, bird = null;
+const hintEl = document.getElementById('hint'), birdHint = hintEl.textContent, fpBtn = document.getElementById('fpBtn');
+function enterFP() {
+  tour = false; fly = null;
+  bird = { pos: camera.position.clone(), target: controls.target.clone() };
+  fp = { x: FP_START.x, z: FP_START.z, yaw: FP_START.yaw, pitch: -0.04, bob: 0 };
+  controls.enabled = false; camera.fov = 62; camera.updateProjectionMatrix();
+  document.body.classList.add('fp'); fpBtn.textContent = '🛩 위에서 보기';
+  hintEl.textContent = '▲▼ 걷기 · ◀▶ 돌기 · 드래그로 둘러보기 · ⌂ 나가기';
+  entranceSign.visible = false;
+}
+function exitFP(home = true) {
+  if (!fp) return;
+  fp = null; controls.enabled = true; camera.fov = 45; camera.updateProjectionMatrix();
+  camera.position.copy(bird ? bird.pos : HOME.pos); controls.target.copy(bird ? bird.target : HOME.target);
+  document.body.classList.remove('fp'); fpBtn.textContent = '🚶 입구에서 1인칭으로 걷기'; hintEl.textContent = birdHint;
+  entranceSign.visible = true;
+  if (home) flyHome();
+}
+fpBtn.onclick = () => fp ? exitFP() : enterFP();
+function walkFP(dt) {
+  const on = d => held.has(d) || held.has('k' + d);
+  fp.yaw += (on('left') - on('right')) * FP_TURN * dt;
+  const step = (on('up') - on('down')) * FP_SPEED * dt * (held.has('kshift') ? 2.5 : 1);
+  fp.x = THREE.MathUtils.clamp(fp.x - Math.sin(fp.yaw) * step, -294, 294);
+  fp.z = THREE.MathUtils.clamp(fp.z - Math.cos(fp.yaw) * step, -294, 330);
+  if (step) fp.bob += Math.abs(step) * 0.9;
+  const y = EYE + Math.sin(fp.bob) * 0.12;
+  camera.position.set(fp.x, y, fp.z);
+  const cp = Math.cos(fp.pitch);
+  camera.lookAt(fp.x - Math.sin(fp.yaw) * cp, y + Math.sin(fp.pitch), fp.z - Math.cos(fp.yaw) * cp);
+}
+// drag to look around (mouse or touch), and a click on the entrance sign starts the walk
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; });
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY;
+  if (fp) { fp.yaw -= dx * 0.004; fp.pitch = THREE.MathUtils.clamp(fp.pitch - dy * 0.004, -0.9, 0.9); }
+});
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+addEventListener('pointerup', e => {
+  if (drag && drag.moved < 6 && !fp && e.target === canvas) {
+    ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    if (ray.intersectObjects([entranceSign, ...gateParts]).length) enterFP();
+  }
+  drag = null;
+});
+addEventListener('keydown', e => { if (e.key === 'Shift') held.add('kshift'); if (e.key === 'Escape' && fp) exitFP(); });
+addEventListener('keyup', e => { if (e.key === 'Shift') held.delete('kshift'); });
+
 function slideCamera(dt) {
+  if (fp) { walkFP(dt); return; }
   if (!held.size) return;
   const on = d => held.has(d) || held.has('k' + d);
   _fwd.subVectors(controls.target, camera.position).setY(0).normalize();
@@ -447,9 +515,10 @@ renderer.setAnimationLoop(now => {
     else { const off = camera.position.clone().sub(controls.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.15); camera.position.copy(controls.target).add(off); }
   }
   for (const P of Object.values(pieces)) if (P.label) { // fade a zone's name out when the camera is close to it
-    P.label.material.opacity = THREE.MathUtils.clamp((camera.position.distanceTo(P.label.position) - P.L.size * 0.9) / 80, 0, 1);
+    P.label.material.opacity = THREE.MathUtils.clamp((camera.position.distanceTo(P.label.position) - P.L.size * (fp ? 0.4 : 0.9)) / 80, 0, fp ? 0.85 : 1);
+    P.label.scale.set(fp ? 14 : 32, fp ? 3.5 : 8, 1); // eye-level signs are smaller
   }
-  controls.update();
+  if (!fp) controls.update();
   renderer.render(scene, camera);
 });
 
