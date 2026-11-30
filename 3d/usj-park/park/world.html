@@ -10,7 +10,11 @@
   html, body { margin:0; height:100%; overflow:hidden; background:#bfe3f5; font-family:-apple-system, system-ui, "Apple SD Gothic Neo", sans-serif; color:var(--fg) }
   canvas#world { display:block; width:100%; height:100% }
   #ui { position:fixed; left:16px; top:16px; width:min(360px, calc(100vw - 32px)); max-height:calc(100vh - 32px); overflow-y:auto; background:var(--panel); backdrop-filter:blur(10px); border-radius:14px; padding:14px 16px; box-shadow:0 8px 30px #0002 }
-  #ui h1 { margin:0; font-size:19px; letter-spacing:-.02em } #ui p { margin:4px 0 10px; color:var(--mut); font-size:12px }
+  #ui .head { display:flex; align-items:center; justify-content:space-between; gap:10px }
+  #ui h1 { margin:0; font-size:19px; letter-spacing:-.02em }
+  #fold { border:0; background:#fff; border-radius:99px; padding:5px 11px; font:inherit; font-size:12px; color:var(--mut); cursor:pointer; white-space:nowrap }
+  #fold:hover { color:var(--fg) }
+  #ui.folded { width:auto; padding:10px 14px } #ui.folded #uiBody { display:none } #ui p { margin:4px 0 10px; color:var(--mut); font-size:12px }
   #zones { display:flex; flex-direction:column; gap:4px }
   .zone { display:grid; grid-template-columns:1fr 30px 70px 34px; gap:6px; align-items:center }
   .zone .pp { border:0; background:#fff; border-radius:8px; height:30px; cursor:pointer; font-size:11px; color:var(--fg) }
@@ -31,11 +35,13 @@
 <body>
 <canvas id="world"></canvas>
 <div id="ui">
-  <h1>USJ 복셀 파크</h1>
+  <div class="head"><h1>USJ 복셀 파크</h1><button id="fold" aria-expanded="true" aria-controls="uiBody" title="패널 접기">접기 ▴</button></div>
+  <div id="uiBody">
   <p>로컬 모델이 사진을 보고 만든 구역들을 한 지도 위에 배치했습니다. 이름을 누르면 그 구역으로 날아갑니다.</p>
   <div id="zones"></div>
   <div class="row"><button id="allRides">놀이기구 모두 멈춤</button><button id="walkers">방문객 멈춤</button></div>
   <div class="row"><button id="tour">자동 투어</button><button id="all">전체 보기</button><a id="solo" href="index.html">구역 목록 ↗</a></div>
+  </div>
 </div>
 <div id="hint">드래그 회전 · 휠 확대 · 오른쪽 드래그 이동</div>
 <div id="pieceDom" hidden></div>
@@ -43,6 +49,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
+// collapsible panel; the choice is remembered per browser, phones start folded
+{
+  const ui = document.getElementById('ui'), btn = document.getElementById('fold');
+  const set = folded => { ui.classList.toggle('folded', folded); btn.textContent = folded ? '펼치기 ▾' : '접기 ▴';
+    btn.setAttribute('aria-expanded', String(!folded)); btn.title = folded ? '패널 펼치기' : '패널 접기'; };
+  let saved = null; try { saved = localStorage.getItem('usjPanelFolded'); } catch (e) {}
+  set(saved === null ? matchMedia('(max-width:600px)').matches : saved === '1');
+  btn.onclick = () => { const f = !ui.classList.contains('folded'); set(f); try { localStorage.setItem('usjPanelFolded', f ? '1' : '0'); } catch (e) {} };
+}
 if (new URLSearchParams(location.search).has('shot')) for (const id of ['ui', 'hint']) document.getElementById(id).hidden = true; // clean capture
 
 // ---------------- layout: where each approved piece sits on the park map ----------------
