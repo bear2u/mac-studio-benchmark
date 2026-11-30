@@ -1072,7 +1072,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     "parameterSource": "https://huggingface.co/ccore/Inkling-2-Mini-3D-Coder",
     "metric": "8.8",
     "unit": "분 · 장면 한 편 생성 중앙값",
-    "context": "프롬프트 6개 중 5개 완성·렌더링 성공 · 3개 동시 생성 · 추론 토큰 포함",
+    "context": "프롬프트 6개 중 5개 첫 시도 성공, 1개 재시도로 완성 · 3개 동시 생성 · 추론 토큰 포함",
     "detailPage": "3d/index.html",
     "samples": [
       {
@@ -1092,8 +1092,8 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       },
       {
         "kind": "image",
-        "path": "3d/shots/solar-system.jpg",
-        "label": "태양계"
+        "path": "3d/shots/mars-base.jpg",
+        "label": "화성 화물 착륙장"
       }
     ],
     "rows": [
@@ -1124,6 +1124,10 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       [
         "모델 로딩",
         "약 5초"
+      ],
+      [
+        "재시도 · 화성 화물 착륙장",
+        "첫 시도 추론 반복으로 60,000토큰 한도 도달 → seed 68로 13분 24초에 완성 (동시 재시도 3개 중 1개 채택)"
       ]
     ]
   },
@@ -1446,6 +1450,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-11-30', kind: '수정', title: 'Inkling 3D-Coder 화성 착륙장 재시도 성공', href: '3d/index.html#mars-base' },
   { date: '2026-11-30', kind: '추가', title: 'MiniMax H3 게임 스프라이트 · 월광참', href: '?section=game#h3-game-sprites' },
   { date: '2026-11-30', kind: '추가', title: 'Inkling 2 Mini-3D-Coder Three.js 장면 생성 실측', href: '?section=other#inkling-3d-coder' },
   { date: '2026-11-30', kind: '추가', title: 'MiniMax H3 LoRA 한국어 가이드', href: 'video/h3-lora/' },

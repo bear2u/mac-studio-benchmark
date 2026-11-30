@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARES-7 Cargo Landing Zone</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #261b19;
+      color: #fff5e8;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #scene:active {
+      cursor: grabbing;
+    }
+
+    .hud {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .title {
+      top: 24px;
+      left: 24px;
+      max-width: 430px;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 8px;
+      color: #ffd0a2;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: #ff8a45;
+      box-shadow: 0 0 14px rgba(255, 138, 69, 0.8);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 4vw, 46px);
+      line-height: 0.95;
+      letter-spacing: -0.045em;
+      text-transform: uppercase;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .subtitle {
+      margin-top: 11px;
+      color: rgba(255, 245, 232, 0.72);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .status {
+      top: 26px;
+      right: 24px;
+      min-width: 215px;
+      padding: 13px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 13px;
+      background: rgba(31, 22, 20, 0.58);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #ffc88e;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8dffb0;
+      box-shadow: 0 0 13px #8dffb0;
+    }
+
+    #statusText {
+      margin-top: 7px;
+      color: rgba(255, 245, 232, 0.78);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .controls {
+      left: 24px;
+      bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: calc(100vw - 48px);
+    }
+
+    .key {
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 9px;
+      background: rgba(31, 22, 20, 0.55);
+      backdrop-filter: blur(10px);
+      color: rgba(255, 245, 232, 0.78);
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .key strong {
+      color: #fff5e8;
+      font-weight: 800;
+    }
+
+    .actions {
+      right: 24px;
+      bottom: 24px;
+      display: flex;
+      align-items: end;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    button {
+      border: 0;
+      border-radius: 13px;
+      color: white;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition:
+        transform 160ms ease,
+        box-shadow 160ms ease,
+        opacity 160ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.55;
+    }
+
+    #launch {
+      min-width: 205px;
+      padding: 17px 23px;
+      background:
+        linear-gradient(135deg, #ff9a4f, #ed512f);
+      box-shadow:
+        0 12px 34px rgba(237, 81, 47, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    #launch:hover:not(:disabled) {
+      box-shadow:
+        0 17px 42px rgba(237, 81, 47, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    #reset {
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      background: rgba(31, 22, 20, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      font-size: 21px;
+    }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      background: #261b19;
+      transition: opacity 500ms ease;
+    }
+
+    #loading.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loading-content {
+      text-align: center;
+    }
+
+    .loading-ring {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 15px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-top-color: #ff8a45;
+      border-radius: 50%;
+      animation: spin 900ms linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .title {
+        top: 16px;
+        left: 16px;
+        max-width: calc(100vw - 32px);
+      }
+
+      .subtitle {
+        display: none;
+      }
+
+      .status {
+        top: 16px;
+        right: 16px;
+        min-width: 0;
+      }
+
+      #statusText {
+        display: none;
+      }
+
+      .controls {
+        left: 16px;
+        bottom: 16px;
+        max-width: calc(100vw - 32px);
+      }
+
+      .key {
+        display: none;
+      }
+
+      .actions {
+        right: 16px;
+        bottom: 16px;
+      }
+
+      #launch {
+        min-width: 0;
+        padding: 14px 17px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="scene"></canvas>
+
+  <header class="hud title">
+    <div class="eyebrow">Mars Operations · 24.51° S</div>
+    <h1>Ares-7 Cargo<br />Landing Zone</h1>
+    <div class="subtitle">
+      Interactive orbital view of the cargo habitat, landing decks,
+      autonomous rover route, and launch complex.
+    </div>
+  </header>
+
+  <section class="hud status">
+    <div class="status-row">
+      <span class="status-dot"></span>
+      Systems Nominal
+    </div>
+    <div id="statusText">Rover telemetry active · 2 cargo decks occupied</div>
+  </section>
+
+  <footer class="hud controls">
+    <div class="key"><strong>Drag</strong> orbit</div>
+    <div class="key"><strong>Scroll</strong> zoom</div>
+    <div class="key"><strong>Arrows</strong> rotate</div>
+    <div class="key"><strong>Space</strong> launch</div>
+  </footer>
+
+  <div class="hud actions">
+    <button id="reset" title="Reset camera" aria-label="Reset camera">↺</button>
+    <button id="launch">Launch Rocket</button>
+  </div>
+
+  <div id="loading">
+    <div class="loading-content">
+      <div class="loading-ring"></div>
+      <div style="font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase">
+        Initializing landing zone
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from
+      "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js";
+
+    const canvas = document.getElementById("scene");
+    const launchButton = document.getElementById("launch");
+    const resetButton = document.getElementById("reset");
+    const statusText = document.getElementById("statusText");
+    const loading = document.getElementById("loading");
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: "high-performance"
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xc98567);
+    scene.fog = new THREE.Fog(0xc98567, 72, 185);
+
+    const camera = new THREE.PerspectiveCamera(
+      42,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      400
+    );
+
+    const orbit = {
+      target: new THREE.Vector3(0, 3, 0),
+      radius: 88,
+      theta: 0.78,
+      phi: 0.79
+    };
+
+    function updateCamera() {
+      const sinPhi = Math.sin(orbit.phi);
+
+      camera.position.set(
+        orbit.target.x + orbit.radius * sinPhi * Math.sin(orbit.theta),
+        orbit.target.y + orbit.radius * Math.cos(orbit.phi),
+        orbit.target.z + orbit.radius * sinPhi * Math.cos(orbit.theta)
+      );
+
+      camera.lookAt(orbit.target);
+    }
+
+    updateCamera();
+
+    const hemi = new THREE.HemisphereLight(0xffd7ae, 0x6a3024, 1.8);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xffe1bd, 3.1);
+    sun.position.set(-42, 68, 34);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -70;
+    sun.shadow.camera.right = 70;
+    sun.shadow.camera.top = 70;
+    sun.shadow.camera.bottom = -70;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 170;
+    sun.shadow.bias = -0.00035;
+    sun.shadow.normalBias = 0.025;
+    scene.add(sun);
+    scene.add(sun.target);
+
+    const rimLight = new THREE.DirectionalLight(0x8fb8d0, 0.75);
+    rimLight.position.set(50, 24, -48);
+    scene.add(rimLight);
+
+    function standard(color, options = {}) {
+      return new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.8,
+        metalness: 0.05,
+        ...options
+      });
+    }
+
+    const materials = {
+      terrain: standard(0xa54c35),
+      darkSteel: standard(0x30383a, { metalness: 0.65, roughness: 0.42 }),
+      paleSteel: standard(0x9ca7a4, { metalness: 0.65, roughness: 0.38 }),
+      orange: standard(0xe76532, { metalness: 0.12, roughness: 0.62 }),
+      yellow: standard(0xf1b942, { metalness: 0.1, roughness: 0.68 }),
+      white: standard(0xeee8dc, { roughness: 0.55 }),
+      black: standard(0x15191b, { roughness: 0.5 }),
+      blue: standard(0x397a91, { metalness: 0.18, roughness: 0.58 }),
+      rust: standard(0x9b4934, { metalness: 0.15, roughness: 0.72 }),
+      sandy: standard(0xc7a06f, { roughness: 0.85 }),
+      glass: standard(0x9edce6, {
+        transparent: true,
+        opacity: 0.2,
+        roughness: 0.12,
+        metalness: 0.12,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    };
+
+    let randomSeed = 81372;
+
+    function random() {
+      randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0;
+      return randomSeed / 4294967296;
+    }
+
+    function makeGroundTexture() {
+      const size = 512;
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+
+      const ctx = c.getContext("2d");
+      const image = ctx.createImageData(size, size);
+
+      for (let i = 0; i < image.data.length; i += 4) {
+        const n = Math.floor(random() * 42);
+        image.data[i] = 158 + n;
+        image.data[i + 1] = 70 + n * 0.48;
+        image.data[i + 2] = 48 + n * 0.4;
+        image.data[i + 3] = 255;
+      }
+
+      ctx.putImageData(image, 0, 0);
+
+      for (let i = 0; i < 2200; i++) {
+        const x = random() * size;
+        const y = random() * size;
+        const r = random() * 2.4 + 0.3;
+        ctx.fillStyle = `rgba(255,180,125,${random() * 0.14})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const texture = new THREE.CanvasTexture(c);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(10, 10);
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+      return texture;
+    }
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(230, 230, 64, 64),
+      standard(0xffffff, {
+        map: makeGroundTexture(),
+        roughness: 1,
+        metalness: 0
+      })
+    );
+
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.28;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Distant planetary haze and a low sun.
+    const skySun = new THREE.Mesh(
+      new THREE.SphereGeometry(8, 20, 20),
+      new THREE.MeshBasicMaterial({ color: 0xffddb0 })
+    );
+    skySun.position.set(-95, 95, -140);
+    scene.add(skySun);
+
+    // Low-poly dunes around the landing zone.
+    const duneMaterial = standard(0x8e402e);
+
+    for (let i = 0; i < 16; i++) {
+      const angle = (i / 16) * Math.PI * 2 + random() * 0.2;
+      const radius = 62 + random() * 28;
+      const dune = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 12, 6),
+        duneMaterial
+      );
+
+      dune.position.set(
+        Math.cos(angle) * radius,
+        -1.1,
+        Math.sin(angle) * radius
+      );
+
+      dune.scale.set(
+        13 + random() * 18,
+        2.2 + random() * 3.2,
+        8 + random() * 14
+      );
+
+      dune.rotation.y = random() * Math.PI;
+      dune.receiveShadow = true;
+      scene.add(dune);
+    }
+
+    // Scattered Martian rocks.
+    const rockGeometry = new THREE.DodecahedronGeometry(1, 0);
+    const rockMaterials = [
+      standard(0x6d3a2f),
+      standard(0x87503c),
+      standard(0x51322d)
+    ];
+
+    for (let i = 0; i < 75; i++) {
+      const x = (random() - 0.5) * 145;
+      const z = (random() - 0.5) * 145;
+
+      if (Math.abs(x) < 38 && Math.abs(z) < 32) continue;
+
+      const rock = new THREE.Mesh(
+        rockGeometry,
+        rockMaterials[Math.floor(random() * rockMaterials.length)]
+      );
+
+      const scale = 0.25 + random() * 1.35;
+      rock.position.set(x, scale * 0.35, z);
+      rock.scale.set(scale, scale * (0.55 + random() * 0.45), scale);
+      rock.rotation.set(random() * 3, random() * 3, random() * 3);
+      rock.castShadow = true;
+      rock.receiveShadow = true;
+      scene.add(rock);
+    }
+
+    function beam(parent, start, end, radius, material) {
+      const a = new THREE.Vector3(...start);
+      const b = new THREE.Vector3(...end);
+      const direction = new THREE.Vector3().subVectors(b, a);
+      const length = direction.length();
+
+      const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius, length, 8),
+        material
+      );
+
+      mesh.position.copy(a).add(b).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        direction.normalize()
+      );
+
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+
+      return mesh;
+    }
+
+    function box(parent, size, position, material, rotation = null) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(size[0], size[1], size[2]),
+        material
+      );
+
+      mesh.position.set(position[0], position[1], position[2]);
+
+      if (rotation) {
+        mesh.rotation.set(rotation[0], rotation[1], rotation[2]);
+      }
+
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+
+      return mesh;
+    }
+
+    function createLandingDeck(x, z, width, depth, accent = materials.yellow) {
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+
+      box(
+        group,
+        [width, 0.55, depth],
+        [0, 0.275, 0],
+        materials.darkSteel
+      );
+
+      box(
+        group,
+        [width - 0.35, 0.09, depth - 0.35],
+        [0, 0.6, 0],
+        materials.paleSteel
+      );
+
+      // Perimeter hazard strips.
+      for (const zz of [-depth / 2 + 0.16, depth / 2 - 0.16]) {
+        box(
+          group,
+          [width - 0.3, 0.1, 0.22],
+          [0, 0.68, zz],
+          accent
+        );
+      }
+
+      for (const xx of [-width / 2 + 0.16, width / 2 - 0.16]) {
+        box(
+          group,
+          [0.22, 0.1, depth - 0.3],
+          [xx, 0.68, 0],
+          accent
+        );
+      }
+
+      const targetRadius = Math.min(width, depth) * 0.29;
+      const target = new THREE.Mesh(
+        new THREE.TorusGeometry(targetRadius, 0.13, 8, 64),
+        materials.white
+      );
+
+      target.rotation.x = Math.PI / 2;
+      target.position.y = 0.7;
+      target.receiveShadow = true;
+      group.add(target);
+
+      const inner = new THREE.Mesh(
+        new THREE.RingGeometry(targetRadius * 0.52, targetRadius * 0.62, 48),
+        materials.white
+      );
+
+      inner.rotation.x = -Math.PI / 2;
+      inner.position.y = 0.71;
+      group.add(inner);
+
+      // Support legs.
+      for (const xx of [-width / 2 + 1, width / 2 - 1]) {
+        for (const zz of [-depth / 2 + 1, depth / 2 - 1]) {
+          box(
+            group,
+            [0.4, 0.55, 0.4],
+            [xx, -0.02, zz],
+            materials.darkSteel
+          );
+        }
+      }
+
+      scene.add(group);
+      return group;
+    }
+
+    function createContainer(x, y, z, color, rotation = 0) {
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+      group.rotation.y = rotation;
+
+      const bodyMaterial = standard(color, {
+        roughness: 0.7,
+        metalness: 0.12
+      });
+
+      box(group, [7.2, 2.6, 2.7], [0, 1.3, 0], bodyMaterial);
+      box(group, [7.0, 0.08, 2.5], [0, 2.63, 0], materials.paleSteel);
+
+      // Corrugated side ribs.
+      for (let ribX = -3.2; ribX <= 3.2; ribX += 0.8) {
+        for (const side of [-1, 1]) {
+          box(
+            group,
+            [0.09, 2.48, 0.08],
+            [ribX, 1.3, side * 1.36],
+            materials.paleSteel
+          );
+        }
+      }
+
+      // Corner castings.
+      for (const xx of [-3.58, 3.58]) {
+        for (const zz of [-1.32, 1.32]) {
+          box(
+            group,
+            [0.19, 2.72, 0.19],
+            [xx, 1.3, zz],
+            materials.darkSteel
+          );
+        }
+      }
+
+      // Door panels on the short end.
+      for (const zz of [-0.72, 0.72]) {
+        box(
+          group,
+          [0.08, 2.42, 1.34],
+          [3.63, 1.3, zz],
+          bodyMaterial
+        );
+
+        box(
+          group,
+          [0.1, 1.5, 0.06],
+          [3.69, 1.3, zz],
+          materials.darkSteel
+        );
+      }
+
+      scene.add(group);
+      return group;
+    }
+
+    const deckA = createLandingDeck(14, 2, 18, 12);
+    const deckB = createLandingDeck(-7, 20, 15, 10);
+
+    createContainer(10.2, 0.7, 2, 0xb24f34);
+    createContainer(10.2, 3.35, 2, 0x3e8195);
+    createContainer(18, 0.7, 2, 0xc29a64);
+    createContainer(18, 3.35, 2, 0x7b4c3a);
+    createContainer(-7, 0.7, 20, 0x4b8190);
+    createContainer(-7, 3.35, 20, 0xd17e3e);
+
+    // Two operational cargo cranes.
+    function createCrane(x, z, rotation, scale = 1) {
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+      group.rotation.y = rotation;
+      group.scale.setScalar(scale);
+
+      box(group, [5.4, 0.45, 5.4], [0, 0.225, 0], materials.darkSteel);
+      box(group, [4.6, 0.18, 4.6], [0, 0.54, 0], materials.orange);
+
+      const legPoints = [
+        [-1.85, -1.85],
+        [1.85, -1.85],
+        [-1.85, 1.85],
+        [1.85, 1.85]
+      ];
+
+      for (const [lx, lz] of legPoints) {
+        beam(
+          group,
+          [lx, 0.55, lz],
+          [lx, 7.2, lz],
+          0.18,
+          materials.orange
+        );
+      }
+
+      for (let level = 0; level < 3; level++) {
+        const y = 1.8 + level * 1.8;
+
+        beam(group, [-1.85, y, -1.85], [1.85, y + 1.8, -1.85], 0.09, materials.yellow);
+        beam(group, [1.85, y, -1.85], [-1.85, y + 1.8, -1.85], 0.09, materials.yellow);
+        beam(group, [-1.85, y, 1.85], [1.85, y + 1.8, 1.85], 0.09, materials.yellow);
+        beam(group, [1.85, y, 1.85], [-1.85, y + 1.8, 1.85], 0.09, materials.yellow);
+      }
+
+      beam(group, [-2.1, 7.2, 0], [2.1, 7.2, 0], 0.24, materials.orange);
+      beam(group, [0, 7.6, 0], [12.5, 12.2, 0], 0.22, materials.orange);
+      beam(group, [-2.1, 7.6, 0], [12.5, 12.2, 0], 0.13, materials.yellow);
+      beam(group, [0, 12.2, 0], [12.5, 12.2, 0], 0.09, materials.paleSteel);
+
+      box(group, [2.2, 2.2, 2.2], [-3.2, 7.4, 0], materials.darkSteel);
+      box(group, [1.6, 1.5, 2], [-1.1, 8.1, 1.15], materials.paleSteel);
+
+      const trolley = box(
+        group,
+        [1.1, 0.55, 1.1],
+        [9.8, 11.7, 0],
+        materials.yellow
+      );
+
+      beam(group, [9.8, 11.5, 0], [9.8, 6.2, 0], 0.055, materials.black);
+
+      const hook = new THREE.Mesh(
+        new THREE.TorusGeometry(0.42, 0.09, 8, 24, Math.PI * 1.5),
+        materials.paleSteel
+      );
+      hook.position.set(9.8, 5.8, 0);
+      hook.rotation.z = Math.PI * 0.7;
+      hook.castShadow = true;
+      group.add(hook);
+
+      scene.add(group);
+      return group;
+    }
+
+    createCrane(19, -9, -0.2, 1);
+    createCrane(-14, 22, 0.35, 0.86);
+
+    // Central transparent habitat dome.
+    function createHabitat(x, z) {
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+
+      const foundation = new THREE.Mesh(
+        new THREE.CylinderGeometry(7.6, 7.8, 0.65, 32),
+        materials.darkSteel
+      );
+      foundation.position.y = 0.325;
+      foundation.castShadow = true;
+      foundation.receiveShadow = true;
+      group.add(foundation);
+
+      const wall = new THREE.Mesh(
+        new THREE.CylinderGeometry(7.25, 7.25, 2.4, 32, 1, true),
+        materials.glass
+      );
+      wall.position.y = 1.85;
+      group.add(wall);
+
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(7.25, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2),
+        materials.glass
+      );
+      dome.position.y = 3.05;
+      dome.scale.y = 0.62;
+      group.add(dome);
+
+      const baseRing = new THREE.Mesh(
+        new THREE.TorusGeometry(7.25, 0.13, 8, 64),
+        materials.paleSteel
+      );
+      baseRing.rotation.x = Math.PI / 2;
+      baseRing.position.y = 3.05;
+      group.add(baseRing);
+
+      for (let i = 0; i < 6; i++) {
+        const points = [
+          new THREE.Vector3(-7.25, 3.05, 0),
+          new THREE.Vector3(-5.55, 4.45, 0),
+          new THREE.Vector3(0, 7.55, 0),
+          new THREE.Vector3(5.55, 4.45, 0),
+          new THREE.Vector3(7.25, 3.05, 0)
+        ];
+
+        const curve = new THREE.CatmullRomCurve3(points);
+        const rib = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 32, 0.085, 6, false),
+          materials.paleSteel
+        );
+
+        rib.rotation.y = (i / 6) * Math.PI;
+        rib.castShadow = true;
+        group.add(rib);
+      }
+
+      const floor = new THREE.Mesh(
+        new THREE.CylinderGeometry(6.8, 6.8, 0.2, 32),
+        standard(0x7e8985)
+      );
+      floor.position.y = 0.77;
+      group.add(floor);
+
+      const habitatCore = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.2, 2.5, 2.7, 20),
+        standard(0xc9c1b3)
+      );
+      habitatCore.position.y = 2.15;
+      habitatCore.castShadow = true;
+      group.add(habitatCore);
+
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        const window = box(
+          group,
+          [1.45, 0.65, 0.08],
+          [Math.cos(angle) * 7.28, 1.85, Math.sin(angle) * 7.28],
+          standard(0x294b55, { metalness: 0.4, roughness: 0.25 })
+        );
+        window.rotation.y = -angle;
+      }
+
+      box(group, [2.2, 2.7, 0.18], [0, 1.85, 7.25], materials.darkSteel);
+      box(group, [1.8, 2.35, 0.1], [0, 1.75, 7.36], materials.paleSteel);
+
+      const antenna = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.07, 3.2, 8),
+        materials.paleSteel
+      );
+      antenna.position.set(0, 9.1, 0);
+      antenna.castShadow = true;
+      group.add(antenna);
+
+      const dish = new THREE.Mesh(
+        new THREE.SphereGeometry(0.8, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+        materials.white
+      );
+      dish.position.set(0.55, 9.3, 0);
+      dish.rotation.z = -Math.PI / 2.6;
+      dish.scale.z = 0.35;
+      group.add(dish);
+
+      scene.add(group);
+      return group;
+    }
+
+    createHabitat(-21, 7);
+
+    // Marked autonomous rover route.
+    const routePoints = [
+      new THREE.Vector3(-42, 0.08, 25),
+      new THREE.Vector3(-34, 0.08, 20),
+      new THREE.Vector3(-25, 0.08, 14),
+      new THREE.Vector3(-14, 0.08, 8),
+      new THREE.Vector3(-3, 0.08, 3),
+      new THREE.Vector3(10, 0.08, -1),
+      new THREE.Vector3(23, 0.08, 4),
+      new THREE.Vector3(35, 0.08, 13),
+      new THREE.Vector3(44, 0.08, 24)
+    ];
+
+    const routeCurve = new THREE.CatmullRomCurve3(
+      routePoints,
+      false,
+      "catmullrom",
+      0.35
+    );
+
+    const routeRibbon = new THREE.Mesh(
+      new THREE.TubeGeometry(routeCurve, 180, 0.19, 6, false),
+      standard(0x5f2d23)
+    );
+    routeRibbon.position.y = 0.02;
+    routeRibbon.receiveShadow = true;
+    scene.add(routeRibbon);
+
+    const dashMaterial = standard(0xf3d9a7);
+
+    for (let i = 0; i < 60; i++) {
+      const t = (i + 0.5) / 60;
+      const point = routeCurve.getPointAt(t);
+      const tangent = routeCurve.getTangentAt(t);
+
+      const dash = box(
+        scene,
+        [1.65, 0.07, 0.34],
+        [point.x, 0.2, point.z],
+        dashMaterial
+      );
+
+      dash.rotation.y = Math.atan2(-tangent.z, tangent.x);
+    }
+
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8;
+      const point = routeCurve.getPointAt(t);
+
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.1, 0.8, 8),
+        i % 2 === 0 ? materials.orange : materials.yellow
+      );
+
+      post.position.set(point.x, 0.42, point.z);
+      post.castShadow = true;
+      scene.add(post);
+    }
+
+    // Six-wheeled Mars rover.
+    function createRover() {
+      const group = new THREE.Group();
+
+      box(group, [4.8, 0.55, 6.4], [0, 1.0, 0], materials.darkSteel);
+      box(group, [4.2, 0.35, 5.6], [0, 1.48, 0], materials.orange);
+      box(group, [2.2, 1.15, 2.3], [0, 2.35, -0.7], materials.paleSteel);
+      box(group, [1.8, 0.7, 0.08], [0, 2.55, -1.88], materials.black);
+
+      const wheels = [];
+
+      for (const side of [-1, 1]) {
+        for (const z of [-2.25, 0, 2.25]) {
+          const wheel = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.68, 0.68, 0.52, 18),
+            materials.black
+          );
+
+          wheel.rotation.z = Math.PI / 2;
+          wheel.position.set(side * 2.65, 0.72, z);
+          wheel.castShadow = true;
+          group.add(wheel);
+          wheels.push(wheel);
+
+          const hub = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.27, 0.27, 0.55, 12),
+            materials.paleSteel
+          );
+
+          hub.rotation.z = Math.PI / 2;
+          hub.position.set(side * 2.94, 0.72, z);
+          group.add(hub);
+        }
+      }
+
+      const mast = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.08, 2.5, 8),
+        materials.paleSteel
+      );
+      mast.position.set(0.9, 3.3, 1.4);
+      mast.castShadow = true;
+      group.add(mast);
+
+      box(group, [0.65, 0.4, 0.5], [0.9, 4.65, 1.4], materials.black);
+      box(group, [0.2, 0.2, 0.55], [0.9, 4.65, 1.78], materials.paleSteel);
+
+      const antenna = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.035, 0.035, 2.2, 8),
+        materials.white
+      );
+      antenna.position.set(-1.1, 3.2, -1.8);
+      group.add(antenna);
+
+      const dish = new THREE.Mesh(
+        new THREE.SphereGeometry(0.48, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2),
+        materials.white
+      );
+      dish.position.set(-1.1, 4.25, -1.8);
+      dish.rotation.z = Math.PI / 2;
+      dish.scale.z = 0.3;
+      group.add(dish);
+
+      scene.add(group);
+      return { group, wheels };
+    }
+
+    const rover = createRover();
+
+    // Launch pad and rocket.
+    const rocketBase = new THREE.Vector3(-27, 0, -14);
+
+    const launchPad = new THREE.Group();
+    launchPad.position.copy(rocketBase);
+
+    const pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.2, 4.4, 0.5, 8),
+      materials.darkSteel
+    );
+    pad.position.y = 0.25;
+    pad.castShadow = true;
+    pad.receiveShadow = true;
+    launchPad.add(pad);
+
+    const padRing = new THREE.Mesh(
+      new THREE.TorusGeometry(3.45, 0.12, 8, 48),
+      materials.yellow
+    );
+    padRing.rotation.x = Math.PI / 2;
+    padRing.position.y = 0.54;
+    launchPad.add(padRing);
+
+    box(launchPad, [1.4, 0.3, 1.4], [2.6, 0.7, 2.3], materials.orange);
+    scene.add(launchPad);
+
+    function createRocket() {
+      const group = new THREE.Group();
+
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.9, 1.08, 6, 18),
+        materials.white
+      );
+      body.position.y = 4;
+      body.castShadow = true;
+      group.add(body);
+
+      const stripe = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.095, 1.095, 0.65, 18),
+        materials.orange
+      );
+      stripe.position.y = 3.3;
+      group.add(stripe);
+
+      const nose = new THREE.Mesh(
+        new THREE.ConeGeometry(0.9, 2.2, 18),
+        materials.orange
+      );
+      nose.position.y = 8.1;
+      nose.castShadow = true;
+      group.add(nose);
+
+      const engine = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.44, 0.96, 1.1, 18),
+        materials.darkSteel
+      );
+      engine.position.y = 0.55;
+      engine.castShadow = true;
+      group.add(engine);
+
+      for (let i = 0; i < 4; i++) {
+        const angle = (i / 4) * Math.PI * 2;
+        const fin = box(
+          group,
+          [0.18, 2.1, 1.25],
+          [Math.sin(angle) * 1.0, 2.25, Math.cos(angle) * 1.0],
+          materials.orange
+        );
+        fin.rotation.y = angle;
+      }
+
+      const window = new THREE.Mesh(
+        new THREE.SphereGeometry(0.25, 12, 8),
+        standard(0x193a4b, { metalness: 0.55, roughness: 0.18 })
+      );
+      window.position.set(0, 5.35, 0.98);
+      window.scale.z = 0.25;
+      group.add(window);
+
+      const flame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.9, 3.2, 16),
+        new THREE.MeshBasicMaterial({
+          color: 0xffa03e,
+          transparent: true,
+          opacity: 0.85,
+          depthWrite: false
+        })
+      );
+      flame.rotation.z = Math.PI;
+      flame.position.y = -1.0;
+      flame.visible = false;
+      group.add(flame);
+
+      const exhaustGlow = new THREE.PointLight(0xff762c, 0, 12);
+      exhaustGlow.position.y = -1.5;
+      group.add(exhaustGlow);
+
+      group.position.copy(rocketBase);
+      scene.add(group);
+
+      return { group, flame, exhaustGlow };
+    }
+
+    const rocket = createRocket();
+
+    // Rocket exhaust particles.
+    const exhaustParticles = [];
+
+    for (let i = 0; i < 32; i++) {
+      const particle = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12 + random() * 0.12, 8, 6),
+        new THREE.MeshBasicMaterial({
+          color: i % 3 === 0 ? 0xffd06f : 0xff6a32,
+          transparent: true,
+          opacity: 0.8,
+          depthWrite: false
+        })
+      );
+
+      particle.visible = false;
+      scene.add(particle);
+
+      exhaustParticles.push({
+        mesh: particle,
+        angle: random() * Math.PI * 2,
+        radius: 0.3 + random() * 1.2,
+        speed: 0.7 + random() * 1.4
+      });
+    }
+
+    const launch = {
+      active: false,
+      startedAt: 0
+    };
+
+    function launchRocket() {
+      if (launch.active) return;
+
+      launch.active = true;
+      launch.startedAt = performance.now();
+
+      rocket.group.position.copy(rocketBase);
+      rocket.group.rotation.set(0, 0, 0);
+      rocket.flame.visible = true;
+      rocket.exhaustGlow.intensity = 4;
+
+      statusText.textContent = "Rocket ignition sequence in progress";
+      launchButton.disabled = true;
+      launchButton.textContent = "Launching…";
+    }
+
+    function updateLaunch(now) {
+      if (!launch.active) return;
+
+      const elapsed = now - launch.startedAt;
+
+      if (elapsed < 1800) {
+        const p = elapsed / 1800;
+        rocket.group.position.set(
+          rocketBase.x,
+          p * 1.5,
+          rocketBase.z
+        );
+        rocket.group.rotation.z = Math.sin(p * Math.PI) * 0.08;
+        rocket.flame.scale.set(1 + p * 0.25, 1 + p * 0.5, 1 + p * 0.25);
+      } else {
+        const p = Math.min((elapsed - 1800) / 4200, 1);
+        const smooth = p * p * (3 - 2 * p);
+        const rise = 1 - Math.pow(1 - p, 3);
+
+        rocket.group.position.set(
+          rocketBase.x - 39 * smooth,
+          1.5 + 34 * rise,
+          rocketBase.z - 31 * smooth
+        );
+
+        rocket.group.rotation.z = -0.34 * p;
+        rocket.group.rotation.x = 0.1 * p;
+        rocket.flame.scale.set(1.6, 2.6, 1.6);
+      }
+
+      exhaustParticles.forEach((particle, i) => {
+        if (elapsed > 5200) {
+          particle.mesh.visible = false;
+          return;
+        }
+
+        const p = elapsed / 5200;
+        const spread = p * particle.speed;
+
+        particle.mesh.visible = true;
+        particle.mesh.position.set(
+          rocketBase.x + Math.cos(particle.angle) * spread + i * 0.025,
+          Math.max(-0.4, 0.6 - p * 5 - particle.speed * 1.5),
+          rocketBase.z + Math.sin(particle.angle) * spread
+        );
+
+        particle.mesh.scale.setScalar(0.7 + p * 1.4);
+        particle.mesh.material.opacity = Math.max(0, 0.8 - p);
+      });
+
+      rocket.exhaustGlow.intensity = Math.max(0.3, 4 - elapsed / 1300);
+
+      if (elapsed > 6200) {
+        launch.active = false;
+        launchButton.disabled = false;
+        launchButton.textContent = "Launch Again";
+        statusText.textContent = "Rocket in flight · trajectory nominal";
+        rocket.flame.visible = false;
+        exhaustParticles.forEach((particle) => {
+          particle.mesh.visible = false;
+        });
+      }
+    }
+
+    // Suspended atmospheric dust.
+    const dustCount = 260;
+    const dustPositions = new Float32Array(dustCount * 3);
+
+    for (let i = 0; i < dustCount; i++) {
+      dustPositions[i * 3] = (random() - 0.5) * 110;
+      dustPositions[i * 3 + 1] = random() * 12;
+      dustPositions[i * 3 + 2] = (random() - 0.5) * 110;
+    }
+
+    const dustGeometry = new THREE.BufferGeometry();
+    dustGeometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(dustPositions, 3)
+    );
+
+    const dust = new THREE.Points(
+      dustGeometry,
+      new THREE.PointsMaterial({
+        color: 0xffd0a4,
+        size: 0.16,
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false
+      })
+    );
+    scene.add(dust);
+
+    // Direct orbit controls, including single-touch dragging and pinch zoom.
+    const pointers = new Map();
+    let lastPointer = null;
+    let lastPinchDistance = 0;
+
+    function pointerDistance() {
+      const values = [...pointers.values()];
+      if (values.length < 2) return 0;
+
+      return Math.hypot(
+        values[0].x - values[1].x,
+        values[0].y - values[1].y
+      );
+    }
+
+    canvas.addEventListener("pointerdown", (event) => {
+      pointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+
+      canvas.setPointerCapture(event.pointerId);
+
+      if (pointers.size === 1) {
+        lastPointer = {
+          x: event.clientX,
+          y: event.clientY
+        };
+      } else if (pointers.size === 2) {
+        lastPinchDistance = pointerDistance();
+      }
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!pointers.has(event.pointerId)) return;
+
+      pointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+
+      if (pointers.size === 1 && lastPointer) {
+        const dx = event.clientX - lastPointer.x;
+        const dy = event.clientY - lastPointer.y;
+
+        orbit.theta -= dx * 0.005;
+        orbit.phi = THREE.MathUtils.clamp(
+          orbit.phi + dy * 0.004,
+          0.24,
+          1.36
+        );
+
+        lastPointer = {
+          x: event.clientX,
+          y: event.clientY
+        };
+      } else if (pointers.size === 2) {
+        const distance = pointerDistance();
+
+        if (lastPinchDistance > 0 && distance > 0) {
+          orbit.radius = THREE.MathUtils.clamp(
+            orbit.radius * (lastPinchDistance / distance),
+            34,
+            155
+          );
+        }
+
+        lastPinchDistance = distance;
+      }
+    });
+
+    function releasePointer(event) {
+      pointers.delete(event.pointerId);
+
+      if (pointers.size < 2) {
+        lastPinchDistance = 0;
+      }
+
+      if (pointers.size === 0) {
+        lastPointer = null;
+      }
+    }
+
+    canvas.addEventListener("pointerup", releasePointer);
+    canvas.addEventListener("pointercancel", releasePointer);
+    canvas.addEventListener("lostpointercapture", releasePointer);
+
+    canvas.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        orbit.radius = THREE.MathUtils.clamp(
+          orbit.radius * Math.exp(event.deltaY * 0.001),
+          34,
+          155
+        );
+      },
+      { passive: false }
+    );
+
+    function resetCamera() {
+      orbit.target.set(0, 3, 0);
+      orbit.radius = 88;
+      orbit.theta = 0.78;
+      orbit.phi = 0.79;
+    }
+
+    canvas.addEventListener("dblclick", resetCamera);
+    resetButton.addEventListener("click", resetCamera);
+    launchButton.addEventListener("click", launchRocket);
+
+    window.addEventListener("keydown", (event) => {
+      if (event.code === "Space") {
+        event.preventDefault();
+        launchRocket();
+      } else if (event.code === "ArrowLeft") {
+        orbit.theta += 0.08;
+      } else if (event.code === "ArrowRight") {
+        orbit.theta -= 0.08;
+      } else if (event.code === "ArrowUp") {
+        orbit.phi = Math.max(0.24, orbit.phi - 0.05);
+      } else if (event.code === "ArrowDown") {
+        orbit.phi = Math.min(1.36, orbit.phi + 0.05);
+      } else if (event.code === "Equal" || event.code === "NumpadAdd") {
+        orbit.radius = Math.max(34, orbit.radius * 0.9);
+      } else if (event.code === "Minus" || event.code === "NumpadSubtract") {
+        orbit.radius = Math.min(155, orbit.radius * 1.1);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let roverProgress = 0.08;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      // Rover travels continuously along the marked route.
+      const routeLength = routeCurve.getLength();
+      roverProgress = (roverProgress + (delta * 3.2) / routeLength) % 1;
+
+      const roverPoint = routeCurve.getPointAt(roverProgress);
+      const roverTangent = routeCurve.getTangentAt(roverProgress);
+
+      rover.group.position.set(
+        roverPoint.x,
+        0.13,
+        roverPoint.z
+      );
+      rover.group.rotation.y = Math.atan2(
+        roverTangent.x,
+        roverTangent.z
+      );
+
+      rover.wheels.forEach((wheel) => {
+        wheel.rotation.x += delta * 9;
+      });
+
+      // Slow atmospheric dust drift.
+      const positions = dustGeometry.attributes.position.array;
+
+      for (let i = 0; i < dustCount; i++) {
+        positions[i * 3] += delta * 0.28;
+        positions[i * 3 + 1] += Math.sin(elapsed * 0.5 + i) * delta * 0.035;
+
+        if (positions[i * 3] > 55) {
+          positions[i * 3] = -55;
+        }
+      }
+
+      dustGeometry.attributes.position.needsUpdate = true;
+
+      updateLaunch(performance.now());
+      updateCamera();
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    requestAnimationFrame(() => {
+      loading.classList.add("hidden");
+      setTimeout(() => loading.remove(), 550);
+    });
+  </script>
+</body>
+</html>
