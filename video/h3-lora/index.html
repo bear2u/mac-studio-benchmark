@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniMax H3 LoRA 가이드 · Mac AI 벤치마크</title>
+<meta name="description" content="MiniMax H3의 LoRA와 확장 모델 62종을 용도별로 찾고, 원저자의 RTX 4080·H100 실측 결과와 권장 설정을 확인하세요.">
+<style>
+:root { color-scheme: light; font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif; color: #172a35; background: #f7f9f8; }
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+a { color: #086654; text-underline-offset: .2em; }
+a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #da861c; outline-offset: 3px; }
+.wrap { width: min(72rem, 92%); margin-inline: auto; }
+.crumb { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; padding-block: .9rem; font-size: .9rem; }
+.crumb a { color: inherit; }
+.hero { background: #123d39; color: #fff; padding: clamp(2.1rem, 5vw, 4.4rem) 0; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2.2rem, 5.4vw, 4.4rem); letter-spacing: -.065em; line-height: 1.15; }
+.hero p { max-width: 48rem; margin-top: .85rem; }
+.hero .source, .hero a { color: #c5e9df; font-size: .9rem; }
+section, footer { margin-block: 2.3rem; }
+h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); letter-spacing: -.045em; }
+.highlights, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .75rem; margin-top: .85rem; align-items: start; }
+.highlights a, article { display: block; border: 1px solid #d3dfdb; border-radius: .65rem; background: white; padding: 1rem 1.15rem; }
+.highlights a { align-self: stretch; color: inherit; text-decoration: none; border-top: 3px solid #24755f; }
+.highlights a:hover { border-color: #24755f; }
+.highlights b { display: block; font-size: 1.45rem; line-height: 1.35; color: #086654; font-variant-numeric: tabular-nums; }
+.highlights small { display: block; color: #465e57; margin-top: .4rem; }
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem 1rem; margin-top: .75rem; padding: .9rem 1rem; background: #e7f0ed; border-radius: .6rem; }
+.filters label { font-size: .9rem; }
+.filters label:first-child { flex: 1 1 15rem; }
+input[type=search], select { display: block; border: 1px solid #97ada6; border-radius: .4rem; font: inherit; padding: .5rem; background: white; color: inherit; width: 100%; }
+input[type=checkbox] { accent-color: #086654; }
+.check { padding: .5rem 0; }
+#status, .intro, .mode, .meta { font-size: .9rem; color: #4c605b; }
+#status { margin-top: .45rem; }
+h3 { line-height: 1.35; font-size: 1.08rem; }
+article { scroll-margin-top: 1rem; }
+article:target { border-color: #087263; }
+article p, article details { margin-top: .58rem; }
+.mode { margin: 0 0 .25rem; font-size: .78rem; letter-spacing: .035em; }
+.setting, .warn { font-size: .9rem; }
+.warn { border-inline-start: 3px solid #cd973b; padding-left: .65rem; }
+details { border-top: 1px solid #dae5e1; padding-top: .55rem; }
+summary { cursor: pointer; color: #115f50; font-weight: 650; }
+ul, ol { padding-inline-start: 1.4rem; }
+li + li { margin-top: .35rem; }
+.install { border-top: 1px solid #bdccc7; padding-top: 1.3rem; }
+footer { font-size: .9rem; color: #465e57; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<nav class="wrap crumb" aria-label="현재 위치"><a href="../../">Mac AI 벤치마크</a> / <a href="../../?section=video">비디오</a> / <span aria-current="page">LoRA</span></nav>
+<header class="hero"><div class="wrap">
+<h1>MiniMax H3 LoRA 가이드</h1>
+<p>LoRA와 확장 모델 62종을 용도별로 모았습니다. 이 중 14종에는 원저자가 RTX 4080 또는 H100에서 측정한 생성 시간과 품질 평가가 있습니다.</p>
+<p class="source">원문 <a href="https://eternityspring.github.io/ai-explorations/h3-lora-nav/">AI Explorations</a> · <a href="https://x.com/eternityspring">@eternityspring</a> · 원문 갱신 <time datetime="2026-11-30">2026. 11. 30.</time></p>
+</div></header>
+<main class="wrap">
+
+<section><h2>주요 실측 결과</h2><div class="highlights">
+<a href="#pika-flex"><strong>Pika H3 Flex</strong> · 추천<b>3.1배</b>기본 모델 대비 생성 속도<small>720p 8초 클립이 1009초에서 328초로 줄었고 대사도 정확했습니다. 원저자가 우선 권하는 가속 모델입니다.</small></a>
+<a href="#pi-h3"><strong>pi-H3 · 2스텝</strong> · 조건부 활용<b>60초</b>8초 클립 생성 시간<small>Flex보다 5~6배 빨라 프롬프트를 시험하기 좋습니다. 질감이 거칠어 최종본에는 Flex를 썼습니다.</small></a>
+<a href="#n23"><strong>Acc / PTD</strong> · 비추천<b>34 GB</b>필요한 기본 모델 크기<small>가지치기하지 않은 기본 모델이 필요하며, 테스트에서는 8스텝 Turbo보다 8~15% 느렸습니다.</small></a>
+<a href="#hyperflow"><strong>HyperFlow</strong> · 비추천<b>69초</b>스텝당 생성 시간<small>파라미터가 절반 미만이어도 스텝당 시간은 Flex와 기본 모델보다 길었습니다.</small></a>
+<a href="#regen2k"><strong>Regenerate-2K</strong> · 비추천<b>2K</b>출력 해상도<small>단순 확대보다 5~8배 선명했지만 글자와 얼굴까지 다시 그려 자막이나 고정 캐릭터에 쓰기 어렵습니다.</small></a>
+<a href="#h3-dials"><strong>H3 Dials</strong> · 조건부 활용<b>0.52</b>다이얼 조정 후 화면 유사도<small>조금만 조절해도 화면이 크게 바뀝니다. 임팩트 프레임은 효과적이었고 스타일 LoRA는 한 번에 하나씩 적용하는 편이 좋았습니다.</small></a>
+</div></section>
+<section aria-labelledby="catalog-title"><h2 id="catalog-title">모델 찾기</h2>
+<div class="filters"><label>이름·용도·설정 검색<input id="query" type="search" placeholder="예: 얼굴, 카메라, Pika Flex"></label>
+<label>용도<select id="category"><option value="">전체 용도 (62)</option>
+<option value="accel">생성 가속 (14)</option>
+<option value="camera">카메라 움직임 (4)</option>
+<option value="motion">동작과 물리 (7)</option>
+<option value="character">캐릭터와 얼굴 (8)</option>
+<option value="style">화풍과 시각 효과 (14)</option>
+<option value="quality">화질·영상 형식·오디오 (7)</option>
+<option value="other">기타 용도 (1)</option>
+<option value="notlora">LoRA 이외의 도구 (7)</option>
+</select></label>
+<label class="check"><input type="checkbox" id="tested"> 원저자 실측 항목만 (14)</label></div>
+<p id="status" role="status"></p></section>
+<section data-category="accel"><h2>생성 가속</h2><p class="intro">기본 20스텝을 2~8스텝으로 줄입니다. 전용 기본 모델이 필요한지 확인하고, 가속 LoRA는 한 번에 하나만 적용하세요.</p><div class="cards">
+<article id="pika-flex">
+<p class="mode">FL2VA / T2V</p>
+<h3>Pika H3 Flex (FL2VA)</h3><p>Pika가 H3를 추가 학습한 6스텝 LoRA로, 소리 있는 영상을 만듭니다. 첫 프레임만 주거나 마지막 프레임까지 지정할 수 있고, 텍스트만으로 시작할 수도 있습니다. Comfy-Org의 ComfyUI 패키지(pika_h3_flex_fl2va_v1_bf16, 1.96 GB)는 공식 가지치기 int8 FL2VA 기본 모델에서 작동합니다.</p>
+<p class="setting"><strong>설정</strong> · 6스텝, lcm, CFG 1, 강도 1.0, 공식 시그마 목록 사용. 다른 Turbo LoRA와 중복 적용하지 않습니다.</p>
+<p><a href="https://github.com/Pika-Labs/Pika-H3-Flex" aria-label="Pika H3 Flex (FL2VA) GitHub 저장소">GitHub 저장소 ↗</a></p>
+<details><summary>실측 기록 · 추천</summary><p><strong>최종본에 우선 사용하는 가속 LoRA입니다</strong></p><ul>
+<li>1280×736의 8초 영상에서 Flex는 327~330초, 기본 모델 20스텝은 1008~1011초가 걸렸습니다. 스텝당 시간은 둘 다 약 49초로, 3.1배의 속도 차이는 스텝 수에서 나왔습니다.</li>
+<li>대화 두 세트의 대사 여섯 줄은 양쪽 모두 대본과 정확히 일치했습니다. 컷 전환 오차는 ±0.25초 이내였고 Flex 쪽 화면이 더 선명했습니다.</li>
+<li>클레이 스톱모션은 매끈한 3D 모형처럼 보여 손으로 빚은 질감이 사라졌습니다. 이 스타일에는 기본 모델을 권합니다.</li>
+<li>SageAttention을 추가하면 720p 8초 영상이 약 176초로 줄어들어, 추가하기 전보다 1.9배 빨랐습니다.</li>
+</ul><p class="meta">2026-11-01 · RTX 4080</p>
+<p><a href="https://eternityspring.github.io/ai-explorations/pika-h3-flex/">전체 비교 데모 ↗</a></p>
+</details>
+</article>
+<article id="pi-h3">
+<p class="mode">FL2VA</p>
+<h3>pi-H3 (2-step / 4-step adapters)</h3><p>ComfyUI-piFlow 플러그인에서 쓰는 2~4스텝 증류 어댑터입니다. 기본 조합은 2스텝, DWD, sol 희소 어텐션입니다.</p>
+<p class="setting"><strong>설정</strong> · 2스텝, 최대 VRAM 13.5~14 GB</p>
+<p><a href="https://github.com/Lakonik/ComfyUI-piFlow" aria-label="pi-H3 (2-step / 4-step adapters) GitHub 저장소">GitHub 저장소 ↗</a></p>
+<details><summary>실측 기록 · 조건부 활용</summary><p><strong>프롬프트와 시안을 빠르게 검토할 때 유리합니다</strong></p><ul>
+<li>1280×736, 192프레임, 8초 영상에 pi 2스텝은 60초, Pika Flex는 366초가 걸렸습니다. 약 5~6배 차이입니다.</li>
+<li>짧은 드라마 9개 클립 전체는 pi 2스텝 768초, Flex 6144초였습니다. 대사 정확도는 비슷했습니다.</li>
+<li>실사 장면은 첫 프레임과의 일치도가 0.90에서 0.84로 떨어졌고 움직임은 커지고 질감은 거칠어졌습니다. 텍스트만 입력했을 때는 요청하지 않은 목소리도 생겼습니다.</li>
+<li>4스텝은 2스텝보다 40% 느렸고 인물 일관성은 개선되지 않았습니다. RTX 4080에서는 sol 희소 어텐션으로 속도가 두 배가 됐습니다.</li>
+</ul><p class="meta">2026-11-22 · RTX 4080</p>
+</details>
+</article>
+<article id="n38">
+<h3>MiniMax H3 Turbo 4-Step V1.1 LoRA</h3><p>LightX2V에서 공개한 4스텝 가속 LoRA입니다.</p>
+<p class="setting"><strong>설정</strong> · 4스텝</p>
+<p><a href="https://huggingface.co/lightx2v/Minimax-h3-Turbo" aria-label="MiniMax H3 Turbo 4-Step V1.1 LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+<details><summary>실측 기록 · 사용 경험</summary><p><strong>Pika Flex 이전에 기본으로 쓰던 가속 LoRA입니다</strong></p><ul>
+<li>같은 저장소의 8스텝 v1.1(768p)은 원저자가 Flex로 옮기기 전 기본 설정이었습니다. H3 FaceRefine 얼굴 보정과 옥상 댄스 데모에 이 버전을 썼습니다.</li>
+<li>4스텝 v1.2는 Open-H3-Regenerate-2K 진단 때 단독으로 사용했습니다. 2K 39프레임에 149초가 걸렸고 화면과 글자, 구도는 잘 유지됐지만 인물이 바뀌었습니다.</li>
+<li>기본 모델과 일대일로 속도나 화질을 비교하지는 않았습니다.</li>
+</ul><p class="meta">2026-10</p>
+<p><a href="https://eternityspring.github.io/ai-explorations/rooftop-dance-360/">옥상 댄스 데모 ↗</a></p>
+</details>
+</article>
+<article id="pika-flex-ref2va">
+<p class="mode">Ref2VA</p>
+<h3>Pika H3 Flex (Ref2VA)</h3><p>캐릭터 사진 같은 참조 이미지를 첫 프레임으로 고정하지 않고 영상 생성의 조건으로 쓰는 Flex 버전입니다. Comfy-Org 패키지(pika_h3_flex_ref2va_v1_bf16)에는 가지치기한 int8 Ref2VA 기본 모델이 필요합니다. FL2VA 버전과 호환되지 않으며, 첫 프레임이 정해져 있다면 FL2VA를 사용합니다.</p>
+<p class="setting"><strong>설정</strong> · 6스텝, lcm</p>
+<p><a href="https://huggingface.co/Comfy-Org/MiniMax-H3" aria-label="Pika H3 Flex (Ref2VA) Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+<details><summary>실측 기록 · 사용 경험</summary><p><strong>속도는 2.8배 빨라졌지만 인물 일관성이 떨어졌습니다</strong></p><ul>
+<li>H100에서 304.7초가 걸렸습니다. 같은 조건의 Ref2VA 20스텝은 844.3초였습니다.</li>
+<li>첫 프레임에서 영상을 생성할 때보다 인물의 모습이 불안정했고 약 16% 느렸습니다. 대화 클로즈업이 많은 장면에는 적합하지 않았습니다.</li>
+<li>15초 Ref2VA 생성에서 SageAttention을 켜면 실행이 중단됐습니다. 이 조건에서는 comfy kitchen INT8 어텐션을 사용합니다.</li>
+</ul><p class="meta">2026-11</p>
+</details>
+</article>
+<article id="n23">
+<p class="mode">FL2VA / Ref2VA</p>
+<h3>MiniMax-H3 Acc LoRA (alibaba-pai)</h3><p>Alibaba PAI가 병렬 디코딩 증류(PDD)로 학습한 가속 LoRA입니다.</p>
+<p><a href="https://huggingface.co/alibaba-pai/MiniMax-H3-Acc-LoRAs" aria-label="MiniMax-H3 Acc LoRA (alibaba-pai) Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+<details><summary>실측 기록 · 비추천</summary><p><strong>기존 가속 LoRA를 유지할 만합니다</strong></p><ul>
+<li>가지치기하지 않은 기본 모델이 필요합니다. int8로도 34 GB입니다. ComfyUI에서 흔히 쓰는 가지치기 버전은 21 GB입니다.</li>
+<li>당시 사용하던 8스텝 Turbo 및 DMD-8보다 8~15% 느렸습니다.</li>
+<li>원저자는 가지치기 기본 모델용 버전이나 ComfyUI 자체 지원이 나오면 다시 시험할 만하다고 평가했습니다.</li>
+</ul><p class="meta">2026-10-23</p>
+</details>
+</article>
+<article id="ptd">
+<h3>MiniMax-H3 PTD LoRAs (taobao-content-ai)</h3><p>Taobao Content AI의 가속 LoRA 모음입니다. 4스텝 버전이 포함되어 있습니다.</p>
+<p><a href="https://huggingface.co/taobao-content-ai/MiniMax-H3-PTD-LoRAs" aria-label="MiniMax-H3 PTD LoRAs (taobao-content-ai) Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+<details><summary>실측 기록 · 비추천</summary><p><strong>기존 가속 LoRA를 유지할 만합니다</strong></p><ul>
+<li>Acc처럼 가지치기하지 않은 34 GB 기본 모델이 필요했습니다. 8스텝 Turbo 및 DMD-8보다 8~15% 느렸습니다.</li>
+<li>4스텝 버전만 약 40% 빨랐지만 대사 단어가 틀리고 환경음도 너무 작았습니다.</li>
+</ul><p class="meta">2026-10-23</p>
+</details>
+</article>
+<article id="n6">
+<h3>TaoMate-H3 3-Step LoRA</h3><p>공식 TaoMate-H3 3스텝 LoRA를 ComfyUI용으로 변환한 버전입니다. 원본 TaoMate-H3 모델과 함께 사용합니다.</p>
+<p class="setting"><strong>설정</strong> · 3스텝, 480p·768p·1080p 지원</p>
+<p><a href="https://huggingface.co/Robert1212star/TaoMate-H3-3Step-ComfyUI" aria-label="TaoMate-H3 3-Step LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n7">
+<h3>Kijai&#x27;s TaoMate-H3 3-Step LoRA</h3><p>Kijai가 TaoMate-H3 3스텝 LoRA를 다시 패키징하고 최적화한 버전입니다.</p>
+<p class="setting"><strong>설정</strong> · 3스텝</p>
+<p><a href="https://huggingface.co/Kijai/MiniMax-H3_comfy/blob/main/loras/minimax_h3_taomate_3step_lora_avg_rank_19_bf16.safetensors" aria-label="Kijai&#x27;s TaoMate-H3 3-Step LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n8">
+<h3>10 ErosMax H3 beta5 Turbo LoRA</h3><p>10Eros_Max_h3_hybrid_beta5 전용 가속 LoRA입니다. 랭크는 128이며 일반 H3와는 호환되지 않습니다.</p>
+<p class="setting"><strong>설정</strong> · 강도 0.4~0.6, 14~16스텝, Res_multistep + Simple</p>
+<p><a href="https://huggingface.co/NeuralDreamer/h3ErosMax_beta5_turbo_lora" aria-label="10 ErosMax H3 beta5 Turbo LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n25">
+<p class="mode">FL2V</p>
+<h3>MiniMax H3 FL2V 8-Step Motion Enhancer LoRA</h3><p>LightX2V 8스텝 LoRA를 바탕으로 인체 구조와 움직임 표현을 개선했습니다.</p>
+<p class="setting"><strong>설정</strong> · 8스텝</p>
+<p><a href="https://huggingface.co/rzgar/minimax-h3_fl2v_8Step_motion_enhancer" aria-label="MiniMax H3 FL2V 8-Step Motion Enhancer LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n34">
+<h3>FastH3 Dense 4-Step v1 LoRA</h3><p>FastH3-Dense-4-step-v1을 ComfyUI에 맞게 가지치기한 버전입니다. 밀집 어텐션을 사용하며 VSA는 적용하지 않습니다.</p>
+<p class="setting"><strong>설정</strong> · 4스텝, CFG 1, Euler / Simple, 비디오 시프트 12, 오디오 시프트 3</p>
+<p class="warn">4스텝에서는 소리 품질이 떨어질 수 있어 오디오가 중요하면 8스텝을 사용합니다.</p>
+<p><a href="https://huggingface.co/Hippotes/MiniMax-H3-Experiments/tree/main" aria-label="FastH3 Dense 4-Step v1 LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n37">
+<h3>MiniMax H3 Turbo Sparse Linear Attention LoRA</h3><p>LightX2V의 가속 LoRA로, 어텐션 희소도는 85%입니다.</p>
+<p class="setting"><strong>설정</strong> · RTX 5090에서 약 2.5배 가속</p>
+<p><a href="https://huggingface.co/lightx2v/Minimax-h3-Turbo-SLA" aria-label="MiniMax H3 Turbo Sparse Linear Attention LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n51">
+<p class="mode">T2V / I2V</p>
+<h3>MiniMax H3 Acceleration LoRA (joyfox)</h3><p>Euler 샘플러로 4스텝에 생성하도록 고정한 가속 LoRA입니다.</p>
+<p class="setting"><strong>설정</strong> · 4스텝</p>
+<p><a href="https://huggingface.co/joyfox/MiniMax-H3-Turbo" aria-label="MiniMax H3 Acceleration LoRA (joyfox) Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n52">
+<h3>MiniMax-H3 Audio-Video Acceleration LoRA</h3><p>표준 20회 모델 평가(NFE)를 Euler 8회로 줄이면서 스테레오 소리와 영상의 동기화를 유지합니다.</p>
+<p class="setting"><strong>설정</strong> · 8 NFE</p>
+<p><a href="https://huggingface.co/tutututututu/Tutu-MiniMax-H3-AudioVideo-20to8-NFE-LoRA" aria-label="MiniMax-H3 Audio-Video Acceleration LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+</div></section>
+<section data-category="camera"><h2>카메라 움직임</h2><p class="intro">프롬프트만으로 표현하기 어려운 전진·후진, 팬, 궤도 회전, 특수 촬영 구도를 만듭니다.</p><div class="cards">
+<article id="orb360">
+<p class="mode">Ref2VA</p>
+<h3>ORB360 LoRA (step 1500)</h3><p>이미지 한 장에서 카메라가 피사체 주위를 한 바퀴 돌아 원래 시점으로 돌아옵니다. 첫·마지막 프레임을 쓰는 MiniMax-H3 360° Orbit LoRA와는 별개 모델입니다.</p>
+<p class="setting"><strong>설정</strong> · 1024×768, 124프레임, 20스텝</p>
+<p class="meta">공개 다운로드 링크 없음</p>
+<details><summary>실측 기록 · 조건부 활용</summary><p><strong>인물과 만화 컷에서는 잘 회전하지만 넓은 평지에 약합니다</strong></p><ul>
+<li>시험한 만화 컷 모두 한 바퀴 돌아 원래 이미지로 복귀했습니다. 인물이 두 명인 컷에서도 둘이 함께 화면에 남았습니다.</li>
+<li>테니스장에서는 네 번 중 세 번 카메라가 머리 위로 올라가 화면이 뒤집혔습니다. 빈 옥상에서는 시드 두 개 중 하나만 성공했습니다.</li>
+<li>공식 프롬프트는 실내 배경의 보이지 않는 부분을 야외로 채웠습니다. 컷마다 사방의 환경을 명시하자 해결됐습니다.</li>
+<li>Qwen Image 2.1은 42장 중 한 장만 카메라 위치가 실제로 달라졌습니다. ORB360은 시험한 14개 각도 모두 새 시점을 보여줬습니다.</li>
+</ul><p class="meta">2026-10-11 ~ 10-13</p>
+<p><a href="https://eternityspring.github.io/ai-explorations/lost-cat-comic/">Lost Cat 만화 ↗</a></p>
+<p><a href="https://eternityspring.github.io/ai-explorations/the-feed-comic/">The Feed 만화 ↗</a></p>
+<p><a href="https://eternityspring.github.io/ai-explorations/rooftop-dance-360/">옥상 댄스 ↗</a></p>
+</details>
+</article>
+<article id="n2">
+<p class="mode">FL2VA</p>
+<h3>MiniMax-H3 360° Orbit LoRA</h3><p>사진 한 장으로 시간이 멈춘 듯한 장면을 만듭니다. 카메라가 피사체 주위를 360° 돌아 첫 프레임으로 돌아옵니다.</p>
+<p><a href="https://huggingface.co/pablodawson/MiniMax-H3-360-Orbit-LoRA" aria-label="MiniMax-H3 360° Orbit LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n9">
+<h3>MiniMax H3 Snorricam LoRA</h3><p>스노리캠(Snorricam)을 몸에 고정해 촬영한 듯 인물은 화면에 고정되고 배경이 함께 흔들립니다.</p>
+<p><a href="https://huggingface.co/Nebsh/Snorricam_H3_LORA" aria-label="MiniMax H3 Snorricam LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n45">
+<h3>MiniMax H3 Camera Motion LoRA</h3><p>카메라 전진·후진, 좌우 팬, 상하 틸트, 피사체 주위 회전, 핸드헬드 촬영을 재현합니다.</p>
+<p><a href="https://huggingface.co/Jojocodex/minimax-h3-Camera-Motion-lora" aria-label="MiniMax H3 Camera Motion LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+</div></section>
+<section data-category="motion"><h2>동작과 물리</h2><p class="intro">사람의 빠른 움직임과 격투, 물체의 충돌·낙하를 표현하거나 캐릭터 동작을 제어합니다.</p><div class="cards">
+<article id="n10">
+<p class="mode">I2V</p>
+<h3>MiniMax-H3 I2V Anime Motion LoRA</h3><p>애니메이션 이미지에 미세한 표정 변화와 부드러운 움직임을 더해 스톱모션 느낌의 반복 영상을 만듭니다. 최대 15초 클립을 다루는 실험 버전입니다.</p>
+<p><a href="https://huggingface.co/prithivMLmods/MiniMax-H3-I2V-Anime-Motion-LoRA" aria-label="MiniMax-H3 I2V Anime Motion LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n27">
+<h3>Minimax H3 World Keyboard-Driven LoRA</h3><p>첫 프레임을 지정한 뒤 키보드 입력으로 캐릭터 동작과 카메라를 제어합니다.</p>
+<p><a href="https://huggingface.co/DANNY621/H3-World" aria-label="Minimax H3 World Keyboard-Driven LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n28">
+<h3>Minimax H3 Motion Continuity Repair LoRA</h3><p>달리기, 스포츠, 춤, 격투, 무기를 다루는 장면에서 빠른 동작이 자연스럽게 이어지도록 보정합니다.</p>
+<p><a href="https://huggingface.co/JOKER141/MiniMax-H3-General-Motion-Continuity-Repair" aria-label="Minimax H3 Motion Continuity Repair LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n30">
+<p class="mode">T2V / I2V</p>
+<h3>MiniMax H3 Human Motion LoRA</h3><p>사람의 움직임을 자연스럽게 표현합니다.</p>
+<p class="setting"><strong>설정</strong> · 720×1280, 가중치 0.4~0.8, 15~30스텝</p>
+<p><a href="https://huggingface.co/vpakarinen/better-human-motion-h3-lora" aria-label="MiniMax H3 Human Motion LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n43">
+<h3>Wan2.2 + Minimax H3 Motion LoRA</h3><p>Wan2.2의 움직임 표현을 H3 영상에 적용합니다.</p>
+<p><a href="https://huggingface.co/TenStrip/Wan2.2_H3_Motion_Lora" aria-label="Wan2.2 + Minimax H3 Motion LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n44">
+<h3>MiniMax H3 Wushu Action LoRA</h3><p>주먹질, 발차기, 봉술 등 무술 동작을 표현합니다.</p>
+<p><a href="https://huggingface.co/Jojocodex/minimax-h3-wushu-action-lora" aria-label="MiniMax H3 Wushu Action LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n46">
+<h3>MiniMax H3 Spatial Physics LoRA</h3><p>물체의 충돌과 낙하, 쌓임, 앞뒤 물체가 서로 가려지는 현상을 표현합니다.</p>
+<p><a href="https://huggingface.co/Jojocodex/minimax-h3-spatial-physics-lora" aria-label="MiniMax H3 Spatial Physics LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+</div></section>
+<section data-category="character"><h2>캐릭터와 얼굴</h2><p class="intro">여러 각도에서 본 캐릭터, 인물과 얼굴 교체, 나이 조절, 피부 표현, 립싱크를 다룹니다.</p><div class="cards">
+<article id="n5">
+<p class="mode">Ref2V</p>
+<h3>MiniMax-H3 Character Swap LoRA</h3><p>참조 이미지 속 얼굴을 바탕으로 원본 영상의 인물을 교체합니다. 1,000스텝 학습한 실험 버전입니다.</p>
+<p class="warn">기본 모델보다 배경을 잘 보존하지만, 동작 타이밍과 표정, 컷 전환이 어색할 수 있습니다.</p>
+<p><a href="https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA" aria-label="MiniMax-H3 Character Swap LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n12">
+<h3>Minimax H3 Age Slider LoRA</h3><p>LoRA 강도로 인물이 몇 살처럼 보일지 조절합니다.</p>
+<p><a href="https://huggingface.co/Playtime-AI/Minimax_H3-Age_Slider" aria-label="Minimax H3 Age Slider LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n13">
+<h3>Minimax H3 Turnaround LoRA</h3><p>참조 이미지 한 장과 짧은 지시문으로 인물의 모습을 유지하면서 조금씩 회전한 다섯 시점을 만듭니다.</p>
+<p><a href="https://huggingface.co/matlod/minimax-h3-turnaround" aria-label="Minimax H3 Turnaround LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n17">
+<p class="mode">Ref2VA</p>
+<h3>MiniMax H3 Viggle LoRA</h3><p>캐릭터를 움직이고 다른 영상의 동작을 옮기거나 머리를 교체합니다.</p>
+<p><a href="https://huggingface.co/silveroxides/MiniMax-H3_tests/tree/main/viggle_lora" aria-label="MiniMax H3 Viggle LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n18">
+<p class="mode">T2V / I2V</p>
+<h3>Minimax H3 Natural Face &amp; Speech LoRA</h3><p>얼굴 근육의 움직임과 입 모양을 자연스럽게 만들고 영어 발음을 또렷하게 합니다.</p>
+<p><a href="https://huggingface.co/vpakarinen/natural-face-speech-h3-lora" aria-label="Minimax H3 Natural Face &amp; Speech LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n19">
+<p class="mode">Ref2VA</p>
+<h3>MiniMax H3 FaceSwap LoRA</h3><p>참조 영상 속 인물의 몸동작을 유지하면서 얼굴만 참조 이미지의 얼굴로 교체합니다.</p>
+<p><a href="https://huggingface.co/UntMods/FaceSwap_MiniMaxH3_REF2VA" aria-label="MiniMax H3 FaceSwap LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n32">
+<h3>MiniMax H3 Facial Realism CloseUp LoRA</h3><p>얼굴 클로즈업에서 피부 질감과 미세한 표정 변화를 살립니다.</p>
+<p><a href="https://huggingface.co/prithivMLmods/MiniMax-H3-Facial-Realism-CloseUp" aria-label="MiniMax H3 Facial Realism CloseUp LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n50">
+<h3>MiniMax H3 Realism People LoRA</h3><p>인물의 얼굴과 피부, 몸짓, 영화 조명을 사실적으로 묘사합니다(fal).</p>
+<p><a href="https://huggingface.co/fal/MiniMax-H3-Realism-People-LoRA" aria-label="MiniMax H3 Realism People LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+</div></section>
+<section data-category="style"><h2>화풍과 시각 효과</h2><p class="intro">애니메이션, 레트로 게임, 픽셀 아트, 필름 질감을 재현하고 화면 분위기와 효과를 조절합니다.</p><div class="cards">
+<article id="h3-dials">
+<h3>H3 Dials</h3><p>주 LoRA 뒤에 추가하는 소형 LoRA 모음입니다. ComfyUI-Dials와 MAINodes에서 시간에 따른 강도 곡선으로 수묵화, 음산함, 공포감, 임팩트 프레임, 움직임의 양 등을 조절합니다.</p>
+<p><a href="https://huggingface.co/MATLOWAI/H3-Dials" aria-label="H3 Dials Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+<details><summary>실측 기록 · 조건부 활용</summary><p><strong>임팩트 프레임은 효과적이고 다른 다이얼은 작은 조정에도 화면이 크게 바뀝니다</strong></p><ul>
+<li>impact_frame을 0.5초 동안 강도 4.5로 주자 먹빛 실루엣이 터지는 장면이 됐습니다. 얼굴 클로즈업에는 3.5를 사용했습니다.</li>
+<li>쓸 만했던 값은 ink_wash +1.5~2, sinister +2, dread +1, motion −1입니다. motion +2, arcane_sigils, colour_drain, dramatic_light는 원저자가 피하라고 평가했습니다.</li>
+<li>효과를 비교하기 위해 넣은 대조용 다이얼도 같은 강도로 움직이면 화면 유사도가 0.52까지 떨어졌습니다.</li>
+<li>시간별 강도 곡선을 쓰면 클립당 생성 시간이 135초에서 255초로 늘었습니다.</li>
+</ul><p class="meta">2026-11-09 · H100, Pika Flex 6스텝, 중국풍 2D 클립 22편</p>
+</details>
+</article>
+<article id="n3">
+<p class="mode">T2V / I2V</p>
+<h3>MiniMax H3 3D Animation Style LoRA</h3><p>사람과 동물, 배경을 3D 애니메이션 스타일로 표현합니다.</p>
+<p class="setting"><strong>설정</strong> · 인물은 강도 0.8, 동물·판타지 캐릭터·배경은 1.0</p>
+<p><a href="https://huggingface.co/SOLRICKS/3D-Animation-Style-MiniMax-H3" aria-label="MiniMax H3 3D Animation Style LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n4">
+<p class="mode">Ref2V</p>
+<h3>MiniMax-H3 Anime2Realism</h3><p>애니메이션 이미지를 실사풍으로 바꾸면서 자세, 의상, 구도, 색상을 유지합니다.</p>
+<p><a href="https://huggingface.co/LiseTY/Minimax-H3-ref2v_Anime_2_Realism" aria-label="MiniMax-H3 Anime2Realism Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n11">
+<h3>Minimax H3 Cinematic LoRA V0.1</h3><p>1960년대 영화의 질감과 극적인 조명을 살려 상업 촬영에 어울리는 실사 영화풍 화면을 만듭니다.</p>
+<p><a href="https://huggingface.co/kirk86413/cinema-h3" aria-label="Minimax H3 Cinematic LoRA V0.1 Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n14">
+<h3>MiniMax H3 Retro Toon 70s LoRA</h3><p>1970년대 장편 애니메이션의 그림체를 재현합니다.</p>
+<p><a href="https://huggingface.co/KennethFal/retro-toon-70s-lora-minimax-h3" aria-label="MiniMax H3 Retro Toon 70s LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n15">
+<h3>MiniMax H3 Low Poly retro 3D LoRA</h3><p>1990년대 말 콘솔 게임의 로우폴리 3D 그래픽을 재현하면서 오디오 동기화를 유지합니다. 랭크는 32입니다.</p>
+<p><a href="https://huggingface.co/KennethFal/low-poly-lora-minimax-h3" aria-label="MiniMax H3 Low Poly retro 3D LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n16">
+<h3>MiniMax H3 16Bit Pixel SNES-era LoRA</h3><p>슈퍼 패미컴(SNES) 시절의 16비트 픽셀 애니메이션을 만듭니다.</p>
+<p><a href="https://huggingface.co/KennethFal/16bit-pixel-lora-minimax-h3" aria-label="MiniMax H3 16Bit Pixel SNES-era LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n22">
+<h3>Minimax H3 Singularity LoRA</h3><p>개발자가 단독 버전을 공개하지 않아 별도로 추출한 시각 효과입니다.</p>
+<p class="warn">강도 0.5를 넘기면 화면에 결함이 나타날 수 있습니다.</p>
+<p><a href="https://huggingface.co/TenStrip/Minimax-h3_Singularity-Lora" aria-label="Minimax H3 Singularity LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n31">
+<p class="mode">T2V / I2V</p>
+<h3>MiniMax H3 Influencer LoRA</h3><p>인스타그램이나 틱톡 인플루언서 영상의 분위기를 재현합니다.</p>
+<p class="setting"><strong>설정</strong> · 720×1280, 가중치 0.75~0.8, 15~30스텝</p>
+<p><a href="https://huggingface.co/vpakarinen/insta-tiktok-aesthetics-h3-lora" aria-label="MiniMax H3 Influencer LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n33">
+<h3>MiniMax H3 VH5Tape VHS LoRA</h3><p>1980년대 TV 방송을 VHS 테이프에 녹화한 듯한 화면을 만듭니다.</p>
+<p><a href="https://huggingface.co/KennethFal/vh5tape-vhs-lora-minimax-h3" aria-label="MiniMax H3 VH5Tape VHS LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n35">
+<h3>Minimax H3 STUDIO 1939 Animation LoRA</h3><p>과슈 물감으로 그린 배경이 특징인 1930년대 애니메이션을 재현합니다.</p>
+<p><a href="https://huggingface.co/lovis93/studio-1939-old-animation-lora-minimax-h3" aria-label="Minimax H3 STUDIO 1939 Animation LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n39">
+<h3>MiniMax-H3 Looping Sketch Anime LoRA</h3><p>손으로 그린 애니메이션 스케치가 끊김 없이 반복되는 영상을 만듭니다.</p>
+<p><a href="https://huggingface.co/Inner-Reflections/MiniMax-H3-Looping-Sketch-Anime" aria-label="MiniMax-H3 Looping Sketch Anime LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n40">
+<p class="mode">주로 T2V</p>
+<h3>Minimax H3 + Krea 2 Style LoRA</h3><p>Krea 2에서 영감을 받은 화풍을 적용하는 실험용 LoRA입니다.</p>
+<p><a href="https://huggingface.co/TenStrip/Krea2-H3-Style-Lora" aria-label="Minimax H3 + Krea 2 Style LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n48">
+<h3>MiniMax-H3 Anime Line Art Colorization LoRA</h3><p>애니메이션 선화를 입력하면 채색된 애니메이션을 생성합니다. DiffSynth-Studio에서 사용할 수 있습니다.</p>
+<p><a href="https://huggingface.co/DiffSynth-Studio/MiniMax-H3-LoRA-LineartAnime" aria-label="MiniMax-H3 Anime Line Art Colorization LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+</div></section>
+<section data-category="quality"><h2>화질·영상 형식·오디오</h2><p class="intro">선명도와 2K 보정, 물체 겹침 완화, 360°·VR180 형식, 긴 영상의 안정성, ASMR 오디오를 다룹니다.</p><div class="cards">
+<article id="n21">
+<p class="mode">Ref2VA / FL2VA</p>
+<h3>MiniMax H3 Sharpness LoRA</h3><p>가이드 잠재 표현(latent)을 사용해 원본 영상의 실사 질감을 유지하면서 선명도를 높이는 랭크 64 LoRA입니다.</p>
+<p><a href="https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI" aria-label="MiniMax H3 Sharpness LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+<details><summary>실측 기록 · 조건부 활용</summary><p><strong>눈에 띄는 선명도 개선은 없었습니다</strong></p><ul>
+<li>이 저장소의 LMS Sharp v1.0 r64(minimax_h3_lms_v1.0_r64)를 Regen2K의 124프레임 테스트에 추가했습니다.</li>
+<li>선명도 차이는 눈으로 구분하기 어려웠습니다. 무음 오디오를 입력하자 표정이 달라졌는데 LMS와 무음 중 어느 쪽이 원인인지는 확인하지 못했습니다.</li>
+</ul><p class="meta">2026-10-29 · RTX 4080</p>
+</details>
+</article>
+<article id="regen2k">
+<h3>Open-H3-Regenerate-2K refiner LoRA</h3><p>NVIDIA의 공개 2K 정제 모델(랭크 384 또는 16)입니다. Kijai의 ComfyUI 버전을 H3 잠재 공간 업스케일러와 함께 사용합니다.</p>
+<p><a href="https://huggingface.co/Efficient-Large-Model/Open-H3-Regenerate-2K" aria-label="Open-H3-Regenerate-2K refiner LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+<details><summary>실측 기록 · 비추천</summary><p><strong>2K로 선명해지지만 글자와 얼굴까지 다시 그립니다</strong></p><ul>
+<li>단순 확대보다 선명도가 5~8배 높았습니다. 기본 설정(0.909에서 시작해 3스텝)에서는 그래픽 카드 상자의 글자가 망가지고 얼굴과 장신구가 바뀌었으며 처리 구간 사이의 화면도 일치하지 않았습니다.</li>
+<li>랭크 16과 Turbo 조합은 124프레임 구간마다 약 970초가 걸려 15초 영상 한 편에 한 시간이 넘었습니다. 랭크 384를 쓰거나 LoRA 세 개를 함께 적용하면 실행이 중단됐습니다.</li>
+<li>자막을 보존하거나 같은 인물의 외형을 유지해야 하는 짧은 드라마에는 그대로 적용하기 어려웠습니다.</li>
+</ul><p class="meta">2026-10-29 · RTX 4080</p>
+</details>
+</article>
+<article id="n1">
+<p class="mode">I2V</p>
+<h3>H3 Licon VBVR LoRA</h3><p>새로 구성한 VBVR 데이터로 학습해 같은 물체가 두 번 나타나거나, 물체끼리 겹치거나 뚫고 지나가는 현상을 줄입니다.</p>
+<p><a href="https://huggingface.co/LiconStudio/Minimax-H3-VBVR" aria-label="H3 Licon VBVR LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n20">
+<p class="mode">T2V / I2V</p>
+<h3>Minimax H3 ASMR Trigger &amp; Audio LoRA</h3><p>부드럽게 속삭이는 영상에 장면과 타이밍이 맞는 ASMR 소리를 생성합니다.</p>
+<p><a href="https://huggingface.co/vpakarinen/asmr-trigger-audio-h3-lora" aria-label="Minimax H3 ASMR Trigger &amp; Audio LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n24">
+<h3>MiniMax H3 Equirectangular 360° LoRA</h3><p>수평선이 화면 중앙에 오는 정거원통도법(equirectangular) 영상을 만듭니다. 전 방향 360°, 24 FPS, 자체 오디오 생성을 지원합니다.</p>
+<p><a href="https://huggingface.co/shamanic/minimax-h3-equi360-lora" aria-label="MiniMax H3 Equirectangular 360° LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n29">
+<h3>MiniMax H3 VR180 Stereoscopic SBS LoRA</h3><p>좌우 영상을 나란히 배치하는 SBS 방식의 VR180 입체 영상을 생성합니다. 24 FPS와 자체 오디오 생성을 지원합니다.</p>
+<p><a href="https://huggingface.co/rehan-fal/minimax-h3-vr180-sbs-lora" aria-label="MiniMax H3 VR180 Stereoscopic SBS LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n41">
+<h3>MiniMax H3 RAVEN Streaming LoRA</h3><p>이전 구간에서 다음 구간을 이어 생성할 때 시간이 지날수록 품질이 떨어지는 현상을 줄입니다.</p>
+<p><a href="https://huggingface.co/mvp-lab/MiniMax-H3-RAVEN-Streaming-LoRA" aria-label="MiniMax H3 RAVEN Streaming LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+</div></section>
+<section data-category="other"><h2>기타 용도</h2><p class="intro">H3를 영상 생성 이외의 작업에 활용합니다.</p><div class="cards">
+<article id="p-h3-image">
+<h3>P-H3-Image LoRA</h3><p>PrunaAI의 약 2 GB 이미지 LoRA입니다. H3 FL2VA를 이미지 생성 모델로 쓸 수 있어 별도 모델의 저장 공간 21 GB를 절약합니다.</p>
+<p><a href="https://huggingface.co/PrunaAI/P-H3-Image-Comfy" aria-label="P-H3-Image LoRA Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+<details><summary>실측 기록 · 조건부 활용</summary><p><strong>21 GB를 절약하지만 독립 모델의 결과가 더 좋았습니다</strong></p><ul>
+<li>텍스트 인코더와 VAE, 프롬프트 확장 모델은 여전히 P-H3 전용 버전이 필요했습니다.</li>
+<li>위에서 내려다본 이미지 8장 중 정확한 수직 시점은 한 장도 없었습니다. 블라인드 평가에서는 독립 모델에 5 대 11로 뒤졌고, 한 장에 약 13.3초가 걸렸습니다.</li>
+</ul><p class="meta">2026-11-04 · H100</p>
+<p><a href="https://eternityspring.github.io/ai-explorations/p-h3-image-multiview/">다중 시점 비교 데모 ↗</a></p>
+</details>
+</article>
+</div></section>
+<section data-category="notlora"><h2>LoRA 이외의 도구</h2><p class="intro">어댑터, 업스케일러, 인코더, 독립 기본 모델을 모았습니다. 설치할 때는 각 저장소의 전용 절차를 따르세요.</p><div class="cards">
+<article id="n47">
+<h3>MiniMax H3 Latent Upscaler</h3><p>영상·이미지 쌍 약 8만 개로 학습한 업스케일러입니다. 프레임 간 시간 구조를 유지하면서 24채널 VAE의 잠재 표현을 확대합니다.</p>
+<p><a href="https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler" aria-label="MiniMax H3 Latent Upscaler Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+<details><summary>실측 기록 · 사용 경험</summary><p><strong>Regen2K 구성에 포함해 사용했습니다</strong></p><ul>
+<li>Open-H3-Regenerate-2K의 구성 요소로 사용했습니다. 업스케일러 단독 평가는 없으며, 전체 조합의 결과는 화질 분류의 Open-H3-Regenerate-2K 항목에서 볼 수 있습니다.</li>
+</ul><p class="meta">2026-10-29</p>
+</details>
+</article>
+<article id="hyperflow">
+<h3>HyperFlow H3 Flash</h3><p>H3 트랜스포머의 파라미터 수를 절반 미만으로 줄인 모델입니다. GGUF Q4_K_M 파일은 9 GB이며, 6스텝으로 생성해 VRAM과 시스템 메모리 부담이 작습니다.</p>
+<p class="setting"><strong>설정</strong> · 6스텝</p>
+<p><a href="https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash" aria-label="HyperFlow H3 Flash Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+<details><summary>실측 기록 · 비추천</summary><p><strong>이미 Flex를 쓴다면 교체할 이점이 적습니다</strong></p><ul>
+<li>1344×768, 8초 영상에 HyperFlow는 450~451초, Flex는 417~418초, 기본 모델은 1282~1294초가 걸렸습니다.</li>
+<li>스텝당 69.1초로 가장 느렸습니다(Flex 64.5초). 마지막 프레임의 일치도는 Flex보다 낮았고 소리도 9~13 dB 작았습니다.</li>
+<li>프롬프트에서 두 번째와 세 번째 컷의 간격을 2초로 지정하자 두 컷이 한 장면으로 합쳐졌습니다.</li>
+</ul><p class="meta">2026-11-07 · RTX 4080</p>
+</details>
+</article>
+<article id="qwen35-encoder">
+<h3>Qwen3.5-9B H3 encoder</h3><p>ComfyUI-Qwen3.5-H3 노드에서 투영층과 랭크 32 인코더 LoRA를 사용해 H3의 텍스트 인코더를 Qwen3.5-9B로 교체합니다.</p>
+<p><a href="https://huggingface.co/Alissonerdx/Qwen3.5-9B-Minimax-H3" aria-label="Qwen3.5-9B H3 encoder Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+<details><summary>실측 기록 · 비추천</summary><p><strong>중국어 대사에는 기존 인코더가 더 정확했습니다</strong></p><ul>
+<li>중국어 대사 발음이 뭉개졌습니다. 문자 오류율은 기본 인코더에서 0~3%, 교체 후에는 26~73%였습니다.</li>
+<li>생성 시간 차이는 3초 미만이었고 최대 VRAM은 13.5~14.2 GiB로 같았습니다. 프로세스가 쓰는 시스템 메모리만 약 2 GiB 줄었습니다.</li>
+</ul><p class="meta">2026-11-26 · RTX 4080, Ref2VA + Pika Flex 6스텝</p>
+</details>
+</article>
+<article id="n26">
+<p class="mode">FL2VA / T2V</p>
+<h3>Minimax H3 Semantic Bridge Adapter</h3><p>인체 묘사에 관한 프롬프트를 더 잘 따르도록 조건 표현을 변환하는 ComfyUI 커스텀 노드입니다. 학습 때 교사 모델로 쓴 SenseNova U1.5는 추론 시 필요하지 않습니다.</p>
+<p class="warn">v1은 Ref2VA를 지원하지 않습니다. 제작자 테스트에서 참조 오디오를 쓰는 노래와 립싱크의 발음이 부정확해졌습니다.</p>
+<p><a href="https://github.com/Speach1sdef178/MiniMax-H3-Semantic-Bridge" aria-label="Minimax H3 Semantic Bridge Adapter GitHub 저장소">GitHub 저장소 ↗</a></p>
+</article>
+<article id="n36">
+<h3>MiniMax-H3 with Z-Image-native</h3><p>Z-Image의 공간 어텐션을 적용한 H3 변형 모델입니다. 4비트 버전은 VRAM 사용량을 줄입니다.</p>
+<p><a href="https://huggingface.co/joeygambino/MiniMax-H3-x-Z-Image-native" aria-label="MiniMax-H3 with Z-Image-native Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n42">
+<h3>MiniMax-H3 Prompt Rewriter LoRA 8B</h3><p>짧은 아이디어를 자세한 프롬프트로 확장하는 LightX2V의 8B 어댑터입니다.</p>
+<p><a href="https://huggingface.co/lightx2v/MiniMax-H3-Prompt-Rewriter-LoRA-8B" aria-label="MiniMax-H3 Prompt Rewriter LoRA 8B Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+<article id="n49">
+<h3>10 Eros MiniMax H3</h3><p>LTX 2.3과 Wan 2.2의 특성을 결합한 기본 모델입니다. 추가 LoRA 없이 이미지·참조 기반 영상 생성에 사용합니다.</p>
+<p><a href="https://huggingface.co/TenStrip/10Eros-Max" aria-label="10 Eros MiniMax H3 Hugging Face 저장소">Hugging Face 저장소 ↗</a></p>
+</article>
+</div></section>
+<section class="install"><h2>ComfyUI 설치 방법</h2>
+<ol>
+<li>Hugging Face 저장소에서 <code>.safetensors</code> 파일을 내려받아 <code>ComfyUI/models/loras</code>에 넣습니다.</li>
+<li>저장소에서 제공하는 워크플로를 우선 사용합니다. 직접 구성할 때는 <code>Load Diffusion Model</code>(GGUF는 <code>UNet Loader</code>)과 <code>KSampler</code> 사이에 <code>Load LoRA</code>를 연결합니다.</li>
+<li>필요한 기본 모델을 확인합니다. 10Eros Turbo는 10Eros 기본 모델, Acc와 PTD는 가지치기하지 않은 기본 모델이 필요합니다.</li>
+<li>가속 LoRA는 한 번에 하나씩 적용하고 각 저장소에서 지정한 스텝 수와 샘플러를 사용합니다. 여러 가속 LoRA를 겹치면 결과가 불안정할 수 있습니다.</li>
+</ol></section>
+</main>
+<footer class="wrap">원문은 일부 항목에 <a href="https://www.stablediffusiontutorials.com/2026/08/minimax-h3-lora-models.html">Stable Diffusion Tutorials의 H3 LoRA 목록</a>을 참고했습니다. 호환 버전과 사용 조건은 각 모델의 저장소에서 확인하세요.</footer>
+<script>
+const search = document.querySelector('#query');
+const category = document.querySelector('#category');
+const tested = document.querySelector('#tested');
+const groups = [...document.querySelectorAll('[data-category]')];
+function filterCatalog() {
+  const words = search.value.toLowerCase().trim().split(/\s+/);
+  let total = 0;
+  for (const group of groups) {
+    let count = 0;
+    for (const card of group.querySelectorAll('article')) {
+      const text = (group.querySelector('h2').textContent + ' ' + card.textContent).toLowerCase();
+      card.hidden = (category.value && category.value !== group.dataset.category)
+        || (tested.checked && !card.querySelector('details'))
+        || !words.every(word => text.includes(word));
+      if (!card.hidden) count++;
+    }
+    group.hidden = count === 0;
+    total += count;
+  }
+  document.querySelector('#status').textContent = total ? `검색 결과 ${total}개` : '조건에 맞는 항목이 없습니다.';
+}
+search.addEventListener('input', filterCatalog);
+category.addEventListener('change', filterCatalog);
+tested.addEventListener('change', filterCatalog);
+function reveal(id) {
+  const card = document.getElementById(id);
+  if (!card?.matches('article')) return;
+  if (card.hidden) {
+    search.value = '';
+    category.value = '';
+    tested.checked = false;
+    filterCatalog();
+  }
+  const details = card.querySelector('details');
+  if (details) details.open = true;
+  card.scrollIntoView({block: 'start'});
+}
+document.querySelector('.highlights').addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) reveal(link.hash.slice(1));
+});
+window.addEventListener('hashchange', () => reveal(location.hash.slice(1)));
+filterCatalog();
+reveal(location.hash.slice(1));
+</script>
+</body>
+</html>

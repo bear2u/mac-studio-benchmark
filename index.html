@@ -238,6 +238,12 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     <a href="upscale/neon-swap/NEON-workflow.docx" download="NEON 영상 캐릭터 스왑 워크플로우.docx">Word 다운로드</a>
   </aside>
 </template>
+<template id="video-menu">
+  <nav class="workflow-guide" aria-label="비디오 메뉴">
+    <div><a class="workflow-title" href="video/h3-lora/">LoRA</a>
+      <p>MiniMax H3 LoRA와 확장 모델 62종의 용도, 설정, 원저자 실측 기록</p></div>
+  </nav>
+</template>
 <template id="h3-guides">
   <section class="group" data-group="video" aria-labelledby="h3-guides-title">
     <div class="group-head"><h2 id="h3-guides-title">가이드 문서</h2><p>H3로 직접 만들며 정리한 작업 방법</p></div>
@@ -1307,6 +1313,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-11-30', kind: '추가', title: 'MiniMax H3 LoRA 한국어 가이드', href: 'video/h3-lora/' },
   { date: '2026-11-30', kind: '추가', title: 'WeMM-Ecom 5종 상품 사진 벤치마크', href: '?section=wemm' },
   { date: '2026-11-28', kind: '추가', title: 'Kandinsky SR 2.0 업스케일 가이드', href: 'upscale/kandinsky-sr/index.html' },
   { date: '2026-11-28', kind: '추가', title: 'NEON 캐릭터 스왑 가이드', href: 'upscale/neon-swap/index.html' },
@@ -1576,6 +1583,9 @@ function render() {
     addPermalink(section.querySelector('h2'), 'group-' + group);
     section.querySelector('.group-head p').textContent = description;
     const grid = section.querySelector('.card-grid');
+    if (group === 'video' && !query) {
+      grid.before(document.querySelector('#video-menu').content.cloneNode(true));
+    }
     if (group === 'upscale' && !query) {
       grid.before(document.querySelector('#upscale-workflow').content.cloneNode(true));
     }
