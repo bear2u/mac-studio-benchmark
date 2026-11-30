@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inkling 2 Mini-3D-Coder · 사진 레퍼런스 USJ 복셀 파크</title><link rel="stylesheet" href="../../wemm/detail.css"><style>
+.shot img{width:100%;height:auto;border-radius:.4rem;border:1px solid #dbe2ee;display:block;margin:.6rem 0}.metrics.small{gap:1.2rem;margin:.6rem 0}.metrics.small dd{font-size:1.1rem}
+.cta{display:inline-block;background:#223660;color:#fff;padding:.55rem 1rem;border-radius:.5rem;text-decoration:none;font-weight:700;margin:.3rem .4rem .3rem 0}details ul{margin:.3rem 0 .6rem;padding-left:1.2rem;font-size:.92rem}</style></head>
+<body><header class="top"><div class="wrap"><a href="../../index.html">Mac AI 벤치마크</a><time datetime="2026-11-30">2026.11.30</time></div></header>
+<main class="wrap"><nav class="models" aria-label="이동"><a href="../../index.html?section=other">← 모델 목록</a><a href="../index.html">텍스트만 넣은 장면 6개 →</a></nav>
+<h1>사진 레퍼런스 USJ 복셀 파크</h1>
+<p>유니버설 스튜디오 재팬의 실제 사진(위키미디어 공용, 구역마다 2장)을 레퍼런스로 붙여 Inkling 2 Mini-3D-Coder가 구역 7개를 복셀 장면으로 하나씩 만들고, 그 장면들을 한 지도 위에 배치했습니다. 생성은 큐로 돌리고, 실패하면 자동으로 다시 시도한 뒤, 사람이 스크린샷을 보고 승인했습니다.</p>
+<p><a class="cta" href="park/world.html">3D 파크 열기 →</a><a class="cta" href="park/index.html" style="background:#5a6b8c">구역 목록</a></p>
+<a class="shot" href="park/world.html"><img src="shots/world.jpg" width="1600" height="1000" alt="한 지도 위에 배치한 7개 구역"></a>
+<dl class="metrics"><div><dt>완성 구역</dt><dd>7 / 7</dd></div><div><dt>생성 시도 · 자동 검사 통과</dt><dd>13회 · 9회</dd></div><div><dt>최종본 생성 시간 중앙값</dt><dd>5분 52초</dd></div><div><dt>추론 반복 조기 차단</dt><dd>2회</dd></div></dl>
+<details class="conditions"><summary>실행 환경과 측정 방법</summary>
+<p>Mac Studio M5 Ultra, 통합 메모리 256GB. llama.cpp b12858 llama-server에 Q8_0 GGUF(27.8GB)와 비전 프로젝터 mmproj BF16(642MB)을 함께 올렸습니다. 슬롯 3개, 슬롯당 컨텍스트 65,536토큰, flash attention on. 3D 미세조정은 텍스트 프롬프트로만 학습된 모델이라 사진 입력은 베이스 모델의 비전 기능에 기대는 셈입니다.</p>
+<p>입력: 한국어 장면 설명을 같은 모델로 먼저 영어로 옮기고(추론 0, 스타일 단어 없이), 스타일 문장(복셀)과 “사진을 형태·색·배치 레퍼런스로 쓰라”는 문장, 사진 2장(1024px JPEG)을 붙였습니다. 시스템 프롬프트는 모델 카드의 학습용 문장 그대로입니다. temperature 0.9, top-p 1.0, reasoning effort 0.7(세 번째 시도만 0.2), seed는 68부터 시도마다 1씩 증가, 출력 한도 60,000토큰. 2개씩 동시에 생성했습니다.</p>
+<p>자동 검사: headless Chrome(Metal ANGLE, 1280×800)으로 8초 렌더링한 뒤 스크린샷을 찍고 Uncaught 오류를 확인했습니다. 추론에서 같은 줄이 20번 반복되거나 코드 전에 추론이 25,000토큰을 넘으면 바로 끊고 seed를 바꿔 최대 3번 시도했습니다. 자동 검사를 통과해도 화면이 이상한 경우가 있어(할리우드 #2) 최종 승인은 사람이 했습니다.</p>
+<p>시간은 요청 전송부터 마지막 토큰까지이며 추론 토큰을 포함합니다. 입구 지구본·할리우드 #1·호수 #1은 같은 Mac에서 ComfyUI 영상 작업이 GPU를 쓰던 중이라 2–5토큰/초로 느려졌고, 중앙값(6개 기준)에서 뺐습니다. 경합이 없을 때는 2개 동시 생성에서 장면당 약 35토큰/초였습니다.</p>
+<p>3D 파크: 승인한 7개 HTML의 Three.js 코드를 한 장면 안에서 그대로 실행합니다. 각 장면의 Scene을 그룹으로 바꾸고, 자체 조명·하늘·큰 바닥판을 끄고, 구역 크기에 맞춰 축소해 배치했습니다. 길·나무·방문객·성벽과 배치는 모델이 아니라 직접 작성한 코드입니다. 구역별로 움직임을 멈추거나 속도를 0–3배로 바꿀 수 있습니다.</p>
+<p><a href="https://huggingface.co/ccore/Inkling-2-Mini-3D-Coder">모델 페이지</a> · 레퍼런스 사진은 모두 위키미디어 공용의 자유 라이선스 사진이며 출처는 구역별 시도 기록 아래에 있습니다.</p></details>
+<h2>구역별 결과</h2><nav class="questions" aria-label="구역 바로가기"><a href="#entrance-globe">입구 지구본 분수</a> <a href="#hollywood-street">할리우드 거리</a> <a href="#lagoon">중앙 호수</a> <a href="#coaster">롤러코스터</a> <a href="#castle">성 구역</a> <a href="#jurassic">정글 보트 라이드</a> <a href="#park-overview">전체 미니어처</a></nav>
+<article id="entrance-globe"><header><span>entrance-globe</span><strong>17분 42초</strong></header>
+<h3>입구 지구본 분수</h3><p>물이 뿜어져 나오는 둥근 받침 위에서 천천히 회전하는 커다란 지구본, 주변에 야자수와 매표소 부스, 맑은 낮 하늘. 오빗 카메라.</p><p><small>번역: A large globe slowly rotates atop a round pedestal while water spouts outward from the base, set in a sunny park with palm trees and a small ticket booth under a clear blue daytime sky; orbit camera controls.</small></p>
+<a class="shot" href="park/view.html?id=entrance-globe"><img src="shots/entrance-globe.jpg" loading="lazy" width="1280" height="800" alt="입구 지구본 분수 렌더링 화면"></a>
+<p>파란 지구본에 금색 대륙, UNIVERSAL 글자, 받침에서 튀는 물, 야자수와 매표소가 있다. 지구본이 천천히 돈다. 글자 하나가 깨졌다(UNI.ERSAL).</p>
+<dl class="metrics small"><div><dt>생성 토큰</dt><dd>19,426</dd></div><div><dt>시도</dt><dd>1회</dd></div><div><dt>추론</dt><dd>0.7</dd></div></dl>
+<details><summary>시도 기록과 레퍼런스 사진</summary><ul><li>#1 통과 · 17분 42초 · 19,426 토큰 · seed 68 · 추론 0.7 · GPU 경합으로 느려진 상태</li></ul><p>레퍼런스 사진</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:Universal_Studios_Japan_entrance.jpg">Universal Studios Japan entrance.jpg</a> · Csiiiyu · CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:USJ_Entrance_2026.jpg">USJ Entrance 2026.jpg</a> · Sakai Yayoi · CC0</li></ul></details>
+<p><a href="park/view.html?id=entrance-globe">이 구역만 직접 조작해 보기 →</a></p></article>
+<article id="hollywood-street"><header><span>hollywood-street</span><strong>5분 47초 · 3번째 시도</strong></header>
+<h3>할리우드 거리</h3><p>1930년대 미국 영화 거리 느낌의 아르데코 건물 파사드가 양쪽에 늘어선 거리, 네온 간판과 가로등, 해 질 녘. 오빗 카메라.</p><p><small>번역: A street lined on both sides with 1930s American movie-style Art Deco building facades, with neon signs and street lamps along the road at dusk, viewed with an orbiting camera.</small></p>
+<a class="shot" href="park/view.html?id=hollywood-street"><img src="shots/hollywood-street.jpg" loading="lazy" width="1280" height="800" alt="할리우드 거리 렌더링 화면"></a>
+<p>#1은 번역문에 ‘low-poly’가 섞여 들어간 채 생성됐고 기본 카메라가 지붕에 붙어 있었다. #2는 자동 검사는 통과했지만 건물 몸체 없이 창문과 간판만 떠 있었다. #3에서 벽돌 건물, 창문, 굴뚝, 가로등이 나왔지만 시작 카메라가 지붕 사이에 낮게 잡힌다.</p>
+<dl class="metrics small"><div><dt>생성 토큰</dt><dd>15,947</dd></div><div><dt>시도</dt><dd>3회</dd></div><div><dt>추론</dt><dd>0.7</dd></div></dl>
+<details><summary>시도 기록과 레퍼런스 사진</summary><ul><li>#1 통과 · 13분 56초 · 15,817 토큰 · seed 68 · 추론 0.7 · GPU 경합으로 느려진 상태</li><li>#2 통과 · 4분 18초 · 11,796 토큰 · seed 69 · 추론 0.7</li><li>#3 통과 · 5분 47초 · 15,947 토큰 · seed 70 · 추론 0.7</li></ul><p>레퍼런스 사진</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:Hollywood_at_Universal_Studios_Japan.jpg">Hollywood at Universal Studios Japan.jpg</a> · Christophe95 · CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:2_Chome_Sakurajima,_Konohana-ku,_%C5%8Csaka-shi,_%C5%8Csaka-fu_554-0031,_Japan_-_panoramio_-_Jun_Maegawa_(2).jpg">2 Chome Sakurajima, Konohana-ku, Ōsaka-shi, Ōsaka-fu 554-0031, Japan - panoramio - Jun Maegawa (2).jpg</a> · Jun Maegawa · CC BY-SA 3.0</li></ul></details>
+<p><a href="park/view.html?id=hollywood-street">이 구역만 직접 조작해 보기 →</a></p></article>
+<article id="lagoon"><header><span>lagoon</span><strong>5분 47초 · 2번째 시도</strong></header>
+<h3>중앙 호수</h3><p>테마파크 한가운데의 넓은 호수, 아치형 다리 하나와 작은 보트, 물가의 산책로와 나무, 잔잔한 물결 애니메이션. 오빗 카메라.</p><p><small>번역: A broad lake in the center of a theme park, with one arched bridge, a small boat, a waterside promenade with trees, gentle animated waves on the water, and an orbit camera.</small></p>
+<a class="shot" href="park/view.html?id=lagoon"><img src="shots/lagoon.jpg" loading="lazy" width="1280" height="800" alt="중앙 호수 렌더링 화면"></a>
+<p>복셀 물결, 나무 데크 산책로, 보트, 물가 건물, 뒤편 코스터가 있다. 레퍼런스 사진 속 호수와 코스터 배치를 따라갔다. 프롬프트의 아치 다리 대신 곧은 데크가 나왔다.</p>
+<dl class="metrics small"><div><dt>생성 토큰</dt><dd>11,899</dd></div><div><dt>시도</dt><dd>2회</dd></div><div><dt>추론</dt><dd>0.7</dd></div></dl>
+<details><summary>시도 기록과 레퍼런스 사진</summary><ul><li>#1 추론 반복 조기 차단 · 7분 26초 · 6,424 토큰 · seed 68 · 추론 0.7 · GPU 경합으로 느려진 상태</li><li>#2 통과 · 5분 47초 · 11,899 토큰 · seed 69 · 추론 0.7</li></ul><p>레퍼런스 사진</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:Jurassic_Park_(Universal_Studios_Japan).jpg">Jurassic Park (Universal Studios Japan).jpg</a> · Christophe95 · CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Amity_village_-_panoramio.jpg">Amity village - panoramio.jpg</a> · Jun Maegawa · CC BY-SA 3.0</li></ul></details>
+<p><a href="park/view.html?id=lagoon">이 구역만 직접 조작해 보기 →</a></p></article>
+<article id="coaster"><header><span>coaster</span><strong>7분 41초 · 2번째 시도</strong></header>
+<h3>롤러코스터</h3><p>높게 솟은 루프 롤러코스터 트랙 한 구간, 트랙 위를 달리는 열차 애니메이션, 철제 지지대, 아래쪽 대기줄 지붕. 오빗 카메라.</p><p><small>번역: A tall loop roller coaster track section, a train animation running on the track, iron support columns, and a waiting line roof below, with an orbit camera.</small></p>
+<a class="shot" href="park/view.html?id=coaster"><img src="shots/coaster.jpg" loading="lazy" width="1280" height="800" alt="롤러코스터 렌더링 화면"></a>
+<p>초록 루프 트랙을 도는 열차, 날아다니는 익룡(Flying Dinosaur 사진), 역사 지붕, 야자수가 있다. 역사 간판 글자(LOST WORLD)가 좌우 반전돼 있다.</p>
+<dl class="metrics small"><div><dt>생성 토큰</dt><dd>16,061</dd></div><div><dt>시도</dt><dd>2회</dd></div><div><dt>추론</dt><dd>0.7</dd></div></dl>
+<details><summary>시도 기록과 레퍼런스 사진</summary><ul><li>#1 JS 오류 (TypeError: Cannot read properties of undefined (reading &#x27;forEach&#x27;)) · 6분 53초 · 14,424 토큰 · seed 68 · 추론 0.7</li><li>#2 통과 · 7분 41초 · 16,061 토큰 · seed 69 · 추론 0.7</li></ul><p>레퍼런스 사진</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:The_Flying_Dinosaur.jpg">The Flying Dinosaur.jpg</a> · Christophe95 · CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Hollywood_Dream_%E2%80%93_The_Ride_06.jpg">Hollywood Dream – The Ride 06.jpg</a> · Jeremy Thompson from United States of America · CC BY 2.0</li></ul></details>
+<p><a href="park/view.html?id=coaster">이 구역만 직접 조작해 보기 →</a></p></article>
+<article id="castle"><header><span>castle</span><strong>5분 57초</strong></header>
+<h3>성 구역</h3><p>언덕 위의 뾰족한 탑이 여러 개인 동화풍 석조 성, 아래로 이어지는 돌길과 작은 마을 지붕들, 저녁 하늘. 오빗 카메라.</p><p><small>번역: A stone castle on a hill with several pointed towers, a stone path descending from the castle, small village rooftops below, and an evening sky; orbit camera.</small></p>
+<a class="shot" href="park/view.html?id=castle"><img src="shots/castle.jpg" loading="lazy" width="1280" height="800" alt="성 구역 렌더링 화면"></a>
+<p>바위 언덕 위에 뾰족한 탑이 여러 개인 석조 성, 아래쪽 마을 지붕과 나무가 있다.</p>
+<dl class="metrics small"><div><dt>생성 토큰</dt><dd>12,445</dd></div><div><dt>시도</dt><dd>1회</dd></div><div><dt>추론</dt><dd>0.7</dd></div></dl>
+<details><summary>시도 기록과 레퍼런스 사진</summary><ul><li>#1 통과 · 5분 57초 · 12,445 토큰 · seed 68 · 추론 0.7</li></ul><p>레퍼런스 사진</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:Universal_Studios_Japan-Harry_Potter.jpg">Universal Studios Japan-Harry Potter.jpg</a> · Csiiiyu · CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Hagrid%27s_Hut_at_Universal_Studios_Japan.jpg">Hagrid&#x27;s Hut at Universal Studios Japan.jpg</a> · Christophe95 · CC BY-SA 4.0</li></ul></details>
+<p><a href="park/view.html?id=castle">이 구역만 직접 조작해 보기 →</a></p></article>
+<article id="jurassic"><header><span>jurassic</span><strong>4분 50초 · 3번째 시도</strong></header>
+<h3>정글 보트 라이드</h3><p>울창한 정글 속 거대한 나무 문이 있는 보트 라이드 입구, 물길을 따라 움직이는 보트, 안개와 폭포. 오빗 카메라.</p><p><small>번역: A boat ride entrance in a dense lush jungle with a giant wooden gate, a boat moving along the waterway, fog and a waterfall, with an orbit camera.</small></p>
+<a class="shot" href="park/view.html?id=jurassic"><img src="shots/jurassic.jpg" loading="lazy" width="1280" height="800" alt="정글 보트 라이드 렌더링 화면"></a>
+<p>정글 나무 사이 물길, JUNGLE 나무 문, 폭포, 보트가 있다. 세 번째 시도(추론 0.2)에서 통과했다.</p>
+<dl class="metrics small"><div><dt>생성 토큰</dt><dd>11,979</dd></div><div><dt>시도</dt><dd>3회</dd></div><div><dt>추론</dt><dd>0.2</dd></div></dl>
+<details><summary>시도 기록과 레퍼런스 사진</summary><ul><li>#1 추론 반복 조기 차단 · 3분 27초 · 6,831 토큰 · seed 68 · 추론 0.7</li><li>#2 JS 오류 (ReferenceError: tint is not defined) · 5분 37초 · 11,658 토큰 · seed 69 · 추론 0.7</li><li>#3 통과 · 4분 50초 · 11,979 토큰 · seed 70 · 추론 0.2</li></ul><p>레퍼런스 사진</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:Jurassic_Park_The_Ride_at_Universal_Studios_Japan_7.jpg">Jurassic Park The Ride at Universal Studios Japan 7.jpg</a> · Jeremy Thompson from United States of America · CC BY 2.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Jurassic_Park_The_Ride_at_Universal_Studios_Japan_6.jpg">Jurassic Park The Ride at Universal Studios Japan 6.jpg</a> · Jeremy Thompson from United States of America · CC BY 2.0</li></ul></details>
+<p><a href="park/view.html?id=jurassic">이 구역만 직접 조작해 보기 →</a></p></article>
+<article id="park-overview"><header><span>park-overview</span><strong>7분 44초</strong></header>
+<h3>전체 미니어처</h3><p>둥근 받침 위의 미니어처 테마파크 디오라마: 입구 광장의 회전 지구본 분수, 가운데 보트가 떠 있는 호수, 한쪽을 도는 루프 롤러코스터, 뒤쪽 동화 같은 성, 메인 거리의 야자수. 따뜻한 해 질 녘 조명. 오빗 카메라.</p><p><small>번역: A miniature theme park diorama on a round base: a rotating globe fountain in the entrance plaza, a lake in the center with a boat floating, a looping roller coaster circling one side, a fairy-tale castle in the back, and palm trees along the main street. Warm sunset lighting. Orbit camera.</small></p>
+<a class="shot" href="park/view.html?id=park-overview"><img src="shots/park-overview.jpg" loading="lazy" width="1280" height="800" alt="전체 미니어처 렌더링 화면"></a>
+<p>둥근 받침 위에 코스터, 성, 보트가 뜬 호수, 야자수, 방문객이 있다. 가운데 지구본은 베이지색 둔덕처럼 보인다.</p>
+<dl class="metrics small"><div><dt>생성 토큰</dt><dd>15,984</dd></div><div><dt>시도</dt><dd>1회</dd></div><div><dt>추론</dt><dd>0.7</dd></div></dl>
+<details><summary>시도 기록과 레퍼런스 사진</summary><ul><li>#1 통과 · 7분 44초 · 15,984 토큰 · seed 68 · 추론 0.7</li></ul><p>레퍼런스 사진</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:USJ_Entrance_2026.jpg">USJ Entrance 2026.jpg</a> · Sakai Yayoi · CC0</li><li><a href="https://commons.wikimedia.org/wiki/File:Jurassic_Park_(Universal_Studios_Japan).jpg">Jurassic Park (Universal Studios Japan).jpg</a> · Christophe95 · CC BY-SA 4.0</li></ul></details>
+<p><a href="park/view.html?id=park-overview">이 구역만 직접 조작해 보기 →</a></p></article>
+</main></body></html>

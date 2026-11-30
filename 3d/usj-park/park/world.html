@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USJ 복셀 파크</title>
+<style>
+  :root { --fg:#1d2433; --mut:#5b6478; --panel:rgba(255,255,255,.86); --acc:#e0632f; }
+  * { box-sizing:border-box }
+  html, body { margin:0; height:100%; overflow:hidden; background:#bfe3f5; font-family:-apple-system, system-ui, "Apple SD Gothic Neo", sans-serif; color:var(--fg) }
+  canvas#world { display:block; width:100%; height:100% }
+  #ui { position:fixed; left:16px; top:16px; width:min(360px, calc(100vw - 32px)); max-height:calc(100vh - 32px); overflow-y:auto; background:var(--panel); backdrop-filter:blur(10px); border-radius:14px; padding:14px 16px; box-shadow:0 8px 30px #0002 }
+  #ui h1 { margin:0; font-size:19px; letter-spacing:-.02em } #ui p { margin:4px 0 10px; color:var(--mut); font-size:12px }
+  #zones { display:flex; flex-direction:column; gap:4px }
+  .zone { display:grid; grid-template-columns:1fr 30px 70px 34px; gap:6px; align-items:center }
+  .zone .pp { border:0; background:#fff; border-radius:8px; height:30px; cursor:pointer; font-size:11px; color:var(--fg) }
+  .zone input { width:100%; accent-color:var(--acc) } .zone output { font-size:11px; color:var(--mut); font-variant-numeric:tabular-nums }
+  #zones button.go { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; text-align:left; border:0; background:#fff; border-radius:8px; padding:7px 10px; font:inherit; font-size:13px; cursor:pointer; color:var(--fg) }
+  #zones button.go:hover, #zones button.go.on { background:#ffe9dc }
+  #zones small { color:var(--mut); font-size:11px } #zones small.err { color:#c0392b }
+  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; font-size:12px }
+  .row a, .row button { color:var(--acc); background:none; border:0; padding:0; font:inherit; cursor:pointer; text-decoration:none }
+  #hint { position:fixed; right:16px; bottom:16px; background:var(--panel); border-radius:99px; padding:6px 12px; font-size:12px; color:var(--mut) }
+  @media (max-width:600px) { #ui { top:auto; bottom:12px; left:12px; padding:10px 12px } #ui { max-height:45vh } .zone { grid-template-columns:1fr 30px 60px 30px } #zones small { display:none } #hint { display:none } }
+</style>
+<script type="importmap">{ "imports": {
+  "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }</script>
+</head>
+<body>
+<canvas id="world"></canvas>
+<div id="ui">
+  <h1>USJ 복셀 파크</h1>
+  <p>로컬 모델이 사진을 보고 만든 구역들을 한 지도 위에 배치했습니다. 이름을 누르면 그 구역으로 날아갑니다.</p>
+  <div id="zones"></div>
+  <div class="row"><button id="allRides">놀이기구 모두 멈춤</button><button id="walkers">방문객 멈춤</button></div>
+  <div class="row"><button id="tour">자동 투어</button><button id="all">전체 보기</button><a id="solo" href="index.html">구역 목록 ↗</a></div>
+</div>
+<div id="hint">드래그 회전 · 휠 확대 · 오른쪽 드래그 이동</div>
+<div id="pieceDom" hidden></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
+if (new URLSearchParams(location.search).has('shot')) for (const id of ['ui', 'hint']) document.getElementById(id).hidden = true; // clean capture
+
+// ---------------- layout: where each approved piece sits on the park map ----------------
+// x/z in meters, size = footprint the piece is scaled to, rot in degrees. Tweak here.
+const LAYOUT = {
+  'entrance-globe':   { x: 0,    z: 190,  size: 46,  rot: 0, hideBase: 1 },
+  'hollywood-street': { x: 0,    z: 122,  size: 58,  rot: 0 },
+  'lagoon':           { x: 0,    z: 0,    size: 105, rot: 0 },
+  'coaster':          { x: 128,  z: 28,   size: 64,  rot: -90 },
+  'jurassic':         { x: 118,  z: -118, size: 80,  rot: -45 },
+  'castle':           { x: -118, z: -118, size: 80,  rot: 45 },
+  'park-overview':    { x: -62,  z: 182,  size: 20,  rot: 0, pedestal: true },
+};
+
+// ---------------- renderer, camera, controls ----------------
+const canvas = document.getElementById('world');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfe3f5);
+scene.fog = new THREE.Fog(0xbfe3f5, 420, 900);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.5, 2500);
+const HOME = { pos: new THREE.Vector3(260, 260, 330), target: new THREE.Vector3(0, 0, 20) };
+camera.position.copy(HOME.pos);
+const controls = new OrbitControls(camera, canvas);
+controls.target.copy(HOME.target);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.47;
+controls.minDistance = 15; controls.maxDistance = 900;
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6b8f4e, 1.1));
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+sun.position.set(-180, 260, 140);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -300, right: 300, top: 300, bottom: -300, near: 10, far: 900 });
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+// ---------------- base map ----------------
+const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 });
+const ground = new THREE.Mesh(new THREE.BoxGeometry(620, 4, 620), mat(0x7fb661));
+ground.position.y = -2; ground.receiveShadow = true; scene.add(ground);
+// grass tiles for a blocky look
+{
+  const n = 31, s = 20, g = new THREE.BoxGeometry(s, 1, s), m = new THREE.MeshStandardMaterial({ roughness: 1 });
+  const tiles = new THREE.InstancedMesh(g, m, n * n), c = new THREE.Color(), o = new THREE.Object3D();
+  let i = 0;
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+    o.position.set((a - (n - 1) / 2) * s, -0.45, (b - (n - 1) / 2) * s); o.updateMatrix();
+    tiles.setMatrixAt(i, o.matrix); tiles.setColorAt(i++, c.setHSL(0.27 + Math.random() * 0.03, 0.42, 0.45 + Math.random() * 0.06));
+  }
+  tiles.receiveShadow = true; scene.add(tiles);
+}
+// perimeter wall with corner towers
+{
+  const wm = mat(0xe8dcc4), half = 300;
+  for (const [x, z, w, d] of [[0, -half, 600, 4], [0, half, 600, 4], [-half, 0, 4, 600], [half, 0, 4, 600]]) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 8, d), wm); wall.position.set(x, 4, z); wall.castShadow = wall.receiveShadow = true; scene.add(wall);
+  }
+  for (const x of [-half, half]) for (const z of [-half, half]) {
+    const t = new THREE.Mesh(new THREE.BoxGeometry(12, 16, 12), mat(0xd9c7a5)); t.position.set(x, 8, z); t.castShadow = true; scene.add(t);
+  }
+}
+// paths: avenue, lagoon ring, spokes; plazas under each zone
+const pathMat = mat(0xe9d7b0), plazaMat = mat(0xd8c49c);
+function strip(a, b, w = 12) {
+  const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.4, len), pathMat);
+  m.position.set((a.x + b.x) / 2, 0.2, (a.z + b.z) / 2); m.rotation.y = Math.atan2(dx, dz); m.receiveShadow = true; scene.add(m);
+}
+const ring = new THREE.Mesh(new THREE.RingGeometry(70, 82, 64), pathMat);
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.22; ring.receiveShadow = true; scene.add(ring);
+strip({ x: 0, z: 290 }, { x: 0, z: 76 }, 16);
+for (const id of ['coaster', 'jurassic', 'castle']) { const L = LAYOUT[id]; const d = Math.hypot(L.x, L.z); strip({ x: L.x * 76 / d, z: L.z * 76 / d }, L, 10); }
+strip({ x: 0, z: 182 }, { x: -62, z: 182 }, 8);
+for (const [id, L] of Object.entries(LAYOUT)) {
+  if (id === 'lagoon') continue;
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(L.size * 0.62, L.size * 0.62, 0.5, 40), plazaMat);
+  p.position.set(L.x, 0.25, L.z); p.receiveShadow = true; scene.add(p);
+}
+{ // entrance gate arch at the south edge
+  const gm = mat(0x2c4f8f), gold = mat(0xe3b341);
+  for (const x of [-14, 14]) { const c = new THREE.Mesh(new THREE.BoxGeometry(5, 22, 5), gm); c.position.set(x, 11, 292); c.castShadow = true; scene.add(c); }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(36, 5, 6), gold); top.position.set(0, 24, 292); top.castShadow = true; scene.add(top);
+}
+// pedestal for the park miniature
+{ const L = LAYOUT['park-overview']; const p = new THREE.Mesh(new THREE.BoxGeometry(L.size * 1.1, 4, L.size * 1.1), mat(0x8a6a4a)); p.position.set(L.x, 2, L.z); p.castShadow = p.receiveShadow = true; scene.add(p); L.y = 4; }
+
+// trees (instanced voxel trees), kept away from paths and zones
+function clear(x, z) {
+  if (Math.abs(x) < 16 && z > 70) return false;
+  const r = Math.hypot(x, z); if (r < 90) return false;
+  for (const L of Object.values(LAYOUT)) if (Math.hypot(x - L.x, z - L.z) < L.size * 0.75) return false;
+  for (const id of ['coaster', 'jurassic', 'castle']) { // spokes
+    const L = LAYOUT[id], len = Math.hypot(L.x, L.z), t = (x * L.x + z * L.z) / (len * len);
+    if (t > 0 && t < 1 && Math.hypot(x - L.x * t, z - L.z * t) < 12) return false;
+  }
+  return Math.abs(x) < 285 && Math.abs(z) < 285;
+}
+{
+  const N = 260, trunk = new THREE.InstancedMesh(new THREE.BoxGeometry(2, 6, 2), mat(0x7a5232), N);
+  const leaf = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.9 }), N);
+  const o = new THREE.Object3D(), c = new THREE.Color(); let i = 0, guard = 0;
+  while (i < N && guard++ < 5000) {
+    const x = (Math.random() - 0.5) * 580, z = (Math.random() - 0.5) * 580; if (!clear(x, z)) continue;
+    const h = 5 + Math.random() * 4, s = 6 + Math.random() * 5;
+    o.position.set(x, h / 2, z); o.scale.set(1, h / 6, 1); o.rotation.set(0, 0, 0); o.updateMatrix(); trunk.setMatrixAt(i, o.matrix);
+    o.position.set(x, h + s / 2 - 1, z); o.scale.set(s, s * 0.9, s); o.rotation.y = Math.random(); o.updateMatrix(); leaf.setMatrixAt(i, o.matrix);
+    leaf.setColorAt(i, c.setHSL(0.28 + Math.random() * 0.06, 0.5, 0.3 + Math.random() * 0.12)); i++;
+  }
+  trunk.count = leaf.count = i; trunk.castShadow = leaf.castShadow = true; scene.add(trunk, leaf);
+}
+
+// visitors walking along the paths
+// Each route maps a cycle parameter t (0..1, repeating) to a point; `len` is the meters walked per cycle,
+// so walkers move at a real walking pace whatever the route length.
+const routes = [];
+const pingPong = (a, b) => ({ len: 2 * Math.hypot(b.x - a.x, b.z - a.z),
+  at: t => { const k = 0.5 - 0.5 * Math.cos(t * Math.PI * 2); return new THREE.Vector3(a.x + (b.x - a.x) * k, 0, a.z + (b.z - a.z) * k); } });
+routes.push(pingPong({ x: 0, z: 288 }, { x: 0, z: 78 }));                                                        // main avenue
+routes.push({ len: 2 * Math.PI * 76, at: t => { const a = t * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * 76, 0, Math.sin(a) * 76); } }); // lagoon ring
+for (const id of ['coaster', 'jurassic', 'castle']) { const L = LAYOUT[id], d = Math.hypot(L.x, L.z);
+  routes.push(pingPong({ x: L.x * 76 / d, z: L.z * 76 / d }, { x: L.x * 0.78, z: L.z * 0.78 })); }
+const WALK = 1.3; // m/s, an unhurried theme-park stroll (visitors are ~3 m tall voxels, so this reads as a slow walk)
+const NV = 220, vBody = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, 2.2, 0.9), new THREE.MeshStandardMaterial({ roughness: 0.8 }), NV);
+const vHead = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat(0xf1c9a5), NV);
+const walkers = [];
+{ const c = new THREE.Color(), pal = [0xe74c3c, 0x3498db, 0xf1c40f, 0x2ecc71, 0x9b59b6, 0xffffff, 0xe67e22, 0x1abc9c];
+  for (let i = 0; i < NV; i++) { const r = i % routes.length;
+    walkers.push({ r, t: Math.random(), speed: WALK * (0.6 + Math.random() * 0.7) * (Math.random() < 0.5 ? 1 : -1),
+                   pause: Math.random() < 0.3 ? Math.random() * 6 : 0, off: (Math.random() - 0.5) * 8, step: Math.random() * 10 });
+    vBody.setColorAt(i, c.set(pal[i % pal.length])); }
+  vBody.castShadow = vHead.castShadow = true; scene.add(vBody, vHead); }
+const tmpO = new THREE.Object3D();
+function moveWalkers(dt) {
+  walkers.forEach((w, i) => {
+    const R = routes[w.r];
+    if (w.pause > 0) w.pause -= dt;  // some stop to look around for a while
+    else { w.t += w.speed * dt / R.len; w.step += Math.abs(w.speed) * dt; if (Math.random() < dt * 0.02) w.pause = 2 + Math.random() * 6; }
+    const p = R.at(w.t), q = R.at(w.t + 0.0005 * Math.sign(w.speed));
+    const dir = q.sub(p); if (dir.lengthSq() < 1e-8) dir.set(0, 0, 1); dir.normalize();
+    const side = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(w.off);
+    const bob = w.pause > 0 ? 0 : Math.abs(Math.sin(w.step * 2.4)) * 0.22;
+    tmpO.position.copy(p).add(side); tmpO.position.y = 1.5 + bob + 0.4; tmpO.rotation.y = Math.atan2(dir.x, dir.z); tmpO.updateMatrix(); vBody.setMatrixAt(i, tmpO.matrix);
+    tmpO.position.y = 3.2 + bob; tmpO.updateMatrix(); vHead.setMatrixAt(i, tmpO.matrix);
+  });
+  vBody.instanceMatrix.needsUpdate = vHead.instanceMatrix.needsUpdate = true;
+}
+
+// labels
+function label(text) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 512; c.height = 128;
+  x.font = '700 54px -apple-system, "Apple SD Gothic Neo", sans-serif';
+  const w = Math.min(500, x.measureText(text).width + 60);
+  x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.roundRect((512 - w) / 2, 20, w, 88, 44); x.fill();
+  x.fillStyle = '#1d2433'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 66);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+  s.scale.set(32, 8, 1); s.renderOrder = 10; return s;
+}
+
+// ---------------- loading each piece into the shared scene ----------------
+// Each piece is a standalone Three.js page. Its module is re-run here with a shim THREE where
+// Scene is a Group placed on the map, WebGLRenderer draws nothing and requestAnimationFrame /
+// setAnimationLoop callbacks are driven by the world loop. Lights, skies and big ground planes are hidden.
+const pieces = {};
+window.__usj = pieces;
+const deep = new Proxy(function () {}, { get: (t, p) => p === Symbol.toPrimitive ? () => 1 : deep, apply: () => deep, set: () => true });
+function shimSource(id) {
+  return `import * as T from '${THREE_URL}';
+export * from '${THREE_URL}';
+const C = window.__usj[${JSON.stringify(id)}];
+export class Scene extends T.Group {
+  constructor() { super(); this._bg = null; this._fog = null; this._env = null; C.inner.add(this); }
+  get background() { return this._bg } set background(v) { this._bg = v }
+  get fog() { return this._fog } set fog(v) { this._fog = v }
+  get environment() { return this._env } set environment(v) { this._env = v }
+}
+// The piece's own clock runs on its virtual time (C.vt, ms) so the world can pause it or change its speed.
+export class Clock {
+  constructor(autoStart = true) { this.autoStart = autoStart; this.startTime = 0; this.oldTime = 0; this.elapsedTime = 0; this.running = false; }
+  start() { this.startTime = this.oldTime = C.vt; this.elapsedTime = 0; this.running = true; }
+  stop() { this.getElapsedTime(); this.running = false; this.autoStart = false; }
+  getElapsedTime() { this.getDelta(); return this.elapsedTime; }
+  getDelta() {
+    let d = 0;
+    if (this.autoStart && !this.running) { this.start(); return 0; }
+    if (this.running) { d = (C.vt - this.oldTime) / 1000; this.oldTime = C.vt; this.elapsedTime += d; }
+    return d;
+  }
+}
+export class WebGLRenderer {
+  constructor(o = {}) {
+    const real = { domElement: (o.canvas && o.canvas.cloneNode()) || document.createElement('canvas'),
+      shadowMap: { enabled: false, type: 0, autoUpdate: true }, capabilities: { getMaxAnisotropy: () => 8, isWebGL2: true, maxTextures: 16 },
+      info: { render: { calls: 0, triangles: 0 }, memory: {} }, outputColorSpace: '', toneMapping: 0, toneMappingExposure: 1,
+      setAnimationLoop: f => { if (f) C.loops.push(f) }, getPixelRatio: () => 1, getSize: v => v.set(innerWidth, innerHeight),
+      getDrawingBufferSize: v => v.set(innerWidth, innerHeight), render() {}, setSize() {}, setPixelRatio() {}, setClearColor() {}, dispose() {} };
+    real.domElement.style.display = 'none';
+    return new Proxy(real, { get: (t, p) => (p in t ? t[p] : window.__usjDeep), set: (t, p, v) => { t[p] = v; return true } });
+  }
+}`;
+}
+window.__usjDeep = deep;
+const blobURL = (s, type = 'text/javascript') => URL.createObjectURL(new Blob([s], { type }));
+
+async function loadPiece(it) {
+  const L = LAYOUT[it.id]; if (!L) return;
+  const P = pieces[it.id] = { id: it.id, title: it.title, L, outer: new THREE.Group(), inner: new THREE.Group(), loops: [], next: [], ok: false,
+                              vt: 0, playing: true, speed: 1 };  // vt: the piece's own clock in ms
+  P.outer.position.set(L.x, L.y || 0.5, L.z); P.outer.rotation.y = THREE.MathUtils.degToRad(L.rot || 0);
+  P.outer.add(P.inner); scene.add(P.outer);
+  const html = await (await fetch(`${it.id}/index.html`)).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const mod = [...doc.querySelectorAll('script[type="module"]')].map(s => s.textContent).join('\n');
+  doc.querySelectorAll('script').forEach(s => s.remove());
+  const host = document.createElement('div'); host.dataset.piece = it.id; host.innerHTML = doc.body.innerHTML; document.getElementById('pieceDom').append(host);
+  const raf = `__usjRaf_${it.id.replace(/\W/g, '_')}`;
+  window[raf] = f => { P.next.push(f); return 0 };
+  const shim = blobURL(shimSource(it.id));
+  window[`__usjNow_${it.id.replace(/\W/g, '_')}`] = () => P.vt;
+  const src = mod.replace(/(['"])[^'"\n]*three\.module(\.min)?\.js\1/g, `'${shim}'`)
+                 .replace(/\bperformance\.now\(\)/g, `__usjNow_${it.id.replace(/\W/g, '_')}()`)
+                 .replace(/\b(?:window\.)?requestAnimationFrame\s*\(/g, `${raf}(`)
+                 .replace(/\bdocument\.getElementById\(/g, `__usjQ_${it.id.replace(/\W/g, '_')}(`);
+  window[`__usjQ_${it.id.replace(/\W/g, '_')}`] = q => host.querySelector('#' + CSS.escape(q)) || document.createElement('div');
+  try { await import(blobURL(src)); P.ok = true; }
+  catch (e) { P.err = String(e.message || e); console.warn(it.id, e); }
+  // let it build a couple of frames, then fit it to its footprint
+  for (let k = 0; k < 3; k++) { await new Promise(r => requestAnimationFrame(r)); P.vt += 16; step(P, P.vt); }
+  fit(P); P.fitted = true;
+  const lab = label(it.title); lab.position.set(L.x, (L.y || 0) + P.height + 10, L.z); scene.add(lab); P.label = lab;
+  drawZones();
+}
+
+function step(P, now) {
+  const q = P.next; P.next = [];
+  for (const f of q) { try { f(now) } catch (e) { P.err = P.err || String(e.message || e) } }
+  for (const f of P.loops) { try { f(now) } catch (e) { P.err = P.err || String(e.message || e) } }
+}
+
+function fit(P) {
+  P.inner.updateMatrixWorld(true);
+  const meshes = [];
+  P.inner.traverse(o => {
+    if (o.isLight) { o.visible = false; return; }
+    if (o.isMesh) {
+      o.castShadow = true;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      if (ms.some(m => m.side === THREE.BackSide)) { o.visible = false; return; } // sky domes
+      meshes.push(o);
+    }
+  });
+  // box of each mesh in the piece's own space
+  const inv = new THREE.Matrix4().copy(P.inner.matrixWorld).invert();
+  const finite = b => [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].every(Number.isFinite);
+  const boxes = meshes.map(m => { const b = new THREE.Box3().setFromObject(m); b.applyMatrix4(inv); return { m, b }; })
+                      .filter(x => !x.b.isEmpty() && finite(x.b));  // a degenerate mesh must not turn the whole fit into NaN
+  const union = list => list.reduce((u, x) => x.m.visible ? u.union(x.b) : u, new THREE.Box3());
+  if (P.L.hideBase) { // the piece's own base slab: the world plaza replaces it
+    const wide = [...boxes].sort((a, b) => { const sa = a.b.getSize(new THREE.Vector3()), sb = b.b.getSize(new THREE.Vector3()); return Math.max(sb.x, sb.z) - Math.max(sa.x, sa.z); });
+    wide.slice(0, P.L.hideBase).forEach(x => x.m.visible = false);
+  }
+  for (let pass = 0; pass < 3; pass++) { // drop huge flat grounds that dwarf the content
+    const U = union(boxes), us = U.getSize(new THREE.Vector3()), uw = Math.max(us.x, us.z);
+    const flats = boxes.filter(x => { if (!x.m.visible) return false; const s = x.b.getSize(new THREE.Vector3()); const w = Math.max(s.x, s.z); return s.y < 0.06 * w && w > 0.7 * uw; });
+    if (!flats.length) break;
+    flats.forEach(x => x.m.visible = false);
+    const rest = union(boxes).getSize(new THREE.Vector3());
+    if (Math.max(rest.x, rest.z) > 0.75 * uw || rest.lengthSq() === 0) { flats.forEach(x => x.m.visible = true); break; } // they were the content
+  }
+  const U = union(boxes), size = U.getSize(new THREE.Vector3()), c = U.getCenter(new THREE.Vector3());
+  const s = P.L.size / Math.max(size.x, size.z, 1e-3);
+  P.inner.scale.setScalar(s);
+  P.inner.position.set(-c.x * s, -U.min.y * s, -c.z * s);
+  P.height = size.y * s;
+}
+
+// ---------------- UI ----------------
+const zonesEl = document.getElementById('zones');
+function drawZones() {
+  zonesEl.innerHTML = '';
+  for (const id of Object.keys(LAYOUT)) {
+    const P = pieces[id]; if (!P) continue;
+    const row = document.createElement('div'); row.className = 'zone';
+    row.innerHTML = `<button class="go"><span>${P.title}</span><small class="${P.err ? 'err' : ''}">${P.err ? '오류' : P.fitted ? '' : '불러오는 중'}</small></button>
+      <button class="pp" aria-label="${P.title} 움직임 ${P.playing ? '멈춤' : '재생'}">${P.playing ? '❚❚' : '▶'}</button>
+      <input type="range" min="0" max="3" step="0.25" value="${P.speed}" aria-label="${P.title} 속도"><output>${P.speed}×</output>`;
+    const go = row.querySelector('.go'), pp = row.querySelector('.pp'), rg = row.querySelector('input'), out = row.querySelector('output');
+    if (P.err) go.title = P.err;
+    go.onclick = () => { tour = false; flyTo(id); };
+    pp.onclick = () => { P.playing = !P.playing; pp.textContent = P.playing ? '❚❚' : '▶'; pp.setAttribute('aria-label', `${P.title} 움직임 ${P.playing ? '멈춤' : '재생'}`); };
+    rg.oninput = () => { P.speed = +rg.value; out.textContent = `${P.speed}×`; };
+    zonesEl.append(row);
+  }
+}
+let walkersOn = true;
+document.getElementById('allRides').onclick = e => {
+  const anyOn = Object.values(pieces).some(P => P.playing);
+  for (const P of Object.values(pieces)) P.playing = !anyOn;
+  e.target.textContent = anyOn ? '놀이기구 모두 재생' : '놀이기구 모두 멈춤'; drawZones();
+};
+document.getElementById('walkers').onclick = e => { walkersOn = !walkersOn; e.target.textContent = walkersOn ? '방문객 멈춤' : '방문객 재생'; };
+let fly = null;
+function flyTo(id) {
+  const P = pieces[id]; if (!P) return;
+  for (const r of zonesEl.children) r.querySelector('.go').classList.toggle('on', r.querySelector('.go span').textContent === P.title);
+  const t = new THREE.Vector3(P.L.x, (P.L.y || 0) + (P.height || 10) * 0.35, P.L.z);
+  const d = P.L.size * 1.25 + 20, dir = new THREE.Vector3().subVectors(camera.position, controls.target).setY(0).normalize();
+  if (dir.lengthSq() < 0.5) dir.set(0, 0, 1);
+  const pos = t.clone().addScaledVector(dir, d).setY(t.y + d * 0.65);
+  fly = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: t };
+  document.getElementById('solo').href = `view.html?id=${id}`; document.getElementById('solo').textContent = `${P.title} 단독으로 보기 ↗`;
+}
+function flyHome() { fly = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: HOME.pos.clone(), q1: HOME.target.clone() }; }
+document.getElementById('all').onclick = () => { tour = false; flyHome(); };
+let tour = false, tourI = 0, tourT = 0;
+document.getElementById('tour').onclick = () => { tour = !tour; tourT = 0; document.getElementById('tour').textContent = tour ? '투어 멈춤' : '자동 투어'; };
+controls.addEventListener('start', () => { fly = null; });
+
+// ---------------- loop ----------------
+let last = performance.now();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  for (const P of Object.values(pieces)) if (P.ok && P.playing && P.speed > 0) { P.vt += dt * 1000 * P.speed; step(P, P.vt); }
+  if (walkersOn) moveWalkers(dt);
+  if (fly) {
+    const k = Math.min(1, (now - fly.t0) / 1400), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.q0, fly.q1, e);
+    if (k >= 1) fly = null;
+  }
+  if (tour && !fly) { // stop at each zone for a few seconds, slowly circling it
+    tourT -= dt;
+    if (tourT <= 0) { const ids = Object.keys(pieces); flyTo(ids[tourI++ % ids.length]); tourT = 7; }
+    else { const off = camera.position.clone().sub(controls.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.15); camera.position.copy(controls.target).add(off); }
+  }
+  for (const P of Object.values(pieces)) if (P.label) { // fade a zone's name out when the camera is close to it
+    P.label.material.opacity = THREE.MathUtils.clamp((camera.position.distanceTo(P.label.position) - P.L.size * 0.9) / 80, 0, 1);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+const items = await (await fetch('data.json')).json();
+await Promise.all(items.map(it => loadPiece(it).catch(e => console.warn(it.id, e))));
+drawZones();
+</script>
+</body>
+</html>

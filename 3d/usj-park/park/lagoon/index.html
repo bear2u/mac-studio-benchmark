@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voxel Lake Theme Park</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #c9d0ca;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    #title {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 2;
+      color: #4e5b55;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    #hint {
+      position: fixed;
+      right: 18px;
+      bottom: 16px;
+      z-index: 2;
+      padding: 8px 11px;
+      border-radius: 8px;
+      color: #4e5b55;
+      background: rgba(245, 240, 226, 0.72);
+      backdrop-filter: blur(6px);
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    @media (max-width: 600px) {
+      #title {
+        top: 12px;
+        left: 12px;
+        font-size: 11px;
+      }
+
+      #hint {
+        right: 10px;
+        bottom: 10px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="title">Voxel Lake Park</div>
+  <div id="hint">Drag to orbit · Scroll to zoom</div>
+
+  <script type="module">
+    import * as THREE from "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js";
+
+    // -------------------------------------------------------------------------
+    // Renderer, scene, and camera
+    // -------------------------------------------------------------------------
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#c9d0ca");
+    scene.fog = new THREE.Fog("#c9d0ca", 52, 125);
+
+    const camera = new THREE.PerspectiveCamera(
+      43,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      220
+    );
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    document.body.appendChild(renderer.domElement);
+
+    // -------------------------------------------------------------------------
+    // Lighting
+    // -------------------------------------------------------------------------
+
+    const hemisphere = new THREE.HemisphereLight("#edf1ea", "#6f7163", 2.0);
+    scene.add(hemisphere);
+
+    const sun = new THREE.DirectionalLight("#ffe3b0", 3.0);
+    sun.position.set(-30, 45, 28);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -65;
+    sun.shadow.camera.right = 65;
+    sun.shadow.camera.top = 55;
+    sun.shadow.camera.bottom = -55;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 130;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight("#a9c7ca", 0.7);
+    fill.position.set(30, 18, -25);
+    scene.add(fill);
+
+    // -------------------------------------------------------------------------
+    // Voxel construction helpers
+    // -------------------------------------------------------------------------
+
+    const cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const materialCache = new Map();
+
+    function material(color) {
+      if (!materialCache.has(color)) {
+        materialCache.set(
+          color,
+          new THREE.MeshStandardMaterial({
+            color,
+            roughness: 0.82,
+            metalness: 0.02
+          })
+        );
+      }
+      return materialCache.get(color);
+    }
+
+    function box(
+      width,
+      height,
+      depth,
+      color,
+      x = 0,
+      y = 0,
+      z = 0,
+      parent = scene,
+      castShadow = true
+    ) {
+      const mesh = new THREE.Mesh(cubeGeometry, material(color));
+      mesh.scale.set(width, height, depth);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function groupBox(group, width, height, depth, color, x, y, z) {
+      return box(width, height, depth, color, x, y, z, group);
+    }
+
+    // -------------------------------------------------------------------------
+    // Ground and shoreline
+    // -------------------------------------------------------------------------
+
+    // Large landmass behind the lake.
+    box(110, 4, 26, "#9d9b78", 0, -2.4, -35);
+    box(110, 0.8, 5, "#c9b58b", 0, 0.2, -22.5, scene, false);
+
+    // Side land strips.
+    box(12, 4, 60, "#9a9b78", -48, -2.2, -2);
+    box(12, 4, 60, "#9a9b78", 48, -2.2, -2);
+    box(3.5, 1.1, 54, "#c3b18a", -40.5, 0.1, -2, scene, false);
+    box(3.5, 1.1, 54, "#c3b18a", 40.5, 0.1, -2, scene, false);
+
+    // Waterside promenade.
+    box(82, 0.75, 5.2, "#d6c39b", 0, 0.35, -20.2, scene, false);
+
+    // Individual pale paving blocks.
+    const pavingColors = ["#e1d1a7", "#d8c69d", "#ead9b7", "#c9b98f"];
+    for (let x = -39; x <= 39; x += 2) {
+      box(1.82, 0.14, 4.5, pavingColors[Math.abs(x / 2) % pavingColors.length], x, 0.78, -20.2, scene, false);
+    }
+
+    // Low promenade curbs.
+    box(82, 0.65, 0.45, "#a99270", 0, 0.55, -17.65);
+    box(82, 0.65, 0.45, "#a99270", 0, 0.55, -22.75);
+
+    // -------------------------------------------------------------------------
+    // Animated voxel water
+    // -------------------------------------------------------------------------
+
+    const waterColumns = 82;
+    const waterRows = 48;
+    const waterSpacing = 1.05;
+    const waterCount = waterColumns * waterRows;
+
+    const waterGeometry = new THREE.BoxGeometry(waterSpacing * 1.01, 0.07, waterSpacing * 1.01);
+    const waterMaterial = new THREE.MeshStandardMaterial({
+      color: "#879c96",
+      roughness: 0.58,
+      metalness: 0.12,
+      transparent: true,
+      opacity: 0.94
+    });
+
+    const water = new THREE.InstancedMesh(
+      waterGeometry,
+      waterMaterial,
+      waterCount
+    );
+    water.receiveShadow = true;
+    water.castShadow = false;
+    scene.add(water);
+
+    const dummy = new THREE.Object3D();
+    const waterPositions = [];
+    const waterPhases = [];
+    const waterColors = ["#879c96", "#80958f", "#91a49b", "#849a94", "#8ca19a"];
+
+    let instance = 0;
+
+    for (let row = 0; row < waterRows; row++) {
+      for (let col = 0; col < waterColumns; col++) {
+        const x = -41 + col * waterSpacing;
+        const z = -25 + row * waterSpacing;
+        const phase = Math.random() * Math.PI * 2;
+
+        waterPositions.push({ x, z });
+        waterPhases.push(phase);
+
+        dummy.position.set(x, -0.08, z);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        water.setMatrixAt(instance, dummy.matrix);
+
+        const color = new THREE.Color(waterColors[Math.floor(Math.random() * waterColors.length)]);
+        color.offsetHSL(0, 0, (Math.random() - 0.5) * 0.04);
+        water.setColorAt(instance, color);
+        instance++;
+      }
+    }
+
+    water.instanceMatrix.needsUpdate = true;
+    if (water.instanceColor) water.instanceColor.needsUpdate = true;
+
+    // -------------------------------------------------------------------------
+    // Arched voxel bridge
+    // -------------------------------------------------------------------------
+
+    const bridgeZ = -11.5;
+
+    // Arch blocks.
+    for (let i = 0; i <= 72; i++) {
+      const u = i / 72;
+      const x = -36 + u * 72;
+      const archHeight = 0.45 + 3.8 * Math.sin(Math.PI * u);
+
+      box(
+        1.05,
+        0.52,
+        0.82,
+        i % 4 === 0 ? "#a99577" : "#c1ae8b",
+        x,
+        archHeight,
+        bridgeZ
+      );
+
+      if (i % 6 === 0) {
+        box(0.55, archHeight, 1.1, "#b3a17e", x, archHeight * 0.5, bridgeZ);
+      }
+    }
+
+    // Bridge deck.
+    for (let x = -36; x <= 36; x += 2) {
+      box(1.92, 0.38, 3.5, "#d8c7a4", x, 4.55, bridgeZ);
+      box(1.92, 0.16, 0.38, "#eee0ba", x, 4.82, bridgeZ - 1.55);
+      box(1.92, 0.16, 0.38, "#eee0ba", x, 4.82, bridgeZ + 1.55);
+    }
+
+    // Railing posts.
+    for (let x = -36; x <= 36; x += 3) {
+      box(0.18, 1.05, 0.18, "#88785f", x, 5.22, bridgeZ - 1.55);
+      box(0.18, 1.05, 0.18, "#88785f", x, 5.22, bridgeZ + 1.55);
+    }
+
+    box(72, 0.18, 0.18, "#a18e6f", 0, 5.72, bridgeZ - 1.55);
+    box(72, 0.18, 0.18, "#a18e6f", 0, 5.72, bridgeZ + 1.55);
+
+    // -------------------------------------------------------------------------
+    // Small voxel boat
+    // -------------------------------------------------------------------------
+
+    const boat = new THREE.Group();
+    boat.position.set(-9, 0.08, 8.5);
+    boat.rotation.y = -0.32;
+    scene.add(boat);
+
+    // Hull: stacked voxel sections create a blocky, tapered shape.
+    groupBox(boat, 4.6, 0.7, 1.45, "#9b3e31", 0, 0.35, 0);
+    groupBox(boat, 4.25, 0.55, 1.30, "#e7dfca", 0, 0.95, 0);
+    groupBox(boat, 3.65, 0.38, 1.10, "#b98f5b", 0, 1.36, 0);
+    groupBox(boat, 0.75, 0.65, 1.08, "#d7c6a0", -1.65, 1.35, 0);
+    groupBox(boat, 0.85, 0.70, 0.95, "#d7c6a0", 1.55, 1.35, 0);
+
+    // Deck details.
+    groupBox(boat, 1.05, 0.62, 0.78, "#efe4c8", 0.15, 1.78, 0);
+    groupBox(boat, 0.28, 3.8, 0.28, "#79533b", 0.05, 3.45, 0);
+    groupBox(boat, 1.25, 0.18, 0.18, "#79533b", 0.05, 4.8, 0);
+
+    // Blocky sail: stacked narrow boxes form a stepped triangle.
+    const sailColors = ["#f3e8cd", "#eadfc3", "#e1d3b5"];
+    for (let row = 0; row < 9; row++) {
+      const width = 0.36 + row * 0.28;
+      groupBox(
+        boat,
+        width,
+        0.34,
+        0.11,
+        sailColors[row % sailColors.length],
+        0.48 + row * 0.06,
+        1.95 + row * 0.34,
+        0
+      );
+    }
+
+    // Boat fenders and cabin lights.
+    groupBox(boat, 0.16, 0.38, 0.16, "#45514d", -1.7, 1.15, 0.74);
+    groupBox(boat, 0.16, 0.38, 0.16, "#45514d", 1.65, 1.15, 0.74);
+    groupBox(boat, 0.28, 0.18, 0.28, "#f4c36b", 0.15, 2.18, 0.42);
+
+    // -------------------------------------------------------------------------
+    // Theme-park buildings
+    // -------------------------------------------------------------------------
+
+    // Ticket building.
+    box(15, 7, 8, "#d9c8a5", -25, 3.7, -31);
+    box(16, 0.7, 9, "#9d5948", -25, 7.55, -31);
+    box(13, 0.45, 6, "#c5a779", -25, 7.95, -31);
+
+    // Central white tower.
+    box(9, 13, 8, "#e6e0d2", 0, 6.6, -34);
+    box(10, 0.8, 9, "#b7aa91", 0, 13.5, -34);
+    box(3.8, 4.2, 7.6, "#f0e8d8", 0, 16, -34);
+    box(4.6, 0.7, 8.4, "#8d8270", 0, 18.4, -34);
+
+    // Windows.
+    for (let y = 2.5; y < 11; y += 2.2) {
+      box(2.0, 1.2, 0.18, "#617b79", -25, y, -26.94, scene, false);
+      box(1.2, 1.0, 0.18, "#617b79", -2.2, y, -29.94, scene, false);
+      box(1.2, 1.0, 0.18, "#617b79", 2.2, y, -29.94, scene, false);
+    }
+
+    // Right-side building.
+    box(17, 6.5, 8, "#c8b995", 27, 3.35, -31);
+    box(18, 0.65, 9, "#8b5d50", 27, 7, -31);
+    box(8, 3.4, 6, "#e2d8c1", 27, 8.5, -31);
+
+    // -------------------------------------------------------------------------
+    // Voxel roller coaster in the distance
+    // -------------------------------------------------------------------------
+
+    const coasterPoints = [
+      [-39, 7.5, -42],
+      [-30, 3.5, -39],
+      [-21, 12.5, -40],
+      [-12, 5.0, -42],
+      [-3, 16.0, -39],
+      [7, 8.0, -43],
+      [16, 19.0, -40],
+      [25, 7.5, -43],
+      [34, 12.0, -40]
+    ];
+
+    for (let i = 0; i < coasterPoints.length - 1; i++) {
+      const a = coasterPoints[i];
+      const b = coasterPoints[i + 1];
+      const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.72);
+
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const x = THREE.MathUtils.lerp(a[0], b[0], t);
+        const y = THREE.MathUtils.lerp(a[1], b[1], t);
+        const z = THREE.MathUtils.lerp(a[2], b[2], t);
+
+        box(0.78, 0.32, 0.78, "#4f8276", x, y, z);
+        box(0.28, 0.28, 0.28, "#8cafa4", x, y + 0.35, z);
+      }
+
+      box(0.48, a[1] - 0.4, 0.48, "#66796c", a[0], (a[1] - 0.4) / 2, a[2]);
+    }
+
+    // Small coaster train.
+    box(2.2, 0.8, 0.8, "#b94e3f", 16, 19.8, -40);
+    box(1.4, 0.6, 0.7, "#f0d69a", 16, 20.4, -40);
+
+    // -------------------------------------------------------------------------
+    // Trees and promenade details
+    // -------------------------------------------------------------------------
+
+    function voxelTree(x, z, scale = 1) {
+      const tree = new THREE.Group();
+      tree.position.set(x, 0, z);
+      tree.scale.setScalar(scale);
+      scene.add(tree);
+
+      groupBox(tree, 0.55, 2.2, 0.55, "#775d43", 0, 1.1, 0);
+      groupBox(tree, 2.0, 1.1, 1.8, "#5d7f61", 0, 2.55, 0);
+      groupBox(tree, 1.45, 1.0, 1.35, "#6f8c69", -0.25, 3.45, 0.1);
+      groupBox(tree, 1.25, 0.85, 1.1, "#78906f", 0.45, 3.15, -0.15);
+      groupBox(tree, 0.8, 0.7, 0.8, "#8ca27b", 0.1, 4.1, 0.1);
+    }
+
+    const treePositions = [
+      [-37, -19.2], [-31, -19.5], [-24, -19.1], [-17, -19.4],
+      [-10, -19.2], [-3, -19.5], [4, -19.2], [11, -19.5],
+      [18, -19.1], [25, -19.5], [32, -19.2], [37, -19.5]
+    ];
+
+    treePositions.forEach(([x, z], index) => {
+      voxelTree(x, z, 0.75 + (index % 3) * 0.08);
+    });
+
+    // Lamp posts.
+    for (let x = -34; x <= 34; x += 11) {
+      box(0.16, 3.4, 0.16, "#4d5b55", x, 2.45, -17.9);
+      box(0.7, 0.18, 0.7, "#f2d38d", x, 4.2, -17.9);
+      box(0.25, 0.25, 0.25, "#f7dfaa", x, 4.38, -17.9);
+    }
+
+    // Benches.
+    for (let x = -28; x <= 28; x += 14) {
+      box(2.4, 0.22, 0.65, "#9b684d", x, 1.25, -18.5);
+      box(2.4, 0.75, 0.18, "#9b684d", x, 1.65, -18.75);
+      box(0.18, 0.7, 0.55, "#5c5b4d", x - 0.85, 0.9, -18.5);
+      box(0.18, 0.7, 0.55, "#5c5b4d", x + 0.85, 0.9, -18.5);
+    }
+
+    // -------------------------------------------------------------------------
+    // Voxel clouds
+    // -------------------------------------------------------------------------
+
+    function voxelCloud(x, y, z, scale = 1) {
+      const cloud = new THREE.Group();
+      cloud.position.set(x, y, z);
+      cloud.scale.setScalar(scale);
+      scene.add(cloud);
+
+      groupBox(cloud, 5.0, 1.0, 2.0, "#d9ded9", 0, 0, 0);
+      groupBox(cloud, 3.2, 1.5, 2.2, "#e5e8e2", -1.5, 0.55, 0);
+      groupBox(cloud, 3.6, 1.3, 2.0, "#eef0e9", 1.2, 0.45, 0);
+      groupBox(cloud, 2.3, 0.8, 1.6, "#d6dcd7", 2.6, -0.2, 0);
+    }
+
+    voxelCloud(-35, 25, -60, 1.4);
+    voxelCloud(8, 29, -68, 1.8);
+    voxelCloud(38, 23, -57, 1.2);
+
+    // -------------------------------------------------------------------------
+    // Custom orbit camera controls
+    // -------------------------------------------------------------------------
+
+    const controls = {
+      target: new THREE.Vector3(0, 2.5, -4),
+      radius: 68,
+      theta: 0.62,
+      phi: 1.17,
+      minRadius: 25,
+      maxRadius: 112,
+      minPhi: 0.35,
+      maxPhi: 1.43
+    };
+
+    let dragging = false;
+    let previousX = 0;
+    let previousY = 0;
+    let activePointers = new Map();
+
+    function updateCamera() {
+      const sinPhi = Math.sin(controls.phi);
+      camera.position.set(
+        controls.target.x + controls.radius * sinPhi * Math.sin(controls.theta),
+        controls.target.y + controls.radius * Math.cos(controls.phi),
+        controls.target.z + controls.radius * sinPhi * Math.cos(controls.theta)
+      );
+      camera.lookAt(controls.target);
+    }
+
+    renderer.domElement.addEventListener("pointerdown", (event) => {
+      activePointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+
+      if (activePointers.size === 1) {
+        dragging = true;
+        previousX = event.clientX;
+        previousY = event.clientY;
+      }
+
+      renderer.domElement.setPointerCapture(event.pointerId);
+    });
+
+    renderer.domElement.addEventListener("pointermove", (event) => {
+      if (!activePointers.has(event.pointerId)) return;
+
+      activePointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+
+      if (activePointers.size === 1 && dragging) {
+        const dx = event.clientX - previousX;
+        const dy = event.clientY - previousY;
+
+        controls.theta -= dx * 0.005;
+        controls.phi = THREE.MathUtils.clamp(
+          controls.phi - dy * 0.004,
+          controls.minPhi,
+          controls.maxPhi
+        );
+
+        previousX = event.clientX;
+        previousY = event.clientY;
+      } else if (activePointers.size === 2) {
+        const points = [...activePointers.values()];
+        const distance = Math.hypot(
+          points[0].x - points[1].x,
+          points[0].y - points[1].y
+        );
+
+        if (controls.lastPinchDistance) {
+          controls.radius = THREE.MathUtils.clamp(
+            controls.radius * (controls.lastPinchDistance / distance),
+            controls.minRadius,
+            controls.maxRadius
+          );
+        }
+
+        controls.lastPinchDistance = distance;
+      }
+    });
+
+    function endPointer(event) {
+      activePointers.delete(event.pointerId);
+      controls.lastPinchDistance = null;
+
+      if (activePointers.size === 0) {
+        dragging = false;
+      } else {
+        const remaining = [...activePointers.values()][0];
+        previousX = remaining.x;
+        previousY = remaining.y;
+      }
+    }
+
+    renderer.domElement.addEventListener("pointerup", endPointer);
+    renderer.domElement.addEventListener("pointercancel", endPointer);
+
+    renderer.domElement.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        controls.radius = THREE.MathUtils.clamp(
+          controls.radius * Math.exp(event.deltaY * 0.001),
+          controls.minRadius,
+          controls.maxRadius
+        );
+      },
+      { passive: false }
+    );
+
+    // -------------------------------------------------------------------------
+    // Animation
+    // -------------------------------------------------------------------------
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      const elapsed = clock.getElapsedTime();
+
+      // Animate each water voxel independently, giving a gentle rolling surface.
+      for (let i = 0; i < waterPositions.length; i++) {
+        const position = waterPositions[i];
+        const phase = waterPhases[i];
+
+        const wave =
+          Math.sin(elapsed * 0.72 + position.x * 0.14 + position.z * 0.09 + phase) *
+          0.065 +
+          Math.sin(elapsed * 0.41 + position.z * 0.17 + phase * 0.4) *
+          0.035;
+
+        dummy.position.set(position.x, -0.08 + wave, position.z);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        water.setMatrixAt(i, dummy.matrix);
+      }
+
+      water.instanceMatrix.needsUpdate = true;
+
+      // Boat floats and gently rolls.
+      boat.position.y = 0.08 + Math.sin(elapsed * 0.85) * 0.12;
+      boat.rotation.z = Math.sin(elapsed * 0.63) * 0.035;
+      boat.rotation.x = Math.cos(elapsed * 0.48) * 0.018;
+
+      // Very subtle cloud drift.
+      scene.children.forEach((child) => {
+        if (child.type === "Group" && child.position.y > 20) {
+          child.position.x += 0.0015;
+        }
+      });
+
+      updateCamera();
+      renderer.render(scene, camera);
+    }
+
+    renderer.setAnimationLoop(animate);
+
+    // -------------------------------------------------------------------------
+    // Resize handling
+    // -------------------------------------------------------------------------
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+  </script>
+</body>
+</html>

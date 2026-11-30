@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Voxel Universal Globe Park</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #9ed7f2;
+      font-family: system-ui, sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+
+    .hud {
+      position: fixed;
+      left: 18px;
+      top: 18px;
+      z-index: 10;
+      max-width: min(360px, calc(100vw - 36px));
+      padding: 14px 16px;
+      color: #18344a;
+      background: rgba(255, 248, 225, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(35, 75, 100, 0.16);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+    .hud h1 {
+      margin: 0 0 5px;
+      font-size: 17px;
+      letter-spacing: 0.02em;
+    }
+    .hud p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      opacity: 0.78;
+    }
+    button {
+      position: fixed;
+      right: 18px;
+      top: 18px;
+      z-index: 10;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      color: #18344a;
+      background: rgba(255, 248, 225, 0.88);
+      box-shadow: 0 8px 24px rgba(35, 75, 100, 0.15);
+      font: 600 12px system-ui, sans-serif;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <h1>Voxel Universal Globe Park</h1>
+    <p>Drag to orbit · Scroll or pinch to zoom · The globe rotates slowly while water spills from its pedestal.</p>
+  </div>
+  <button id="reset">Reset view</button>
+
+  <script type="module">
+    import * as THREE from "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js";
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9ed7f2);
+    scene.fog = new THREE.Fog(0xb8d9e8, 38, 92);
+
+    const camera = new THREE.PerspectiveCamera(
+      43,
+      innerWidth / innerHeight,
+      0.1,
+      150
+    );
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    document.body.appendChild(renderer.domElement);
+
+    const hemisphere = new THREE.HemisphereLight(0xc9ecff, 0x8a7a58, 2.1);
+    scene.add(hemisphere);
+
+    const sun = new THREE.DirectionalLight(0xfff2cf, 3.0);
+    sun.position.set(18, 32, 20);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -38;
+    sun.shadow.camera.right = 38;
+    sun.shadow.camera.top = 38;
+    sun.shadow.camera.bottom = -38;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 90;
+    sun.shadow.bias = -0.0004;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight(0x9ed7f2, 0.6);
+    fill.position.set(-20, 12, -18);
+    scene.add(fill);
+
+    const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const voxelMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.86,
+      metalness: 0.0,
+      flatShading: true
+    });
+
+    const dummy = new THREE.Object3D();
+
+    function addVoxelMesh(items, parent = scene, castShadow = true) {
+      const mesh = new THREE.InstancedMesh(
+        boxGeometry,
+        voxelMaterial,
+        items.length
+      );
+
+      items.forEach((item, index) => {
+        dummy.position.set(...item.p);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(...item.s);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(index, dummy.matrix);
+        mesh.setColorAt(index, new THREE.Color(item.c));
+      });
+
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // ------------------------------------------------------------------
+    // Ground, paving, and park landscaping
+    // ------------------------------------------------------------------
+
+    const ground = [
+      { p: [0, -0.72, 0], s: [110, 1.4, 110], c: 0x8e967c }
+    ];
+
+    // Walkway from the foreground toward the globe.
+    for (let z = 7; z <= 45; z += 0.78) {
+      for (let x = -4.2; x <= 4.2; x += 0.78) {
+        ground.push({
+          p: [x, 0.035, z],
+          s: [0.72, 0.12, 0.72],
+          c: (Math.round(x * 2) + Math.round(z * 2)) % 2
+            ? 0xded5b9
+            : 0xc8c1aa
+        });
+      }
+    }
+
+    // Circular plaza, built from individual paving cubes.
+    for (let x = -10.5; x <= 10.5; x += 0.72) {
+      for (let z = -10.5; z <= 10.5; z += 0.72) {
+        const radius = Math.hypot(x, z);
+        if (radius <= 9.8) {
+          ground.push({
+            p: [x, 0.025, z],
+            s: [0.68, 0.12, 0.68],
+            c: (Math.round(x) + Math.round(z)) % 2
+              ? 0xd8cfb2
+              : 0xc6bda4
+          });
+        }
+      }
+    }
+
+    // Low hedges along the path.
+    for (const side of [-1, 1]) {
+      for (let z = 5; z <= 32; z += 0.72) {
+        for (let layer = 0; layer < 2; layer++) {
+          ground.push({
+            p: [side * 5.1, 0.32 + layer * 0.52, z],
+            s: [0.67, 0.5, 0.67],
+            c: layer === 0 ? 0x557a45 : 0x638a4e
+          });
+        }
+      }
+    }
+
+    // Planters with blocky flowers.
+    function addPlanter(x, z) {
+      const items = [
+        { p: [x, 0.22, z], s: [3.3, 0.42, 1.7], c: 0x5f7251 },
+        { p: [x, 0.48, z], s: [2.9, 0.3, 1.3], c: 0x7f8a57 }
+      ];
+
+      for (let i = 0; i < 8; i++) {
+        items.push({
+          p: [x - 1.1 + i * 0.32, 0.72 + (i % 2) * 0.12, z],
+          s: [0.25, 0.3, 0.25],
+          c: i % 2 ? 0xd77c62 : 0xf1c36c
+        });
+      }
+      addVoxelMesh(items);
+    }
+
+    addPlanter(-7.2, 12.5);
+    addPlanter(7.2, 12.5);
+    addPlanter(-13.2, -3.2);
+    addPlanter(13.2, -3.2);
+
+    // ------------------------------------------------------------------
+    // Voxel palm trees
+    // ------------------------------------------------------------------
+
+    function addPalm(x, z, height = 7.2, lean = 0.08) {
+      const items = [];
+      const segments = Math.round(height / 0.48);
+
+      for (let i = 0; i < segments; i++) {
+        const t = i / (segments - 1);
+        items.push({
+          p: [
+            x + Math.sin(t * 1.8) * lean * i,
+            0.35 + i * 0.48,
+            z + Math.cos(t * 1.8) * lean * i * 0.35
+          ],
+          s: [0.46, 0.48, 0.46],
+          c: i % 2 ? 0x9b7545 : 0xb18b58
+        });
+      }
+
+      const topX = x + Math.sin(1.8) * lean * segments;
+      const topZ = z + Math.cos(1.8) * lean * segments * 0.35;
+      const topY = 0.35 + segments * 0.48;
+
+      for (let frond = 0; frond < 9; frond++) {
+        const angle = frond / 9 * Math.PI * 2;
+        const dx = Math.cos(angle);
+        const dz = Math.sin(angle);
+
+        for (let j = 0; j < 9; j++) {
+          const distance = 0.48 + j * 0.47;
+          const droop = -0.07 * j * j;
+          items.push({
+            p: [
+              topX + dx * distance,
+              topY + droop,
+              topZ + dz * distance
+            ],
+            s: [0.52, 0.42, 0.52],
+            c: j % 2 ? 0x4d7d3e : 0x5d9149
+          });
+        }
+      }
+
+      for (let c = 0; c < 3; c++) {
+        items.push({
+          p: [topX + (c - 1) * 0.24, topY - 0.34, topZ + (c % 2) * 0.18],
+          s: [0.28, 0.28, 0.28],
+          c: 0x6e5538
+        });
+      }
+
+      addVoxelMesh(items);
+    }
+
+    addPalm(-14.2, -7.0, 7.8, 0.10);
+    addPalm(15.0, -5.0, 7.1, -0.08);
+    addPalm(-12.4, 12.5, 6.8, 0.06);
+    addPalm(13.0, 13.2, 7.4, -0.07);
+    addPalm(-19.0, 3.0, 8.2, 0.12);
+
+    // ------------------------------------------------------------------
+    // Ticket booth made from blocks and voxel lettering
+    // ------------------------------------------------------------------
+
+    const glyphs = {
+      U: ["10001","10001","10001","10001","10001","01010","00100"],
+      N: ["10001","11001","10101","10011","10001","10001","10001"],
+      I: ["11111","00100","00100","00100","00100","00100","11111"],
+      V: ["10001","10001","10001","10001","01010","00100","00001"],
+      E: ["11111","10000","10000","11110","10000","10000","11111"],
+      R: ["11110","10001","10001","11110","10100","10010","10001"],
+      S: ["01111","10000","10000","01110","00001","00001","11110"],
+      A: ["01110","10001","10001","11111","10001","10001","10001"],
+      L: ["10000","10000","10000","10000","10000","10000","11111"],
+      T: ["11111","00100","00100","00100","00100","00100","00100"],
+      C: ["01111","10000","10000","10000","10000","10000","01111"],
+      K: ["10001","10010","10100","11000","10100","10010","10001"]
+    };
+
+    function addVoxelText(text, parent, x, y, z, size, color, arc = 0) {
+      const items = [];
+      const count = text.length;
+
+      for (let i = 0; i < count; i++) {
+        const angle = arc
+          ? (i - (count - 1) / 2) * arc
+          : 0;
+
+        const cx = x + Math.sin(angle) * 6.0;
+        const cz = z + Math.cos(angle) * 6.0;
+        const pattern = glyphs[text[i]];
+
+        for (let row = 0; row < 7; row++) {
+          for (let col = 0; col < 5; col++) {
+            if (pattern[row][col] !== "1") continue;
+
+            const dx = (col - 2) * size;
+            const dy = (3 - row) * size;
+            const px = cx + dx * Math.cos(angle);
+            const pz = cz - dx * Math.sin(angle);
+
+            items.push({
+              p: [px, y + dy, pz],
+              s: [size * 0.88, size * 0.88, size * 0.88],
+              c: typeof color === "function" ? color(i, row, col) : color
+            });
+          }
+        }
+      }
+
+      return addVoxelMesh(items, parent);
+    }
+
+    function addTicketBooth(x, z, rotation = 0) {
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+      group.rotation.y = rotation;
+      scene.add(group);
+
+      const items = [
+        { p: [0, 0.20, 0], s: [5.0, 0.40, 3.8], c: 0x9d927b },
+        { p: [0, 1.95, -1.55], s: [4.5, 3.3, 0.38], c: 0xf0d4a8 },
+        { p: [-2.05, 1.95, 0], s: [0.38, 3.3, 3.4], c: 0xf0d4a8 },
+        { p: [2.05, 1.95, 0], s: [0.38, 3.3, 3.4], c: 0xf0d4a8 },
+        { p: [-1.35, 1.95, 1.55], s: [1.4, 3.3, 0.38], c: 0xf0d4a8 },
+        { p: [1.35, 1.95, 1.55], s: [1.4, 3.3, 0.38], c: 0xf0d4a8 },
+        { p: [0, 1.95, 1.55], s: [1.3, 2.5, 0.38], c: 0x3e5964 },
+        { p: [0, 1.95, 1.73], s: [1.05, 2.25, 0.12], c: 0x8fc4ca },
+        { p: [0, 2.25, 1.84], s: [0.72, 0.18, 0.12], c: 0xd6b36f },
+        { p: [0, 3.85, 0], s: [5.25, 0.48, 4.05], c: 0xc46b54 },
+        { p: [0, 4.12, 0], s: [4.75, 0.18, 3.55], c: 0x9e4f44 }
+      ];
+
+      // Window blocks.
+      for (const side of [-1, 1]) {
+        items.push({
+          p: [side * 2.08, 2.25, 0],
+          s: [0.10, 1.20, 1.65],
+          c: 0x6aa7b0
+        });
+      }
+
+      addVoxelMesh(items, group);
+      addVoxelText(
+        "TICKET",
+        group,
+        0,
+        3.15,
+        1.78,
+        0.17,
+        0x264d5c,
+        0
+      );
+    }
+
+    addTicketBooth(13.3, -8.2, -0.28);
+    addTicketBooth(-17.0, 6.5, 0.45);
+
+    // ------------------------------------------------------------------
+    // Voxel globe: dark blue ocean cubes and warm bronze land cubes
+    // ------------------------------------------------------------------
+
+    const globe = new THREE.Group();
+    globe.position.set(0, 8.35, 0);
+    scene.add(globe);
+
+    const radius = 5.15;
+    const step = 0.27;
+    const oceanItems = [];
+    const landItems = [];
+
+    const continents = [
+      [[-168, 68], [-142, 72], [-122, 52], [-90, 49], [-60, 25], [-73, 45], [-110, 70]],
+      [[-82, 12], [-60, 10], [-38, -10], [-50, -54], [-70, -55], [-82, 12]],
+      [[-10, 36], [22, 42], [58, 67], [42, 58], [10, 61], [-10, 36]],
+      [[-17, 16], [10, 35], [47, 43], [43, 12], [28, -34], [9, -15], [-17, 16]],
+      [[28, 36], [118, 58], [132, 31], [108, 17], [67, 25], [35, 34]],
+      [[94, 11], [129, 23], [112, 19], [99, 8]],
+      [[126, 26], [144, 40], [140, 30], [126, 26]],
+      [[112, -19], [153, -11], [145, -39], [112, -19]]
+    ];
+
+    function pointInPolygon(lon, lat, polygon) {
+      let inside = false;
+      for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const xi = polygon[i][0], yi = polygon[i][1];
+        const xj = polygon[j][0], yj = polygon[j][1];
+        const intersects =
+          ((yi > lat) !== (yj > lat)) &&
+          (lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi);
+        if (intersects) inside = !inside;
+      }
+      return inside;
+    }
+
+    function isLand(lon, lat) {
+      return continents.some((polygon) => pointInPolygon(lon, lat, polygon));
+    }
+
+    for (let x = -radius; x <= radius; x += step) {
+      for (let y = -radius; y <= radius; y += step) {
+        for (let z = -radius; z <= radius; z += step) {
+          const distance = Math.hypot(x, y, z);
+          if (distance < radius - step * 1.08 || distance > radius + step * 0.52) {
+            continue;
+          }
+
+          const lat = Math.asin(THREE.MathUtils.clamp(y / radius, -1, 1)) * 180 / Math.PI;
+          const lon = Math.atan2(z, x) * 180 / Math.PI;
+          const land = isLand(lon, lat);
+          const scale = step * 0.91;
+
+          if (land) {
+            const factor = (radius + 0.11) / distance;
+            landItems.push({
+              p: [x * factor, y * factor, z * factor],
+              s: [scale, scale, scale],
+              c: (Math.round(lon * 2 + lat) % 3 === 0)
+                ? 0xb8954c
+                : 0xc8a55b
+            });
+          } else {
+            oceanItems.push({
+              p: [x, y, z],
+              s: [scale, scale, scale],
+              c: (Math.round(lon * 2 + lat) % 4 === 0)
+                ? 0x173f68
+                : 0x1c4c78
+            });
+          }
+        }
+      }
+    }
+
+    addVoxelMesh(oceanItems, globe);
+    addVoxelMesh(landItems, globe);
+
+    // ------------------------------------------------------------------
+    // Round pedestal, basin, and block railings
+    // ------------------------------------------------------------------
+
+    const pedestal = [];
+
+    // Voxel cylinder wall.
+    for (let x = -7.4; x <= 7.4; x += 0.48) {
+      for (let z = -7.4; z <= 7.4; z += 0.48) {
+        const r = Math.hypot(x, z);
+        if (r > 6.3 && r < 7.4) {
+          for (let y = 0.35; y <= 3.55; y += 0.4) {
+            pedestal.push({
+              p: [x, y, z],
+              s: [0.45, 0.39, 0.45],
+              c: y > 3.2
+                ? 0x4c87a1
+                : (Math.round(x * 2 + z * 2) % 2 ? 0x315d7d : 0x3c6d8b)
+            });
+          }
+        }
+      }
+    }
+
+    // Basin floor.
+    for (let x = -6.1; x <= 6.1; x += 0.48) {
+      for (let z = -6.1; z <= 6.1; z += 0.48) {
+        if (Math.hypot(x, z) <= 6.2) {
+          pedestal.push({
+            p: [x, 3.55, z],
+            s: [0.45, 0.30, 0.45],
+            c: (Math.round(x + z) % 2) ? 0x2c526b : 0x315d79
+          });
+        }
+      }
+    }
+
+    // Upper rim.
+    for (let a = 0; a < Math.PI * 2; a += 0.075) {
+      const r = 6.55;
+      pedestal.push({
+        p: [Math.cos(a) * r, 3.93, Math.sin(a) * r],
+        s: [0.46, 0.35, 0.46],
+        c: 0x8ab4c3
+      });
+    }
+
+    // Railing posts.
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 16) {
+      pedestal.push({
+        p: [Math.cos(a) * 6.7, 4.45, Math.sin(a) * 6.7],
+        s: [0.19, 1.05, 0.19],
+        c: 0x9a9e93
+      });
+    }
+
+    // Railing top.
+    for (let a = 0; a < Math.PI * 2; a += 0.07) {
+      const r = 6.7;
+      pedestal.push({
+        p: [Math.cos(a) * r, 4.94, Math.sin(a) * r],
+        s: [0.46, 0.18, 0.46],
+        c: 0xb8b9aa
+      });
+    }
+
+    addVoxelMesh(pedestal);
+
+    // ------------------------------------------------------------------
+    // Floating block letters around the globe
+    // ------------------------------------------------------------------
+
+    addVoxelText(
+      "UNIVERSAL",
+      scene,
+      0,
+      8.35,
+      0,
+      0.17,
+      (index) => index % 2 === 0 ? 0xf3e8d1 : 0xd2b06a,
+      0.16
+    );
+
+    // ------------------------------------------------------------------
+    // Voxel clouds
+    // ------------------------------------------------------------------
+
+    const clouds = [];
+    function addCloud(x, y, z, scale = 1) {
+      const pieces = [
+        [-2.0, 0, 0, 2.8, 1.5, 2.0],
+        [0, 0.35, 0, 3.8, 2.0, 2.6],
+        [2.3, 0, 0, 2.8, 1.6, 2.0],
+        [-0.5, -0.25, 0.5, 4.5, 1.0, 2.8]
+      ];
+
+      for (const [px, py, pz, sx, sy, sz] of pieces) {
+        clouds.push({
+          p: [x + px * scale, y + py * scale, z + pz * scale],
+          s: [sx * scale, sy * scale, sz * scale],
+          c: 0xf5f2e9
+        });
+      }
+    }
+
+    addCloud(-25, 19, -28, 1.4);
+    addCloud(18, 22, -34, 1.8);
+    addCloud(35, 18, -15, 1.2);
+    addCloud(-38, 23, 6, 1.6);
+    addCloud(8, 27, 20, 1.1);
+    addVoxelMesh(clouds, scene, false);
+
+    // ------------------------------------------------------------------
+    // Water spouts made from animated white cubes
+    // ------------------------------------------------------------------
+
+    const waterCount = 130;
+    const waterMesh = new THREE.InstancedMesh(
+      boxGeometry,
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.45,
+        metalness: 0.0,
+        transparent: true,
+        opacity: 0.84
+      }),
+      waterCount
+    );
+    waterMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    waterMesh.castShadow = false;
+    waterMesh.frustumCulled = false;
+    scene.add(waterMesh);
+
+    const waterParticles = [];
+    for (let i = 0; i < waterCount; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1.6 + Math.random() * 3.0;
+      const radius = 4.8 + Math.random() * 1.1;
+
+      waterParticles.push({
+        x: Math.cos(angle) * radius,
+        y: 4.15 + Math.random() * 0.3,
+        z: Math.sin(angle) * radius,
+        vx: Math.cos(angle) * speed,
+        vy: 3.4 + Math.random() * 3.0,
+        vz: Math.sin(angle) * speed,
+        life: 1.4 + Math.random() * 1.2,
+        size: 0.09 + Math.random() * 0.12
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Custom orbit camera controls
+    // ------------------------------------------------------------------
+
+    const target = new THREE.Vector3(0, 6.3, 0);
+    let yaw = 0.28;
+    let pitch = 0.22;
+    let distance = 32;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function updateCamera() {
+      const horizontal = Math.cos(pitch) * distance;
+      camera.position.set(
+        target.x + Math.sin(yaw) * horizontal,
+        target.y + Math.sin(pitch) * distance,
+        target.z + Math.cos(yaw) * horizontal
+      );
+      camera.lookAt(target);
+    }
+
+    const canvas = renderer.domElement;
+
+    canvas.addEventListener("pointerdown", (event) => {
+      dragging = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      canvas.setPointerCapture(event.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
+      lastX = event.clientX;
+      lastY = event.clientY;
+
+      yaw -= dx * 0.006;
+      pitch = THREE.MathUtils.clamp(pitch + dy * 0.004, 0.07, 1.12);
+    });
+
+    function endDrag(event) {
+      dragging = false;
+      if (event.pointerId !== undefined && canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+    }
+
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+
+    canvas.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      distance = THREE.MathUtils.clamp(
+        distance * Math.exp(event.deltaY * 0.001),
+        16,
+        58
+      );
+    }, { passive: false });
+
+    // Basic two-finger pinch zoom.
+    const touches = new Map();
+    let pinchDistance = 0;
+
+    canvas.addEventListener("touchstart", (event) => {
+      for (const touch of event.touches) {
+        touches.set(touch.identifier, {
+          x: touch.clientX,
+          y: touch.clientY
+        });
+      }
+      if (touches.size === 2) {
+        const [a, b] = [...touches.values()];
+        pinchDistance = Math.hypot(a.x - b.x, a.y - b.y);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener("touchmove", (event) => {
+      event.preventDefault();
+      for (const touch of event.touches) {
+        if (touches.has(touch.identifier)) {
+          touches.set(touch.identifier, {
+            x: touch.clientX,
+            y: touch.clientY
+          });
+        }
+      }
+
+      if (touches.size === 2) {
+        const [a, b] = [...touches.values()];
+        const nextDistance = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchDistance > 0) {
+          distance = THREE.MathUtils.clamp(
+            distance * pinchDistance / nextDistance,
+            16,
+            58
+          );
+        }
+        pinchDistance = nextDistance;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", (event) => {
+      for (const touch of event.changedTouches) {
+        touches.delete(touch.identifier);
+      }
+      pinchDistance = 0;
+    });
+
+    document.getElementById("reset").addEventListener("click", () => {
+      yaw = 0.28;
+      pitch = 0.22;
+      distance = 32;
+    });
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    // ------------------------------------------------------------------
+    // Animation
+    // ------------------------------------------------------------------
+
+    const clock = new THREE.Clock();
+    let elapsed = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      elapsed += dt;
+
+      // Slow globe rotation.
+      globe.rotation.y = -Math.PI / 2 + elapsed * 0.075;
+
+      // Update water cubes.
+      for (let i = 0; i < waterParticles.length; i++) {
+        const p = waterParticles[i];
+        p.life -= dt;
+        p.vy -= 6.8 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+
+        if (p.life <= 0 || p.y < 3.8) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.6 + Math.random() * 3.0;
+          const r = 4.8 + Math.random() * 1.1;
+
+          p.x = Math.cos(angle) * r;
+          p.y = 4.15 + Math.random() * 0.3;
+          p.z = Math.sin(angle) * r;
+          p.vx = Math.cos(angle) * speed;
+          p.vy = 3.4 + Math.random() * 3.0;
+          p.vz = Math.sin(angle) * speed;
+          p.life = 1.4 + Math.random() * 1.2;
+          p.size = 0.09 + Math.random() * 0.12;
+        }
+
+        const lifeScale = THREE.MathUtils.clamp(p.life / 1.7, 0.2, 1);
+        dummy.position.set(p.x, p.y, p.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(
+          p.size * lifeScale,
+          p.size * lifeScale,
+          p.size * lifeScale
+        );
+        dummy.updateMatrix();
+        waterMesh.setMatrixAt(i, dummy.matrix);
+      }
+      waterMesh.instanceMatrix.needsUpdate = true;
+
+      updateCamera();
+      renderer.render(scene, camera);
+    }
+
+    updateCamera();
+    animate();
+  </script>
+</body>
+</html>

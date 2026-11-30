@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lost World — Voxel Roller Coaster</title>
+  <style>
+    html, body {
+      margin: 0;
+      overflow: hidden;
+      background: #d8d6cc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    #app { position: fixed; inset: 0; }
+    canvas { display: block; }
+
+    #title {
+      position: fixed;
+      left: 18px;
+      top: 16px;
+      color: #2b3a31;
+      pointer-events: none;
+      text-shadow: 0 1px 0 rgba(255,255,255,.65);
+    }
+    #title h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    #title p {
+      margin: 6px 0 0;
+      font-size: 11px;
+      opacity: .72;
+    }
+    #hint {
+      position: fixed;
+      right: 16px;
+      bottom: 14px;
+      color: #2b3a31;
+      font-size: 11px;
+      background: rgba(255,255,255,.55);
+      padding: 6px 9px;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="title">
+    <h1>Lost World</h1>
+    <p>voxel loop coaster</p>
+  </div>
+  <div id="hint">drag to orbit · wheel to zoom</div>
+
+<script type="module">
+import * as THREE from "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js";
+
+/* ------------------------------------------------------------------ */
+/* Renderer / scene                                                    */
+/* ------------------------------------------------------------------ */
+const app = document.getElementById("app");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xd8d6cc);
+scene.fog = new THREE.Fog(0xd8d6cc, 38, 95);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 200);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+app.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xe8e2d2, 0x5c6b52, 1.35));
+
+const sun = new THREE.DirectionalLight(0xfff1d0, 2.4);
+sun.position.set(-18, 30, 16);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -35;
+sun.shadow.camera.right = 35;
+sun.shadow.camera.top = 35;
+sun.shadow.camera.bottom = -35;
+sun.shadow.camera.far = 90;
+sun.shadow.bias = -0.0006;
+scene.add(sun);
+
+const fill = new THREE.DirectionalLight(0x9fb6c4, 0.5);
+fill.position.set(20, 10, -20);
+scene.add(fill);
+
+/* ------------------------------------------------------------------ */
+/* Voxel helpers                                                       */
+/* ------------------------------------------------------------------ */
+const matCache = new Map();
+const geoCache = new Map();
+
+function material(color) {
+  if (!matCache.has(color)) {
+    matCache.set(color, new THREE.MeshStandardMaterial({
+      color,
+      roughness: 0.96,
+      metalness: 0.0
+    }));
+  }
+  return matCache.get(color);
+}
+
+function geometry(sx, sy, sz) {
+  const key = `${sx.toFixed(3)}|${sy.toFixed(3)}|${sz.toFixed(3)}`;
+  if (!geoCache.has(key)) geoCache.set(key, new THREE.BoxGeometry(sx, sy, sz));
+  return geoCache.get(key);
+}
+
+function box(parent, sx, sy, sz, x, y, z, color, rot = null) {
+  const m = new THREE.Mesh(geometry(sx, sy, sz), material(color));
+  m.position.set(x, y, z);
+  if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+function beam(parent, a, b, width, depth, color) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  const m = new THREE.Mesh(geometry(len, width, depth), material(color));
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir.normalize());
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+function column(parent, x, z, height, width, color, segments = 4) {
+  const h = height / segments;
+  for (let i = 0; i < segments; i++) {
+    const off = (i % 2 === 0 ? 1 : -1) * 0.015;
+    box(parent, width, h, width, x + off, h * (i + 0.5), z, color);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Ground                                                              */
+/* ------------------------------------------------------------------ */
+box(scene, 120, 0.5, 120, 0, -0.3, 0, 0x8d967c);
+box(scene, 42, 0.18, 26, 4, 0.02, 7, 0x9aa18a);
+box(scene, 3.2, 0.06, 30, 12, 0.12, 8, 0xc2b89b);
+
+/* ------------------------------------------------------------------ */
+/* Tall loop                                                           */
+/* ------------------------------------------------------------------ */
+const LOOP = {
+  center: new THREE.Vector3(-4.2, 7.6, -2.0),
+  radius: 6.5
+};
+
+function loopPoint(t, out = new THREE.Vector3()) {
+  return out.set(
+    LOOP.center.x + Math.cos(t) * LOOP.radius,
+    LOOP.center.y + Math.sin(t) * LOOP.radius,
+    LOOP.center.z + Math.sin(t * 2) * 0.75
+  );
+}
+
+function loopTangent(t, out = new THREE.Vector3()) {
+  return out.set(
+    -Math.sin(t) * LOOP.radius,
+    Math.cos(t) * LOOP.radius,
+    Math.cos(t * 2) * 1.5
+  ).normalize();
+}
+
+function loopNormal(p, out = new THREE.Vector3()) {
+  return out.set(
+    LOOP.center.x - p.x,
+    LOOP.center.y - p.y,
+    0
+  ).normalize();
+}
+
+const N = 168;
+const trackMatrices = [];
+const railMatrices = [];
+const tieMatrices = [];
+
+for (let i = 0; i < N; i++) {
+  const t0 = (i / N) * Math.PI * 2;
+  const t1 = ((i + 1) / N) * Math.PI * 2;
+  const p0 = loopPoint(t0);
+  const p1 = loopPoint(t1);
+  const mid = p0.clone().add(p1).multiplyScalar(0.5);
+  const f = p1.clone().sub(p0);
+  const len = f.length();
+  f.normalize();
+  const up = loopNormal(mid);
+  const right = new THREE.Vector3().crossVectors(f, up).normalize();
+
+  const m = new THREE.Matrix4().makeBasis(f, up, right);
+  m.setPosition(mid);
+  m.scale(new THREE.Vector3(len * 1.03, 0.28, 0.92));
+  trackMatrices.push(m);
+
+  for (const side of [-1, 1]) {
+    const p = mid.clone().addScaledVector(right, side * 0.47).addScaledVector(up, 0.19);
+    const rm = new THREE.Matrix4().makeBasis(f, up, right);
+    rm.setPosition(p);
+    rm.scale(new THREE.Vector3(len * 1.03, 0.15, 0.15));
+    railMatrices.push(rm);
+  }
+
+  if (i % 4 === 0) {
+    const p = mid.clone().addScaledVector(up, 0.02);
+    const tm = new THREE.Matrix4().makeBasis(f, up, right);
+    tm.setPosition(p);
+    tm.scale(new THREE.Vector3(0.16, 0.09, 1.18));
+    tieMatrices.push(tm);
+  }
+}
+
+function instancedBlocks(matrices, color, parent = scene) {
+  const mesh = new THREE.InstancedMesh(geometry(1, 1, 1), material(color), matrices.length);
+  matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+instancedBlocks(trackMatrices, 0x36564d);
+instancedBlocks(railMatrices, 0xc58b51);
+instancedBlocks(tieMatrices, 0x263a34);
+
+/* Short landing ramp to the right of the loop */
+const rampMatrices = [];
+const rampRailMatrices = [];
+const rampPts = [];
+for (let i = 0; i <= 24; i++) {
+  const u = i / 24;
+  const a = new THREE.Vector3(7.6, 0.8, -2.0);
+  const b = new THREE.Vector3(-4.2, 1.1, -2.0);
+  const c = new THREE.Vector3(2.0, 0.8, -2.0);
+  const p = new THREE.Vector3().copy(a).lerp(c, u).lerp(b, u);
+  rampPts.push(p);
+}
+for (let i = 0; i < rampPts.length - 1; i++) {
+  const p0 = rampPts[i], p1 = rampPts[i + 1];
+  const mid = p0.clone().add(p1).multiplyScalar(0.5);
+  const f = p1.clone().sub(p0);
+  const len = f.length();
+  f.normalize();
+  const up = new THREE.Vector3(0, 1, 0).addScaledVector(f, -f.y).normalize();
+  const right = new THREE.Vector3().crossVectors(f, up).normalize();
+  const m = new THREE.Matrix4().makeBasis(f, up, right);
+  m.setPosition(mid);
+  m.scale(new THREE.Vector3(len * 1.03, 0.28, 0.92));
+  rampMatrices.push(m);
+  for (const side of [-1, 1]) {
+    const p = mid.clone().addScaledVector(right, side * 0.47).addScaledVector(up, 0.19);
+    const rm = new THREE.Matrix4().makeBasis(f, up, right);
+    rm.setPosition(p);
+    rm.scale(new THREE.Vector3(len * 1.03, 0.15, 0.15));
+    rampRailMatrices.push(rm);
+  }
+}
+instancedBlocks(rampMatrices, 0x36564d);
+instancedBlocks(rampRailMatrices, 0xc58b51);
+
+/* ------------------------------------------------------------------ */
+/* Iron support columns                                                */
+/* ------------------------------------------------------------------ */
+const iron = 0x46534f;
+const ironDark = 0x2f3a37;
+const ironJoint = 0x6a7068;
+
+column(scene, -11.2, -2.0, 9.2, 0.85, iron, 5);
+column(scene, 2.8, -2.0, 9.2, 0.85, iron, 5);
+column(scene, -8.2, -4.6, 6.8, 0.55, ironDark, 4);
+column(scene, -0.2, -4.6, 6.8, 0.55, ironDark, 4);
+
+beam(scene, new THREE.Vector3(-11.2, 0, -2.0), new THREE.Vector3(-9.8, 9.4, -2.0), 0.72, 0.72, iron);
+beam(scene, new THREE.Vector3(2.8, 0, -2.0), new THREE.Vector3(1.6, 9.4, -2.0), 0.72, 0.72, iron);
+beam(scene, new THREE.Vector3(-11.2, 0, -2.0), new THREE.Vector3(-8.2, 6.8, -2.0), 0.42, 0.42, ironDark);
+beam(scene, new THREE.Vector3(2.8, 0, -2.0), new THREE.Vector3(-0.2, 6.8, -2.0), 0.42, 0.42, ironDark);
+beam(scene, new THREE.Vector3(-8.2, 6.8, -2.0), new THREE.Vector3(-11.2, 9.2, -2.0), 0.38, 0.38, ironDark);
+beam(scene, new THREE.Vector3(-0.2, 6.8, -2.0), new THREE.Vector3(2.8, 9.2, -2.0), 0.38, 0.38, ironDark);
+beam(scene, new THREE.Vector3(-11.2, 4.6, -2.0), new THREE.Vector3(2.8, 4.6, -2.0), 0.32, 0.32, ironDark);
+
+for (const [x, y, z] of [[-9.8, 9.4, -2], [1.6, 9.4, -2], [-8.2, 6.8, -2], [-0.2, 6.8, -2]]) {
+  box(scene, 1.0, 0.55, 1.0, x, y, z, ironJoint);
+}
+
+/* ------------------------------------------------------------------ */
+/* Waiting-line roof below the loop                                    */
+/* ------------------------------------------------------------------ */
+const building = new THREE.Group();
+building.position.set(4.6, 0, 2.5);
+scene.add(building);
+
+const stone = 0xb8a78a;
+const stoneDark = 0x9a8a70;
+const wood = 0x6f4b32;
+const roofA = 0x4f7a61;
+const roofB = 0x42654f;
+const roofC = 0x5c8768;
+
+box(building, 9.2, 2.9, 5.6, 0, 1.45, 0, stone);
+box(building, 9.4, 0.28, 5.8, 0, 2.86, 0, stoneDark);
+
+for (const x of [-4.3, -2.2, 0, 2.2, 4.3]) {
+  for (const z of [-2.65, 2.65]) {
+    box(building, 0.42, 2.9, 0.42, x, 1.45, z, wood);
+  }
+}
+box(building, 7.8, 0.3, 0.4, 0, 2.45, 2.86, wood);
+
+for (let i = 0; i < 6; i++) {
+  const w = 9.4 - i * 0.95;
+  const d = 5.8 - i * 0.5;
+  const y = 3.0 + i * 0.42;
+  const color = i % 2 === 0 ? roofA : roofB;
+  box(building, w, 0.4, d, 0, y, 0, color);
+  box(building, w + 0.08, 0.12, d + 0.08, 0, y + 0.22, 0, roofC);
+}
+box(building, 2.4, 0.45, 2.0, 0, 5.55, 0, roofB);
+box(building, 1.2, 0.9, 1.2, 2.6, 5.4, -0.6, stoneDark);
+
+/* Entrance */
+box(building, 2.8, 2.4, 0.35, 0, 1.2, 2.9, 0x2d3a31);
+box(building, 0.32, 2.5, 0.45, -1.45, 1.25, 3.05, wood);
+box(building, 0.32, 2.5, 0.45, 1.45, 1.25, 3.05, wood);
+box(building, 3.1, 0.32, 0.45, 0, 2.55, 3.05, wood);
+
+/* Queue canopy */
+for (const x of [-3.4, 0, 3.4]) {
+  box(building, 0.3, 2.2, 0.3, x, 1.1, 4.0, wood);
+}
+box(building, 7.4, 0.26, 2.4, 0, 2.35, 3.7, roofA);
+box(building, 7.5, 0.1, 2.5, 0, 2.52, 3.7, roofC);
+
+/* Voxel pixel sign */
+const FONT = {
+  L: ["10000","10000","10000","10000","10000","10000","11111"],
+  O: ["01110","10001","10001","10001","10001","10001","01110"],
+  S: ["01111","10000","10000","01110","00001","00001","11110"],
+  T: ["11111","00100","00100","00100","00100","00100","00100"],
+  W: ["10001","10001","10001","10101","10101","11011","10001"],
+  R: ["11110","10001","10001","11110","10100","10010","10001"],
+  D: ["11110","10001","10001","10001","10001","10001","11110"]
+};
+
+function pixelText(parent, text, x, y, z, scale, color) {
+  let cx = x;
+  for (const ch of text) {
+    const pat = FONT[ch];
+    if (!pat) { cx += 6 * scale; continue; }
+    for (let r = 0; r < pat.length; r++) {
+      for (let c = 0; c < pat[r].length; c++) {
+        if (pat[r][c] === "1") {
+          box(parent, scale, scale, 0.12, cx + c * scale, y + r * scale, z, color);
+        }
+      }
+    }
+    cx += 6 * scale;
+  }
+}
+
+box(building, 7.4, 1.35, 0.18, 0, 3.25, 3.06, 0x2b3a31);
+for (const y of [2.68, 3.82]) box(building, 7.6, 0.1, 0.22, 0, y, 3.1, 0xc7b78c);
+for (const x of [-3.75, 3.75]) box(building, 0.1, 1.45, 0.22, x, 3.25, 3.1, 0xc7b78c);
+pixelText(building, "LOST WORLD", -3.25, 3.0, 3.22, 0.105, 0xe4d6ae);
+
+/* ------------------------------------------------------------------ */
+/* Voxel train                                                         */
+/* ------------------------------------------------------------------ */
+const train = new THREE.Group();
+scene.add(train);
+
+const carCount = 6;
+const cars = [];
+
+function buildCar(index) {
+  const g = new THREE.Group();
+  const body = 0x8d3f2f;
+  const bodyDark = 0x5e2c23;
+  const seat = 0x2e4a55;
+  const seatLight = 0x3f6068;
+  const trim = 0xc99a52;
+
+  box(g, 1.12, 0.42, 0.78, 0, 0.18, 0, body);
+  box(g, 1.16, 0.16, 0.82, 0, -0.04, 0, bodyDark);
+  box(g, 0.95, 0.12, 0.66, 0, 0.43, 0, trim);
+
+  for (const z of [-0.22, 0.22]) {
+    box(g, 0.42, 0.16, 0.26, -0.05, 0.48, z, seat);
+    box(g, 0.16, 0.5, 0.26, -0.28, 0.68, z, seatLight);
+    box(g, 0.12, 0.22, 0.26, -0.3, 0.98, z, trim);
+    box(g, 0.12, 0.12, 0.22, -0.28, 1.16, z, 0xd9c08a);
+  }
+
+  box(g, 0.28, 0.2, 0.9, 0.46, 0.08, 0, 0x26312e);
+  g.userData.offset = index * 0.185;
+  train.add(g);
+  return g;
+}
+
+for (let i = 0; i < carCount; i++) cars.push(buildCar(i));
+
+/* ------------------------------------------------------------------ */
+/* Foliage                                                             */
+/* ------------------------------------------------------------------ */
+function bush(x, z, s = 1) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.scale.setScalar(s);
+  scene.add(g);
+  const greens = [0x3f5a36, 0x4d6a3d, 0x5b7844, 0x6a874e];
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const r = 0.55 + (i % 3) * 0.35;
+    const w = 0.6 + (i % 2) * 0.25;
+    box(g, w, w, w, Math.cos(a) * r, w * 0.5 + (i % 2) * 0.25, Math.sin(a) * r, greens[i % greens.length]);
+  }
+}
+
+function palm(x, z, s = 1) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.scale.setScalar(s);
+  scene.add(g);
+
+  for (let i = 0; i < 7; i++) {
+    box(g, 0.34, 0.62, 0.34, i * 0.045, i * 0.58 + 0.29, 0, 0x6b4a31);
+  }
+  const topY = 4.2;
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    box(g, 1.8, 0.16, 0.26, Math.cos(a) * 0.7, topY + 0.1, Math.sin(a) * 0.7, 0x4a6b3a, [0.15, a, -0.12]);
+    box(g, 1.2, 0.14, 0.22, Math.cos(a) * 1.35, topY - 0.15, Math.sin(a) * 1.35, 0x3f5f35, [0.2, a, -0.2]);
+  }
+  box(g, 0.5, 0.5, 0.5, 0, topY + 0.15, 0, 0x6b4a31);
+}
+
+for (const p of [[-13, 4], [-10, 7], [-6, 8], [12, 5], [15, 2], [8, -6], [-13, -6], [-1, 9]]) {
+  bush(p[0], p[1], 1.0 + (p[0] % 3) * 0.12);
+}
+palm(-13.5, 5.5, 1.1);
+palm(12.5, 4.5, 1.05);
+palm(-7.5, 8.5, 0.9);
+
+/* ------------------------------------------------------------------ */
+/* Voxel dragon perched by the top of the loop                         */
+/* ------------------------------------------------------------------ */
+const dragon = new THREE.Group();
+dragon.position.set(2.6, 12.7, -1.3);
+dragon.rotation.y = -0.55;
+scene.add(dragon);
+
+const dragonDark = 0x3b5a45;
+const dragonLight = 0x58704b;
+const dragonBelly = 0x7c8b53;
+const dragonWing = 0x6a7a4a;
+
+box(dragon, 1.6, 0.7, 0.85, 0, 0, 0, dragonDark);
+box(dragon, 0.9, 0.55, 0.7, 1.0, 0.5, 0, dragonDark);
+box(dragon, 0.8, 0.65, 0.7, 1.7, 0.95, 0, dragonLight);
+box(dragon, 0.5, 0.5, 0.6, 2.15, 1.0, 0, dragonLight);
+box(dragon, 0.28, 0.22, 0.25, 2.38, 1.0, 0.18, 0x2d3a31);
+box(dragon, 0.28, 0.22, 0.25, 2.38, 1.0, -0.18, 0x2d3a31);
+
+for (const side of [-1, 1]) {
+  box(dragon, 1.6, 0.12, 0.9, -0.2, 0.5, side * 0.75, dragonWing, [0.15, 0, side * 0.35]);
+  box(dragon, 1.1, 0.1, 0.7, -1.1, 0.9, side * 0.9, dragonWing, [0.35, 0, side * 0.55]);
+}
+for (let i = 0; i < 4; i++) {
+  box(dragon, 0.45, 0.4, 0.42, -0.85 - i * 0.42, 0.05 - i * 0.12, 0, dragonDark);
+}
+box(dragon, 0.18, 0.18, 0.18, -2.25, -0.5, 0, dragonLight);
+
+/* ------------------------------------------------------------------ */
+/* Custom orbit controls                                               */
+/* ------------------------------------------------------------------ */
+const orbit = {
+  theta: 0.62,
+  phi: 1.02,
+  radius: 34,
+  target: new THREE.Vector3(0.5, 6.0, 0)
+};
+let dragging = false;
+let lastX = 0, lastY = 0;
+
+renderer.domElement.addEventListener("pointerdown", e => {
+  dragging = true;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  orbit.theta -= dx * 0.005;
+  orbit.phi = THREE.MathUtils.clamp(orbit.phi - dy * 0.005, 0.18, 1.48);
+});
+renderer.domElement.addEventListener("pointerup", e => {
+  dragging = false;
+  renderer.domElement.releasePointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener("pointercancel", () => dragging = false);
+renderer.domElement.addEventListener("wheel", e => {
+  e.preventDefault();
+  orbit.radius = THREE.MathUtils.clamp(orbit.radius * Math.exp(e.deltaY * 0.001), 13, 58);
+}, { passive: false });
+
+function updateCamera() {
+  const s = Math.sin(orbit.phi);
+  camera.position.set(
+    orbit.target.x + orbit.radius * s * Math.sin(orbit.theta),
+    orbit.target.y + orbit.radius * Math.cos(orbit.phi),
+    orbit.target.z + orbit.radius * s * Math.cos(orbit.theta)
+  );
+  camera.lookAt(orbit.target);
+}
+updateCamera();
+
+/* ------------------------------------------------------------------ */
+/* Animation                                                           */
+/* ------------------------------------------------------------------ */
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  for (let i = 0; i < cars.length; i++) {
+    const car = cars[i];
+    const angle = (t * 0.26 + car.userData.offset) % (Math.PI * 2);
+    const p = loopPoint(angle);
+    const f = loopTangent(angle);
+    const up = loopNormal(p);
+    const right = new THREE.Vector3().crossVectors(f, up).normalize();
+    const m = new THREE.Matrix4().makeBasis(f, up, right);
+    car.position.copy(p);
+    car.quaternion.setFromRotationMatrix(m);
+  }
+
+  updateCamera();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

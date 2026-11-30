@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Golden Hour — Voxel Hollywood</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #626a80;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      color: #fff7e8;
+      text-shadow: 0 2px 18px rgba(0,0,0,.45);
+    }
+    .panel {
+      position: absolute;
+      left: 22px;
+      top: 22px;
+      max-width: min(420px, calc(100vw - 44px));
+      padding: 16px 18px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(25,24,35,.76), rgba(48,36,49,.52));
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 55px rgba(0,0,0,.25);
+      pointer-events: auto;
+    }
+    h1 {
+      margin: 0 0 7px;
+      font-size: clamp(21px, 3vw, 32px);
+      letter-spacing: .04em;
+      font-weight: 800;
+    }
+    p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      opacity: .86;
+    }
+    .controls {
+      position: absolute;
+      right: 22px;
+      bottom: 22px;
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    button {
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: rgba(24,23,34,.72);
+      color: #fff7e8;
+      font: 600 12px/1 Inter, system-ui, sans-serif;
+      letter-spacing: .04em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background .2s, transform .2s;
+    }
+    button:hover { background: rgba(255,205,125,.82); color: #302b32; transform: translateY(-1px); }
+    .hint {
+      position: absolute;
+      left: 22px;
+      bottom: 22px;
+      font-size: 12px;
+      opacity: .75;
+    }
+    @media (max-width: 650px) {
+      .hint { display: none; }
+      .panel { padding: 13px 15px; }
+      .controls { left: 22px; right: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div class="panel">
+      <h1>GOLDEN HOUR</h1>
+      <p>A 1930s movie-set street rendered entirely in warm voxel blocks. Drag to orbit, scroll to zoom, or let the camera circle the neighborhood.</p>
+    </div>
+    <div class="hint">Drag to orbit · Scroll to zoom · Double-click to reset</div>
+    <div class="controls">
+      <button id="orbitBtn">PAUSE ORBIT</button>
+      <button id="resetBtn">RESET VIEW</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js";
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x6d7389);
+    scene.fog = new THREE.Fog(0x747083, 38, 105);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    document.body.appendChild(renderer.domElement);
+
+    const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 180);
+
+    const hemi = new THREE.HemisphereLight(0x9da7cf, 0x4a352f, 1.65);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xffbd78, 3.2);
+    sun.position.set(-24, 32, 18);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -60;
+    sun.shadow.camera.right = 60;
+    sun.shadow.camera.top = 60;
+    sun.shadow.camera.bottom = -60;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 110;
+    sun.shadow.bias = -0.00035;
+    scene.add(sun);
+
+    const rim = new THREE.DirectionalLight(0x7fa8d9, 1.1);
+    rim.position.set(22, 12, -30);
+    scene.add(rim);
+
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    const materialCache = new Map();
+
+    function material(color, options = {}) {
+      const key = `${color}-${options.emissive || 0}-${options.emissiveIntensity || 0}-${options.metalness || 0}-${options.roughness ?? 0.82}`;
+      if (!materialCache.has(key)) {
+        materialCache.set(key, new THREE.MeshStandardMaterial({
+          color,
+          emissive: options.emissive || 0x000000,
+          emissiveIntensity: options.emissiveIntensity || 0,
+          metalness: options.metalness || 0,
+          roughness: options.roughness ?? 0.82,
+          flatShading: true
+        }));
+      }
+      return materialCache.get(key);
+    }
+
+    function cube(parent, x, y, z, w, h, d, color, options = {}) {
+      const mesh = new THREE.Mesh(unitBox, options.material || material(color, options));
+      mesh.position.set(x, y, z);
+      mesh.scale.set(w, h, d);
+      mesh.castShadow = options.castShadow ?? true;
+      mesh.receiveShadow = options.receiveShadow ?? true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function canvasSignTexture(text, color, background = "#17151d") {
+      const canvas = document.createElement("canvas");
+      canvas.width = 768;
+      canvas.height = 192;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 7;
+      ctx.strokeRect(9, 9, canvas.width - 18, canvas.height - 18);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "900 58px Georgia, serif";
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = color;
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2, canvas.width - 60);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return texture;
+    }
+
+    function sign(parent, x, y, z, widthZ, height, text, color, background = "#17151d") {
+      const texture = canvasSignTexture(text, color, background);
+      const face = new THREE.MeshStandardMaterial({
+        map: texture,
+        emissive: new THREE.Color(color),
+        emissiveMap: texture,
+        emissiveIntensity: 0.85,
+        color: 0xffffff,
+        roughness: 0.55
+      });
+      const back = material(background);
+      const mesh = new THREE.Mesh(unitBox, [face, face, back, back, back, back]);
+      mesh.position.set(x, y, z);
+      mesh.scale.set(0.18, height, widthZ);
+      mesh.castShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // Ground, road, sidewalks and markings.
+    cube(scene, 0, -0.25, 0, 150, 0.5, 150, 0x5d5148, { castShadow: false });
+    cube(scene, 0, 0.02, 0, 14.5, 0.18, 120, 0x30313a, { castShadow: false });
+    cube(scene, -8.45, 0.13, 0, 3.0, 0.26, 120, 0x9d9489, { castShadow: false });
+    cube(scene, 8.45, 0.13, 0, 3.0, 0.26, 120, 0xa69b8e, { castShadow: false });
+    cube(scene, -6.9, 0.2, 0, 0.25, 0.18, 120, 0xc6b9a6);
+    cube(scene, 6.9, 0.2, 0, 0.25, 0.18, 120, 0xc6b9a6);
+
+    for (let z = -58; z <= 58; z += 5) {
+      cube(scene, 0, 0.125, z, 0.14, 0.035, 2.2, 0xd7aa4d, { castShadow: false });
+    }
+
+    for (let x = -6.2; x <= 6.2; x += 1.65) {
+      cube(scene, x, 0.14, 19, 0.65, 0.035, 2.7, 0xe9dfca, { castShadow: false });
+    }
+
+    function windowBlock(parent, side, x, y, z, width, height, accent, lit = true) {
+      const roadOffset = -side * 0.13;
+      cube(parent, x, y, z, 0.20, height, width, 0x242a31, { castShadow: false });
+      cube(parent, x + roadOffset, y, z, 0.07, height * 0.66, width * 0.72,
+        lit ? 0xffb75f : 0x283039, { emissive: lit ? 0xff9b3f : 0x000000, emissiveIntensity: lit ? 0.5 : 0, castShadow: false });
+
+      const frame = 0xd0bca0;
+      cube(parent, x + roadOffset, y + height / 2, z, 0.30, 0.15, width + 0.36, frame);
+      cube(parent, x + roadOffset, y - height / 2, z, 0.34, 0.16, width + 0.42, frame);
+      cube(parent, x + roadOffset, y, z - width / 2 - 0.1, 0.30, height, 0.16, frame);
+      cube(parent, x + roadOffset, y, z + width / 2 + 0.1, 0.30, height, 0.16, frame);
+
+      // Stepped voxel arch.
+      cube(parent, x + roadOffset, y + height / 2 + 0.22, z, 0.30, 0.28, width * 0.94, frame);
+      cube(parent, x + roadOffset, y + height / 2 + 0.48, z, 0.30, 0.25, width * 0.66, frame);
+      cube(parent, x + roadOffset, y + height / 2 + 0.70, z, 0.30, 0.22, width * 0.36, frame);
+
+      cube(parent, x + roadOffset, y, z - width / 2 - 0.34, 0.22, height * 0.9, 0.34, accent);
+      cube(parent, x + roadOffset, y, z + width / 2 + 0.34, 0.22, height * 0.9, 0.34, accent);
+    }
+
+    function voxelTower(parent, x, z, baseY, scale = 1) {
+      const stone = 0x8e8173;
+      const dark = 0x554d47;
+      for (let i = 0; i < 8; i++) {
+        const w = (5.2 - i * 0.48) * scale;
+        cube(parent, x, baseY + 0.4 + i * 0.78 * scale, z, w, 0.78 * scale, w, stone);
+        cube(parent, x, baseY + 0.76 + i * 0.78 * scale, z, w + 0.16, 0.13 * scale, w + 0.16, dark);
+      }
+      for (let i = 0; i < 5; i++) {
+        const w = (3.4 - i * 0.48) * scale;
+        cube(parent, x, baseY + 6.5 * scale + i * 0.48 * scale, z, w, 0.48 * scale, w, 0x6d756f);
+      }
+      cube(parent, x, baseY + 9.0 * scale, z, 0.25, 0.8, 0.25, 0x6a6259);
+      cube(parent, x, baseY + 9.5 * scale, z, 0.65, 0.16, 0.65, 0xc49a51);
+    }
+
+    function building(config) {
+      const {
+        side, z, width, height, base, facade, accent, shop,
+        bay = true, tower = false, brick = false
+      } = config;
+
+      const g = new THREE.Group();
+      scene.add(g);
+      const cx = side * 14.15;
+      const frontX = side * 9.55;
+      const windowX = side * 9.20;
+
+      cube(g, cx, height / 2, z, 9.2, height, width, base);
+      cube(g, frontX, height / 2 - 0.15, z, 0.42, height - 0.3, width, facade);
+
+      if (brick) {
+        for (let y = 1.2; y < height; y += 1.1) {
+          cube(g, frontX - side * 0.26, y, z, 0.08, 0.055, width * 0.96, 0x6b4a3d);
+        }
+      }
+
+      cube(g, cx, height - 0.55, z, 9.65, 0.65, width + 0.4, facade);
+      cube(g, cx, height - 1.25, z, 9.35, 0.22, width + 0.18, 0x493e38);
+      cube(g, cx, height + 0.15, z, 7.8, 0.35, width - 1.2, 0x514a45);
+
+      for (let i = 0; i < Math.floor(width / 1.8); i++) {
+        cube(g, frontX - side * 0.28, height - 0.18, z - width / 2 + 0.8 + i * 1.8,
+          0.38, 0.3, 0.95, facade);
+      }
+
+      const columns = Math.max(2, Math.floor(width / 3.3));
+      const rows = Math.max(1, Math.floor((height - 5.4) / 3.15));
+
+      for (let r = 0; r < rows; r++) {
+        const y = 4.45 + r * 3.15;
+        if (y > height - 2.2) continue;
+        for (let c = 0; c < columns; c++) {
+          const zz = z - width / 2 + 1.65 + c * (width - 3.3) / Math.max(1, columns - 1);
+          windowBlock(g, side, windowX, y, zz, 1.35, 1.85, accent, (r + c) % 3 !== 0);
+        }
+      }
+
+      if (bay) {
+        const bayX = side * 8.9;
+        cube(g, bayX, 1.65, z, 1.65, 3.3, width - 2.2, facade);
+        cube(g, bayX - side * 0.2, 3.45, z, 2.1, 0.22, width - 1.8, accent);
+        for (let i = 0; i < Math.floor(width / 2.1); i++) {
+          cube(g, bayX - side * 0.12, 0.9, z - width / 2 + 1.2 + i * 2.1,
+            0.36, 1.8, 0.28, 0x675b50);
+        }
+      }
+
+      for (let i = 0; i < Math.floor(width / 1.6); i++) {
+        cube(g, frontX - side * 0.75, 3.65, z - width / 2 + 0.8 + i * 1.6,
+          1.0, 0.16, 1.1, 0x9b3f35);
+      }
+
+      sign(g, frontX - side * 0.38, 2.45, z, Math.min(width - 1.4, 9.5), 0.72, shop, 0xffc96e);
+
+      // Rooftop details.
+      cube(g, cx - side * 1.7, height + 1.35, z - width * 0.18, 1.4, 2.7, 1.4, 0x7b4c40);
+      cube(g, cx + side * 2.2, height + 0.8, z + width * 0.2, 1.2, 1.6, 1.2, 0x4c5355);
+      cube(g, cx - side * 1.7, height + 2.8, z - width * 0.18, 1.7, 0.28, 1.7, 0x9a7659);
+
+      if (tower) voxelTower(g, cx - side * 0.7, z + width * 0.08, height + 0.3, 0.82);
+
+      return g;
+    }
+
+    building({ side: -1, z: -32, width: 15, height: 15, base: 0x5a4941, facade: 0x918274, accent: 0x476b77, shop: "RITE LAKE" });
+    building({ side: -1, z: -14, width: 17, height: 18, base: 0x4d3a35, facade: 0xa08e77, accent: 0x7b3e32, shop: "GALLERIA", tower: true });
+    building({ side: -1, z: 6, width: 16, height: 17, base: 0x3f4a50, facade: 0x8b969b, accent: 0x2f5962, shop: "CINEMA" });
+    building({ side: -1, z: 25, width: 15, height: 16, base: 0x5b4036, facade: 0xa16e59, accent: 0x6b2f2b, shop: "PIZZA" });
+
+    building({ side: 1, z: -31, width: 16, height: 16, base: 0x6d3f37, facade: 0x9d6c56, accent: 0x3d6a6d, shop: "HOTEL", brick: true });
+    building({ side: 1, z: -12, width: 17, height: 18, base: 0x4d3a36, facade: 0x927566, accent: 0x694e49, shop: "SANDAL", brick: true });
+    building({ side: 1, z: 8, width: 16, height: 19, base: 0x6d5b4b, facade: 0xb1a087, accent: 0x3e5a67, shop: "ART STUDIO" });
+    building({ side: 1, z: 28, width: 14, height: 15, base: 0x49434a, facade: 0x8e7d73, accent: 0x566a72, shop: "CAFE", brick: true });
+
+    // Neon signs and banners.
+    sign(scene, -9.02, 6.2, -9.4, 3.4, 0.8, "★  MOVIE  ★", 0xff4f9d, "#211321");
+    sign(scene, 9.02, 7.3, 14.5, 3.8, 0.75, "PIZZA  ★", 0x58e6ff, "#121c2b");
+    sign(scene, -9.02, 10.5, 8.2, 2.7, 0.65, "CINEMA", 0xffb347, "#251824");
+
+    for (let i = 0; i < 5; i++) {
+      const bannerZ = -41 + i * 5.4;
+      cube(scene, -8.92, 7.8, bannerZ, 0.12, 3.2, 1.3, i % 2 ? 0x8a3038 : 0x2b5963);
+      cube(scene, -8.82, 7.8, bannerZ, 0.10, 0.18, 1.65, 0xe8c67a);
+    }
+
+    // Street lamps.
+    function streetLamp(side, z) {
+      const x = side * 7.85;
+      cube(scene, x, 2.35, z, 0.22, 4.7, 0.22, 0x24272c);
+      cube(scene, x - side * 0.36, 4.65, z, 0.95, 0.18, 0.18, 0x24272c);
+      cube(scene, x - side * 0.78, 4.46, z, 0.55, 0.28, 0.55, 0xffd38a,
+        { emissive: 0xff9e3d, emissiveIntensity: 1.8, castShadow: false });
+      cube(scene, x, 0.35, z, 0.65, 0.7, 0.65, 0x34363b);
+    }
+
+    for (let z = -52; z <= 52; z += 12) {
+      streetLamp(-1, z);
+      streetLamp(1, z + 5);
+    }
+
+    // Traffic signal.
+    cube(scene, 7.05, 2.25, 17.5, 0.25, 4.5, 0.25, 0x25272c);
+    cube(scene, 7.05, 4.85, 17.5, 0.7, 2.0, 0.7, 0x202328);
+    cube(scene, 6.66, 5.35, 17.5, 0.18, 0.42, 0.42, 0xff4a3d, { emissive: 0xff271c, emissiveIntensity: 2.2 });
+    cube(scene, 6.66, 4.85, 17.5, 0.18, 0.42, 0.42, 0xffd34f, { emissive: 0xffa500, emissiveIntensity: 1.3 });
+    cube(scene, 6.66, 4.35, 17.5, 0.18, 0.42, 0.42, 0x4bd36b, { emissive: 0x28c956, emissiveIntensity: 1.2 });
+
+    // Voxel trees.
+    function tree(x, z, scale = 1) {
+      const g = new THREE.Group();
+      scene.add(g);
+      cube(g, x, 1.3 * scale, z, 0.55 * scale, 2.6 * scale, 0.55 * scale, 0x4b3d31);
+      cube(g, x, 3.0 * scale, z, 2.0 * scale, 1.5 * scale, 2.0 * scale, 0x3f6048);
+      cube(g, x - 0.55 * scale, 3.65 * scale, z + 0.15 * scale, 1.45 * scale, 1.25 * scale, 1.6 * scale, 0x526f4e);
+      cube(g, x + 0.55 * scale, 3.4 * scale, z - 0.2 * scale, 1.4 * scale, 1.1 * scale, 1.5 * scale, 0x35573f);
+      cube(g, x, 4.15 * scale, z + 0.1 * scale, 1.5 * scale, 1.0 * scale, 1.4 * scale, 0x627d52);
+    }
+
+    [[-10.6,-24,1],[-10.5,-3,.9],[-10.7,31,1.05],[10.6,-25,1],[10.5,-1,.9],[10.6,29,1],[-10.8,48,.95],[10.7,47,1]]
+      .forEach(a => tree(...a));
+
+    // Voxel people.
+    const skinColors = [0xd9a77f, 0xa96f4d, 0x704632, 0xe4bc91, 0x8c5638];
+    const shirtColors = [0xb85d4e, 0x4d7686, 0xc1a75b, 0x74577e, 0x477a62, 0xd6c5a5, 0x2f4b67, 0x9a3f50];
+    const pantsColors = [0x303544, 0x55504a, 0x334e62, 0x6d5b4e, 0x252b32];
+
+    function person(x, z, scale = 1) {
+      const g = new THREE.Group();
+      const skin = skinColors[Math.floor(Math.random() * skinColors.length)];
+      const shirt = shirtColors[Math.floor(Math.random() * shirtColors.length)];
+      const pants = pantsColors[Math.floor(Math.random() * pantsColors.length)];
+
+      cube(g, 0, 1.42 * scale, 0, 0.58 * scale, 0.78 * scale, 0.36 * scale, shirt, { castShadow: false });
+      cube(g, 0, 2.03 * scale, 0, 0.39 * scale, 0.40 * scale, 0.38 * scale, skin, { castShadow: false });
+      cube(g, -0.16 * scale, 0.47 * scale, 0, 0.19 * scale, 0.82 * scale, 0.22 * scale, pants, { castShadow: false });
+      cube(g, 0.16 * scale, 0.47 * scale, 0, 0.19 * scale, 0.82 * scale, 0.22 * scale, pants, { castShadow: false });
+      cube(g, -0.39 * scale, 1.42 * scale, 0, 0.16 * scale, 0.72 * scale, 0.20 * scale, shirt, { castShadow: false });
+      cube(g, 0.39 * scale, 1.42 * scale, 0, 0.16 * scale, 0.72 * scale, 0.20 * scale, shirt, { castShadow: false });
+
+      if (Math.random() > 0.58) {
+        cube(g, 0.48 * scale, 1.0 * scale, 0.08 * scale, 0.30 * scale, 0.40 * scale, 0.16 * scale, 0x6b4b35, { castShadow: false });
+      }
+
+      g.position.set(x, 0.26, z);
+      g.rotation.y = (Math.random() - 0.5) * 1.3;
+      scene.add(g);
+    }
+
+    for (let i = 0; i < 70; i++) {
+      const side = Math.random() > 0.5 ? 1 : -1;
+      const z = -52 + Math.random() * 104;
+      const x = side * (7.0 + Math.random() * 2.7);
+      person(x, z, 0.72 + Math.random() * 0.38);
+    }
+
+    // A few pedestrians crossing the road.
+    for (let i = 0; i < 18; i++) {
+      person(-6 + Math.random() * 12, 14 + Math.random() * 11, 0.78 + Math.random() * 0.28);
+    }
+
+    // Voxel vintage cars.
+    function car(x, z, color) {
+      const g = new THREE.Group();
+      cube(g, 0, 0.62, 0, 1.75, 0.72, 4.2, color);
+      cube(g, 0, 1.22, -0.15, 1.45, 0.78, 2.15, 0x31404a);
+      cube(g, 0, 1.75, -0.15, 1.5, 0.16, 2.2, color);
+      cube(g, -0.9, 0.48, 1.25, 0.42, 0.9, 0.55, 0x202126);
+      cube(g, 0.9, 0.48, 1.25, 0.42, 0.9, 0.55, 0x202126);
+      cube(g, -0.9, 0.48, -1.25, 0.42, 0.9, 0.55, 0x202126);
+      cube(g, 0.9, 0.48, -1.25, 0.42, 0.9, 0.55, 0x202126);
+      cube(g, -0.48, 0.65, 2.13, 0.32, 0.22, 0.12, 0xffe0a1, { emissive: 0xffa83d, emissiveIntensity: 1.5 });
+      cube(g, 0.48, 0.65, 2.13, 0.32, 0.22, 0.12, 0xffe0a1, { emissive: 0xffa83d, emissiveIntensity: 1.5 });
+      g.position.set(x, 0.12, z);
+      scene.add(g);
+    }
+
+    car(-3.7, -18, 0x8b4b3c);
+    car(3.5, 33, 0x31576a);
+
+    // Small kiosks and crates.
+    cube(scene, -7.5, 0.85, 8, 2.1, 1.7, 1.5, 0x745047);
+    cube(scene, -7.5, 1.82, 8, 2.35, 0.18, 1.7, 0xb48654);
+    cube(scene, 7.5, 0.72, -7, 1.8, 1.4, 1.3, 0x3f5a58);
+    cube(scene, 7.5, 1.48, -7, 2.0, 0.16, 1.5, 0xb58b55);
+
+    for (let i = 0; i < 8; i++) {
+      cube(scene, 7.1 + Math.random() * 1.1, 0.45, 38 + i * 1.4,
+        0.8, 0.9, 0.8, i % 2 ? 0x9b6b3d : 0x6b4c36);
+    }
+
+    // Custom orbit controls.
+    const target = new THREE.Vector3(0, 5.4, 0);
+    let theta = 0.72;
+    let phi = 1.13;
+    let radius = 43;
+    let dragging = false;
+    let previousX = 0;
+    let previousY = 0;
+    let autoOrbit = true;
+    let idleTimer = null;
+
+    function updateCamera() {
+      const sinPhi = Math.sin(phi);
+      camera.position.set(
+        target.x + radius * sinPhi * Math.sin(theta),
+        target.y + radius * Math.cos(phi),
+        target.z + radius * sinPhi * Math.cos(theta)
+      );
+      camera.lookAt(target);
+    }
+
+    function resetView() {
+      theta = 0.72;
+      phi = 1.13;
+      radius = 43;
+      target.set(0, 5.4, 0);
+      autoOrbit = true;
+      orbitBtn.textContent = "PAUSE ORBIT";
+    }
+
+    const orbitBtn = document.getElementById("orbitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    orbitBtn.addEventListener("click", () => {
+      autoOrbit = !autoOrbit;
+      orbitBtn.textContent = autoOrbit ? "PAUSE ORBIT" : "RESUME ORBIT";
+    });
+
+    resetBtn.addEventListener("click", resetView);
+
+    renderer.domElement.addEventListener("pointerdown", event => {
+      dragging = true;
+      autoOrbit = false;
+      orbitBtn.textContent = "RESUME ORBIT";
+      previousX = event.clientX;
+      previousY = event.clientY;
+      renderer.domElement.setPointerCapture(event.pointerId);
+      clearTimeout(idleTimer);
+    });
+
+    renderer.domElement.addEventListener("pointermove", event => {
+      if (!dragging) return;
+      const dx = event.clientX - previousX;
+      const dy = event.clientY - previousY;
+      previousX = event.clientX;
+      previousY = event.clientY;
+      theta -= dx * 0.005;
+      phi = THREE.MathUtils.clamp(phi + dy * 0.004, 0.42, 1.43);
+      updateCamera();
+    });
+
+    renderer.domElement.addEventListener("pointerup", event => {
+      dragging = false;
+      if (renderer.domElement.hasPointerCapture(event.pointerId)) {
+        renderer.domElement.releasePointerCapture(event.pointerId);
+      }
+      idleTimer = setTimeout(() => {
+        autoOrbit = true;
+        orbitBtn.textContent = "PAUSE ORBIT";
+      }, 4500);
+    });
+
+    renderer.domElement.addEventListener("wheel", event => {
+      event.preventDefault();
+      radius = THREE.MathUtils.clamp(radius + event.deltaY * 0.025, 22, 72);
+      updateCamera();
+      autoOrbit = false;
+      orbitBtn.textContent = "RESUME ORBIT";
+    }, { passive: false });
+
+    renderer.domElement.addEventListener("dblclick", resetView);
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (autoOrbit && !dragging) {
+        theta += dt * 0.065;
+        updateCamera();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    updateCamera();
+    animate();
+  </script>
+</body>
+</html>

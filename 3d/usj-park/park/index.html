@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{--bg:#0f1115;--card:#1a1e27;--line:#2a2f3a;--fg:#eef0f5;--mut:#8b93a5;--acc:#ffb84d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,"Apple SD Gothic Neo",sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(100% - 32px,1100px);margin:auto}header{padding:28px 0 10px}h1{margin:0;font-size:clamp(26px,5vw,40px);letter-spacing:-.03em}
+header p{color:var(--mut);margin:6px 0 0}
+.map{position:relative;aspect-ratio:16/9;margin:18px 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);
+ background:radial-gradient(circle at 50% 50%,#2c5d7a 0 16%,transparent 16.5%),radial-gradient(ellipse at 50% 55%,#2f4a2a,#1d2a1b 70%)}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
+.pin img{width:clamp(70px,12vw,130px);aspect-ratio:16/10;object-fit:cover;border-radius:8px;border:2px solid #fff;box-shadow:0 6px 18px #0008;transition:transform .15s}
+.pin:hover img,.pin:focus-visible img{transform:scale(1.08)}
+.pin span{font-size:12px;background:#000a;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.card div{padding:10px 12px}.card b{display:block}.card small{color:var(--mut)}.empty{color:var(--mut);padding:40px 0;text-align:center}
+</style><title>USJ 3D 월드</title></head><body><div class="wrap">
+<header><h1>USJ 3D 월드</h1><p><a href="world.html" style="display:inline-block;background:var(--acc);color:#1a1200;font-weight:700;padding:8px 16px;border-radius:99px;margin-top:8px">한 지도에서 놀이공원 전체 보기 →</a></p><p>실제 사진을 레퍼런스로 Inkling 2 Mini-3D-Coder가 로컬에서 만든 장면들. 지도나 카드를 누르면 직접 돌려볼 수 있습니다.</p></header>
+<div class="map" id="map" aria-label="공원 지도"></div><div class="grid" id="grid"></div></div>
+<script>const items=[{"id": "entrance-globe", "title": "입구 지구본 분수", "style": "voxel", "map": [50, 88], "seconds": 1062.9, "tokens": 19426}, {"id": "hollywood-street", "title": "할리우드 거리", "style": "voxel", "map": [35, 70], "seconds": 347.3, "tokens": 15947}, {"id": "lagoon", "title": "중앙 호수", "style": "voxel", "map": [50, 50], "seconds": 347.4, "tokens": 11899}, {"id": "coaster", "title": "롤러코스터", "style": "voxel", "map": [75, 40], "seconds": 461.7, "tokens": 16061}, {"id": "castle", "title": "성 구역", "style": "voxel", "map": [30, 25], "seconds": 357.0, "tokens": 12445}, {"id": "jurassic", "title": "정글 보트 라이드", "style": "voxel", "map": [70, 70], "seconds": 290.0, "tokens": 11979}, {"id": "park-overview", "title": "전체 미니어처", "style": "voxel", "map": [88, 12], "seconds": 464.7, "tokens": 15984}];const fmt=s=>s?`${Math.floor(s/60)}분 ${String(Math.round(s%60)).padStart(2,'0')}초`:'';
+const map=document.getElementById('map'),grid=document.getElementById('grid');
+if(!items.length)grid.outerHTML='<p class="empty">아직 승인된 조각이 없습니다</p>';
+for(const it of items){const href=`view.html?id=${it.id}`,img=`shots/${it.id}.jpg`;
+ map.insertAdjacentHTML('beforeend',`<a class="pin" href="${href}" style="left:${it.map[0]}%;top:${it.map[1]}%"><img src="${img}" alt=""><span>${it.title}</span></a>`);
+ grid.insertAdjacentHTML('beforeend',`<a class="card" href="${href}"><img src="${img}" alt="${it.title}" loading="lazy"><div><b>${it.title}</b><small>${it.style==='voxel'?'복셀':'로우폴리'} · ${fmt(it.seconds)} · ${(it.tokens||0).toLocaleString()} 토큰</small></div></a>`);}
+</script></body></html>

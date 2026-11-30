@@ -1131,6 +1131,71 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       ]
     ]
   },
+  {
+    "id": "inkling-usj-park",
+    "group": "other",
+    "model": "Inkling 2 Mini-3D-Coder · 사진 레퍼런스 USJ 복셀 파크",
+    "runtime": "llama.cpp b12858 · Metal · GGUF Q8_0 + mmproj BF16",
+    "parameters": "26.4B 전체 · 활성 3.4B",
+    "parameterNote": "비전 프로젝터(mmproj BF16, 642MB)를 함께 올려 사진을 입력했습니다. 3D 미세조정 자체는 텍스트로만 학습됐습니다.",
+    "parameterSource": "https://huggingface.co/ccore/Inkling-2-Mini-3D-Coder",
+    "metric": "5.9",
+    "unit": "분 · 구역 한 개 최종본 생성 중앙값",
+    "context": "구역 7개 모두 완성 · 생성 시도 13회 · 구역마다 실제 사진 2장 · 2개 동시 생성",
+    "detailPage": "3d/usj-park/index.html",
+    "samples": [
+      {
+        "kind": "image",
+        "path": "3d/usj-park/shots/world.jpg",
+        "label": "한 지도에 배치한 파크"
+      },
+      {
+        "kind": "image",
+        "path": "3d/usj-park/shots/entrance-globe.jpg",
+        "label": "입구 지구본 분수"
+      },
+      {
+        "kind": "image",
+        "path": "3d/usj-park/shots/castle.jpg",
+        "label": "성 구역"
+      },
+      {
+        "kind": "image",
+        "path": "3d/usj-park/shots/coaster.jpg",
+        "label": "롤러코스터"
+      }
+    ],
+    "rows": [
+      [
+        "완성 구역",
+        "7 / 7 · 시도 13회 중 자동 검사 통과 9회"
+      ],
+      [
+        "실패 유형",
+        "추론 반복 조기 차단 2 · JS 오류 2 · 검사는 통과했지만 건물 없음 1"
+      ],
+      [
+        "최종본 생성 시간",
+        "4분 50초 ~ 7분 44초 · 중앙값 5분 52초 (GPU 경합 없는 6개)"
+      ],
+      [
+        "생성 토큰 · 최종본",
+        "11,899 ~ 19,426 · 추론 포함"
+      ],
+      [
+        "입력",
+        "한국어 설명 → 같은 모델로 영어 번역 + 복셀 스타일 문장 + 사진 2장(1024px)"
+      ],
+      [
+        "설정",
+        "reasoning effort 0.7 · temperature 0.9 · 2개 동시 · 출력 한도 60,000토큰"
+      ],
+      [
+        "3D 파크",
+        "승인한 장면 코드를 한 Three.js 장면에서 실행 · 구역별 멈춤·속도 조절"
+      ]
+    ]
+  },
 {
   "id": "kandinsky-image-sr",
   "group": "upscale",
@@ -1450,6 +1515,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-11-30', kind: '추가', title: 'Inkling 3D-Coder 사진 레퍼런스 USJ 복셀 파크', href: '?section=other#inkling-usj-park' },
   { date: '2026-11-30', kind: '수정', title: 'Inkling 3D-Coder 화성 착륙장 재시도 성공', href: '3d/index.html#mars-base' },
   { date: '2026-11-30', kind: '추가', title: 'MiniMax H3 게임 스프라이트 · 월광참', href: '?section=game#h3-game-sprites' },
   { date: '2026-11-30', kind: '추가', title: 'Inkling 2 Mini-3D-Coder Three.js 장면 생성 실측', href: '?section=other#inkling-3d-coder' },

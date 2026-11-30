@@ -1,0 +1,16 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{--bg:#0f1115;--card:#1a1e27;--line:#2a2f3a;--fg:#eef0f5;--mut:#8b93a5;--acc:#ffb84d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,"Apple SD Gothic Neo",sans-serif}
+a{color:inherit;text-decoration:none}
+html,body{height:100%}body{display:flex;flex-direction:column}
+nav{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:14px}
+nav b{flex:1;text-align:center}nav a{padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+iframe{flex:1;border:0;width:100%;background:#000}
+</style><title>USJ 3D 월드</title></head><body>
+<nav><a href="index.html">← 지도</a><a id="prev">‹ 이전</a><b id="t"></b><a id="next">다음 ›</a><a id="full" target="_blank">전체 화면 ↗</a></nav>
+<iframe id="f" title="장면" allow="fullscreen"></iframe>
+<script>const items=[{"id": "entrance-globe", "title": "입구 지구본 분수", "style": "voxel", "map": [50, 88], "seconds": 1062.9, "tokens": 19426}, {"id": "hollywood-street", "title": "할리우드 거리", "style": "voxel", "map": [35, 70], "seconds": 347.3, "tokens": 15947}, {"id": "lagoon", "title": "중앙 호수", "style": "voxel", "map": [50, 50], "seconds": 347.4, "tokens": 11899}, {"id": "coaster", "title": "롤러코스터", "style": "voxel", "map": [75, 40], "seconds": 461.7, "tokens": 16061}, {"id": "castle", "title": "성 구역", "style": "voxel", "map": [30, 25], "seconds": 357.0, "tokens": 12445}, {"id": "jurassic", "title": "정글 보트 라이드", "style": "voxel", "map": [70, 70], "seconds": 290.0, "tokens": 11979}, {"id": "park-overview", "title": "전체 미니어처", "style": "voxel", "map": [88, 12], "seconds": 464.7, "tokens": 15984}];const id=new URLSearchParams(location.search).get('id');let i=Math.max(0,items.findIndex(x=>x.id===id));
+const it=items[i];if(it){document.title=it.title+' · USJ 3D 월드';document.getElementById('t').textContent=it.title;
+document.getElementById('f').src=it.id+'/index.html';document.getElementById('full').href=it.id+'/index.html';
+const go=k=>`view.html?id=${items[(i+k+items.length)%items.length].id}`;document.getElementById('prev').href=go(-1);document.getElementById('next').href=go(1);}
+</script></body></html>
