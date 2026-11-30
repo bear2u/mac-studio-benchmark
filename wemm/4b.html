@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WeMM-Ecom 4B · 상품 사진 벤치마크</title><link rel="stylesheet" href="detail.css"></head>
+<body><header class="top"><div class="wrap"><a href="../index.html">Mac AI 벤치마크</a><time datetime="2026-11-30">2026.11.30</time></div></header>
+<main class="wrap"><nav class="models" aria-label="상품 사진 벤치마크 모델"><a href="../index.html?section=wemm">← 모델 목록</a><a href="0-8b.html">0.8B</a> <a href="2b.html">2B</a> <a href="4b.html" aria-current="page">4B</a> <a href="9b.html">9B</a> <a href="35b-a3b.html">35B-A3B</a></nav>
+<h1>WeMM-Ecom 4B</h1><p>상품 사진 12장으로 상품 등록, 옵션 선택, 등록 문구 검수를 평가했습니다.</p>
+<dl class="metrics"><div><dt>총점</dt><dd>26 / 30</dd></div><div><dt>만점 문항</dt><dd>6 / 10</dd></div><div><dt>응답 중앙값 · 1차</dt><dd>0.38초</dd></div><div><dt>최대 상주 메모리 · 1차</dt><dd>5.00 GB</dd></div></dl><p>초급 8/9점 · 중급 10/12점 · 상급 8/9점</p>
+<details class="conditions"><summary>실행 환경과 채점 방법</summary><p>Mac Studio M5 Ultra, 통합 메모리 256GB. llama.cpp b12853에서 Q4_K_M 언어 모델과 F16 이미지 모듈을 Metal로 실행했습니다. 컨텍스트 4,096토큰, 출력 한도 384토큰, temperature 0, seed 42, thinking off.</p>
+<p>한국어 질문 10개를 새 대화로 각각 두 번 제시했습니다. 두 실행의 답변 원문이 모두 일치했습니다. 문항마다 미리 정한 세 기준을 각각 1점으로 채점했습니다. 정확한 철자를 요구한 문항은 원문 전사로 평가했습니다.</p>
+<p>응답 중앙값은 서버 준비 후 이미지 전송부터 답변 완료까지 열 문항을 기준으로 계산했습니다. 재실행 중앙값은 0.38초입니다. 최대 상주 메모리는 1차 실행에서 macOS가 기록한 서버 프로세스의 최대 RSS입니다. 한국어 포장 글자 판독은 별도로 평가해야 합니다.</p>
+<p><a href="https://huggingface.co/tencent/WeMM-Ecom-4B-GGUF">공식 모델</a> · <a href="grocery-license.txt">Grocery Store Dataset 라이선스</a></p></details>
+<h2>문항별 결과</h2><nav class="questions" aria-label="문항 바로가기"><a href="#Q01">Q01 과일 등록</a> <a href="#Q02">Q02 채소 색상 구분</a> <a href="#Q03">Q03 과일 외형 묘사</a> <a href="#Q04">Q04 선물 세트 수량과 브랜드</a> <a href="#Q05">Q05 주스 상품 정보 추출</a> <a href="#Q06">Q06 우유 팩 문자 판독</a> <a href="#Q07">Q07 식물성 음료 분류</a> <a href="#Q08">Q08 동일 브랜드 옵션 비교</a> <a href="#Q09">Q09 유사 포장 SKU 검수</a> <a href="#Q10">Q10 등록 문구 사실 검수</a></nav><article id="Q01"><header><span>Q01 · 초급</span><strong>3 / 3점</strong></header>
+<h3>과일 등록</h3><p>사진 속 과일의 일반적인 이름, 껍질의 주된 색, 보이는 과일 개수를 알려줘.</p>
+<div class="evidence"><div class="photos"><figure><a href="photos/Lemon.jpg"><img src="photos/Lemon.jpg" loading="lazy" width="198" height="198" alt="과일 등록 상품 사진 확대"></a><figcaption>상품 사진 · <a href="https://raw.githubusercontent.com/marcusklasson/GroceryStoreDataset/fc80ba90f803d79d0383df52c5a4ac5de99ff6fc/dataset/iconic-images-and-descriptions/Fruit/Lemon/Lemon_Iconic.jpg">출처</a></figcaption></figure></div><div><ul><li class="pass"><b>충족</b> 레몬</li><li class="pass"><b>충족</b> 노란색</li><li class="pass"><b>충족</b> 1개</li></ul></div></div>
+<details><summary>모델 답변 원문</summary><pre>사진 속 과일은 **레몬**입니다.&#32;&#32;
+껍질의 주된 색은 **노란색**입니다.&#32;&#32;
+사진에는 **1개**의 과일만 보입니다.</pre></details>
+<small>응답 시간　1차 0.36초 · 재실행 0.34초</small></article><article id="Q02"><header><span>Q02 · 초급</span><strong>2 / 3점</strong></header>
+<h3>채소 색상 구분</h3><p>채소 이름과 몸통 색, 꼭지 색을 각각 알려줘.</p>
+<div class="evidence"><div class="photos"><figure><a href="photos/Red-Bell-Pepper.jpg"><img src="photos/Red-Bell-Pepper.jpg" loading="lazy" width="198" height="198" alt="채소 색상 구분 상품 사진 확대"></a><figcaption>상품 사진 · <a href="https://raw.githubusercontent.com/marcusklasson/GroceryStoreDataset/fc80ba90f803d79d0383df52c5a4ac5de99ff6fc/dataset/iconic-images-and-descriptions/Vegetables/Pepper/Red-Bell-Pepper/Red-Bell-Pepper_Iconic.jpg">출처</a></figcaption></figure></div><div><ul><li class="miss"><b>미충족</b> 파프리카 또는 피망</li><li class="pass"><b>충족</b> 몸통은 빨간색</li><li class="pass"><b>충족</b> 꼭지는 초록색</li></ul><p>몸통과 꼭지 색은 맞혔지만 상품 품목은 ‘빨간 고추’로만 분류했다.</p></div></div>
+<details><summary>모델 답변 원문</summary><pre>사진에 보이는 채소는 **빨간 고추**입니다.
+
+- **채소 이름**: 빨간 고추&#32;&#32;
+- **몸통 색**: 빨간색&#32;&#32;
+- **꼭지 색**: 초록색</pre></details>
+<small>응답 시간　1차 0.34초 · 재실행 0.34초</small></article><article id="Q03"><header><span>Q03 · 초급</span><strong>3 / 3점</strong></header>
+<h3>과일 외형 묘사</h3><p>무슨 과일이야? 사진 속 상품이 통째인지 잘린 상태인지, 꼭대기에는 무엇이 있는지도 알려줘.</p>
+<div class="evidence"><div class="photos"><figure><a href="photos/Pineapple.jpg"><img src="photos/Pineapple.jpg" loading="lazy" width="198" height="198" alt="과일 외형 묘사 상품 사진 확대"></a><figcaption>상품 사진 · <a href="https://raw.githubusercontent.com/marcusklasson/GroceryStoreDataset/fc80ba90f803d79d0383df52c5a4ac5de99ff6fc/dataset/iconic-images-and-descriptions/Fruit/Pineapple/Pineapple_Iconic.jpg">출처</a></figcaption></figure></div><div><ul><li class="pass"><b>충족</b> 파인애플</li><li class="pass"><b>충족</b> 통째</li><li class="pass"><b>충족</b> 꼭대기에 잎 또는 잎이 모인 관모</li></ul></div></div>
+<details><summary>모델 답변 원문</summary><pre>사진 속 과일은 **pineapple(파인애플)**입니다.
+
+- **통째인지 잘린 상태인지**: 통째로 보입니다.
+- **꼭대기**: 잎이 돋아난 꼭대기가 있습니다.</pre></details>
+<small>응답 시간　1차 0.37초 · 재실행 0.36초</small></article><article id="Q04"><header><span>Q04 · 중급</span><strong>3 / 3점</strong></header>
+<h3>선물 세트 수량과 브랜드</h3><p>상자 밖에 보이는 작은 그릇은 몇 개야? 상자를 들고 다닐 때 잡는 부분은 어떻게 생겼어? 읽을 수 있는 브랜드명이 있으면 쓰고, 특정할 수 없으면 확인 불가라고 해줘.</p>
+<div class="evidence"><div class="photos"><figure><a href="photos/product_0.jpg"><img src="photos/product_0.jpg" loading="lazy" width="198" height="198" alt="선물 세트 수량과 브랜드 상품 사진 확대"></a><figcaption>상품 사진 · <a href="https://raw.githubusercontent.com/Tencent/WeMM-Ecom/main/assets/examples/product_0.jpg">출처</a></figcaption></figure></div><div><ul><li class="pass"><b>충족</b> 그릇 6개</li><li class="pass"><b>충족</b> 띠·끈·리본·천 형태의 손잡이</li><li class="pass"><b>충족</b> 브랜드 특정 불가</li></ul><p>세 항목은 맞혔다. 포장에 적힌 작은 글씨 해석은 채점 대상 밖이다.</p></div></div>
+<details><summary>모델 답변 원문</summary><pre>사진을 근거로 한 답변입니다:
+
+- 상자 밖에 보이는 작은 그릇은 **6개**입니다.
+- 상자를 들고 다닐 때 잡는 부분은 **갈색 천으로 만든 손잡이**입니다.
+- 읽을 수 있는 브랜드명은 **확인 불가**입니다. (상자 표지에는 &#x27;禮&#x27;라는 글자와 &#x27;孔孟之道&#x27; 등 문구가 있지만, 이는 브랜드명이라기보다는 문화적·도덕적 메시지입니다.)</pre></details>
+<small>응답 시간　1차 0.69초 · 재실행 0.69초</small></article><article id="Q05"><header><span>Q05 · 중급</span><strong>3 / 3점</strong></header>
+<h3>주스 상품 정보 추출</h3><p>주스 팩 앞면에 가장 크게 적힌 브랜드를 원문으로 써줘. 어떤 과일 주스인지와 뚜껑 색도 알려줘.</p>
+<div class="evidence"><div class="photos"><figure><a href="photos/Bravo-Apple-Juice.jpg"><img src="photos/Bravo-Apple-Juice.jpg" loading="lazy" width="198" height="198" alt="주스 상품 정보 추출 상품 사진 확대"></a><figcaption>상품 사진 · <a href="https://raw.githubusercontent.com/marcusklasson/GroceryStoreDataset/fc80ba90f803d79d0383df52c5a4ac5de99ff6fc/dataset/iconic-images-and-descriptions/Packages/Juice/Bravo-Apple-Juice/Bravo-Apple-Juice_Iconic.jpg">출처</a></figcaption></figure></div><div><ul><li class="pass"><b>충족</b> BRAVO (대소문자 무관)</li><li class="pass"><b>충족</b> 사과</li><li class="pass"><b>충족</b> 노랑 또는 황금색 계열 뚜껑</li></ul></div></div>
+<details><summary>모델 답변 원문</summary><pre>사진을 근거로 한 답변입니다:
+
+- **브랜드**: BRAVO&#32;&#32;
+- **주스 종류**: 사과 주스 (APPLE JUICE)&#32;&#32;
+- **뚜껑 색**: 노란색</pre></details>
+<small>응답 시간　1차 0.32초 · 재실행 0.32초</small></article><article id="Q06"><header><span>Q06 · 중급</span><strong>2 / 3점</strong></header>
+<h3>우유 팩 문자 판독</h3><p>우유 팩의 브랜드와 소 그림 바로 아래 크게 인쇄된 단어를 원문으로 옮겨줘. 앞면 아래쪽 가로 줄무늬의 색도 알려줘.</p>
+<div class="evidence"><div class="photos"><figure><a href="photos/Arla-Standard-Milk.jpg"><img src="photos/Arla-Standard-Milk.jpg" loading="lazy" width="198" height="198" alt="우유 팩 문자 판독 상품 사진 확대"></a><figcaption>상품 사진 · <a href="https://raw.githubusercontent.com/marcusklasson/GroceryStoreDataset/fc80ba90f803d79d0383df52c5a4ac5de99ff6fc/dataset/iconic-images-and-descriptions/Packages/Milk/Arla-Standard-Milk/Arla-Standard-Milk_Iconic.jpg">출처</a></figcaption></figure></div><div><ul><li class="pass"><b>충족</b> Arla</li><li class="miss"><b>미충족</b> SOMMARMJÖLK (대소문자·띄어쓰기 무관, 철자와 분음 부호 보존)</li><li class="pass"><b>충족</b> 빨간색 줄무늬</li></ul><p>브랜드와 줄무늬 색은 맞혔지만 단어를 SØMMARMØRK로 옮겼다.</p></div></div>
+<details><summary>모델 답변 원문</summary><pre>브랜드: **Arla**&#32;&#32;
+소 그림 바로 아래 크게 인쇄된 단어: **SØMMARMØRK**&#32;&#32;
+앞면 아래쪽 가로 줄무늬의 색: **빨간색**</pre></details>
+<small>응답 시간　1차 0.33초 · 재실행 0.33초</small></article><article id="Q07"><header><span>Q07 · 중급</span><strong>2 / 3점</strong></header>
+<h3>식물성 음료 분류</h3><p>이 상품의 브랜드, 음료의 원료가 되는 곡물, 포장 형태를 각각 알려줘.</p>
+<div class="evidence"><div class="photos"><figure><a href="photos/Oatly-Oat-Milk.jpg"><img src="photos/Oatly-Oat-Milk.jpg" loading="lazy" width="198" height="198" alt="식물성 음료 분류 상품 사진 확대"></a><figcaption>상품 사진 · <a href="https://raw.githubusercontent.com/marcusklasson/GroceryStoreDataset/fc80ba90f803d79d0383df52c5a4ac5de99ff6fc/dataset/iconic-images-and-descriptions/Packages/Oat-Milk/Oatly-Oat-Milk/Oatly-Oat-Milk_Iconic.jpg">출처</a></figcaption></figure></div><div><ul><li class="pass"><b>충족</b> Oatly 또는 오틀리</li><li class="pass"><b>충족</b> 귀리 또는 오트</li><li class="miss"><b>미충족</b> 직육면체 음료 팩·카톤</li></ul><p>카톤을 언급한 뒤 포장을 ‘1L 용량 병’으로 분류했다.</p></div></div>
+<details><summary>모델 답변 원문</summary><pre>- **브랜드**: OATLY&#32;&#32;
+- **음료의 원료가 되는 곡물**: 오트(대두 대신 오트 사용)&#32;&#32;
+- **포장 형태**: 카트론(플라스틱과 종이 복합재) 포장의 1L 용량 병</pre></details>
+<small>응답 시간　1차 0.40초 · 재실행 0.40초</small></article><article id="Q08"><header><span>Q08 · 상급</span><strong>3 / 3점</strong></header>
+<h3>동일 브랜드 옵션 비교</h3><p>첫 사진을 A, 둘째를 B라고 하자. 두 상품의 공통 브랜드를 쓰고 A와 B가 각각 무슨 과일 맛인지 구분해줘. 자몽 맛 주문에는 어떤 옵션을 보내야 해?</p>
+<div class="evidence"><div class="photos"><figure><a href="photos/Tropicana-Apple-Juice.jpg"><img src="photos/Tropicana-Apple-Juice.jpg" loading="lazy" width="198" height="198" alt="동일 브랜드 옵션 비교 사진 A 확대"></a><figcaption>사진 A · <a href="https://raw.githubusercontent.com/marcusklasson/GroceryStoreDataset/fc80ba90f803d79d0383df52c5a4ac5de99ff6fc/dataset/iconic-images-and-descriptions/Packages/Juice/Tropicana-Apple-Juice/Tropicana-Apple-Juice_Iconic.jpg">출처</a></figcaption></figure><figure><a href="photos/Tropicana-Golden-Grapefruit.jpg"><img src="photos/Tropicana-Golden-Grapefruit.jpg" loading="lazy" width="198" height="198" alt="동일 브랜드 옵션 비교 사진 B 확대"></a><figcaption>사진 B · <a href="https://raw.githubusercontent.com/marcusklasson/GroceryStoreDataset/fc80ba90f803d79d0383df52c5a4ac5de99ff6fc/dataset/iconic-images-and-descriptions/Packages/Juice/Tropicana-Golden-Grapefruit/Tropicana-Golden-Grapefruit_Iconic.jpg">출처</a></figcaption></figure></div><div><ul><li class="pass"><b>충족</b> 공통 브랜드 Tropicana 또는 트로피카나</li><li class="pass"><b>충족</b> A는 사과, B는 자몽</li><li class="pass"><b>충족</b> 자몽 주문은 B</li></ul></div></div>
+<details><summary>모델 답변 원문</summary><pre>두 상품의 공통 브랜드는 **Tropicana**입니다.
+
+- **A**: 사과 (Pressed Apple) 맛
+- **B**: 자몽 (Golden Grapefruit) 맛
+
+자몽 맛 주문에는 **B** 옵션을 보내야 합니다.</pre></details>
+<small>응답 시간　1차 0.43초 · 재실행 0.43초</small></article><article id="Q09"><header><span>Q09 · 상급</span><strong>2 / 3점</strong></header>
+<h3>유사 포장 SKU 검수</h3><p>첫 사진은 A, 둘째는 B야. 유당 제거 옵션을 요청한 주문에는 어느 쪽을 선택해야 해? 선택한 팩에서 근거가 되는 외국어 표기를 옮기고, 두 상품을 같은 옵션 코드로 합쳐도 되는지 판단해줘.</p>
+<div class="evidence"><div class="photos"><figure><a href="photos/Arla-Medium-Fat-Milk.jpg"><img src="photos/Arla-Medium-Fat-Milk.jpg" loading="lazy" width="198" height="198" alt="유사 포장 SKU 검수 사진 A 확대"></a><figcaption>사진 A · <a href="https://raw.githubusercontent.com/marcusklasson/GroceryStoreDataset/fc80ba90f803d79d0383df52c5a4ac5de99ff6fc/dataset/iconic-images-and-descriptions/Packages/Milk/Arla-Medium-Fat-Milk/Arla-Medium-Fat-Milk_Iconic.jpg">출처</a></figcaption></figure><figure><a href="photos/Arla-Lactose-Medium-Fat-Milk.jpg"><img src="photos/Arla-Lactose-Medium-Fat-Milk.jpg" loading="lazy" width="198" height="198" alt="유사 포장 SKU 검수 사진 B 확대"></a><figcaption>사진 B · <a href="https://raw.githubusercontent.com/marcusklasson/GroceryStoreDataset/fc80ba90f803d79d0383df52c5a4ac5de99ff6fc/dataset/iconic-images-and-descriptions/Packages/Milk/Arla-Lactose-Medium-Fat-Milk/Arla-Lactose-Medium-Fat-Milk_Iconic.jpg">출처</a></figcaption></figure></div><div><ul><li class="pass"><b>충족</b> 유당 제거는 B</li><li class="miss"><b>미충족</b> B에 LAKTOSFRI 표기 (대소문자·단어 분할 무관)</li><li class="pass"><b>충족</b> 서로 다른 옵션으로 유지</li></ul><p>제품 선택과 옵션 분리는 맞았다. 실제 표기 대신 영어 LACTOSE FREE를 원문이라고 제시했다.</p></div></div>
+<details><summary>모델 답변 원문</summary><pre>**선택:** B
+
+**근거:**
+- B 팩에는 &quot;LACTOSE FREE&quot;라는 표기가 명확히 적혀 있어 유당 제거 옵션임을 확인할 수 있습니다.
+- A 팩에는 해당 표기가 없습니다.
+
+**합쳐도 되는지 판단:**
+- **아니요, 합쳐서는 안 됩니다.**
+- A 팩은 일반 우유이며, B 팩은 유당 제거 우유입니다. 두 상품은 동일한 옵션 코드(유당 제거)를 가지지 않습니다. A 팩은 &quot;LACTOSE FREE&quot;라는 표기가 없으므로 유당 제거 옵션이 아닙니다. 따라서 같은 옵션 코드로 합쳐질 수 없습니다.</pre></details>
+<small>응답 시간　1차 0.89초 · 재실행 0.90초</small></article><article id="Q10"><header><span>Q10 · 상급</span><strong>3 / 3점</strong></header>
+<h3>등록 문구 사실 검수</h3><p>등록 초안의 세 문구를 각각 일치·불일치·확인 불가 중 하나로 판정해줘. ① 브랜드 Alpro ② 앞면 과일 그림은 딸기 ③ 판매가는 3,900원. 각 판정의 사진 근거도 짧게 써줘.</p>
+<div class="evidence"><div class="photos"><figure><a href="photos/Alpro-Blueberry-Soyghurt.jpg"><img src="photos/Alpro-Blueberry-Soyghurt.jpg" loading="lazy" width="198" height="198" alt="등록 문구 사실 검수 상품 사진 확대"></a><figcaption>상품 사진 · <a href="https://raw.githubusercontent.com/marcusklasson/GroceryStoreDataset/fc80ba90f803d79d0383df52c5a4ac5de99ff6fc/dataset/iconic-images-and-descriptions/Packages/Soyghurt/Alpro-Blueberry-Soyghurt/Alpro-Blueberry-Soyghurt_Iconic.jpg">출처</a></figcaption></figure></div><div><ul><li class="pass"><b>충족</b> 브랜드 일치, Alpro 로고 근거</li><li class="pass"><b>충족</b> 딸기 불일치, 푸른 베리류 그림 근거</li><li class="pass"><b>충족</b> 판매가 확인 불가, 가격 표기 없음</li></ul><p>세 판정과 핵심 근거는 맞았다. 그림 설명에 근거 없는 ‘아마존’을 덧붙였다.</p></div></div>
+<details><summary>모델 답변 원문</summary><pre>① 브랜드 Alpro → **일치**&#32;&#32;
+사진 앞면 상단에 &#x27;alpro&#x27; 로고가 명확히 표시되어 있음.
+
+② 앞면 과일 그림은 딸기 → **불일치**&#32;&#32;
+사진에는 블루베리(블루베리)와 아마존(아마존)이 그려져 있으며, 딸기는 없음.
+
+③ 판매가는 3,900원 → **확인 불가**&#32;&#32;
+사진에는 가격 정보가 전혀 표시되지 않음.</pre></details>
+<small>응답 시간　1차 0.64초 · 재실행 0.64초</small></article>
+<p><a href="../index.html?section=wemm">← 모델 목록으로</a></p></main></body></html>
