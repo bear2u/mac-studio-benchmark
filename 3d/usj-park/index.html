@@ -5,18 +5,18 @@
 <body><header class="top"><div class="wrap"><a href="../../index.html">Mac AI 벤치마크</a><time datetime="2026-11-30">2026.11.30</time></div></header>
 <main class="wrap"><nav class="models" aria-label="이동"><a href="../../index.html?section=other">← 모델 목록</a><a href="../index.html">텍스트만 넣은 장면 6개 →</a></nav>
 <h1>사진 레퍼런스 USJ 복셀 파크</h1>
-<p>유니버설 스튜디오 재팬의 실제 사진(위키미디어 공용, 구역마다 2장)을 레퍼런스로 붙여 Inkling 2 Mini-3D-Coder가 구역 8개를 복셀 장면으로 하나씩 만들고, 그 장면들을 한 지도 위에 배치했습니다. 생성은 큐로 돌리고, 실패하면 자동으로 다시 시도한 뒤, 사람이 스크린샷을 보고 승인했습니다.</p>
+<p>유니버설 스튜디오 재팬의 실제 사진(위키미디어 공용, 구역마다 2장)을 레퍼런스로 붙여 Inkling 2 Mini-3D-Coder가 구역 9개를 복셀 장면으로 하나씩 만들고, 그 장면들을 한 지도 위에 배치했습니다. 생성은 큐로 돌리고, 실패하면 자동으로 다시 시도한 뒤, 사람이 스크린샷을 보고 승인했습니다.</p>
 <p><a class="cta" href="park/world.html">3D 파크 열기 →</a><a class="cta" href="park/index.html" style="background:#5a6b8c">구역 목록</a></p>
 <a class="shot" href="park/world.html"><img src="shots/world.jpg" width="1600" height="1000" alt="한 지도 위에 배치한 7개 구역"></a>
-<dl class="metrics"><div><dt>완성 구역</dt><dd>8 / 8</dd></div><div><dt>생성 시도 · 자동 검사 통과</dt><dd>14회 · 10회</dd></div><div><dt>최종본 생성 시간 중앙값</dt><dd>7분 05초</dd></div><div><dt>추론 반복 조기 차단</dt><dd>2회</dd></div></dl>
+<dl class="metrics"><div><dt>완성 구역</dt><dd>9 / 9</dd></div><div><dt>생성 시도 · 자동 검사 통과</dt><dd>17회 · 12회</dd></div><div><dt>최종본 생성 시간 중앙값</dt><dd>6분 31초</dd></div><div><dt>추론 반복 조기 차단</dt><dd>2회</dd></div></dl>
 <details class="conditions"><summary>실행 환경과 측정 방법</summary>
 <p>Mac Studio M5 Ultra, 통합 메모리 256GB. llama.cpp b12858 llama-server에 Q8_0 GGUF(27.8GB)와 비전 프로젝터 mmproj BF16(642MB)을 함께 올렸습니다. 슬롯 3개, 슬롯당 컨텍스트 65,536토큰, flash attention on. 3D 미세조정은 텍스트 프롬프트로만 학습된 모델이라 사진 입력은 베이스 모델의 비전 기능에 기대는 셈입니다.</p>
 <p>입력: 한국어 장면 설명을 같은 모델로 먼저 영어로 옮기고(추론 0, 스타일 단어 없이), 스타일 문장(복셀)과 “사진을 형태·색·배치 레퍼런스로 쓰라”는 문장, 사진 2장(1024px JPEG)을 붙였습니다. 시스템 프롬프트는 모델 카드의 학습용 문장 그대로입니다. temperature 0.9, top-p 1.0, reasoning effort 0.7(세 번째 시도만 0.2), seed는 68부터 시도마다 1씩 증가, 출력 한도 60,000토큰. 2개씩 동시에 생성했습니다.</p>
 <p>자동 검사: headless Chrome(Metal ANGLE, 1280×800)으로 8초 렌더링한 뒤 스크린샷을 찍고 Uncaught 오류를 확인했습니다. 추론에서 같은 줄이 20번 반복되거나 코드 전에 추론이 25,000토큰을 넘으면 바로 끊고 seed를 바꿔 최대 3번 시도했습니다. 자동 검사를 통과해도 화면이 이상한 경우가 있어(할리우드 #2) 최종 승인은 사람이 했습니다.</p>
-<p>시간은 요청 전송부터 마지막 토큰까지이며 추론 토큰을 포함합니다. 입구 지구본·할리우드 #1·호수 #1은 같은 Mac에서 ComfyUI 영상 작업이 GPU를 쓰던 중이라 2–5토큰/초로 느려졌고, 중앙값(7개 기준)에서 뺐습니다. 경합이 없을 때는 2개 동시 생성에서 장면당 약 35토큰/초였습니다.</p>
-<p>3D 파크: 승인한 8개 HTML의 Three.js 코드를 한 장면 안에서 그대로 실행합니다. 각 장면의 Scene을 그룹으로 바꾸고, 자체 조명·하늘·큰 바닥판을 끄고, 구역 크기에 맞춰 축소해 배치했습니다. 길·나무·방문객·성벽과 배치는 모델이 아니라 직접 작성한 코드입니다. 구역별로 움직임을 멈추거나 속도를 0–3배로 바꿀 수 있습니다.</p>
+<p>시간은 요청 전송부터 마지막 토큰까지이며 추론 토큰을 포함합니다. 입구 지구본·할리우드 #1·호수 #1은 같은 Mac에서 ComfyUI 영상 작업이 GPU를 쓰던 중이라 2–5토큰/초로 느려졌고, 중앙값(8개 기준)에서 뺐습니다. 경합이 없을 때는 2개 동시 생성에서 장면당 약 35토큰/초였습니다.</p>
+<p>3D 파크: 승인한 9개 HTML의 Three.js 코드를 한 장면 안에서 그대로 실행합니다. 각 장면의 Scene을 그룹으로 바꾸고, 자체 조명·하늘·큰 바닥판을 끄고, 구역 크기에 맞춰 축소해 배치했습니다. 길·나무·방문객·성벽과 배치는 모델이 아니라 직접 작성한 코드입니다. 구역별로 움직임을 멈추거나 속도를 0–3배로 바꿀 수 있고, 오른쪽 아래 방향키(또는 키보드 화살표·WASD)로 지도 위를 이동합니다.</p>
 <p><a href="https://huggingface.co/ccore/Inkling-2-Mini-3D-Coder">모델 페이지</a> · 레퍼런스 사진은 모두 위키미디어 공용의 자유 라이선스 사진이며 출처는 구역별 시도 기록 아래에 있습니다.</p></details>
-<h2>구역별 결과</h2><nav class="questions" aria-label="구역 바로가기"><a href="#entrance-globe">입구 지구본 분수</a> <a href="#hollywood-street">할리우드 거리</a> <a href="#lagoon">중앙 호수</a> <a href="#coaster">롤러코스터</a> <a href="#jurassic">정글 보트 라이드</a> <a href="#park-overview">전체 미니어처</a> <a href="#hogwarts">호그와트</a> <a href="#nintendo-world">닌텐도 월드</a></nav>
+<h2>구역별 결과</h2><nav class="questions" aria-label="구역 바로가기"><a href="#entrance-globe">입구 지구본 분수</a> <a href="#hollywood-street">할리우드 거리</a> <a href="#lagoon">중앙 호수</a> <a href="#coaster">롤러코스터</a> <a href="#jurassic">정글 보트 라이드</a> <a href="#park-overview">전체 미니어처</a> <a href="#hogwarts">호그와트</a> <a href="#nintendo-world">닌텐도 월드</a> <a href="#minion-park">미니언 파크</a></nav>
 <article id="entrance-globe"><header><span>entrance-globe</span><strong>17분 42초</strong></header>
 <h3>입구 지구본 분수</h3><p>물이 뿜어져 나오는 둥근 받침 위에서 천천히 회전하는 커다란 지구본, 주변에 야자수와 매표소 부스, 맑은 낮 하늘. 오빗 카메라.</p><p><small>번역: A large globe slowly rotates atop a round pedestal while water spouts outward from the base, set in a sunny park with palm trees and a small ticket booth under a clear blue daytime sky; orbit camera controls.</small></p>
 <a class="shot" href="park/view.html?id=entrance-globe"><img src="shots/entrance-globe.jpg" loading="lazy" width="1280" height="800" alt="입구 지구본 분수 렌더링 화면"></a>
@@ -73,4 +73,11 @@
 <dl class="metrics small"><div><dt>생성 토큰</dt><dd>14,925</dd></div><div><dt>시도</dt><dd>1회</dd></div><div><dt>추론</dt><dd>0.7</dd></div></dl>
 <details><summary>시도 기록과 레퍼런스 사진</summary><ul><li>#1 통과 · 7분 05초 · 14,925 토큰 · seed 68 · 추론 0.7</li></ul><p>레퍼런스 사진</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:Super_Nintendo_World_in_Universal_Studios_Japan_(53851790346).jpg">Super Nintendo World in Universal Studios Japan (53851790346).jpg</a> · Sergiy Galyonkin from Raleigh, USA · CC BY-SA 2.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Peach%27sCastle_at_Universal_Studios_Japan_20220814.jpg">Peach&#x27;sCastle at Universal Studios Japan 20220814.jpg</a> · 高砂の浦 · CC0</li></ul></details>
 <p><a href="park/view.html?id=nintendo-world">이 구역만 직접 조작해 보기 →</a></p></article>
+<article id="minion-park"><header><span>minion-park</span><strong>5분 57초 · 3번째 시도</strong></header>
+<h3>미니언 파크</h3><p>알록달록한 아치형 입구 뒤로 이어지는 노랑·파랑·분홍 가게 건물들이 늘어선 거리, 거리 끝에는 뾰족 지붕의 어두운 회색 집, 풍선과 깃발 장식, 가로등과 방문객. 밝은 낮. 오빗 카메라.</p><p><small>번역: A colorful arched entrance leads into a street lined with yellow, blue, and pink shop buildings; at the end of the street stands a dark gray house with a pointed roof, with balloon and flag decorations, street lamps, and visitors, under bright daylight, with an orbit camera.</small></p>
+<a class="shot" href="park/view.html?id=minion-park"><img src="shots/minion-park.jpg" loading="lazy" width="1280" height="800" alt="미니언 파크 렌더링 화면"></a>
+<p>‘MINION PARK’ 아치 뒤로 노랑·파랑·분홍 가게 건물과 거리 끝의 어두운 회색 건물(사진 속 Minion Mayhem)이 있다. 첫 결과에는 실제 상표 ‘LEGO’ 간판과 고글 쓴 노란 캐릭터가 들어가 있어 수정 요청으로 고쳤다(#2는 모델이 전체 HTML 대신 수정 부분만 답해 실패, #3 통과).</p>
+<dl class="metrics small"><div><dt>생성 토큰</dt><dd>15,780</dd></div><div><dt>시도</dt><dd>3회</dd></div><div><dt>추론</dt><dd>0.7</dd></div></dl>
+<details><summary>시도 기록과 레퍼런스 사진</summary><ul><li>#1 통과 · 9분 13초 · 25,085 토큰 · seed 68 · 추론 0.7</li><li>#2 HTML 없음 · 0분 51초 · 1,532 토큰 · seed 69 · 추론 0.7</li><li>#3 통과 · 5분 57초 · 15,780 토큰 · seed 70 · 추론 0.7</li></ul><p>레퍼런스 사진</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:Minion_Park_at_Universal_Studios_Japan.jpg">Minion Park at Universal Studios Japan.jpg</a> · Christophe95 · CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Despicable_Me_Minion_Mayhem_at_Universal_Studios_Japan.jpg">Despicable Me Minion Mayhem at Universal Studios Japan.jpg</a> · Christophe95 · CC BY-SA 4.0</li></ul></details>
+<p><a href="park/view.html?id=minion-park">이 구역만 직접 조작해 보기 →</a></p></article>
 </main></body></html>

@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minion Park — Voxel District</title>
+
+  <style>
+    :root {
+      --ink: #25313a;
+      --panel: rgba(250, 247, 238, 0.88);
+      --accent: #e7b83b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #dce7e5;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      color: var(--ink);
+    }
+
+    #scene {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #scene.dragging { cursor: grabbing; }
+
+    .hud {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .title-card {
+      top: 22px;
+      left: 22px;
+      padding: 14px 18px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 12px 32px rgba(39, 52, 58, 0.14);
+      backdrop-filter: blur(10px);
+    }
+
+    .eyebrow {
+      margin-bottom: 4px;
+      color: #b77928;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 30px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      margin-top: 7px;
+      color: #607079;
+      font-size: 12px;
+    }
+
+    .controls {
+      right: 22px;
+      bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .hint {
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--panel);
+      box-shadow: 0 8px 22px rgba(39, 52, 58, 0.12);
+      color: #52636c;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: #27343d;
+      color: white;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(39, 52, 58, 0.16);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      background: #35464f;
+      transform: translateY(-1px);
+    }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      background: #dce7e5;
+      color: #4b5c65;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 640px) {
+      .title-card {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+      }
+
+      .subtitle { display: none; }
+
+      .controls {
+        right: 12px;
+        bottom: 12px;
+      }
+
+      .hint { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="hud title-card">
+    <div class="eyebrow">Voxel Recreation</div>
+    <h1>MINION PARK</h1>
+    <div class="subtitle">A colorful block-built theme-park street</div>
+  </div>
+
+  <div class="hud controls">
+    <div class="hint">Drag to orbit · Scroll to zoom</div>
+    <button id="reset" type="button">RESET VIEW</button>
+  </div>
+
+  <div id="loading">Building the park…</div>
+
+  <script type="module">
+    import * as THREE from
+      "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js";
+
+    const canvas = document.getElementById("scene");
+    const loading = document.getElementById("loading");
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: "high-performance"
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xdfe8e5);
+    scene.fog = new THREE.Fog(0xdfe8e5, 38, 92);
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      160
+    );
+
+    // Warm, bright daylight.
+    scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x8b7b68, 2.25));
+
+    const sun = new THREE.DirectionalLight(0xfff1cc, 2.65);
+    sun.position.set(-14, 24, 15);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -34;
+    sun.shadow.camera.right = 34;
+    sun.shadow.camera.top = 34;
+    sun.shadow.camera.bottom = -34;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 75;
+    sun.shadow.bias = -0.00035;
+    sun.shadow.normalBias = 0.025;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight(0xb9d8e8, 0.55);
+    fill.position.set(15, 10, -20);
+    scene.add(fill);
+
+    // ------------------------------------------------------------
+    // Instanced voxel renderer: every visible object is made of cubes.
+    // ------------------------------------------------------------
+
+    const cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const cubeBuckets = new Map();
+
+    function cube(
+      x, y, z,
+      w, h, d,
+      color,
+      emissive = null,
+      rx = 0,
+      ry = 0,
+      rz = 0
+    ) {
+      const key = `${color}|${emissive || ""}`;
+
+      if (!cubeBuckets.has(key)) cubeBuckets.set(key, []);
+
+      cubeBuckets.get(key).push({
+        x, y, z, w, h, d,
+        rx, ry, rz
+      });
+    }
+
+    function buildVoxelMeshes() {
+      const dummy = new THREE.Object3D();
+
+      for (const [key, items] of cubeBuckets) {
+        const separator = key.indexOf("|");
+        const color = key.slice(0, separator);
+        const emissive = key.slice(separator + 1);
+
+        const material = new THREE.MeshStandardMaterial({
+          color,
+          roughness: 0.86,
+          metalness: 0.0,
+          flatShading: true,
+          emissive: emissive ? new THREE.Color(emissive) : new THREE.Color(0x000000),
+          emissiveIntensity: emissive ? 0.42 : 0
+        });
+
+        const mesh = new THREE.InstancedMesh(
+          cubeGeometry,
+          material,
+          items.length
+        );
+
+        items.forEach((item, index) => {
+          dummy.position.set(item.x, item.y, item.z);
+          dummy.rotation.set(item.rx, item.ry, item.rz);
+          dummy.scale.set(item.w, item.h, item.d);
+          dummy.updateMatrix();
+          mesh.setMatrixAt(index, dummy.matrix);
+        });
+
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.frustumCulled = false;
+
+        scene.add(mesh);
+      }
+    }
+
+    // ------------------------------------------------------------
+    // A tiny voxel alphabet, so all signage remains block-built.
+    // ------------------------------------------------------------
+
+    const FONT = {
+      A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+      B: ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+      C: ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
+      D: ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+      E: ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+      F: ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+      G: ["01111", "10000", "10000", "10011", "10001", "10001", "01111"],
+      H: ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+      I: ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
+      J: ["00111", "00010", "00010", "00010", "00010", "10010", "01100"],
+      K: ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+      L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+      M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+      N: ["10001", "11001", "11001", "10101", "10011", "10011", "10001"],
+      O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+      P: ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+      Q: ["01110", "10001", "10001", "10001", "10101", "10010", "01101"],
+      R: ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+      S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+      T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+      U: ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+      V: ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
+      W: ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
+      X: ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
+      Y: ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+      Z: ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
+      "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+      "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+      "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
+      "3": ["11111", "00010", "00100", "00010", "00001", "10001", "01110"],
+      "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+      "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+      "6": ["01110", "10000", "10000", "11110", "10001", "10001", "01110"],
+      "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+      "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+      "9": ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
+      " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
+      "!": ["00100", "00100", "00100", "00100", "00100", "00000", "00100"],
+      ".": ["00000", "00000", "00000", "00000", "00000", "01100", "01100"],
+      "'": ["01100", "01100", "00100", "00000", "00000", "00000", "00000"]
+    };
+
+    function textWidth(text, scale) {
+      return text.length * 6 * scale - scale;
+    }
+
+    function addText(text, centerX, y, z, scale, color, depth = 0.34) {
+      const startX = centerX - textWidth(text, scale) * 0.5;
+
+      for (let letterIndex = 0; letterIndex < text.length; letterIndex++) {
+        const character = text[letterIndex].toUpperCase();
+        const glyph = FONT[character] || FONT["?"] || FONT["!"];
+        const letterX = startX + letterIndex * 6 * scale;
+
+        for (let row = 0; row < 7; row++) {
+          for (let column = 0; column < 5; column++) {
+            if (glyph[row][column] !== "1") continue;
+
+            cube(
+              letterX + column * scale,
+              y - row * scale,
+              z,
+              scale * 0.88,
+              scale * 0.88,
+              depth,
+              color
+            );
+          }
+        }
+      }
+    }
+
+    // ------------------------------------------------------------
+    // Character and decorative voxel helpers.
+    // ------------------------------------------------------------
+
+    function addPerson(
+      x, z, shirt, skin, scale = 1,
+      hairColor = "#3d302c", baseY = 0
+    ) {
+      const s = scale;
+
+      // Legs and shoes.
+      cube(x - 0.17 * s, baseY + 0.34 * s, z, 0.22 * s, 0.68 * s, 0.28 * s, "#39434d");
+      cube(x + 0.17 * s, baseY + 0.34 * s, z, 0.22 * s, 0.68 * s, 0.28 * s, "#39434d");
+      cube(x - 0.17 * s, baseY + 0.08 * s, z + 0.05 * s, 0.27 * s, 0.16 * s, 0.42 * s, "#262d34");
+      cube(x + 0.17 * s, baseY + 0.08 * s, z + 0.05 * s, 0.27 * s, 0.16 * s, 0.42 * s, "#262d34");
+
+      // Torso and arms.
+      cube(x, baseY + 1.00 * s, z, 0.62 * s, 0.72 * s, 0.40 * s, shirt);
+      cube(x - 0.40 * s, baseY + 0.96 * s, z, 0.18 * s, 0.70 * s, 0.24 * s, shirt);
+      cube(x + 0.40 * s, baseY + 0.96 * s, z, 0.18 * s, 0.70 * s, 0.24 * s, shirt);
+      cube(x - 0.40 * s, baseY + 0.57 * s, z, 0.17 * s, 0.20 * s, 0.20 * s, skin);
+      cube(x + 0.40 * s, baseY + 0.57 * s, z, 0.17 * s, 0.20 * s, 0.20 * s, skin);
+
+      // Head and hair.
+      cube(x, baseY + 1.56 * s, z, 0.44 * s, 0.44 * s, 0.42 * s, skin);
+      cube(x, baseY + 1.82 * s, z - 0.02 * s, 0.48 * s, 0.18 * s, 0.46 * s, hairColor);
+      cube(x, baseY + 1.65 * s, z - 0.22 * s, 0.44 * s, 0.34 * s, 0.08 * s, hairColor);
+    }
+
+    function addBalloon(x, y, z, color, scale = 1) {
+      const s = scale;
+      cube(x, y, z, 0.58 * s, 0.66 * s, 0.58 * s, color);
+      cube(x - 0.11 * s, y + 0.12 * s, z + 0.30 * s, 0.13 * s, 0.13 * s, 0.05 * s, "#fff4d2");
+      cube(x, y - 0.49 * s, z, 0.055 * s, 0.48 * s, 0.055 * s, "#4a4b45");
+    }
+
+    function addTree(x, z, scale = 1) {
+      const s = scale;
+
+      cube(x, 1.15 * s, z, 0.48 * s, 2.3 * s, 0.48 * s, "#70513a");
+      cube(x, 2.45 * s, z, 1.6 * s, 1.15 * s, 1.55 * s, "#557f50");
+      cube(x - 0.65 * s, 2.95 * s, z + 0.10 * s, 1.15 * s, 1.10 * s, 1.25 * s, "#628d58");
+      cube(x + 0.65 * s, 2.90 * s, z - 0.12 * s, 1.10 * s, 1.15 * s, 1.25 * s, "#4f7b4b");
+      cube(x + 0.10 * s, 3.55 * s, z + 0.05 * s, 1.10 * s, 0.95 * s, 1.15 * s, "#6a965d");
+      cube(x + 0.18 * s, 1.75 * s, z, 0.35 * s, 1.0 * s, 0.35 * s, "#6a4c35");
+    }
+
+    function addLamp(x, z) {
+      cube(x, 1.65, z, 0.12, 3.3, 0.12, "#26343b");
+      cube(x, 3.25, z, 0.48, 0.36, 0.48, "#f6f0d5", "#fff3bf");
+      cube(x, 3.47, z, 0.66, 0.13, 0.66, "#26343b");
+      cube(x - 0.35, 3.18, z, 0.55, 0.08, 0.08, "#26343b");
+    }
+
+    function addFlag(x, z, color, height = 3.4) {
+      cube(x, height * 0.5, z, 0.12, height, 0.12, "#51483e");
+      cube(x + 0.48, height - 0.38, z, 0.95, 0.58, 0.12, color);
+      cube(x + 0.48, height - 0.38, z + 0.07, 0.28, 0.58, 0.03, "#fff0c8");
+    }
+
+    function addHedge(x, z, count = 4) {
+      for (let i = 0; i < count; i++) {
+        const px = x + i * 0.72;
+        cube(px, 0.36, z, 0.72, 0.72, 0.72, i % 2 ? "#527c4e" : "#608a56");
+        cube(px, 0.74, z, 0.58, 0.22, 0.58, "#6e965e");
+      }
+    }
+
+    // ------------------------------------------------------------
+    // Ground and street.
+    // ------------------------------------------------------------
+
+    cube(0, -0.32, -11, 42, 0.65, 72, "#a7a89e");
+    cube(0, -0.02, -10, 16, 0.22, 55, "#4b5154");
+    cube(0, 0.08, -10, 15.4, 0.12, 54, "#555b5c");
+
+    cube(-12, 0.06, -10, 9.4, 0.25, 55, "#bbb9ac");
+    cube(12, 0.06, -10, 9.4, 0.25, 55, "#bbb9ac");
+
+    cube(-7.95, 0.13, -10, 0.28, 0.25, 55, "#d0c9b9");
+    cube(7.95, 0.13, -10, 0.28, 0.25, 55, "#d0c9b9");
+
+    // Subtle cobblestone center line.
+    for (let z = 12; z > -38; z -= 1.1) {
+      cube(0, 0.17, z, 0.42, 0.08, 0.48, "#697071");
+    }
+
+    // ------------------------------------------------------------
+    // Minion Park arch.
+    // ------------------------------------------------------------
+
+    const archGreen = "#315c49";
+    const archGreenLight = "#3d7056";
+    const yellow = "#f2d42f";
+
+    // Posts and stone bases.
+    for (const x of [-3.75, 3.75]) {
+      cube(x, 0.42, 0.35, 1.15, 0.84, 1.15, "#6d746f");
+      cube(x, 0.88, 0.35, 0.88, 0.20, 0.88, "#8c9187");
+      cube(x, 2.80, 0.35, 0.46, 3.75, 0.48, archGreen);
+      cube(x, 4.85, 0.35, 0.58, 0.48, 0.58, archGreenLight);
+    }
+
+    // Stepped, blocky arch curve.
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const x = -3.75 + t * 7.5;
+      const y = 4.65 + Math.sin(t * Math.PI) * 1.38;
+      const tangent = Math.atan2(
+        1.38 * Math.PI * Math.cos(t * Math.PI),
+        7.5
+      );
+
+      cube(
+        x, y, 0.35,
+        0.48, 0.48, 0.52,
+        i % 2 ? archGreen : archGreenLight,
+        null, 0, 0, tangent
+      );
+    }
+
+    // Sign board and voxel lettering.
+    cube(0, 4.87, 0.70, 6.85, 1.05, 0.30, "#244b3a");
+    addText("MINION PARK", 0, 5.28, 0.89, 0.115, yellow);
+
+    // Small blocky park logo.
+    cube(0, 6.35, 0.48, 1.05, 1.05, 0.38, archGreenLight);
+    cube(0, 6.35, 0.73, 0.65, 0.65, 0.12, "#d6d0a0");
+    cube(0, 6.35, 0.82, 0.28, 0.28, 0.08, archGreen);
+
+    // Lamps and ordinary visitors around the arch.
+    addLamp(-4.35, 0.35);
+    addLamp(4.35, 0.35);
+    addPerson(-4.15, 0.85, yellow, "#d6a17d", 0.84, "#3b3028", 1.0);
+    addPerson(4.18, 0.85, yellow, "#c88b68", 0.84, "#2d2927", 1.0);
+
+    // ------------------------------------------------------------
+    // Left yellow store.
+    // ------------------------------------------------------------
+
+    const leftX = -12.2;
+    const leftZ = -9.3;
+
+    cube(leftX, 3.45, leftZ, 9.2, 6.9, 8.0, "#edbd44");
+    cube(leftX, 7.05, leftZ, 9.55, 0.55, 8.35, "#d99a35");
+    cube(leftX, 7.52, leftZ, 9.80, 0.30, 8.60, "#f2c65d");
+
+    // Windows.
+    for (const x of [-15.0, -12.0, -9.0]) {
+      cube(x, 3.35, -4.98, 1.45, 1.75, 0.20, "#315f78");
+      cube(x, 3.35, -4.85, 0.12, 1.85, 0.16, "#f4e9c8");
+      cube(x, 3.35, -4.84, 1.55, 0.12, 0.16, "#f4e9c8");
+    }
+
+    // Striped awning.
+    for (let i = 0; i < 10; i++) {
+      cube(
+        leftX - 4.15 + i * 0.91,
+        2.25,
+        -4.65,
+        0.86,
+        0.28,
+        1.25,
+        i % 2 ? "#f7e6c2" : "#df684e"
+      );
+    }
+
+    // Store sign and decorative blocks.
+    cube(leftX, 5.65, -4.76, 4.25, 1.15, 0.30, "#f2c14d");
+    addText("TOYS", leftX, 6.03, -4.55, 0.15, "#a94738");
+    cube(leftX - 3.25, 6.25, -4.42, 0.48, 0.48, 0.42, "#df684e");
+    cube(leftX - 3.25, 6.73, -4.42, 0.48, 0.48, 0.42, "#3b78a2");
+
+    addBalloon(-14.8, 3.1, -4.45, "#e9564f", 0.8);
+    addBalloon(-14.2, 3.55, -4.45, "#f2d42f", 0.75);
+    addFlag(-15.4, -4.3, "#df684e", 4.2);
+
+    // ------------------------------------------------------------
+    // Middle blue shop.
+    // ------------------------------------------------------------
+
+    cube(-4.7, 3.35, -20.0, 8.0, 6.7, 8.0, "#3f7b9a");
+    cube(-4.7, 6.9, -20.0, 8.35, 0.55, 8.35, "#2c617c");
+    cube(-4.7, 7.35, -20.0, 8.60, 0.28, 8.60, "#4d91ad");
+
+    for (const x of [-7.0, -4.7, -2.4]) {
+      cube(x, 3.25, -15.95, 1.45, 1.75, 0.20, "#173c4d");
+      cube(x, 3.25, -15.80, 0.12, 1.85, 0.15, "#e7eadf");
+      cube(x, 3.25, -15.79, 1.55, 0.12, 0.15, "#e7eadf");
+    }
+
+    for (let i = 0; i < 9; i++) {
+      cube(
+        -8.15 + i * 0.88,
+        2.18,
+        -15.65,
+        0.84,
+        0.26,
+        1.15,
+        i % 2 ? "#e8dfc6" : "#3c8c75"
+      );
+    }
+
+    cube(-4.7, 5.60, -15.65, 4.25, 1.05, 0.30, "#24536b");
+    addText("MINION", -4.7, 5.92, -15.42, 0.105, "#f4df75");
+
+    // ------------------------------------------------------------
+    // Right pink Sweet Surrender building.
+    // ------------------------------------------------------------
+
+    const rightX = 10.8;
+    const rightZ = -5.0;
+
+    cube(rightX, 4.05, rightZ, 8.0, 8.1, 10.0, "#f5e5d3");
+    cube(rightX, 4.25, rightZ, 8.22, 6.65, 10.20, "#e99bb8");
+    cube(rightX, 8.28, rightZ, 8.55, 0.58, 10.55, "#f7ead9");
+    cube(rightX, 8.74, rightZ, 8.82, 0.30, 10.82, "#ef9bb7");
+
+    // Upper sign.
+    cube(rightX, 6.55, 0.25, 7.35, 1.35, 0.38, "#f8eee1");
+    addText("SWEET", rightX, 6.88, 0.47, 0.13, "#e65f9a");
+    addText("SURRENDER", rightX, 6.38, 0.47, 0.09, "#e65f9a");
+
+    // Windows and door.
+    for (const x of [8.5, 11.1, 13.5]) {
+      cube(x, 3.75, 0.12, 1.50, 1.85, 0.24, "#426d7e");
+      cube(x, 3.75, 0.27, 0.13, 1.95, 0.15, "#f2e7d3");
+      cube(x, 3.75, 0.28, 1.60, 0.13, 0.15, "#f2e7d3");
+    }
+
+    cube(10.8, 1.95, 0.16, 1.55, 3.15, 0.28, "#5b3c47");
+    cube(10.8, 1.95, 0.32, 0.11, 3.25, 0.15, "#f0d5c1");
+    cube(10.8, 1.95, 0.33, 1.65, 0.11, 0.15, "#f0d5c1");
+
+    // Pink-and-cream awning.
+    for (let i = 0; i < 13; i++) {
+      cube(
+        rightX - 4.1 + i * 0.68,
+        2.68,
+        0.78,
+        0.64,
+        0.32,
+        1.55,
+        i % 2 ? "#f6e8d7" : "#e989ad"
+      );
+    }
+
+    // Balloon clusters and flags.
+    addBalloon(7.8, 3.2, 0.9, "#ef5c62", 0.85);
+    addBalloon(8.25, 3.85, 0.9, "#f2d42f", 0.80);
+    addBalloon(13.9, 3.25, 0.9, "#3d7fb0", 0.85);
+    addBalloon(14.35, 3.90, 0.9, "#ef9bbb", 0.80);
+    addFlag(7.2, 0.4, "#ef5c62", 4.3);
+    addFlag(14.7, 0.4, "#3d7fb0", 4.3);
+
+    // The formerly goggled yellow characters are now ordinary visitors.
+    addPerson(8.0, 1.0, yellow, "#d6a17d", 0.88, "#3b3028");
+    addPerson(13.8, 1.0, yellow, "#c88b68", 0.88, "#2d2927");
+
+    // ------------------------------------------------------------
+    // Dark gray end house with a stepped pointed roof.
+    // ------------------------------------------------------------
+
+    const houseZ = -29.0;
+
+    cube(0, 3.0, houseZ, 7.0, 6.0, 7.0, "#414854");
+    cube(0, 3.15, houseZ, 7.25, 5.55, 7.25, "#4b5260");
+
+    // Stepped pyramid roof, approximated entirely with cubes.
+    for (let i = 0; i < 7; i++) {
+      const width = 7.65 - i * 0.98;
+      const height = 0.78;
+      const y = 6.18 + i * 0.68;
+      const depth = 7.55 - i * 0.30;
+
+      cube(
+        0, y, houseZ,
+        width, height, depth,
+        i % 2 ? "#252c37" : "#2d3440"
+      );
+    }
+
+    // Front door and windows.
+    cube(0, 1.95, -25.38, 1.55, 3.4, 0.30, "#252c34");
+    cube(0, 1.95, -25.19, 0.13, 3.5, 0.15, "#737a80");
+    cube(0, 1.95, -25.18, 1.65, 0.13, 0.15, "#737a80");
+    cube(-2.25, 3.65, -25.38, 1.25, 1.65, 0.24, "#263b48");
+    cube(2.25, 3.65, -25.38, 1.25, 1.65, 0.24, "#263b48");
+
+    // Despicable-ME-inspired sign.
+    cube(0, 5.35, -25.38, 5.4, 1.75, 0.38, "#222932");
+    addText("ME", 0, 5.95, -25.13, 0.19, "#e96c32");
+    addText("MINION MAYHEM", 0, 4.95, -25.12, 0.085, "#f1d65b");
+
+    // Small decorative blocks on the roof.
+    cube(-1.9, 8.1, -29.0, 0.42, 0.42, 0.42, "#d75f3d");
+    cube(0, 9.0, -29.0, 0.42, 0.42, 0.42, "#d75f3d");
+    cube(1.9, 8.1, -29.0, 0.42, 0.42, 0.42, "#d75f3d");
+
+    // ------------------------------------------------------------
+    // Street furniture, foliage, flags and visitors.
+    // ------------------------------------------------------------
+
+    addLamp(-7.25, 1.5);
+    addLamp(7.25, 1.5);
+    addLamp(-7.25, -5.0);
+    addLamp(7.25, -5.0);
+    addLamp(-7.25, -12.0);
+    addLamp(7.25, -12.0);
+    addLamp(-7.25, -20.0);
+    addLamp(7.25, -20.0);
+    addLamp(-7.25, -28.0);
+    addLamp(7.25, -28.0);
+
+    addTree(-9.7, 1.0, 1.15);
+    addTree(9.7, -0.8, 1.10);
+    addTree(-9.5, -7.2, 1.00);
+    addTree(9.5, -7.2, 1.00);
+    addTree(-9.3, -14.0, 1.10);
+    addTree(9.3, -14.0, 1.10);
+    addTree(-9.2, -22.0, 1.00);
+    addTree(9.2, -22.0, 1.00);
+    addTree(-8.8, -31.0, 1.15);
+    addTree(8.8, -31.0, 1.15);
+
+    addHedge(-7.0, 3.0, 5);
+    addHedge(3.0, 3.0, 5);
+    addHedge(-7.0, -6.0, 5);
+    addHedge(3.0, -6.0, 5);
+    addHedge(-7.0, -13.0, 5);
+    addHedge(3.0, -13.0, 5);
+    addHedge(-7.0, -20.0, 5);
+    addHedge(3.0, -20.0, 5);
+
+    addFlag(-7.7, 2.0, "#e9574f", 4.4);
+    addFlag(7.7, 2.0, "#3d7fb0", 4.4);
+    addFlag(-7.7, -8.0, "#e8b93b", 4.2);
+    addFlag(7.7, -8.0, "#e9574f", 4.2);
+
+    // Visitors in a relaxed, park-like crowd.
+    addPerson(-5.8, 2.4, "#d75e55", "#d9a27c", 0.98);
+    addPerson(-4.9, 1.8, "#e5b83c", "#b97e5e", 0.92);
+    addPerson(-3.8, 2.2, "#3f7f9d", "#d8aa86", 0.90, "#292725");
+    addPerson(-1.8, 1.6, "#ef9bbb", "#c88b68", 0.88, "#4b3229");
+    addPerson(0.4, 2.0, "#5d7d61", "#e0b28b", 0.93);
+    addPerson(2.1, 1.7, "#f1e8d5", "#d69b75", 0.90);
+    addPerson(3.6, 2.3, "#4b3f4f", "#b97a5d", 0.95);
+    addPerson(5.3, 2.0, "#e06b62", "#d6a17d", 0.92);
+    addPerson(6.4, 2.6, "#3f6e91", "#d9aa82", 0.93);
+
+    addPerson(-6.1, -2.0, "#f0c64a", "#c58b68", 0.90);
+    addPerson(-4.8, -3.4, "#e85e61", "#dfb08d", 0.93);
+    addPerson(-2.9, -2.8, "#4e7b9c", "#c98f70", 0.91);
+    addPerson(-0.7, -3.3, "#e3a9bb", "#d7a17d", 0.88);
+    addPerson(1.2, -2.7, "#3f7661", "#b98063", 0.95);
+    addPerson(3.0, -3.2, "#f4ead5", "#d7a47f", 0.91);
+    addPerson(4.7, -2.7, "#d77f49", "#c98d69", 0.90);
+    addPerson(6.2, -3.4, "#6d7890", "#dca37d", 0.92);
+
+    addPerson(-5.5, -7.2, "#e95f61", "#d7a17b", 0.91);
+    addPerson(-3.7, -7.8, "#f2c74d", "#b98063", 0.94);
+    addPerson(-1.8, -7.1, "#4f7e9e", "#d7a17b", 0.90);
+    addPerson(0.3, -7.7, "#ef9bbb", "#c88b68", 0.88);
+    addPerson(2.1, -7.2, "#3e7560", "#dca37d", 0.94);
+    addPerson(3.9, -7.8, "#eee4d2", "#d6a17d", 0.91);
+    addPerson(5.7, -7.4, "#5d5c75", "#bd8666", 0.90);
+
+    addPerson(-5.0, -12.3, "#d95655", "#d7a17b", 0.89);
+    addPerson(-3.2, -12.8, "#f2c64b", "#b98063", 0.92);
+    addPerson(-1.4, -12.1, "#4e7e9e", "#d7a17b", 0.90);
+    addPerson(0.6, -12.7, "#ef9bbb", "#c88b68", 0.87);
+    addPerson(2.4, -12.3, "#3f7560", "#dca37d", 0.93);
+    addPerson(4.2, -12.8, "#eee4d2", "#d6a17d", 0.91);
+    addPerson(6.0, -12.5, "#5d5c75", "#bd8666", 0.90);
+
+    addPerson(-4.5, -18.0, "#d95655", "#d7a17b", 0.88);
+    addPerson(-2.7, -18.4, "#f2c64b", "#b98063", 0.91);
+    addPerson(-0.8, -17.9, "#4e7e9e", "#d7a17b", 0.89);
+    addPerson(1.1, -18.3, "#ef9bbb", "#c88b68", 0.86);
+    addPerson(3.0, -18.0, "#3f7560", "#dca37d", 0.92);
+    addPerson(4.8, -18.4, "#eee4d2", "#d6a17d", 0.90);
+
+    // Children and a child near the foreground.
+    addPerson(-5.4, 3.0, "#e85d5c", "#c58b68", 0.62, "#302925");
+    addPerson(4.8, 3.0, "#ef9bbb", "#d7a17b", 0.64, "#4b3229");
+    addPerson(0.2, 3.2, "#3f7f9d", "#dca37d", 0.65, "#302925");
+
+    // ------------------------------------------------------------
+    // Build all voxel batches.
+    // ------------------------------------------------------------
+
+    buildVoxelMeshes();
+
+    // ------------------------------------------------------------
+    // Custom orbit camera — no addons or examples modules.
+    // ------------------------------------------------------------
+
+    const orbit = {
+      target: new THREE.Vector3(0, 2.0, -7.0),
+      radius: 29,
+      azimuth: 0.38,
+      polar: 1.08,
+      minRadius: 12,
+      maxRadius: 52,
+      minPolar: 0.35,
+      maxPolar: 1.43
+    };
+
+    const current = {
+      radius: orbit.radius,
+      azimuth: orbit.azimuth,
+      polar: orbit.polar
+    };
+
+    const defaultView = {
+      radius: 29,
+      azimuth: 0.38,
+      polar: 1.08
+    };
+
+    let dragging = false;
+    let pointerX = 0;
+    let pointerY = 0;
+
+    function updateCamera(dt) {
+      const smoothing = 1 - Math.pow(0.0005, dt);
+
+      current.radius += (orbit.radius - current.radius) * smoothing;
+      current.azimuth += (orbit.azimuth - current.azimuth) * smoothing;
+      current.polar += (orbit.polar - current.polar) * smoothing;
+
+      const sinPolar = Math.sin(current.polar);
+      const cosPolar = Math.cos(current.polar);
+
+      camera.position.set(
+        orbit.target.x + current.radius * sinPolar * Math.sin(current.azimuth),
+        orbit.target.y + current.radius * cosPolar,
+        orbit.target.z + current.radius * sinPolar * Math.cos(current.azimuth)
+      );
+
+      camera.lookAt(orbit.target);
+    }
+
+    canvas.addEventListener("pointerdown", (event) => {
+      dragging = true;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      canvas.classList.add("dragging");
+      canvas.setPointerCapture(event.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+
+      const dx = event.clientX - pointerX;
+      const dy = event.clientY - pointerY;
+
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+
+      orbit.azimuth -= dx * 0.006;
+      orbit.polar = THREE.MathUtils.clamp(
+        orbit.polar + dy * 0.005,
+        orbit.minPolar,
+        orbit.maxPolar
+      );
+    });
+
+    function endDrag(event) {
+      dragging = false;
+      canvas.classList.remove("dragging");
+
+      if (event && canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+    }
+
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+
+    canvas.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        orbit.radius = THREE.MathUtils.clamp(
+          orbit.radius + event.deltaY * 0.018,
+          orbit.minRadius,
+          orbit.maxRadius
+        );
+      },
+      { passive: false }
+    );
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") orbit.azimuth += 0.08;
+      if (event.key === "ArrowRight") orbit.azimuth -= 0.08;
+      if (event.key === "ArrowUp") orbit.polar -= 0.06;
+      if (event.key === "ArrowDown") orbit.polar += 0.06;
+    });
+
+    document.getElementById("reset").addEventListener("click", () => {
+      orbit.radius = defaultView.radius;
+      orbit.azimuth = defaultView.azimuth;
+      orbit.polar = defaultView.polar;
+      orbit.target.set(0, 2.0, -7.0);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      updateCamera(dt);
+      renderer.render(scene, camera);
+    });
+
+    loading.remove();
+  </script>
+</body>
+</html>

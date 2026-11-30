@@ -7,6 +7,7 @@
 <style>
   :root { --fg:#1d2433; --mut:#5b6478; --panel:rgba(255,255,255,.86); --acc:#e0632f; }
   * { box-sizing:border-box }
+  [hidden] { display:none !important }
   html, body { margin:0; height:100%; overflow:hidden; background:#bfe3f5; font-family:-apple-system, system-ui, "Apple SD Gothic Neo", sans-serif; color:var(--fg) }
   canvas#world { display:block; width:100%; height:100% }
   #ui { position:fixed; left:16px; top:16px; width:min(360px, calc(100vw - 32px)); max-height:calc(100vh - 32px); overflow-y:auto; background:var(--panel); backdrop-filter:blur(10px); border-radius:14px; padding:14px 16px; box-shadow:0 8px 30px #0002 }
@@ -24,8 +25,13 @@
   #zones small { color:var(--mut); font-size:11px } #zones small.err { color:#c0392b }
   .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; font-size:12px }
   .row a, .row button { color:var(--acc); background:none; border:0; padding:0; font:inherit; cursor:pointer; text-decoration:none }
-  #hint { position:fixed; right:16px; bottom:16px; background:var(--panel); border-radius:99px; padding:6px 12px; font-size:12px; color:var(--mut) }
-  @media (max-width:600px) { #ui { top:auto; bottom:12px; left:12px; padding:10px 12px } #ui { max-height:45vh } .zone { grid-template-columns:1fr 30px 60px 30px } #zones small { display:none } #hint { display:none } }
+  #pad { position:fixed; right:16px; bottom:16px; display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(3,44px); gap:4px; user-select:none; -webkit-user-select:none; touch-action:none }
+  #pad button { border:0; border-radius:10px; background:var(--panel); backdrop-filter:blur(10px); box-shadow:0 4px 14px #0002; font-size:15px; color:var(--fg); cursor:pointer; touch-action:none }
+  #pad button:active, #pad button.on { background:#ffe9dc; color:var(--acc) }
+  #pad [data-dir=up] { grid-column:2; grid-row:1 } #pad [data-dir=left] { grid-column:1; grid-row:2 } #pad .mid { grid-column:2; grid-row:2; font-size:17px }
+  #pad [data-dir=right] { grid-column:3; grid-row:2 } #pad [data-dir=down] { grid-column:2; grid-row:3 }
+  #hint { position:fixed; right:172px; bottom:16px; background:var(--panel); border-radius:99px; padding:6px 12px; font-size:12px; color:var(--mut) }
+  @media (max-width:600px) { #ui { top:auto; bottom:12px; left:12px; padding:10px 12px } #ui { max-height:45vh } .zone { grid-template-columns:1fr 30px 60px 30px } #zones small { display:none } #hint { display:none } #pad { bottom:auto; top:12px; right:12px; grid-template-columns:repeat(3,38px); grid-template-rows:repeat(3,38px) } }
 </style>
 <script type="importmap">{ "imports": {
   "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js",
@@ -43,7 +49,12 @@
   <div class="row"><button id="tour">자동 투어</button><button id="all">전체 보기</button><a id="solo" href="index.html">구역 목록 ↗</a></div>
   </div>
 </div>
-<div id="hint">드래그 회전 · 휠 확대 · 오른쪽 드래그 이동</div>
+<div id="hint">드래그 회전 · 휠 확대 · 방향키·WASD 이동</div>
+<div id="pad" role="group" aria-label="카메라 이동">
+  <button data-dir="up" aria-label="앞으로">▲</button>
+  <button data-dir="left" aria-label="왼쪽으로">◀</button><button data-dir="home" aria-label="전체 보기" class="mid">⌂</button><button data-dir="right" aria-label="오른쪽으로">▶</button>
+  <button data-dir="down" aria-label="뒤로">▼</button>
+</div>
 <div id="pieceDom" hidden></div>
 <script type="module">
 import * as THREE from 'three';
@@ -58,7 +69,7 @@ const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three
   set(saved === null ? matchMedia('(max-width:600px)').matches : saved === '1');
   btn.onclick = () => { const f = !ui.classList.contains('folded'); set(f); try { localStorage.setItem('usjPanelFolded', f ? '1' : '0'); } catch (e) {} };
 }
-if (new URLSearchParams(location.search).has('shot')) for (const id of ['ui', 'hint']) document.getElementById(id).hidden = true; // clean capture
+if (new URLSearchParams(location.search).has('shot')) for (const id of ['ui', 'hint', 'pad']) document.getElementById(id).hidden = true; // clean capture
 
 // ---------------- layout: where each approved piece sits on the park map ----------------
 // x/z in meters, size = footprint the piece is scaled to, rot in degrees. Tweak here.
@@ -70,10 +81,11 @@ const LAYOUT = {
   'jurassic':         { x: 118,  z: -118, size: 80,  rot: -45 },
   'hogwarts':         { x: -118, z: -118, size: 84,  rot: 45 },
   'nintendo-world':   { x: -130, z: 28,   size: 66,  rot: 90 },
+  'minion-park':      { x: 128,  z: 152,  size: 74,  rot: -60 },
   'park-overview':    { x: -62,  z: 182,  size: 20,  rot: 0, pedestal: true },
 };
 
-const SPOKES = ['coaster', 'jurassic', 'hogwarts', 'nintendo-world']; // zones reached by a path off the lagoon ring
+const SPOKES = ['coaster', 'jurassic', 'hogwarts', 'nintendo-world', 'minion-park']; // zones reached by a path off the lagoon ring
 
 // ---------------- renderer, camera, controls ----------------
 const canvas = document.getElementById('world');
@@ -388,12 +400,42 @@ let tour = false, tourI = 0, tourT = 0;
 document.getElementById('tour').onclick = () => { tour = !tour; tourT = 0; document.getElementById('tour').textContent = tour ? '투어 멈춤' : '자동 투어'; };
 controls.addEventListener('start', () => { fly = null; });
 
+// ---------------- arrow pad + keyboard: slide the camera over the ground ----------------
+const held = new Set();
+const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+for (const b of document.querySelectorAll('#pad button')) {
+  const dir = b.dataset.dir;
+  if (dir === 'home') { b.onclick = () => { tour = false; flyHome(); }; continue; }
+  const stop = () => { held.delete(dir); b.classList.remove('on'); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} held.add(dir); b.classList.add('on'); tour = false; fly = null; });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, stop);
+}
+addEventListener('keydown', e => { const d = KEYS[e.code]; if (!d || e.target.closest?.('input, textarea')) return; e.preventDefault(); held.add('k' + d); tour = false; fly = null; });
+addEventListener('keyup', e => { const d = KEYS[e.code]; if (d) held.delete('k' + d); });
+addEventListener('blur', () => held.clear());
+const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _move = new THREE.Vector3();
+function slideCamera(dt) {
+  if (!held.size) return;
+  const on = d => held.has(d) || held.has('k' + d);
+  _fwd.subVectors(controls.target, camera.position).setY(0).normalize();
+  _right.crossVectors(_fwd, camera.up).normalize();
+  const speed = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.4, 15, 180); // m/s, faster when zoomed out
+  _move.set(0, 0, 0).addScaledVector(_fwd, (on('up') - on('down'))).addScaledVector(_right, (on('right') - on('left')));
+  if (!_move.lengthSq()) return;
+  _move.normalize().multiplyScalar(speed * dt);
+  const t = controls.target.clone().add(_move);
+  t.x = THREE.MathUtils.clamp(t.x, -300, 300); t.z = THREE.MathUtils.clamp(t.z, -300, 300);
+  _move.subVectors(t, controls.target);
+  controls.target.add(_move); camera.position.add(_move);
+}
+
 // ---------------- loop ----------------
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   for (const P of Object.values(pieces)) if (P.ok && P.playing && P.speed > 0) { P.vt += dt * 1000 * P.speed; step(P, P.vt); }
   if (walkersOn) moveWalkers(dt);
+  slideCamera(dt);
   if (fly) {
     const k = Math.min(1, (now - fly.t0) / 1400), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.q0, fly.q1, e);
