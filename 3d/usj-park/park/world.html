@@ -142,7 +142,7 @@ ground.position.y = -2; ground.receiveShadow = true; scene.add(ground);
 // perimeter wall with corner towers
 {
   const wm = mat(0xe8dcc4), half = 300;
-  for (const [x, z, w, d] of [[0, -half, 600, 4], [0, half, 600, 4], [-half, 0, 4, 600], [half, 0, 4, 600]]) {
+  for (const [x, z, w, d] of [[0, -half, 600, 4], [-158, half, 284, 4], [158, half, 284, 4], [-half, 0, 4, 600], [half, 0, 4, 600]]) {
     const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 8, d), wm); wall.position.set(x, 4, z); wall.castShadow = wall.receiveShadow = true; scene.add(wall);
   }
   for (const x of [-half, half]) for (const z of [-half, half]) {
@@ -440,6 +440,7 @@ function enterFP() {
   document.body.classList.add('fp'); fpBtn.textContent = '🛩 위에서 보기';
   hintEl.textContent = '▲▼ 걷기 · ◀▶ 돌기 · 드래그로 둘러보기 · ⌂ 나가기';
   entranceSign.visible = false;
+  vBody.visible = vHead.visible = false; // no walking visitors at eye level
 }
 function exitFP(home = true) {
   if (!fp) return;
@@ -447,6 +448,7 @@ function exitFP(home = true) {
   camera.position.copy(bird ? bird.pos : HOME.pos); controls.target.copy(bird ? bird.target : HOME.target);
   document.body.classList.remove('fp'); fpBtn.textContent = '🚶 입구에서 1인칭으로 걷기'; hintEl.textContent = birdHint;
   entranceSign.visible = true;
+  vBody.visible = vHead.visible = true;
   if (home) flyHome();
 }
 fpBtn.onclick = () => fp ? exitFP() : enterFP();
@@ -502,7 +504,7 @@ let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   for (const P of Object.values(pieces)) if (P.ok && P.playing && P.speed > 0) { P.vt += dt * 1000 * P.speed; step(P, P.vt); }
-  if (walkersOn) moveWalkers(dt);
+  if (walkersOn && !fp) moveWalkers(dt);
   slideCamera(dt);
   if (fly) {
     const k = Math.min(1, (now - fly.t0) / 1400), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
