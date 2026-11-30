@@ -184,6 +184,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       <button type="button" data-filter="upscale" aria-pressed="false">업스케일</button>
       <button type="button" data-filter="wemm" aria-pressed="false">상품 사진</button>
       <button type="button" data-filter="h3" aria-pressed="false">H3 패밀리</button>
+      <button type="button" data-filter="game" aria-pressed="false">게임</button>
       <button type="button" data-filter="other" aria-pressed="false">기타</button>
     </div>
     <label class="search">
@@ -195,7 +196,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
   <nav class="jumps" aria-label="섹션 바로가기">
     <span>바로가기</span>
     <a href="#group-text">텍스트</a><a href="#group-image">이미지</a>
-    <a href="#group-video">비디오</a><a href="#group-upscale">업스케일</a><a href="?section=wemm">상품 사진</a><a href="?section=h3">H3 패밀리</a><a href="#group-other">기타</a><a href="#metric-guide">측정 기준</a>
+    <a href="#group-video">비디오</a><a href="#group-upscale">업스케일</a><a href="?section=wemm">상품 사진</a><a href="?section=h3">H3 패밀리</a><a href="?section=game">게임</a><a href="#group-other">기타</a><a href="#metric-guide">측정 기준</a>
   </nav>
   <section class="updates" id="recent-updates" aria-labelledby="updates-title" hidden>
     <h2 id="updates-title">최근 업데이트</h2>
@@ -676,6 +677,72 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       [
         "Qwen 캡션 포함 512×512 · 50단계",
         "35.10초"
+      ]
+    ]
+  },
+  {
+    "id": "h3-game-sprites",
+    "group": "game",
+    "model": "MiniMax H3 FL2VA · 월광참 스프라이트",
+    "runtime": "ComfyUI · H3Anim · PyTorch MPS · Turbo 8-step LoRA",
+    "parameters": "20.11B · Pruned 기반 DiT",
+    "parameterNote": "파라미터 수는 기반 확산 모델 기준입니다. 로컬 생성에는 INT8 FL2VA 체크포인트를 사용했습니다.",
+    "parameterSource": "https://huggingface.co/multimodalart/MiniMax-H3-Pruned",
+    "metric": "49",
+    "unit": "프레임 · 질주 월광참 시트",
+    "context": "달리기 포즈에서 시작해 검을 뽑고, 베고, 다시 넣는 동작을 한 클립으로 생성했습니다. 원본 56프레임에서 49장을 골라 게임에서 30fps로 재생했습니다.",
+    "samples": [
+      {
+        "kind": "video",
+        "path": "game/h3-sprites/mooncut.mp4",
+        "poster": "game/h3-sprites/mooncut.jpg",
+        "label": "일반 월광참 · H3 생성 영상 · 768×768, 24fps"
+      },
+      {
+        "kind": "video",
+        "path": "game/h3-sprites/running-gameplay.mp4",
+        "poster": "game/h3-sprites/running-gameplay.jpg",
+        "label": "질주 월광참 · 스프라이트를 적용한 실제 플레이 영상"
+      }
+    ],
+    "files": [
+      [
+        "질주 스프라이트 시트 (PNG)",
+        "game/h3-sprites/mina-running-mooncut.png"
+      ],
+      [
+        "프레임 좌표 (JSON)",
+        "game/h3-sprites/mina-running-mooncut.json"
+      ],
+      [
+        "H3 생성 설정 (JSON)",
+        "game/h3-sprites/generation.json"
+      ]
+    ],
+    "rows": [
+      [
+        "실행 환경",
+        "Apple GPU에서 ComfyUI와 H3Anim을 실행했습니다. FL2VA에 시작 이미지를 입력하고 8스텝으로 생성했습니다."
+      ],
+      [
+        "일반 월광참",
+        "768×768 · 73프레임 · 24fps · 시드 42"
+      ],
+      [
+        "질주 월광참 원본",
+        "640×640 · 56프레임 · 24fps · 시드 724937"
+      ],
+      [
+        "게임용 시트",
+        "512×512 투명 셀 49장 · 7행 × 7열 · 시트 3584×3584 · 재생 시간 1.63초"
+      ],
+      [
+        "모션별 프레임 수",
+        "대기 28장 · 걷기 32장 · 달리기 14장 · 발도 13장. 납도는 발도 프레임을 역순으로 재생합니다."
+      ],
+      [
+        "게임 입력과 타격",
+        "A·D로 달리는 중 Space를 누르면 이동 방향으로 벱니다. 질주 공격의 재생 프레임 13~17에서 전방 사거리에 들어온 수정에 한 번만 피해를 줍니다. 프레임 번호는 0부터 시작합니다."
       ]
     ]
   },
@@ -1354,6 +1421,7 @@ const labels = {
   video: ['비디오 모델', '클립 한 편의 생성 시간'],
   upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
   wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
+  game: ['게임', '캐릭터 모션 생성과 게임에 적용한 스프라이트'],
   other: ['기타', '음성 합성, 노래 생성, 소리 분리, 3D 장면 생성'],
 };
 // Each family entry links to its measured run in the existing benchmark catalog.
@@ -1378,6 +1446,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-11-30', kind: '추가', title: 'MiniMax H3 게임 스프라이트 · 월광참', href: '?section=game#h3-game-sprites' },
   { date: '2026-11-30', kind: '추가', title: 'Inkling 2 Mini-3D-Coder Three.js 장면 생성 실측', href: '?section=other#inkling-3d-coder' },
   { date: '2026-11-30', kind: '추가', title: 'MiniMax H3 LoRA 한국어 가이드', href: 'video/h3-lora/' },
   { date: '2026-11-30', kind: '추가', title: 'WeMM-Ecom 5종 상품 사진 벤치마크', href: '?section=wemm' },
@@ -1486,6 +1555,18 @@ function renderCard(model, swapHostId) {
     media.src = path;
     media.setAttribute('aria-label', label);
     samples.append(sample);
+  }
+  if (model.files?.length) {
+    const links = document.createElement('ul');
+    for (const [label, href] of model.files) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      item.append(link);
+      links.append(item);
+    }
+    samples.append(links);
   }
   if (model.bar) {
     const scale = card.querySelector('.scale');
