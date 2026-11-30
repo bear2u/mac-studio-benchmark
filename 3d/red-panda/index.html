@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voxel Red Panda</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #b7d1c5;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 44%, transparent 38%, rgba(20, 34, 28, 0.16) 100%),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04), transparent 35%);
+    }
+
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      color: #fff8e9;
+      text-shadow: 0 2px 14px rgba(20, 30, 24, 0.38);
+    }
+
+    .title {
+      position: absolute;
+      top: clamp(18px, 4vw, 42px);
+      left: clamp(18px, 4vw, 44px);
+      max-width: 340px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      opacity: 0.78;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 48px);
+      line-height: 0.95;
+      letter-spacing: -0.055em;
+      font-weight: 850;
+    }
+
+    .subtitle {
+      margin: 13px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0.78;
+    }
+
+    .controls {
+      position: absolute;
+      left: clamp(18px, 4vw, 44px);
+      bottom: clamp(18px, 4vw, 34px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+    }
+
+    .key {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      background: rgba(30, 50, 42, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .reset {
+      pointer-events: auto;
+      position: absolute;
+      right: clamp(18px, 4vw, 44px);
+      bottom: clamp(18px, 4vw, 34px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 9px;
+      padding: 10px 14px;
+      color: #fff8e9;
+      background: rgba(30, 50, 42, 0.28);
+      backdrop-filter: blur(8px);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    .reset:hover {
+      background: rgba(30, 50, 42, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .reset:focus-visible {
+      outline: 2px solid #fff8e9;
+      outline-offset: 3px;
+    }
+
+    .badge {
+      position: absolute;
+      top: clamp(18px, 4vw, 42px);
+      right: clamp(18px, 4vw, 44px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      background: rgba(30, 50, 42, 0.18);
+      backdrop-filter: blur(8px);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c6f07a;
+      box-shadow: 0 0 10px #c6f07a;
+    }
+
+    @media (max-width: 640px) {
+      .subtitle,
+      .badge {
+        display: none;
+      }
+
+      .controls {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="vignette"></div>
+
+  <div class="hud">
+    <div class="title">
+      <p class="eyebrow">Forest Study No. 04</p>
+      <h1>Ember<br />in the Moss</h1>
+      <p class="subtitle">
+        A voxel red panda perched on a moss-covered branch.
+      </p>
+    </div>
+
+    <div class="badge">
+      <span class="dot"></span>
+      Live forest
+    </div>
+
+    <div class="controls">
+      <span class="key">Drag to orbit</span>
+      <span class="key">Scroll to zoom</span>
+      <span class="key">Double-click to reset</span>
+    </div>
+
+    <button class="reset" id="reset" type="button">Reset View</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js";
+
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-label", "Interactive 3D voxel red panda scene");
+    document.body.prepend(canvas);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#b8d1c6");
+    scene.fog = new THREE.FogExp2("#b8d1c6", 0.045);
+
+    const camera = new THREE.PerspectiveCamera(
+      38,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+
+    const target = new THREE.Vector3(0, 1.35, 0);
+    const orbit = {
+      azimuth: 0.62,
+      polar: 1.12,
+      radius: 8.6
+    };
+
+    function updateCamera() {
+      const sinPolar = Math.sin(orbit.polar);
+      camera.position.set(
+        target.x + orbit.radius * sinPolar * Math.sin(orbit.azimuth),
+        target.y + orbit.radius * Math.cos(orbit.polar),
+        target.z + orbit.radius * sinPolar * Math.cos(orbit.azimuth)
+      );
+      camera.lookAt(target);
+    }
+
+    function resetCamera() {
+      orbit.azimuth = 0.62;
+      orbit.polar = 1.12;
+      orbit.radius = 8.6;
+      updateCamera();
+    }
+
+    updateCamera();
+
+    const hemisphere = new THREE.HemisphereLight("#dff5e7", "#6b4b32", 2.15);
+    scene.add(hemisphere);
+
+    const sun = new THREE.DirectionalLight("#fff0c6", 3.15);
+    sun.position.set(-5, 8, 5);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -8;
+    sun.shadow.camera.right = 8;
+    sun.shadow.camera.top = 9;
+    sun.shadow.camera.bottom = -5;
+    sun.shadow.camera.near = 0.5;
+    sun.shadow.camera.far = 25;
+    sun.shadow.bias = -0.0008;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight("#8bc9e0", 1.0);
+    fill.position.set(5, 3, -4);
+    scene.add(fill);
+
+    const warmGlow = new THREE.PointLight("#ffb66b", 16, 8, 2);
+    warmGlow.position.set(-2.5, 2.4, 2.5);
+    scene.add(warmGlow);
+
+    const materialCache = new Map();
+
+    function material(color, roughness = 0.88) {
+      const key = `${color}-${roughness}`;
+      if (!materialCache.has(key)) {
+        materialCache.set(
+          key,
+          new THREE.MeshStandardMaterial({
+            color,
+            roughness,
+            metalness: 0
+          })
+        );
+      }
+      return materialCache.get(key);
+    }
+
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+
+    function cube(parent, color, x, y, z, sx, sy, sz, options = {}) {
+      const mesh = new THREE.Mesh(
+        unitBox,
+        options.material || material(color, options.roughness ?? 0.88)
+      );
+      mesh.position.set(x, y, z);
+      mesh.scale.set(sx, sy, sz);
+
+      if (options.rotation) {
+        mesh.rotation.set(...options.rotation);
+      }
+
+      mesh.castShadow = options.castShadow ?? true;
+      mesh.receiveShadow = options.receiveShadow ?? true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    const panda = new THREE.Group();
+    scene.add(panda);
+
+    const rust = "#c85a32";
+    const rustDark = "#9f3f28";
+    const rustLight = "#df7447";
+    const cream = "#eed7b4";
+    const creamLight = "#fff0cf";
+    const dark = "#281a16";
+    const nose = "#1b1514";
+
+    // Hind haunches and lower body.
+    cube(panda, rustDark, -0.78, 0.65, -0.08, 0.56, 0.9, 1.2);
+    cube(panda, rustDark, 0.78, 0.65, -0.08, 0.56, 0.9, 1.2);
+    cube(panda, rust, -0.55, 0.77, 0.13, 0.55, 0.62, 0.92);
+    cube(panda, rust, 0.55, 0.77, 0.13, 0.55, 0.62, 0.92);
+
+    // Torso and chest.
+    cube(panda, rust, 0, 1.43, -0.05, 1.28, 1.4, 1.05);
+    cube(panda, rustLight, 0, 2.03, 0.1, 1.05, 0.82, 0.94);
+
+    // Belly patch.
+    cube(panda, cream, 0, 1.55, 0.56, 0.72, 1.08, 0.13, {
+      roughness: 0.96
+    });
+
+    // Head and ears.
+    cube(panda, rust, 0, 2.88, 0.12, 1.34, 1.13, 1.08);
+    cube(panda, rustLight, 0, 3.0, 0.08, 1.08, 0.86, 0.9);
+
+    cube(panda, dark, -0.5, 3.62, -0.04, 0.43, 0.47, 0.35);
+    cube(panda, dark, 0.5, 3.62, -0.04, 0.43, 0.47, 0.35);
+    cube(panda, rust, -0.5, 3.65, 0.17, 0.23, 0.27, 0.08);
+    cube(panda, rust, 0.5, 3.65, 0.17, 0.23, 0.27, 0.08);
+
+    // Muzzle, nose, and facial details.
+    cube(panda, cream, 0, 2.75, 0.68, 0.94, 0.46, 0.52);
+    cube(panda, creamLight, 0, 2.82, 0.9, 0.55, 0.3, 0.24);
+    cube(panda, nose, 0, 2.92, 1.04, 0.24, 0.15, 0.14, {
+      roughness: 0.65
+    });
+
+    // Eyes with tiny reflected glints.
+    cube(panda, dark, -0.34, 3.07, 0.69, 0.19, 0.2, 0.1, {
+      roughness: 0.35
+    });
+    cube(panda, dark, 0.34, 3.07, 0.69, 0.19, 0.2, 0.1, {
+      roughness: 0.35
+    });
+    cube(panda, "#fff8df", -0.31, 3.1, 0.755, 0.055, 0.055, 0.025, {
+      castShadow: false
+    });
+    cube(panda, "#fff8df", 0.37, 3.1, 0.755, 0.055, 0.055, 0.025, {
+      castShadow: false
+    });
+
+    // Small cream brow patches.
+    cube(panda, cream, -0.34, 3.3, 0.62, 0.24, 0.09, 0.15);
+    cube(panda, cream, 0.34, 3.3, 0.62, 0.24, 0.09, 0.15);
+
+    // Front legs and visible paws.
+    cube(panda, rust, -0.39, 1.03, 0.52, 0.34, 1.1, 0.43);
+    cube(panda, rust, 0.39, 1.03, 0.52, 0.34, 1.1, 0.43);
+    cube(panda, rustDark, -0.39, 0.68, 0.53, 0.35, 0.35, 0.45);
+    cube(panda, rustDark, 0.39, 0.68, 0.53, 0.35, 0.35, 0.45);
+
+    cube(panda, cream, -0.39, 0.43, 0.83, 0.47, 0.29, 0.56);
+    cube(panda, cream, 0.39, 0.43, 0.83, 0.47, 0.29, 0.56);
+    cube(panda, creamLight, -0.39, 0.34, 1.02, 0.39, 0.12, 0.2);
+    cube(panda, creamLight, 0.39, 0.34, 1.02, 0.39, 0.12, 0.2);
+
+    // Tiny claw separators.
+    for (const x of [-0.47, -0.31, 0.31, 0.47]) {
+      cube(panda, cream, x, 0.35, 1.1, 0.055, 0.12, 0.08, {
+        castShadow: false
+      });
+    }
+
+    // Curled, banded voxel tail.
+    const tailCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.35, 0.78, -0.83),
+      new THREE.Vector3(0.28, 0.8, -1.08),
+      new THREE.Vector3(1.05, 0.83, -1.03),
+      new THREE.Vector3(1.58, 0.9, -0.62),
+      new THREE.Vector3(1.66, 0.96, 0.02),
+      new THREE.Vector3(1.35, 1.02, 0.57),
+      new THREE.Vector3(0.83, 1.1, 0.9),
+      new THREE.Vector3(0.28, 1.17, 0.77),
+      new THREE.Vector3(0.18, 1.24, 0.33),
+      new THREE.Vector3(0.57, 1.29, 0.08),
+      new THREE.Vector3(0.98, 1.29, 0.3)
+    ]);
+
+    const tailSegments = 28;
+    const tangent = new THREE.Vector3();
+    const zAxis = new THREE.Vector3(0, 0, 1);
+
+    for (let i = 0; i < tailSegments; i++) {
+      const t = i / (tailSegments - 1);
+      const point = tailCurve.getPointAt(t);
+      tailCurve.getTangentAt(t, tangent);
+
+      const color = i % 6 < 2 ? rustLight : cream;
+      const size = 0.3 * (1 - Math.max(0, t - 0.72) * 0.35);
+
+      const segment = cube(
+        panda,
+        color,
+        point.x,
+        point.y,
+        point.z,
+        size,
+        size,
+        0.43,
+        {
+          roughness: 0.95
+        }
+      );
+      segment.quaternion.setFromUnitVectors(zAxis, tangent.normalize());
+    }
+
+    // Small tail tip.
+    cube(
+      panda,
+      creamLight,
+      1.08,
+      1.3,
+      0.37,
+      0.29,
+      0.29,
+      0.32,
+      {
+        rotation: [0.1, 0.15, -0.12],
+        roughness: 0.95
+      }
+    );
+
+    // Mossy voxel branch.
+    const branch = new THREE.Group();
+    scene.add(branch);
+
+    cube(branch, "#6b422c", 0, -0.34, 0, 8.4, 0.58, 1.16);
+    cube(branch, "#81543a", 0, -0.48, 0, 7.8, 0.3, 0.95);
+    cube(branch, "#4e3025", -2.5, -0.43, 0.16, 2.2, 0.48, 0.78);
+    cube(branch, "#5a3828", 2.75, -0.45, -0.12, 2.4, 0.5, 0.83);
+    cube(branch, "#73503a", -1.1, -0.17, 0.22, 2.5, 0.2, 0.62);
+
+    // Mossy top and hanging chunks.
+    let seed = 731;
+    function random() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+
+    const mossColors = ["#668d3b", "#7fa84a", "#4d7834", "#92b957", "#b3cf6a"];
+
+    for (let x = -3.9; x <= 3.9; x += 0.38) {
+      if (random() < 0.72) {
+        const h = 0.12 + random() * 0.18;
+        cube(
+          branch,
+          mossColors[Math.floor(random() * mossColors.length)],
+          x + (random() - 0.5) * 0.16,
+          -0.02 + random() * 0.04,
+          -0.32 + random() * 0.62,
+          0.38 + random() * 0.2,
+          h,
+          0.34 + random() * 0.28
+        );
+      }
+    }
+
+    for (let x = -3.6; x <= 3.6; x += 0.55) {
+      if (random() < 0.55) {
+        cube(
+          branch,
+          mossColors[Math.floor(random() * mossColors.length)],
+          x,
+          -0.65 - random() * 0.18,
+          0.42 + random() * 0.13,
+          0.22 + random() * 0.24,
+          0.2 + random() * 0.22,
+          0.2 + random() * 0.16
+        );
+      }
+    }
+
+    // A few tiny moss tufts and flowers.
+    for (let i = 0; i < 14; i++) {
+      const x = -3.5 + random() * 7;
+      const z = -0.42 + random() * 0.84;
+      const height = 0.18 + random() * 0.22;
+
+      cube(
+        branch,
+        mossColors[Math.floor(random() * mossColors.length)],
+        x,
+        0.13 + height * 0.5,
+        z,
+        0.11,
+        height,
+        0.11
+      );
+
+      if (i % 5 === 0) {
+        cube(branch, "#f1d46e", x, 0.31 + height, z, 0.12, 0.08, 0.12, {
+          castShadow: false
+        });
+      }
+    }
+
+    // Ground.
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(80, 80),
+      material("#526b43", 1)
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -1.02;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Distant voxel forest.
+    function makeTree(x, z, scale, canopyColor) {
+      const group = new THREE.Group();
+      group.position.set(x, -1, z);
+      group.scale.setScalar(scale);
+
+      cube(group, "#594331", 0, 2.8, 0, 0.85, 6.2, 0.85);
+      cube(group, "#49372a", -0.65, 4.6, 0, 0.55, 3.2, 0.55, {
+        rotation: [0, 0, -0.2]
+      });
+      cube(group, "#654b36", 0.55, 5.1, 0, 0.5, 3.2, 0.5, {
+        rotation: [0, 0, 0.22]
+      });
+
+      const colors = [canopyColor, "#3e6840", "#547b42"];
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        cube(
+          group,
+          colors[i % colors.length],
+          Math.cos(angle) * (0.8 + random() * 0.5),
+          5.7 + random() * 1.3,
+          Math.sin(angle) * (0.8 + random() * 0.5),
+          1.3 + random() * 0.8,
+          1.0 + random() * 0.7,
+          1.2 + random() * 0.8
+        );
+      }
+
+      scene.add(group);
+    }
+
+    makeTree(-6.5, -6.5, 1.15, "#557c43");
+    makeTree(-3.5, -9, 1.35, "#426d3e");
+    makeTree(4.7, -8.5, 1.2, "#587e43");
+    makeTree(7.3, -6.2, 1.0, "#496f3d");
+    makeTree(0.5, -11, 1.55, "#3f6740");
+
+    // Low voxel bushes and fallen leaves.
+    for (let i = 0; i < 18; i++) {
+      const angle = random() * Math.PI * 2;
+      const radius = 5 + random() * 8;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius - 2;
+
+      cube(
+        scene,
+        mossColors[Math.floor(random() * mossColors.length)],
+        x,
+        -0.78 + random() * 0.2,
+        z,
+        0.6 + random() * 0.9,
+        0.35 + random() * 0.45,
+        0.6 + random() * 0.9
+      );
+    }
+
+    // Floating pollen motes.
+    const moteCount = 180;
+    const motePositions = new Float32Array(moteCount * 3);
+
+    for (let i = 0; i < moteCount; i++) {
+      motePositions[i * 3] = (random() - 0.5) * 12;
+      motePositions[i * 3 + 1] = random() * 7;
+      motePositions[i * 3 + 2] = (random() - 0.5) * 10;
+    }
+
+    const moteGeometry = new THREE.BufferGeometry();
+    moteGeometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(motePositions, 3)
+    );
+
+    const motes = new THREE.Points(
+      moteGeometry,
+      new THREE.PointsMaterial({
+        color: "#fff1b8",
+        size: 0.055,
+        transparent: true,
+        opacity: 0.62,
+        depthWrite: false
+      })
+    );
+    scene.add(motes);
+
+    // Direct orbit controls, no addons required.
+    let dragging = false;
+    let previousX = 0;
+    let previousY = 0;
+    let activePointer = null;
+
+    canvas.addEventListener("pointerdown", (event) => {
+      dragging = true;
+      activePointer = event.pointerId;
+      previousX = event.clientX;
+      previousY = event.clientY;
+      canvas.setPointerCapture(event.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!dragging || event.pointerId !== activePointer) return;
+
+      const dx = event.clientX - previousX;
+      const dy = event.clientY - previousY;
+
+      orbit.azimuth -= dx * 0.006;
+      orbit.polar = THREE.MathUtils.clamp(
+        orbit.polar - dy * 0.005,
+        0.35,
+        1.48
+      );
+
+      previousX = event.clientX;
+      previousY = event.clientY;
+      updateCamera();
+    });
+
+    function endDrag(event) {
+      if (event.pointerId !== activePointer) return;
+      dragging = false;
+      activePointer = null;
+    }
+
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+    canvas.addEventListener("lostpointercapture", () => {
+      dragging = false;
+      activePointer = null;
+    });
+
+    canvas.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        orbit.radius = THREE.MathUtils.clamp(
+          orbit.radius * Math.exp(event.deltaY * 0.001),
+          4.2,
+          15
+        );
+        updateCamera();
+      },
+      { passive: false }
+    );
+
+    canvas.addEventListener("dblclick", resetCamera);
+
+    window.addEventListener("keydown", (event) => {
+      const step = 0.08;
+      if (event.key === "ArrowLeft") orbit.azimuth += step;
+      if (event.key === "ArrowRight") orbit.azimuth -= step;
+      if (event.key === "ArrowUp") {
+        orbit.polar = THREE.MathUtils.clamp(orbit.polar - step, 0.35, 1.48);
+      }
+      if (event.key === "ArrowDown") {
+        orbit.polar = THREE.MathUtils.clamp(orbit.polar + step, 0.35, 1.48);
+      }
+      if (event.key.toLowerCase() === "r") resetCamera();
+      updateCamera();
+    });
+
+    document.getElementById("reset").addEventListener("click", resetCamera);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      const elapsed = clock.getElapsedTime();
+
+      motes.rotation.y = elapsed * 0.018;
+      motes.position.y = Math.sin(elapsed * 0.18) * 0.12;
+
+      // Subtle breathing motion on the upper body.
+      const breath = 1 + Math.sin(elapsed * 1.8) * 0.006;
+      panda.scale.set(breath, 1, breath);
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>

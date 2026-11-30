@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voxel Sakura Bonsai</title>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #ead9d0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 24px;
+      left: 26px;
+      z-index: 2;
+      pointer-events: none;
+      color: #4b3028;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .overlay h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .overlay p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+
+    .hint {
+      position: fixed;
+      right: 22px;
+      bottom: 20px;
+      z-index: 2;
+      padding: 9px 12px;
+      border: 1px solid rgba(91, 55, 45, 0.18);
+      border-radius: 999px;
+      background: rgba(255, 248, 242, 0.65);
+      backdrop-filter: blur(8px);
+      color: #60443b;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+
+    @media (max-width: 600px) {
+      .overlay {
+        top: 18px;
+        left: 18px;
+      }
+
+      .overlay p {
+        max-width: 220px;
+        line-height: 1.5;
+      }
+
+      .hint {
+        right: 14px;
+        bottom: 14px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="scene"></div>
+
+  <div class="overlay">
+    <h1>Sakura Bonsai</h1>
+    <p>A quiet voxel garden</p>
+  </div>
+
+  <div class="hint">Drag to orbit · Scroll to zoom · Double-click to reset</div>
+
+  <script type="module">
+    import * as THREE from "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js";
+
+    const container = document.getElementById("scene");
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance"
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xead9d0);
+    scene.fog = new THREE.Fog(0xead9d0, 13, 29);
+
+    const camera = new THREE.PerspectiveCamera(
+      36,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      80
+    );
+
+    const target = new THREE.Vector3(-0.15, 2.25, 0);
+
+    const hemisphere = new THREE.HemisphereLight(0xfff3ea, 0x72534b, 2.0);
+    scene.add(hemisphere);
+
+    const sunlight = new THREE.DirectionalLight(0xfff0dc, 3.3);
+    sunlight.position.set(-4.5, 9, 5.5);
+    sunlight.castShadow = true;
+    sunlight.shadow.mapSize.set(2048, 2048);
+    sunlight.shadow.camera.left = -7;
+    sunlight.shadow.camera.right = 7;
+    sunlight.shadow.camera.top = 8;
+    sunlight.shadow.camera.bottom = -4;
+    sunlight.shadow.camera.near = 1;
+    sunlight.shadow.camera.far = 24;
+    sunlight.shadow.bias = -0.0004;
+    sunlight.shadow.normalBias = 0.025;
+    scene.add(sunlight);
+
+    const fill = new THREE.DirectionalLight(0xb9d7ff, 0.85);
+    fill.position.set(5, 4, -5);
+    scene.add(fill);
+
+    const rim = new THREE.DirectionalLight(0xffb6cd, 0.65);
+    rim.position.set(0, 5, -7);
+    scene.add(rim);
+
+    function mulberry32(seed) {
+      return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const random = mulberry32(20250308);
+
+    function makeWoodTexture() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#805035";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < 130; i++) {
+        const y = random() * canvas.height;
+        const amplitude = 2 + random() * 9;
+        const alpha = 0.05 + random() * 0.14;
+        const dark = random() > 0.35;
+
+        ctx.beginPath();
+        ctx.strokeStyle = dark
+          ? `rgba(38, 18, 9, ${alpha})`
+          : `rgba(230, 167, 98, ${alpha * 0.65})`;
+        ctx.lineWidth = 0.5 + random() * 2.5;
+
+        for (let x = 0; x <= canvas.width; x += 16) {
+          const wave = Math.sin(x * 0.018 + i) * amplitude;
+          const yy = y + wave + Math.sin(x * 0.043 + i * 1.7) * 1.8;
+          if (x === 0) ctx.moveTo(x, yy);
+          else ctx.lineTo(x, yy);
+        }
+        ctx.stroke();
+      }
+
+      const knotGradient = ctx.createRadialGradient(350, 250, 4, 350, 250, 45);
+      knotGradient.addColorStop(0, "rgba(40, 20, 10, 0.36)");
+      knotGradient.addColorStop(0.55, "rgba(80, 40, 20, 0.16)");
+      knotGradient.addColorStop(1, "rgba(80, 40, 20, 0)");
+      ctx.fillStyle = knotGradient;
+      ctx.fillRect(300, 200, 100, 100);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(2.2, 1.5);
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return texture;
+    }
+
+    const woodTexture = makeWoodTexture();
+    const woodMaterial = new THREE.MeshStandardMaterial({
+      map: woodTexture,
+      color: 0xd2a06d,
+      roughness: 0.86,
+      metalness: 0.0
+    });
+
+    const darkWoodMaterial = new THREE.MeshStandardMaterial({
+      color: 0x4d2c1b,
+      roughness: 0.9
+    });
+
+    const table = new THREE.Group();
+    scene.add(table);
+
+    const plankCount = 6;
+    const plankDepth = 1.18;
+
+    for (let i = 0; i < plankCount; i++) {
+      const plank = new THREE.Mesh(
+        new THREE.BoxGeometry(10.8, 0.36, plankDepth),
+        woodMaterial
+      );
+      plank.position.set(0, -0.18, (i - (plankCount - 1) / 2) * (plankDepth + 0.035));
+      plank.castShadow = true;
+      plank.receiveShadow = true;
+      table.add(plank);
+    }
+
+    const tableBase = new THREE.Mesh(
+      new THREE.BoxGeometry(10.8, 0.16, 7.4),
+      darkWoodMaterial
+    );
+    tableBase.position.y = -0.44;
+    tableBase.castShadow = true;
+    tableBase.receiveShadow = true;
+    table.add(tableBase);
+
+    const legGeometry = new THREE.BoxGeometry(0.38, 2.2, 0.42);
+    const legPositions = [
+      [-4.3, -1.4, -2.8],
+      [4.3, -1.4, -2.8],
+      [-4.3, -1.4, 2.8],
+      [4.3, -1.4, 2.8]
+    ];
+
+    for (const [x, y, z] of legPositions) {
+      const leg = new THREE.Mesh(legGeometry, darkWoodMaterial);
+      leg.position.set(x, y, z);
+      leg.castShadow = true;
+      leg.receiveShadow = true;
+      table.add(leg);
+    }
+
+    const apron = new THREE.Mesh(
+      new THREE.BoxGeometry(8.8, 0.42, 0.3),
+      darkWoodMaterial
+    );
+    apron.position.set(0, -0.85, -2.8);
+    apron.castShadow = true;
+    table.add(apron);
+
+    const apron2 = apron.clone();
+    apron2.position.z = 2.8;
+    table.add(apron2);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 40),
+      new THREE.MeshStandardMaterial({
+        color: 0xd7c5ba,
+        roughness: 1
+      })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -2.52;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const potProfile = [
+      new THREE.Vector2(0.0, 0.035),
+      new THREE.Vector2(0.49, 0.035),
+      new THREE.Vector2(0.57, 0.12),
+      new THREE.Vector2(0.63, 0.42),
+      new THREE.Vector2(0.70, 0.94),
+      new THREE.Vector2(0.78, 1.34),
+      new THREE.Vector2(0.84, 1.53),
+      new THREE.Vector2(0.83, 1.61),
+      new THREE.Vector2(0.75, 1.64),
+      new THREE.Vector2(0.69, 1.50),
+      new THREE.Vector2(0.63, 1.02),
+      new THREE.Vector2(0.52, 0.48),
+      new THREE.Vector2(0.0, 0.43)
+    ];
+
+    const pot = new THREE.Mesh(
+      new THREE.LatheGeometry(potProfile, 48),
+      new THREE.MeshStandardMaterial({
+        color: 0x527f83,
+        roughness: 0.24,
+        metalness: 0.05
+      })
+    );
+    pot.castShadow = true;
+    pot.receiveShadow = true;
+    scene.add(pot);
+
+    const potRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.79, 0.055, 10, 48),
+      new THREE.MeshStandardMaterial({
+        color: 0x78a3a5,
+        roughness: 0.24,
+        metalness: 0.04
+      })
+    );
+    potRim.rotation.x = Math.PI / 2;
+    potRim.position.y = 1.61;
+    potRim.castShadow = true;
+    scene.add(potRim);
+
+    const soil = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.58, 0.58, 0.12, 32),
+      new THREE.MeshStandardMaterial({
+        color: 0x3c291e,
+        roughness: 1
+      })
+    );
+    soil.position.y = 1.41;
+    soil.receiveShadow = true;
+    scene.add(soil);
+
+    for (let i = 0; i < 18; i++) {
+      const pebble = new THREE.Mesh(
+        new THREE.BoxGeometry(0.07, 0.045, 0.06),
+        new THREE.MeshStandardMaterial({
+          color: i % 2 ? 0x8a725e : 0x5a493b,
+          roughness: 1
+        })
+      );
+      const angle = random() * Math.PI * 2;
+      const radius = 0.16 + random() * 0.38;
+      pebble.position.set(
+        Math.cos(angle) * radius,
+        1.485,
+        Math.sin(angle) * radius
+      );
+      pebble.rotation.set(random(), random() * Math.PI, random());
+      pebble.castShadow = true;
+      scene.add(pebble);
+    }
+
+    const trunkInstances = [];
+    const canopyInstances = [];
+    const blossomInstances = [];
+
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    const up = new THREE.Vector3(0, 1, 0);
+    const tempMatrix = new THREE.Matrix4();
+    const tempQuaternion = new THREE.Quaternion();
+    const tempScale = new THREE.Vector3();
+    const tempPosition = new THREE.Vector3();
+
+    function addBoxInstance(list, position, scale, color, rotation = null) {
+      list.push({
+        position: position.clone(),
+        scale: scale.clone(),
+        color: new THREE.Color(color),
+        rotation
+      });
+    }
+
+    function addSegment(points, width, colorBase = 0x5b3826) {
+      for (let i = 0; i < points.length - 1; i++) {
+        const start = new THREE.Vector3(...points[i]);
+        const end = new THREE.Vector3(...points[i + 1]);
+        const direction = end.clone().sub(start);
+        const length = direction.length();
+        const midpoint = start.clone().add(end).multiplyScalar(0.5);
+
+        tempQuaternion.setFromUnitVectors(up, direction.clone().normalize());
+
+        const color = new THREE.Color(colorBase);
+        color.offsetHSL(
+          (random() - 0.5) * 0.025,
+          (random() - 0.5) * 0.08,
+          (random() - 0.5) * 0.12
+        );
+
+        addBoxInstance(
+          trunkInstances,
+          midpoint,
+          new THREE.Vector3(width, length * 1.08, width),
+          color,
+          tempQuaternion.clone()
+        );
+      }
+    }
+
+    const trunkPoints = [
+      [-0.10, 1.39, 0.00],
+      [-0.22, 1.78, 0.02],
+      [-0.16, 2.18, 0.05],
+      [-0.40, 2.59, 0.08],
+      [-0.59, 3.00, -0.02],
+      [-0.83, 3.43, -0.10],
+      [-1.02, 3.82, -0.14]
+    ];
+
+    addSegment(trunkPoints, 0.31, 0x563422);
+
+    const branches = [
+      [[-0.16, 2.18, 0.05], [-0.60, 2.58, -0.14], [-1.18, 2.93, -0.28]],
+      [[-0.40, 2.59, 0.08], [-0.92, 3.02, -0.08], [-1.48, 3.33, -0.18]],
+      [[-0.59, 3.00, -0.02], [-0.31, 3.43, 0.12], [0.02, 3.72, 0.22]],
+      [[-0.83, 3.43, -0.10], [-0.48, 3.80, 0.02], [-0.04, 4.03, 0.20]],
+      [[-1.02, 3.82, -0.14], [-0.58, 4.16, 0.08], [-0.10, 4.34, 0.22]],
+      [[-0.40, 2.59, 0.08], [0.10, 2.92, 0.16], [0.70, 3.15, 0.28]],
+      [[-0.59, 3.00, -0.02], [0.10, 3.38, 0.24], [0.78, 3.60, 0.38]],
+      [[-0.83, 3.43, -0.10], [0.16, 3.78, 0.28], [0.82, 3.98, 0.40]],
+      [[-1.02, 3.82, -0.14], [0.02, 4.16, 0.22], [0.86, 4.34, 0.34]],
+      [[-1.02, 3.82, -0.14], [-0.46, 4.28, 0.18], [-0.56, 4.58, 0.30]],
+      [[-0.83, 3.43, -0.10], [-0.15, 3.93, 0.10], [-0.08, 4.30, 0.28]],
+      [[-0.59, 3.00, -0.02], [-0.96, 3.47, -0.18], [-1.55, 3.58, -0.26]]
+    ];
+
+    for (const branch of branches) {
+      addSegment(branch, 0.16, 0x68402a);
+    }
+
+    const rootFlares = [
+      [[-0.10, 1.42, 0.00], [-0.42, 1.52, 0.20], [-0.68, 1.59, 0.34]],
+      [[-0.10, 1.42, 0.00], [0.25, 1.51, -0.14], [0.49, 1.59, -0.22]],
+      [[-0.10, 1.42, 0.00], [0.08, 1.50, 0.34], [0.22, 1.57, 0.52]]
+    ];
+
+    for (const root of rootFlares) {
+      addSegment(root, 0.18, 0x4e2e20);
+    }
+
+    const clusters = [
+      { c: [-0.91, 4.38, -0.08], r: [1.08, 0.70, 0.78] },
+      { c: [-1.66, 3.70, -0.20], r: [0.86, 0.62, 0.72] },
+      { c: [-0.13, 3.94, 0.24], r: [0.94, 0.72, 0.82] },
+      { c: [0.87, 3.98, 0.34], r: [0.94, 0.68, 0.78] },
+      { c: [1.43, 3.42, 0.38], r: [0.76, 0.52, 0.67] },
+      { c: [0.61, 2.99, 0.44], r: [0.76, 0.50, 0.72] },
+      { c: [-0.72, 2.98, 0.34], r: [0.77, 0.54, 0.70] },
+      { c: [0.01, 4.56, 0.25], r: [0.76, 0.58, 0.69] },
+      { c: [-1.30, 4.38, -0.03], r: [0.75, 0.53, 0.64] },
+      { c: [1.02, 4.53, 0.32], r: [0.69, 0.48, 0.62] }
+    ];
+
+    const canopyColors = [
+      0xf19abb,
+      0xf3a7c1,
+      0xe98da9,
+      0xf6b9cc,
+      0xed86a8,
+      0xffa6bf
+    ];
+
+    const blossomColors = [
+      0xffd1dc,
+      0xffbac9,
+      0xffe0e8,
+      0xf8a6bd
+    ];
+
+    const gridStep = 0.265;
+
+    for (const cluster of clusters) {
+      const [cx, cy, cz] = cluster.c;
+      const [rx, ry, rz] = cluster.r;
+
+      for (let x = -rx; x <= rx; x += gridStep) {
+        for (let y = -ry; y <= ry; y += gridStep) {
+          for (let z = -rz; z <= rz; z += gridStep) {
+            const nx = x / rx;
+            const ny = y / ry;
+            const nz = z / rz;
+            const distance = nx * nx + ny * ny + nz * nz;
+
+            if (distance > 1.08) continue;
+            if (distance < 0.92 && random() > 0.92) continue;
+
+            const position = new THREE.Vector3(
+              cx + x + (random() - 0.5) * 0.045,
+              cy + y + (random() - 0.5) * 0.045,
+              cz + z + (random() - 0.5) * 0.045
+            );
+
+            const size = 0.24 + random() * 0.10;
+            const color = new THREE.Color(
+              canopyColors[Math.floor(random() * canopyColors.length)]
+            );
+            color.offsetHSL(0, 0, (random() - 0.5) * 0.09);
+
+            addBoxInstance(
+              canopyInstances,
+              position,
+              new THREE.Vector3(size, size, size),
+              color,
+              new THREE.Quaternion().setFromEuler(
+                new THREE.Euler(0, random() * Math.PI, 0)
+              )
+            );
+
+            if (random() < 0.31) {
+              const direction = position.clone().sub(new THREE.Vector3(cx, cy, cz));
+              if (direction.lengthSq() > 0.001) {
+                direction.normalize();
+              } else {
+                direction.set(0, 1, 0);
+              }
+
+              const blossomPosition = position
+                .clone()
+                .addScaledVector(direction, size * 0.45);
+
+              const blossomSize = 0.09 + random() * 0.075;
+              const blossomColor = new THREE.Color(
+                blossomColors[Math.floor(random() * blossomColors.length)]
+              );
+
+              addBoxInstance(
+                blossomInstances,
+                blossomPosition,
+                new THREE.Vector3(blossomSize, blossomSize * 0.65, blossomSize),
+                blossomColor,
+                new THREE.Quaternion().setFromEuler(
+                  new THREE.Euler(
+                    random() * 0.5,
+                    random() * Math.PI,
+                    random() * 0.5
+                  )
+                )
+              );
+            }
+          }
+        }
+      }
+    }
+
+    function createInstancedBoxes(instances, material) {
+      const mesh = new THREE.InstancedMesh(unitBox, material, instances.length);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+
+      instances.forEach((instance, index) => {
+        tempPosition.copy(instance.position);
+        tempScale.copy(instance.scale);
+        tempQuaternion.copy(
+          instance.rotation || new THREE.Quaternion()
+        );
+        tempMatrix.compose(tempPosition, tempQuaternion, tempScale);
+        mesh.setMatrixAt(index, tempMatrix);
+        mesh.setColorAt(index, instance.color);
+      });
+
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+
+      return mesh;
+    }
+
+    const trunkMesh = createInstancedBoxes(
+      trunkInstances,
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.94,
+        metalness: 0
+      })
+    );
+    scene.add(trunkMesh);
+
+    const canopyMesh = createInstancedBoxes(
+      canopyInstances,
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.9,
+        metalness: 0
+      })
+    );
+    scene.add(canopyMesh);
+
+    const blossomMesh = createInstancedBoxes(
+      blossomInstances,
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.78,
+        metalness: 0
+      })
+    );
+    scene.add(blossomMesh);
+
+    const petalGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const petalMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.72,
+      metalness: 0,
+      side: THREE.DoubleSide
+    });
+
+    const fallingCount = 36;
+    const fallingPetals = new THREE.InstancedMesh(
+      petalGeometry,
+      petalMaterial,
+      fallingCount
+    );
+    fallingPetals.castShadow = true;
+    fallingPetals.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(fallingPetals);
+
+    const petalState = Array.from({ length: fallingCount }, (_, i) => ({
+      x: (random() - 0.5) * 4.2,
+      y: 2.3 + random() * 2.8,
+      z: (random() - 0.5) * 2.2,
+      phase: random() * Math.PI * 2,
+      speed: 0.28 + random() * 0.30,
+      rotSpeed: 0.55 + random() * 1.0,
+      size: 0.85 + random() * 0.55
+    }));
+
+    for (let i = 0; i < fallingCount; i++) {
+      const petalColor = new THREE.Color(
+        i % 3 === 0 ? 0xffc1d0 : 0xffadbf
+      );
+      fallingPetals.setColorAt(i, petalColor);
+    }
+
+    fallingPetals.instanceColor.needsUpdate = true;
+
+    const staticPetalCount = 26;
+    const staticPetals = new THREE.InstancedMesh(
+      petalGeometry,
+      petalMaterial.clone(),
+      staticPetalCount
+    );
+    staticPetals.castShadow = true;
+    staticPetals.receiveShadow = true;
+
+    for (let i = 0; i < staticPetalCount; i++) {
+      const angle = random() * Math.PI * 2;
+      const radius = 0.9 + random() * 3.3;
+      const position = new THREE.Vector3(
+        Math.cos(angle) * radius,
+        0.025 + random() * 0.025,
+        Math.sin(angle) * radius * 0.72
+      );
+
+      tempPosition.copy(position);
+      tempScale.set(0.12 + random() * 0.08, 0.025, 0.08 + random() * 0.04);
+      tempQuaternion.setFromEuler(
+        new THREE.Euler(
+          (random() - 0.5) * 0.35,
+          random() * Math.PI,
+          (random() - 0.5) * 0.35
+        )
+      );
+      tempMatrix.compose(tempPosition, tempQuaternion, tempScale);
+      staticPetals.setMatrixAt(i, tempMatrix);
+      staticPetals.setColorAt(
+        i,
+        new THREE.Color(i % 2 ? 0xffb6c8 : 0xffd1dc)
+      );
+    }
+
+    staticPetals.instanceMatrix.needsUpdate = true;
+    staticPetals.instanceColor.needsUpdate = true;
+    scene.add(staticPetals);
+
+    let theta = 0.52;
+    let phi = 1.16;
+    let radius = 9.6;
+    let targetTheta = theta;
+    let targetPhi = phi;
+    let targetRadius = radius;
+
+    const defaultTheta = theta;
+    const defaultPhi = phi;
+    const defaultRadius = radius;
+
+    function updateCamera() {
+      const sinPhi = Math.sin(phi);
+      camera.position.set(
+        target.x + radius * sinPhi * Math.sin(theta),
+        target.y + radius * Math.cos(phi),
+        target.z + radius * sinPhi * Math.cos(theta)
+      );
+      camera.lookAt(target);
+    }
+
+    const pointers = new Map();
+    let pinchDistance = 0;
+    let previousPointer = null;
+
+    renderer.domElement.addEventListener("pointerdown", (event) => {
+      renderer.domElement.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+
+      if (pointers.size === 1) {
+        previousPointer = {
+          x: event.clientX,
+          y: event.clientY
+        };
+      } else if (pointers.size === 2) {
+        const values = [...pointers.values()];
+        pinchDistance = Math.hypot(
+          values[0].x - values[1].x,
+          values[0].y - values[1].y
+        );
+      }
+    });
+
+    renderer.domElement.addEventListener("pointermove", (event) => {
+      if (!pointers.has(event.pointerId)) return;
+
+      pointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+
+      if (pointers.size === 1 && previousPointer) {
+        const dx = event.clientX - previousPointer.x;
+        const dy = event.clientY - previousPointer.y;
+
+        targetTheta -= dx * 0.006;
+        targetPhi = THREE.MathUtils.clamp(
+          targetPhi - dy * 0.005,
+          0.48,
+          1.52
+        );
+
+        previousPointer = {
+          x: event.clientX,
+          y: event.clientY
+        };
+      } else if (pointers.size === 2) {
+        const values = [...pointers.values()];
+        const distance = Math.hypot(
+          values[0].x - values[1].x,
+          values[0].y - values[1].y
+        );
+
+        if (pinchDistance > 0) {
+          targetRadius = THREE.MathUtils.clamp(
+            targetRadius * (pinchDistance / Math.max(distance, 1)),
+            5.6,
+            14
+          );
+        }
+
+        pinchDistance = distance;
+      }
+    });
+
+    function releasePointer(event) {
+      pointers.delete(event.pointerId);
+
+      if (pointers.size === 1) {
+        const remaining = [...pointers.values()][0];
+        previousPointer = {
+          x: remaining.x,
+          y: remaining.y
+        };
+      } else {
+        previousPointer = null;
+        pinchDistance = 0;
+      }
+    }
+
+    renderer.domElement.addEventListener("pointerup", releasePointer);
+    renderer.domElement.addEventListener("pointercancel", releasePointer);
+
+    renderer.domElement.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        targetRadius = THREE.MathUtils.clamp(
+          targetRadius * Math.exp(event.deltaY * 0.001),
+          5.6,
+          14
+        );
+      },
+      { passive: false }
+    );
+
+    renderer.domElement.addEventListener("dblclick", () => {
+      targetTheta = defaultTheta;
+      targetPhi = defaultPhi;
+      targetRadius = defaultRadius;
+    });
+
+    window.addEventListener("keydown", (event) => {
+      const step = 0.08;
+
+      if (event.key === "ArrowLeft") targetTheta += step;
+      if (event.key === "ArrowRight") targetTheta -= step;
+      if (event.key === "ArrowUp") targetPhi = Math.max(0.48, targetPhi - step);
+      if (event.key === "ArrowDown") targetPhi = Math.min(1.52, targetPhi + step);
+      if (event.key === "+" || event.key === "=") {
+        targetRadius = Math.max(5.6, targetRadius - 0.35);
+      }
+      if (event.key === "-") {
+        targetRadius = Math.min(14, targetRadius + 0.35);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    const clock = new THREE.Clock();
+    let elapsed = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = Math.min(clock.getDelta(), 0.05);
+      elapsed += delta;
+
+      theta += (targetTheta - theta) * 0.09;
+      phi += (targetPhi - phi) * 0.09;
+      radius += (targetRadius - radius) * 0.09;
+
+      updateCamera();
+
+      for (let i = 0; i < fallingCount; i++) {
+        const petal = petalState[i];
+
+        petal.y -= petal.speed * delta;
+        petal.x += Math.sin(elapsed * 1.8 + petal.phase) * delta * 0.22;
+        petal.z += Math.cos(elapsed * 1.4 + petal.phase) * delta * 0.16;
+
+        if (petal.y < 0.06) {
+          petal.y = 3.3 + random() * 1.7;
+          petal.x = (random() - 0.5) * 4.0;
+          petal.z = (random() - 0.5) * 2.0;
+        }
+
+        tempPosition.set(petal.x, petal.y, petal.z);
+        tempScale.set(
+          0.16 * petal.size,
+          0.035 * petal.size,
+          0.10 * petal.size
+        );
+        tempQuaternion.setFromEuler(
+          new THREE.Euler(
+            petal.phase + elapsed * 0.8,
+            elapsed * petal.rotSpeed,
+            petal.phase * 0.5
+          )
+        );
+        tempMatrix.compose(tempPosition, tempQuaternion, tempScale);
+        fallingPetals.setMatrixAt(i, tempMatrix);
+      }
+
+      fallingPetals.instanceMatrix.needsUpdate = true;
+      renderer.render(scene, camera);
+    }
+
+    updateCamera();
+    animate();
+  </script>
+</body>
+</html>
