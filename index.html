@@ -1017,6 +1017,66 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "haru-122b",
+    "group": "other",
+    "model": "Haru-122B-A10B-Preview · 한국어 실시간 음성 대화",
+    "parameters": "122B MoE · 토큰당 10B 활성",
+    "parameterNote": "IQ2_S + IQ4_XS 양자화 가중치 54.56 GB를 사용했습니다.",
+    "parameterSource": "https://huggingface.co/sakasegawa/Haru-122B-A10B-Preview-GGUF",
+    "runtime": "speech.cpp 0.12.0 · Metal · Apple M5 Ultra · 통합 메모리 256 GiB",
+    "metric": "0 / 249",
+    "unit": "재생 기한을 넘긴 프레임",
+    "context": "2026.12.05 측정 · 33.24초 한국어 합성 음성을 실제 발화 속도로 입력 · 24 kHz 모노",
+    "highlights": [
+      [
+        "프레임당 재생 기한",
+        "133.33 ms"
+      ],
+      [
+        "최대 프레임 전달 시간",
+        "85.47 ms"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/haru-122b/lunch-conversation.wav",
+        "label": "점심 추천 · 따뜻한 국물 요리를 묻자 “스프 어때?”라고 답합니다. (약 11초 발췌)"
+      },
+      {
+        "path": "audio/haru-122b/conversation.wav",
+        "label": "두 질문 연속 대화 · 좋아하는 색과 앞서 소개한 이름을 묻습니다. (약 33초)"
+      }
+    ],
+    "rows": [
+      [
+        "실시간 측정 방법",
+        "모델을 로드한 뒤 3,200샘플씩 133.33 ms 간격으로 전송했습니다. 249프레임 모두 다음 재생 기한 안에 도착했습니다."
+      ],
+      [
+        "같은 녹음을 대기 없이 처리",
+        "오디오 1초당 약 0.26초 소요(실시간의 3.83배). 프레임 왕복 시간 중앙값 34.53 ms, 95백분위 35.99 ms. 모델 로딩 시간은 제외했습니다."
+      ],
+      [
+        "한국어 응답과 기억",
+        "좋아하는 색에는 “파란색”이라고 답했습니다. 사용자가 “민수”라고 소개한 뒤 이름을 다시 묻자 “저는 하루입니다”라고 답해 앞선 정보를 놓쳤습니다."
+      ],
+      [
+        "브라우저 통화 검증",
+        "별도 브라우저 통화에서 녹음 입력, WebSocket 전송, 한국어 자막 표시, 응답 음성 재생과 통화 종료를 확인했습니다. 실제 마이크·스피커의 지연은 측정하지 않았습니다."
+      ]
+    ],
+    "files": [
+      [
+        "프레임 처리 원자료 (JSON)",
+        "audio/haru-122b/result.json"
+      ],
+      [
+        "실시간 전송 원자료 (JSON)",
+        "audio/haru-122b/realtime.json"
+      ]
+    ]
+  },
+  {
     "id": "ming-tts",
     "group": "other",
     "model": "Ming 3.0 TTS",
@@ -1588,7 +1648,7 @@ const labels = {
   upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
   wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
   game: ['게임', '캐릭터 모션 생성과 게임에 적용한 스프라이트'],
-  other: ['기타', '음성 합성, 노래 생성, 소리 분리, 3D 장면 생성'],
+  other: ['기타', '실시간 음성 대화, 음성 합성, 노래 생성, 소리 분리, 3D 장면 생성'],
 };
 // Each family entry links to its measured run in the existing benchmark catalog.
 const h3Family = [
@@ -1612,6 +1672,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-06', kind: '추가', title: 'Haru 122B · 한국어 실시간 음성 대화와 응답 녹음', href: '?section=other#haru-122b' },
   { date: '2026-12-05', kind: '추가', title: 'Qwen4-35B-A3B · 토큰 처리 속도, 기본 능력과 에이전트 평가', href: 'text/qwen4-35b/' },
   { date: '2026-12-01', kind: '수정', title: 'USJ 복셀 파크에 쥬라기 파크·원더랜드·1인칭 걷기 추가', href: '3d/usj-park/index.html#wonderland' },
   { date: '2026-12-01', kind: '수정', title: 'USJ 복셀 파크에 미니언 파크·방향키 추가', href: '3d/usj-park/index.html#minion-park' },
