@@ -158,7 +158,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
 <header class="top">
   <div class="shell">
     <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
-    <time class="date" datetime="2026-11-30">2026.11.30</time>
+    <time class="date" datetime="2026-12-05">2026.12.05</time>
   </div>
 </header>
 <section class="hero" aria-labelledby="title">
@@ -294,6 +294,37 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
 </template>
 <script id="benchmarks" type="application/json">
 [
+  {
+    "id": "qwen4-35b",
+    "group": "text",
+    "model": "Qwen4-35B-A3B",
+    "parameters": "35B · 토큰당 3B 활성 · BF16",
+    "parameterNote": "공식 원본 체크포인트. 이미지와 텍스트 입력을 지원합니다.",
+    "parameterSource": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "detailPage": "text/qwen4-35b/",
+    "runtime": "MLX-VLM 0.8.3 · 생각 모드 OFF / ON",
+    "metric": "28/36 → 36/36",
+    "unit": "코딩 최종 해결 · OFF → ON",
+    "context": "코딩 에이전트 72회 · 한국어 업무 에이전트 120회 · 2026.12.05",
+    "rows": [
+      [
+        "코딩 첫 패치 통과",
+        "OFF 27/36 · ON 34/36"
+      ],
+      [
+        "코딩 평균 완료 시간",
+        "OFF 21.40초 · ON 23.91초"
+      ],
+      [
+        "한국어 업무 성공",
+        "OFF 60/60 · ON 60/60"
+      ],
+      [
+        "업무 평균 완료 시간",
+        "OFF 3.39초 · ON 6.49초"
+      ]
+    ]
+  },
   {
     "id": "bonsai",
     "group": "text",
@@ -1515,6 +1546,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-05', kind: '추가', title: 'Qwen4-35B-A3B 생각 모드 비교 · 코딩 72회와 한국어 업무 120회', href: 'text/qwen4-35b/' },
   { date: '2026-12-01', kind: '수정', title: 'USJ 복셀 파크에 쥬라기 파크·원더랜드·1인칭 걷기 추가', href: '3d/usj-park/index.html#wonderland' },
   { date: '2026-12-01', kind: '수정', title: 'USJ 복셀 파크에 미니언 파크·방향키 추가', href: '3d/usj-park/index.html#minion-park' },
   { date: '2026-12-01', kind: '수정', title: 'USJ 복셀 파크에 호그와트·닌텐도 월드 추가', href: '3d/usj-park/index.html#hogwarts' },

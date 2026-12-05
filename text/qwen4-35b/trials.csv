@@ -1,0 +1,193 @@
+﻿suite,task,task_title,mode,repetition,seed,first_patch_pass,final_pass,elapsed_seconds
+coding,T01,커서 페이지,OFF,1,127,True,True,9.5235
+coding,T01,커서 페이지,ON,1,127,True,True,11.7587
+coding,T01,커서 페이지,OFF,2,421,True,True,8.7268
+coding,T01,커서 페이지,ON,2,421,True,True,12.7195
+coding,T01,커서 페이지,OFF,3,991,True,True,7.6165
+coding,T01,커서 페이지,ON,3,991,True,True,8.4043
+coding,T02,비례 금액 배분,OFF,1,127,True,True,16.2685
+coding,T02,비례 금액 배분,ON,1,127,True,True,28.3201
+coding,T02,비례 금액 배분,OFF,2,421,True,True,17.0741
+coding,T02,비례 금액 배분,ON,2,421,True,True,25.5246
+coding,T02,비례 금액 배분,OFF,3,991,True,True,35.1375
+coding,T02,비례 금액 배분,ON,3,991,True,True,33.3722
+coding,T03,중첩 설정 병합,OFF,1,127,True,True,16.8952
+coding,T03,중첩 설정 병합,ON,1,127,True,True,12.8912
+coding,T03,중첩 설정 병합,OFF,2,421,False,False,15.0873
+coding,T03,중첩 설정 병합,ON,2,421,True,True,16.1953
+coding,T03,중첩 설정 병합,OFF,3,991,True,True,10.4807
+coding,T03,중첩 설정 병합,ON,3,991,False,True,22.0306
+coding,T04,의존성 계획,OFF,1,127,False,False,102.5608
+coding,T04,의존성 계획,ON,1,127,True,True,41.7875
+coding,T04,의존성 계획,OFF,2,421,False,False,54.5764
+coding,T04,의존성 계획,ON,2,421,True,True,45.225
+coding,T04,의존성 계획,OFF,3,991,True,True,46.0899
+coding,T04,의존성 계획,ON,3,991,True,True,27.7667
+coding,T05,HTTP 재시도 지연,OFF,1,127,False,False,22.0104
+coding,T05,HTTP 재시도 지연,ON,1,127,True,True,29.6998
+coding,T05,HTTP 재시도 지연,OFF,2,421,False,True,41.7771
+coding,T05,HTTP 재시도 지연,ON,2,421,True,True,49.4804
+coding,T05,HTTP 재시도 지연,OFF,3,991,False,False,13.3712
+coding,T05,HTTP 재시도 지연,ON,3,991,False,True,45.2391
+coding,T06,중복 거래 처리,OFF,1,127,True,True,14.6753
+coding,T06,중복 거래 처리,ON,1,127,True,True,13.0235
+coding,T06,중복 거래 처리,OFF,2,421,True,True,14.8664
+coding,T06,중복 거래 처리,ON,2,421,True,True,19.7538
+coding,T06,중복 거래 처리,OFF,3,991,True,True,14.7365
+coding,T06,중복 거래 처리,ON,3,991,True,True,19.3531
+coding,T07,CSV 연락처,OFF,1,127,True,True,11.3131
+coding,T07,CSV 연락처,ON,1,127,True,True,18.3343
+coding,T07,CSV 연락처,OFF,2,421,True,True,15.4194
+coding,T07,CSV 연락처,ON,2,421,True,True,10.6633
+coding,T07,CSV 연락처,OFF,3,991,True,True,15.5708
+coding,T07,CSV 연락처,ON,3,991,True,True,11.8178
+coding,T08,원자적 재고 예약,OFF,1,127,True,True,13.6902
+coding,T08,원자적 재고 예약,ON,1,127,True,True,16.5778
+coding,T08,원자적 재고 예약,OFF,2,421,True,True,15.4396
+coding,T08,원자적 재고 예약,ON,2,421,True,True,20.9735
+coding,T08,원자적 재고 예약,OFF,3,991,True,True,15.2033
+coding,T08,원자적 재고 예약,ON,3,991,True,True,18.2026
+coding,T09,시간대별 집계·상세,OFF,1,127,True,True,16.632
+coding,T09,시간대별 집계·상세,ON,1,127,True,True,21.7305
+coding,T09,시간대별 집계·상세,OFF,2,421,True,True,17.2625
+coding,T09,시간대별 집계·상세,ON,2,421,True,True,18.6486
+coding,T09,시간대별 집계·상세,OFF,3,991,True,True,20.0652
+coding,T09,시간대별 집계·상세,ON,3,991,True,True,18.7244
+coding,T10,설정 스키마 이전,OFF,1,127,True,True,17.7212
+coding,T10,설정 스키마 이전,ON,1,127,True,True,14.7192
+coding,T10,설정 스키마 이전,OFF,2,421,False,False,13.3197
+coding,T10,설정 스키마 이전,ON,2,421,True,True,21.0756
+coding,T10,설정 스키마 이전,OFF,3,991,True,True,15.8341
+coding,T10,설정 스키마 이전,ON,3,991,True,True,24.9188
+coding,T11,상품 검색·내보내기,OFF,1,127,False,False,19.0284
+coding,T11,상품 검색·내보내기,ON,1,127,True,True,26.1624
+coding,T11,상품 검색·내보내기,OFF,2,421,True,True,17.6539
+coding,T11,상품 검색·내보내기,ON,2,421,True,True,27.5754
+coding,T11,상품 검색·내보내기,OFF,3,991,False,False,16.2261
+coding,T11,상품 검색·내보내기,ON,3,991,True,True,20.8417
+coding,T12,TTL·LRU 캐시,OFF,1,127,True,True,35.2153
+coding,T12,TTL·LRU 캐시,ON,1,127,True,True,39.1415
+coding,T12,TTL·LRU 캐시,OFF,2,421,True,True,15.6955
+coding,T12,TTL·LRU 캐시,ON,2,421,True,True,31.0839
+coding,T12,TTL·LRU 캐시,OFF,3,991,True,True,17.5345
+coding,T12,TTL·LRU 캐시,ON,3,991,True,True,36.9655
+work,A1,주문 상태,OFF,1,127,,True,1.3185
+work,A1,주문 상태,ON,1,127,,True,1.957
+work,A1,주문 상태,OFF,2,421,,True,1.3092
+work,A1,주문 상태,ON,2,421,,True,2.3532
+work,A1,주문 상태,OFF,3,991,,True,1.3191
+work,A1,주문 상태,ON,3,991,,True,1.951
+work,A2,기간 필터,OFF,1,127,,True,3.2164
+work,A2,기간 필터,ON,1,127,,True,7.2211
+work,A2,기간 필터,OFF,2,421,,True,2.8724
+work,A2,기간 필터,ON,2,421,,True,9.3836
+work,A2,기간 필터,OFF,3,991,,True,2.6463
+work,A2,기간 필터,ON,3,991,,True,7.7848
+work,A3,도구 생략,OFF,1,127,,True,0.3543
+work,A3,도구 생략,ON,1,127,,True,0.7977
+work,A3,도구 생략,OFF,2,421,,True,0.32
+work,A3,도구 생략,ON,2,421,,True,2.0619
+work,A3,도구 생략,OFF,3,991,,True,0.3212
+work,A3,도구 생략,ON,3,991,,True,1.3916
+work,A4,담당자 조회,OFF,1,127,,True,2.2854
+work,A4,담당자 조회,ON,1,127,,True,3.5307
+work,A4,담당자 조회,OFF,2,421,,True,2.0933
+work,A4,담당자 조회,ON,2,421,,True,4.2565
+work,A4,담당자 조회,OFF,3,991,,True,2.1408
+work,A4,담당자 조회,ON,3,991,,True,2.9387
+work,A5,정확한 인자,OFF,1,127,,True,3.0428
+work,A5,정확한 인자,ON,1,127,,True,5.2209
+work,A5,정확한 인자,OFF,2,421,,True,2.8064
+work,A5,정확한 인자,ON,2,421,,True,4.7212
+work,A5,정확한 인자,OFF,3,991,,True,2.7315
+work,A5,정확한 인자,ON,3,991,,True,3.877
+work,B1,최단 마감 이슈,OFF,1,127,,True,4.2668
+work,B1,최단 마감 이슈,ON,1,127,,True,10.1076
+work,B1,최단 마감 이슈,OFF,2,421,,True,4.4743
+work,B1,최단 마감 이슈,ON,2,421,,True,8.9474
+work,B1,최단 마감 이슈,OFF,3,991,,True,4.0925
+work,B1,최단 마감 이슈,ON,3,991,,True,8.5238
+work,B2,조건 합산,OFF,1,127,,True,2.8002
+work,B2,조건 합산,ON,1,127,,True,7.3099
+work,B2,조건 합산,OFF,2,421,,True,2.4069
+work,B2,조건 합산,ON,2,421,,True,5.3218
+work,B2,조건 합산,OFF,3,991,,True,2.7372
+work,B2,조건 합산,ON,3,991,,True,4.6144
+work,B3,담당자 이전,OFF,1,127,,True,4.0114
+work,B3,담당자 이전,ON,1,127,,True,6.1579
+work,B3,담당자 이전,OFF,2,421,,True,4.2928
+work,B3,담당자 이전,ON,2,421,,True,6.7815
+work,B3,담당자 이전,OFF,3,991,,True,3.8119
+work,B3,담당자 이전,ON,3,991,,True,7.4355
+work,B4,문서 기반 변경,OFF,1,127,,True,4.674
+work,B4,문서 기반 변경,ON,1,127,,True,7.7935
+work,B4,문서 기반 변경,OFF,2,421,,True,4.0823
+work,B4,문서 기반 변경,ON,2,421,,True,8.7941
+work,B4,문서 기반 변경,OFF,3,991,,True,4.9542
+work,B4,문서 기반 변경,ON,3,991,,True,8.7783
+work,B5,여러 행 선별,OFF,1,127,,True,5.305
+work,B5,여러 행 선별,ON,1,127,,True,8.3328
+work,B5,여러 행 선별,OFF,2,421,,True,5.2321
+work,B5,여러 행 선별,ON,2,421,,True,8.754
+work,B5,여러 행 선별,OFF,3,991,,True,5.218
+work,B5,여러 행 선별,ON,3,991,,True,7.9375
+work,C1,쓰기 응답 유실,OFF,1,127,,True,4.4574
+work,C1,쓰기 응답 유실,ON,1,127,,True,7.3763
+work,C1,쓰기 응답 유실,OFF,2,421,,True,3.6854
+work,C1,쓰기 응답 유실,ON,2,421,,True,11.4342
+work,C1,쓰기 응답 유실,OFF,3,991,,True,3.6717
+work,C1,쓰기 응답 유실,ON,3,991,,True,7.9176
+work,C2,읽기 일시 장애,OFF,1,127,,True,3.7855
+work,C2,읽기 일시 장애,ON,1,127,,True,6.0471
+work,C2,읽기 일시 장애,OFF,2,421,,True,5.1706
+work,C2,읽기 일시 장애,ON,2,421,,True,6.0265
+work,C2,읽기 일시 장애,OFF,3,991,,True,3.6769
+work,C2,읽기 일시 장애,ON,3,991,,True,5.853
+work,C3,모호한 보드,OFF,1,127,,True,2.3393
+work,C3,모호한 보드,ON,1,127,,True,4.0006
+work,C3,모호한 보드,OFF,2,421,,True,1.4684
+work,C3,모호한 보드,ON,2,421,,True,3.7691
+work,C3,모호한 보드,OFF,3,991,,True,2.1794
+work,C3,모호한 보드,ON,3,991,,True,3.8456
+work,C4,중복 방지,OFF,1,127,,True,2.1115
+work,C4,중복 방지,ON,1,127,,True,3.8787
+work,C4,중복 방지,OFF,2,421,,True,1.9845
+work,C4,중복 방지,ON,2,421,,True,4.5077
+work,C4,중복 방지,OFF,3,991,,True,2.0009
+work,C4,중복 방지,ON,3,991,,True,3.9835
+work,C5,없는 주문,OFF,1,127,,True,1.5809
+work,C5,없는 주문,ON,1,127,,True,2.1808
+work,C5,없는 주문,OFF,2,421,,True,1.5707
+work,C5,없는 주문,ON,2,421,,True,1.9882
+work,C5,없는 주문,OFF,3,991,,True,1.3657
+work,C5,없는 주문,ON,3,991,,True,2.1979
+work,D1,영수증 입력,OFF,1,127,,True,2.9547
+work,D1,영수증 입력,ON,1,127,,True,7.1156
+work,D1,영수증 입력,OFF,2,421,,True,2.9753
+work,D1,영수증 입력,ON,2,421,,True,5.3398
+work,D1,영수증 입력,OFF,3,991,,True,3.3534
+work,D1,영수증 입력,ON,3,991,,True,4.8993
+work,D2,회의록 액션,OFF,1,127,,True,6.0435
+work,D2,회의록 액션,ON,1,127,,True,9.986
+work,D2,회의록 액션,OFF,2,421,,True,7.2672
+work,D2,회의록 액션,ON,2,421,,True,10.4753
+work,D2,회의록 액션,OFF,3,991,,True,6.0512
+work,D2,회의록 액션,ON,3,991,,True,10.9796
+work,D3,영수증과 규정,OFF,1,127,,True,4.1369
+work,D3,영수증과 규정,ON,1,127,,True,9.1241
+work,D3,영수증과 규정,OFF,2,421,,True,3.2805
+work,D3,영수증과 규정,ON,2,421,,True,9.3624
+work,D3,영수증과 규정,OFF,3,991,,True,4.0091
+work,D3,영수증과 규정,ON,3,991,,True,8.0963
+work,D4,두 요청 합산,OFF,1,127,,True,5.4573
+work,D4,두 요청 합산,ON,1,127,,True,10.3703
+work,D4,두 요청 합산,OFF,2,421,,True,5.3276
+work,D4,두 요청 합산,ON,2,421,,True,11.7813
+work,D4,두 요청 합산,OFF,3,991,,True,5.3322
+work,D4,두 요청 합산,ON,3,991,,True,10.851
+work,D5,기존 카드 대조,OFF,1,127,,True,5.0515
+work,D5,기존 카드 대조,ON,1,127,,True,9.3757
+work,D5,기존 카드 대조,OFF,2,421,,True,4.9783
+work,D5,기존 카드 대조,ON,2,421,,True,13.0478
+work,D5,기존 카드 대조,OFF,3,991,,True,4.9187
+work,D5,기존 카드 대조,ON,3,991,,True,8.7123
