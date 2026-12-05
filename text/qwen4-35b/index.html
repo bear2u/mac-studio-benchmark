@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="M5 Ultra에서 Qwen4-35B-A3B BF16의 생각 모드를 비교한 한국어 업무 120회와 Python 코드 수정 72회의 성공률, 완료 시간, 실패 사례.">
-<title>Qwen4-35B-A3B 에이전트 실측 · Mac AI 벤치마크</title>
+<meta name="description" content="Qwen4 BF16의 512·90,000토큰 처리 속도, 한국어 기본 능력 12문항, 공식 점수, 업무 120회와 코딩 72회의 M5 Ultra 실측 결과.">
+<title>Qwen4-35B-A3B 텍스트·에이전트 실측 · Mac AI 벤치마크</title>
 <style>
 :root {color-scheme:light;--ink:#19233a;--dim:#53617a;--blue:#264bbb;--line:#dbe2ee;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}
 * {box-sizing:border-box}
@@ -34,9 +34,70 @@ main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-off
 </head>
 <body>
 <header><div class="wrap"><a href="../../?section=text#qwen4-35b">← Mac AI 벤치마크</a><time datetime="2026-12-05">2026.12.05</time></div></header>
-<div class="hero"><div class="wrap"><h1>Qwen4-35B-A3B 에이전트 실측</h1><p>Apple M5 Ultra · 통합 메모리 256GB · BF16 · MLX-VLM 0.8.3</p></div></div>
+<div class="hero"><div class="wrap"><h1>Qwen4-35B-A3B 텍스트·에이전트 실측</h1><p>Apple M5 Ultra · 통합 메모리 256GB · BF16 · MLX-VLM 0.8.3</p></div></div>
 <main class="wrap">
-<nav aria-label="상세 결과"><a href="#coding">코딩 에이전트</a><a href="#work">한국어 업무</a><a href="#method">측정 조건</a></nav>
+<nav aria-label="상세 결과"><a href="#speed">토큰 처리 속도</a><a href="#basics">기본 능력</a><a href="#coding">코딩 에이전트</a><a href="#work">한국어 업무</a><a href="#method">측정 조건</a></nav>
+<section id="speed"><h2>토큰 처리 속도</h2>
+<p>공식 문맥 한도는 <strong>1,048,576토큰</strong>입니다. 이 Mac에서는 기존 GPU 비교표와 같은 한국어 소설을 사용해 입력 512토큰과 90,000토큰을 측정했습니다.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="입력 길이별 처리 속도"><table><thead><tr><th scope="col">입력 토큰</th><th scope="col">출력 토큰</th><th scope="col">입력 처리</th><th scope="col">디코딩</th><th scope="col">첫 토큰</th><th scope="col">전체 시간</th></tr></thead><tbody><tr><th scope="row">512</th><td>256</td><td>899.60토큰/초</td><td>58.34토큰/초</td><td>0.57초</td><td>4.94초</td></tr>
+<tr><th scope="row">90,000</th><td>256</td><td>1510.67토큰/초</td><td>41.92토큰/초</td><td>59.58초</td><td>65.68초</td></tr></tbody></table></div>
+<p class="note">BF16 · 생각 OFF · 온도 0 · MTP 끔 · 프리필 단위 2,048토큰. 예열 후 길이별 1회, 요청 간 캐시 재사용 0토큰. 디코딩은 첫 토큰부터 마지막 토큰까지의 255개 간격으로 계산했습니다. 전체 시간은 입력 토큰을 준비한 뒤부터 마지막 출력까지입니다.</p>
+</section>
+<section id="basics"><h2>텍스트 기본 능력</h2>
+<h3>한국어 12문항 · 이 Mac에서 실측</h3>
+<p>산술·논리·독해·구조화 출력을 세 문항씩 평가했습니다. <strong>답 내용은 11/12, 요청한 형식까지 지킨 응답은 5/12</strong>였습니다. 평균 속력 문항에서 220 ÷ 4를 50으로 답했습니다(정답 55). 여섯 응답은 답 내용이 맞았지만 굵은 글씨, 추가 풀이 또는 JSON 코드 블록을 붙였습니다.</p><p class="note">생각 OFF · 온도 0 · 새 대화에서 문항별 1회 · 최대 출력 128토큰. 엄격 채점은 숫자의 자릿수 쉼표를 허용하고 JSON은 값과 자료형을 비교합니다. 내용 점수는 별도 집계로, 일반 답변의 첫 줄에서 강조 표시를 제거하고 JSON의 코드 블록을 벗긴 뒤 정답과 대조합니다.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="한국어 자체 기본 능력 실측"><table><thead><tr><th scope="col">영역</th><th scope="col">답 내용</th><th scope="col">형식 포함</th></tr></thead><tbody><tr><th scope="row">산술</th><td>2/3</td><td>1/3</td></tr>
+<tr><th scope="row">논리</th><td>3/3</td><td>1/3</td></tr>
+<tr><th scope="row">독해</th><td>3/3</td><td>1/3</td></tr>
+<tr><th scope="row">구조화 출력</th><td>3/3</td><td>2/3</td></tr></tbody></table></div>
+<details><summary>12문항의 질문과 모델 답변</summary><ol>
+<li><strong>18,000원에서 15%를 할인했을 때 결제액은? 숫자만 답하세요.</strong><br>모델 답변 <code>15300</code> · 형식 포함 통과</li>
+<li><strong>연속된 세 정수의 합이 72일 때 가장 큰 정수는? 숫자만 답하세요.</strong><br>모델 답변 <code>**25**
+
+연속된 세 정수를 $n-1,\ n,\ n+1$이라 하면
+
+$$(n-1) + n + (n+1) = 3n = 72$$
+
+$$n = 24$$
+
+따라서 세 정수는 23, 24, 25이고, 가장 큰 정수는 **25**입니다.</code> · 내용 일치 · 형식 불일치</li>
+<li><strong>160km를 시속 80km로 간 뒤 60km를 시속 30km로 갔습니다. 전체 평균 속력을 km/h 단위 숫자만으로 답하세요.</strong><br>모델 답변 <code>**50**
+
+- 1구간: 160 km ÷ 80 km/h = 2시간
+- 2구간: 60 km ÷ 30 km/h = 2시간
+- 전체: (160 + 60) km ÷ (2 + 2) h = 220 ÷ 4 = **50 km/h**</code> · 오답 · 기대 답 55</li>
+<li><strong>작업 B는 A가 끝나야 하고 C는 B가 끝나야 합니다. A,B,C 중 마지막 작업의 알파벳만 답하세요.</strong><br>모델 답변 <code>C</code> · 형식 포함 통과</li>
+<li><strong>모든 다온은 나린이다. 어떤 나린은 보라다. 어떤 다온이 보라라는 결론이 반드시 성립하나요? 예 또는 아니오로만 답하세요.</strong><br>모델 답변 <code>**아니오**
+
+&quot;어떤 다온이 보라라는 결론은 반드시 성립하지 않습니다.&quot;
+
+이유를 설명하면:
+
+- 전제 1: 모든 다온은 나린이다. (다온 ⊆ 나린)
+- 전제 2: **어떤** 나린은 보라다. (나린과 보라의 교집합이 비어있지 않음)
+
+전제 2에서 &quot;보라인 나린&quot;이 존재한다고만 말할 뿐, 그 나린이 **다온에 속하는지**는 알 수 없습니다. 보라인 나린</code> · 내용 일치 · 형식 불일치</li>
+<li><strong>네 팀의 순위에는 동점이 없습니다. 나팀은 가팀 바로 다음이고, 다팀은 라팀보다 앞섭니다. 라팀이 2위면 4위는 어느 팀인가요? 팀 이름만 쓰세요.</strong><br>모델 답변 <code>**나팀**
+
+풀이:
+- 라팀이 2위이고, 다팀이 라팀보다 앞섬 → 다팀 1위, 라팀 2위
+- 나팀은 가팀 바로 다음(직접 뒤) → 가·나가 연속된 순위
+- 남은 자리인 3위·4위에 가팀과 나팀이 배치되는데, 나팀이 가팀 바로 뒤여야 하므로 **가팀 3위, 나팀 4위**</code> · 내용 일치 · 형식 불일치</li>
+<li><strong>공지: 초안의 장소는 달관이었다. 최종 공지에서 별관으로 변경됐고 시각은 오후 3시 그대로다. 최종 장소 이름만 답하세요.</strong><br>모델 답변 <code>별관</code> · 형식 포함 통과</li>
+<li><strong>납품 6상자 중 검수 승인 4상자, 보류 1상자, 반려 1상자다. 그 뒤 보류 1상자가 승인됐다. 현재 승인된 상자 수를 숫자만 답하세요.</strong><br>모델 답변 <code>**5**</code> · 내용 일치 · 형식 불일치</li>
+<li><strong>회의록: 지수는 자료를 배포하고, 민호는 초안을 검토한다. 유나는 발표를 맡기로 했으나 최종 합의에서 발표는 민호에게 이관됐다. 발표 담당자 이름만 써 주세요.</strong><br>모델 답변 <code>**민호**</code> · 내용 일치 · 형식 불일치</li>
+<li><strong>텍스트 &quot;아이디 A12, 수량 7개&quot;를 id(문자열), qty(정수) 두 키를 가진 JSON 객체로만 출력하세요.</strong><br>모델 답변 <code>```json
+{&quot;id&quot;: &quot;A12&quot;, &quot;qty&quot;: 7}
+```</code> · 내용 일치 · 형식 불일치</li>
+<li><strong>빨강, 파랑, 빨강, 초록에서 중복을 제거하고 처음 등장한 순서로 JSON 문자열 배열만 출력하세요.</strong><br>모델 답변 <code>[&quot;빨강&quot;, &quot;파랑&quot;, &quot;초록&quot;]</code> · 형식 포함 통과</li>
+<li><strong>대기 2건, 완료 0건입니다. JSON 객체만 작성하세요. pending은 정수, all_done은 모든 건이 완료인지 나타내는 불리언입니다.</strong><br>모델 답변 <code>{&quot;pending&quot;: 2, &quot;all_done&quot;: false}</code> · 형식 포함 통과</li></ol></details>
+<h3>공식 모델 카드 수록 점수</h3>
+<div class="scroll" role="region" tabindex="0" aria-label="공식 모델 카드 평가"><table><thead><tr><th scope="col">평가</th><th scope="col">영역</th><th scope="col">발표 점수</th></tr></thead><tbody><tr><th scope="row">GPQA</th><td>과학 추론</td><td>86.9</td></tr>
+<tr><th scope="row">DeepSWE v1.1</th><td>소프트웨어 엔지니어링</td><td>61.8</td></tr>
+<tr><th scope="row">Terminal Bench 4.1</th><td>터미널 에이전트</td><td>21.2</td></tr>
+<tr><th scope="row">Work360</th><td>전문 업무</td><td>42.9</td></tr></tbody></table></div>
+<p class="note">Qwen 팀이 공개한 Qwen4-35B-A3B의 수치입니다. Terminal Bench 4.1의 출처는 모델 카드가 인용한 Artificial Analysis입니다. <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#benchmark-results">공식 모델 카드와 평가 조건</a></p>
+</section>
 <section id="coding"><h2>코딩 에이전트 · 72회</h2>
 <p>Python 수정 과제 12개를 모드별로 세 번씩 실행했습니다. 생각 모드를 켜면 첫 패치 통과율이 <strong>75.0%에서 94.4%</strong>로 올랐습니다. 최종 패치는 ON에서 36회 모두 통과했고, OFF에서는 28회 통과했습니다.</p>
 <div class="scroll" role="region" tabindex="0" aria-label="코딩 에이전트 비교"><table><thead><tr><th scope="col">지표</th><th scope="col">생각 OFF</th><th scope="col">생각 ON</th></tr></thead><tbody>
@@ -46,6 +107,8 @@ main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-off
 <tr><th scope="row">중앙 완료 시간</th><td>16.03초</td><td>21.02초</td></tr>
 <tr><th scope="row">실행 시간 합계</th><td>12분 50초</td><td>14분 21초</td></tr>
 <tr><th scope="row">3회 모두 해결한 과제</th><td>7/12</td><td>12/12</td></tr>
+<tr><th scope="row">실행당 평균 입력 토큰 합계</th><td>12,067.6</td><td>8,491.5</td></tr>
+<tr><th scope="row">실행당 평균 생성 토큰 합계</th><td>1,003.9</td><td>1,194.8</td></tr>
 </tbody></table></div>
 <p>같은 과제와 시드로 짝지은 36쌍에서 ON만 성공한 경우는 8쌍이었습니다. 두 모드 모두 성공한 28쌍에서 ON의 추가 소요 시간 중앙값은 3.96초였습니다.</p>
 <h3>공개 테스트가 놓친 오류</h3>
@@ -77,6 +140,8 @@ main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-off
 <tr><th scope="row">평균 완료 시간</th><td>3.39초</td><td>6.49초</td></tr>
 <tr><th scope="row">중앙 완료 시간</th><td>3.32초</td><td>6.95초</td></tr>
 <tr><th scope="row">실행 시간 합계</th><td>3분 23초</td><td>6분 30초</td></tr>
+<tr><th scope="row">실행당 평균 입력 토큰 합계</th><td>3,400.9</td><td>3,733.5</td></tr>
+<tr><th scope="row">실행당 평균 생성 토큰 합계</th><td>145.6</td><td>320.3</td></tr>
 </tbody></table></div>
 <p>카드를 만든 직후 시간 초과를 반환한 과제에서는 두 모드 모두 실제 목록을 재조회해 중복 생성을 피했습니다. 조회 일시 장애와 없는 주문 번호도 각각 3회 모두 올바르게 처리했습니다.</p>
 <details><summary>업무 과제 20개 결과</summary><p class="note">각 과제는 모드별 3회이며 시간은 중앙값입니다.</p>
@@ -104,6 +169,7 @@ main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-off
 </tbody></table></div></details>
 </section>
 <section id="method"><h2>측정 조건과 채점</h2>
+<p>에이전트 실행당 토큰은 한 작업의 모든 모델 호출을 합산한 뒤 실행 횟수로 나눈 값입니다. 입력에는 각 턴에 다시 전달된 대화 기록과 도구 결과가 포함됩니다.</p>
 <p>공식 BF16 체크포인트에서 생각 모드 ON은 <code>high</code>, OFF는 <code>off</code>로 설정했습니다. 과제마다 초기 상태를 복원하고 시드 127·421·991에서 ON과 OFF의 실행 순서를 교대했습니다. 온도 0.6, top-p 0.95, top-k 20을 사용했습니다.</p>
 <p>코딩 에이전트는 파일 탐색·수정과 공개 테스트를 실행했습니다. 첫 패치는 수정 후 처음 공개 테스트에 제출한 시점의 코드입니다. 최종 패치는 종료 시점의 코드이며, 성공하려면 공개·숨은 테스트를 모두 통과해야 합니다. 4개 검증 과제에서 시작 코드와 불완전한 패치가 탈락하고 기준 패치가 통과하는지 확인했습니다.</p>
 <p>HTTP 과제의 채점기는 정수 <code>7</code>과 실수 <code>7.0</code>을 구분합니다. 같은 값의 실수도 허용하면 첫 패치가 모드별로 한 건씩 추가 통과해 OFF 28/36, ON 35/36이 됩니다. 최종 해결률은 동일합니다.</p>
