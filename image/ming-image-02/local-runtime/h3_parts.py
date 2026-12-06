@@ -30,6 +30,16 @@ def cutout(image, color):
     return part.crop(bounds)
 
 
+def read_reference(url):
+    prefix = "data:image/png;base64,"
+    if not isinstance(url, str) or not url.startswith(prefix):
+        raise ValueError("참조 이미지는 PNG여야 합니다.")
+    with Image.open(io.BytesIO(base64.b64decode(url[len(prefix):], validate=True))) as im:
+        if im.format != "PNG" or im.width * im.height > 4_194_304:
+            raise ValueError("참조 이미지 크기를 확인하세요.")
+        return im.convert("RGBA")
+
+
 def generate(payload):
     prompt = payload.get("prompt")
     if not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 2500:
@@ -38,20 +48,20 @@ def generate(payload):
         raise RuntimeError("이 Mac에서 H3 Image MLX 실행기와 모델을 찾을 수 없습니다.")
     with tempfile.TemporaryDirectory(prefix="ming-h3-") as tmp:
         folder = Path(tmp)
-        ref = None
-        if "reference" in payload:
-            url = payload["reference"]
-            prefix = "data:image/png;base64,"
-            if not isinstance(url, str) or not url.startswith(prefix):
-                raise ValueError("참조 이미지는 PNG여야 합니다.")
-            with Image.open(io.BytesIO(base64.b64decode(url[len(prefix):], validate=True))) as im:
-                if im.format != "PNG" or im.width * im.height > 4_194_304:
-                    raise ValueError("참조 파츠 크기를 확인하세요.")
-                ref = im.convert("RGBA")
+        ref = read_reference(payload["reference"]) if "reference" in payload else None
+        style_refs = payload.get("styleReferences", [])
+        if not isinstance(style_refs, list) or len(style_refs) > 2:
+            raise ValueError("참조 이미지와 참조 파츠는 각각 한 장씩 사용할 수 있습니다.")
+        guide_sources = {"upload": "the attached image", "layer": "the reference layer"}
+        guides = []
+        for entry in style_refs:
+            if not isinstance(entry, dict) or entry.get("source") not in ("upload", "layer"):
+                raise ValueError("참조 이미지의 종류를 확인하세요.")
+            guides.append((guide_sources[entry["source"]], read_reference(entry.get("image"))))
         # Avoid the subject's dominant hue when choosing the removable backdrop.
         green_subject = any(word in prompt.lower() for word in ("green", "초록", "녹색", "연두"))
-        if ref is not None:
-            pixels = np.asarray(ref.resize((64, 64)), dtype=np.int16)
+        for source in ([ref] if ref is not None else []) + [guide for _, guide in guides]:
+            pixels = np.asarray(source.resize((64, 64)), dtype=np.int16)
             visible = pixels[:, :, 3] > 64
             green = pixels[:, :, 1] > np.maximum(pixels[:, :, 0], pixels[:, :, 2]) + 40
             green_subject = green_subject or np.count_nonzero(green & visible) > .08 * np.count_nonzero(visible)
@@ -72,6 +82,20 @@ def generate(payload):
             framed.save(folder / "reference.png")
             args.extend(["--image", str(folder / "reference.png")])
             instruction = "Edit the subject in <Picture 1> according to this instruction: " + instruction
+        guide_labels = []
+        for i, (label, guide) in enumerate(guides, start=2 if ref is not None else 1):
+            # Composite transparent parts onto neutral gray before H3's RGB encoder.
+            rgb = Image.new("RGB", guide.size, (224, 224, 224))
+            rgb.paste(guide, mask=guide.getchannel("A"))
+            path = folder / f"guide-{i}.png"
+            rgb.save(path)
+            args.extend(["--image", str(path)])
+            guide_labels.append(f"<Picture {i}> ({label})")
+        if guide_labels:
+            action = "Edit the specified subject" if ref is not None else "Create the requested new part"
+            instruction += (f". {action}, using {' and '.join(guide_labels)} as visual references. "
+                            "Match relevant design details, identity, palette, materials and line style. "
+                            "Show only the requested subject; omit reference backgrounds and panels.")
         if not scene:
             instruction += f". One isolated subject, fully in frame, on a uniform pure chroma {key} backdrop, no ground, no shadow, no text unless requested."
         args.extend(["--width", str(width), "--height", str(height), "--", instruction])

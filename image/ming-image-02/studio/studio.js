@@ -129,7 +129,7 @@ $("restore").onclick = async () => {
     const meta = await jobsDB.read("jobs",id).catch(() => null) || fallback;
     const archive = archivedJobs.find(job => job.id === id);
     const images = archive ? await loadArchivedImages(archive) : await jobsDB.read("images",id);
-    if (!images?.input || !Array.isArray(images.blobs) || images.blobs.length < 2) {
+    if (!images?.input || !Array.isArray(images.blobs) || images.blobs.length < 1) {
       throw new Error("작업의 원본 이미지를 찾을 수 없습니다.");
     }
     const savedLayers = meta.edits;
@@ -232,6 +232,7 @@ function drawSelection() {
   const layer = pickedLayer;
   const box = layer ? partBounds(layer) : null;
   outline.clearRect(0, 0, overlay.width, overlay.height);
+  $("delete-part").disabled = !layer;
   $("export-part").disabled = !layer;
   $("reset-position").disabled = !layer || (!layer.x && !layer.y);
   $("picked-layer").textContent = layer ? layerTitle(layer.id) + ` 선택 · X ${layer.x} / Y ${layer.y}` : "";
@@ -295,6 +296,23 @@ $("reset-position").onclick = () => {
   if (!pickedLayer) return;
   pickedLayer.x = 0; pickedLayer.y = 0;
   drawStack(); commitEdit();
+};
+
+function forkArchive(suffix) {
+  if (!archivedJobs.some(job => job.id === currentJob.meta.id)) return;
+  const meta = {...currentJob.meta, id:crypto.randomUUID(), created:Date.now(), name:currentJob.meta.name+" · "+suffix};
+  currentJob = {meta, saved:Promise.resolve()};
+}
+
+$("delete-part").onclick = () => {
+  if (busy || translation || !pickedLayer) return;
+  forkArchive("편집본");
+  stack = stack.filter(layer => layer !== pickedLayer);
+  pickedLayer = null;
+  renderTiles();
+  renderStackList();
+  drawStack();
+  commitEdit();
 };
 
 function drawStack() {
@@ -428,15 +446,19 @@ function renderStackList() {
     row.append(opacity);
     list.append(row);
   });
+  const guide = $("h3-guide-layer");
+  const previous = guide.value;
+  guide.replaceChildren(new Option("사용 안 함",""), ...stack.map(layer => new Option(layer.name,String(layer.id))));
+  if (stack.some(layer => String(layer.id) === previous)) guide.value = previous;
   selectStackLayer(pickedLayer);
 }
 
 async function openStack() {
   const current = stack;
   try {
-    await Promise.all(current.map(layer => layer.image.decode()));
-    if (current !== stack || !current.length) return;
-    const image = current[0].image;
+    const image = current[0]?.image || assets[0].image;
+    await Promise.all(current.length ? current.map(layer => layer.image.decode()) : [image.decode()]);
+    if (current !== stack) return;
     stackCanvas.width = image.naturalWidth;
     stackCanvas.height = image.naturalHeight;
     overlay.width = stackCanvas.width; overlay.height = stackCanvas.height;
@@ -485,6 +507,7 @@ function clearResults() {
   stackEditor.hidden = true;
   $("preview-panel").hidden = false;
   stack = [];
+  $("h3-guide-layer").replaceChildren(new Option("사용 안 함",""));
   editHistory = [];
   historyIndex = 0;
   updateHistoryButtons();
@@ -532,7 +555,7 @@ function render(blobs, descriptions, edits, compositeName) {
   clearResults();
   blobs.forEach(addAsset);
   compositeTitle = compositeName || layerTitle(0);
-  const initial = edits?.length && new Set(edits.map(e => e.id)).size === edits.length &&
+  const initial = Array.isArray(edits) && new Set(edits.map(e => e.id)).size === edits.length &&
     edits.every(e => Number.isInteger(e.id) && e.id > 0 && assets[e.asset ?? e.id])
     ? edits : blobs.slice(1).map((_, i) => ({id:i+1}));
   stack = initial.map(e => {
@@ -718,6 +741,39 @@ function fittedCanvas(image, width, height, box) {
   canvas.getContext("2d").drawImage(image, x, y, w, h);
   return canvas;
 }
+function guidePng(image, box) {
+  const scale = Math.min(1, 1024 / Math.max(box.width, box.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(box.width * scale));
+  canvas.height = Math.max(1, Math.round(box.height * scale));
+  canvas.getContext("2d").drawImage(image, box.left, box.top, box.width, box.height, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/png");
+}
+
+async function attachGuides(data, target) {
+  const guides = [];
+  const file = $("h3-guide-file").files[0];
+  if (file) {
+    if (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 20 * 1024 * 1024)
+      throw new Error("참조 이미지는 20 MB 이하의 PNG, JPEG, WebP 파일을 선택하세요.");
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image(); image.src = url;
+      await image.decode();
+      guides.push({source:"upload", image:guidePng(image,{left:0,top:0,width:image.naturalWidth,height:image.naturalHeight})});
+    } finally { URL.revokeObjectURL(url); }
+  }
+  const layer = stack.find(item => String(item.id) === $("h3-guide-layer").value);
+  if (layer && layer !== target) {
+    const box = partBounds(layer);
+    if (!box) throw new Error("참조 파츠가 투명합니다. 다른 파츠를 선택하세요.");
+    guides.push({source:"layer", image:guidePng(layer.image, box)});
+  }
+  if (guides.length) data.styleReferences = guides;
+}
+$("h3-guide-file").onchange = () => { $("clear-guide").hidden = !$("h3-guide-file").files.length; };
+$("clear-guide").onclick = () => { $("h3-guide-file").value = ""; $("clear-guide").hidden = true; };
+
 async function generatePart(edit) {
   const prompt = $("h3-prompt").value.trim();
   const target = edit ? pickedLayer : null;
@@ -744,6 +800,7 @@ async function generatePart(edit) {
       ref.getContext("2d").drawImage(target.image, -bounds.left, -bounds.top);
       data.reference = ref.toDataURL("image/png");
     }
+    await attachGuides(data, target);
     const result = await post("http://127.0.0.1:8764/api/h3-part", data, {}, AbortSignal.timeout(14*60*1000));
     if (!result.image?.startsWith("data:image/png;base64,")) throw new Error("H3 Image가 PNG를 반환하지 않았습니다.");
     const image = new Image();
@@ -776,10 +833,7 @@ async function generatePart(edit) {
       currentJob = {meta:{id:crypto.randomUUID(), name:$("filename").textContent,
         created:Date.now(), descriptions:[], compositeName:"시작 이미지"}, saved:Promise.resolve()};
     }
-    if (archivedJobs.some(job => job.id === currentJob.meta.id)) {
-      const meta = {...currentJob.meta, id:crypto.randomUUID(), created:Date.now(), name:currentJob.meta.name+" · H3 편집"};
-      currentJob = {meta, saved:Promise.resolve()};
-    }
+    forkArchive("H3 편집");
     // Keep immutable source images so undo can restore a previous image as well as its position.
     if (!firstGeneratedLayer) {
       const asset = addAsset(blob);
