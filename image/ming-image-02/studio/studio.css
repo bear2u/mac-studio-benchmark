@@ -82,9 +82,20 @@
 .mode-switch{display:flex;gap:4px;padding:3px;margin-bottom:16px;border:1px solid #cad5ce;border-radius:8px;background:#ecf1ed}
 .mode-switch button{flex:1;border:0;border-radius:5px;background:transparent;color:#43594c;padding:7px;font:inherit;font-size:14px}
 .mode-switch [aria-pressed=true],#chat-send{background:#195c49;color:white}
-#controls.chat-mode .manual-options,#controls.chat-mode #h3-panel>label,#controls.chat-mode #h3-prompt,#controls.chat-mode .h3-actions,#controls.chat-mode #h3-target,#controls.chat-mode #h3-status{display:none}
-#chat-panel{margin-top:18px}.chat-help,#chat-panel label,#chat-progress{font-size:13px;color:#465a50}
-#chat-log{max-height:34dvh;overflow:auto;display:grid;gap:7px;margin:10px 0}
+#controls.chat-mode > :not(.mode-switch):not(#chat-panel),#controls.chat-mode + .work{display:none}
+.layout:has(#controls.chat-mode){grid-template-columns:minmax(0,720px);justify-content:center}
+#chat-log{height:clamp(180px,45dvh,520px);overflow:auto;display:flex;flex-direction:column;gap:9px;margin:12px 0}
+#chat-log .chat-user{align-self:flex-end}
+#chat-log .chat-assistant{align-self:flex-start}
+#chat-log img{display:block;max-width:100%;max-height:240px;object-fit:contain;margin-top:6px}
+.chat-composer{padding:10px;border:1px solid #a8b6b0;border-radius:9px;background:white}
+.chat-composer:focus-within{outline:2px solid #548776}
+#chat-panel textarea{border:0;outline:0}
+.chat-attach,#chat-remove{cursor:pointer;font-size:14px;color:#286755}
+.chat-attach:focus-within{outline:2px solid #176b52}
+.chat-attach input{position:absolute;width:1px;height:1px;opacity:0}
+#chat-attachment{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;overflow-wrap:anywhere}
+#chat-progress{display:block;font-size:14px;color:#465a50}
 #chat-log p{margin:0;border-radius:8px;padding:7px 9px;background:white;border:1px solid #d6ded8;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 #chat-log .chat-user{background:#e5efe8;margin-left:14px}
 #chat-panel textarea{display:block;margin:4px 0;resize:vertical}.chat-send-row{display:flex;align-items:center;justify-content:space-between;gap:6px}

@@ -762,9 +762,9 @@ function guidePng(image, box) {
   return canvas.toDataURL("image/png");
 }
 
-async function attachGuides(data, target) {
+async function attachGuides(data, target, options) {
   const guides = [];
-  const file = $("h3-guide-file").files[0];
+  const file = options.chat ? options.attachment : $("h3-guide-file").files[0];
   if (file) {
     if (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 20 * 1024 * 1024)
       throw new Error("참조 이미지는 20 MB 이하의 PNG, JPEG, WebP 파일을 선택하세요.");
@@ -775,7 +775,7 @@ async function attachGuides(data, target) {
       guides.push({source:"upload", image:guidePng(image,{left:0,top:0,width:image.naturalWidth,height:image.naturalHeight})});
     } finally { URL.revokeObjectURL(url); }
   }
-  const layer = stack.find(item => String(item.id) === $("h3-guide-layer").value);
+  const layer = !options.chat && stack.find(item => String(item.id) === $("h3-guide-layer").value);
   if (layer && layer !== target) {
     const box = partBounds(layer);
     if (!box) throw new Error("참조 파츠가 투명합니다. 다른 파츠를 선택하세요.");
@@ -824,7 +824,7 @@ async function generatePart(edit, options = {}) {
       ref.getContext("2d").drawImage(target.image, -bounds.left, -bounds.top);
       data.reference = ref.toDataURL("image/png");
     }
-    await attachGuides(data, target);
+    await attachGuides(data, target, options);
     const result = await post("http://127.0.0.1:8764/api/h3-part", data, {}, AbortSignal.timeout(14*60*1000));
     if (!result.image?.startsWith("data:image/png;base64,")) throw new Error("H3 Image가 PNG를 반환하지 않았습니다.");
     const image = new Image();

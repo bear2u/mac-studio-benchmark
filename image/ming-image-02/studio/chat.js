@@ -17,11 +17,29 @@ window.syncChatControls = () => {
 };
 $("chat-input").oninput = window.syncChatControls;
 
-function chatLine(role, text) {
-  conversation.push({role,text});
+function syncAttachment() {
+  const file = $("chat-file").files[0];
+  $("chat-attachment").hidden = !file;
+  $("chat-filename").textContent = file?.name || "";
+}
+$("chat-file").onchange = syncAttachment;
+$("chat-remove").onclick = () => {
+  $("chat-file").value = "";
+  syncAttachment();
+};
+
+function chatLine(role, text, image) {
+  conversation.push(image ? {role,text,image} : {role,text});
   const row = document.createElement("p");
   row.className = "chat-" + role;
   row.textContent = text;
+  if (image?.startsWith("data:image/webp;base64,")) {
+    const preview = new Image();
+    preview.alt = role === "user" ? "첨부 이미지" : "편집 결과";
+    preview.onload = () => { if (row === $("chat-log").lastElementChild) $("chat-log").scrollTop = $("chat-log").scrollHeight; };
+    preview.src = image;
+    row.append(preview);
+  }
   $("chat-log").append(row);
   $("chat-log").scrollTop = $("chat-log").scrollHeight;
 }
@@ -29,21 +47,17 @@ window.restoreStudioChat = messages => {
   conversation.length=0; $("chat-log").replaceChildren(); $("chat-progress").textContent="";
   if (Array.isArray(messages)) {
     for (const m of messages.slice(-16)) {
-      if ((m.role==="user" || m.role==="assistant") && typeof m.text==="string") chatLine(m.role,m.text);
+      if ((m.role==="user" || m.role==="assistant") && typeof m.text==="string") chatLine(m.role,m.text,m.image);
     }
   }
 };
 document.addEventListener("studio:reset", () => {
-  if (!chatting) { window.restoreStudioChat(); $("chat-input").value=""; window.syncChatControls(); }
+  if (!chatting) { $("chat-remove").click(); window.restoreStudioChat(); $("chat-input").value=""; window.syncChatControls(); }
 });
 
 // One local visual context: the actual composite, plus a compact sheet of numbered layers.
-async function chatPreview() {
-  const file = $("h3-guide-file").files[0];
+async function chatPreview(file) {
   if (!selection && !file) return undefined;
-  if (file && (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 20*1024*1024)) {
-    throw Error("참조 이미지는 20 MB 이하의 PNG, JPEG, WebP 파일을 선택하세요.");
-  }
   const main = currentJob ? stackCanvas : $("preview");
   if (selection && !currentJob) await main.decode();
   const mainHeight = selection ? 320 : 0;
@@ -76,14 +90,15 @@ async function chatPreview() {
   return canvas.toDataURL("image/jpeg",.82);
 }
 
-function chatContext() {
+function chatContext(file) {
   return {hasImage:Boolean(selection),selected:pickedLayer?.id ?? null,
     layers:stack.map(layer=>({id:layer.id,name:layer.name.slice(0,300),visible:layer.visible})),
-    guideLayer:$("h3-guide-layer").value,hasGuideFile:Boolean($("h3-guide-file").files.length)};
+    guideLayer:"",hasGuideFile:Boolean(file)};
 }
 
-async function runChatAction(name, params) {
+async function runChatAction(name, params, attachment) {
   if (name === "decompose") {
+    if (attachment && selection?.file !== attachment) await useChatInput(attachment);
     if (!await decompose({chat:true,count:params.count,labels:params.labels})) throw Error($("status").textContent);
     return params.count + "개 레이어로 분해했습니다.";
   }
@@ -91,11 +106,11 @@ async function runChatAction(name, params) {
   const layerEdit = name==="edit" && params.layerId>0;
   if (layerEdit) {
     const layer=stack.find(item=>item.id===params.layerId);
-    if (!layer) throw Error("수정할 레이어가 없습니다. 파츠를 선택해 주세요.");
+    if (!layer) throw Error("수정할 파츠의 이름이나 레이어 번호를 메시지로 알려 주세요.");
     selectStackLayer(layer);
   }
   const whole = name==="edit" && !layerEdit;
-  const options={prompt:params.prompt,fullImage:whole || params.kind==="image",editWhole:whole};
+  const options={chat:true,attachment,prompt:params.prompt,fullImage:whole || params.kind==="image",editWhole:whole};
   if (!await generatePart(layerEdit,options)) throw Error($("h3-status").textContent);
   const title=layerTitle(pickedLayer.id);
   if (layerEdit) return title+"을 수정했습니다.";
@@ -103,31 +118,85 @@ async function runChatAction(name, params) {
   return (options.fullImage ? "새 이미지" : "새 파츠")+"를 "+title+"에 추가했습니다.";
 }
 
+function chatThumbnail(image, box) {
+  const ratio = Math.min(1, 384 / Math.max(box.width,box.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1,Math.round(box.width*ratio));
+  canvas.height = Math.max(1,Math.round(box.height*ratio));
+  canvas.getContext("2d").drawImage(image,box.left,box.top,box.width,box.height,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL("image/webp",.8);
+}
+
+function resultThumbnail(action) {
+  if (action !== "decompose") {
+    const box = partBounds(pickedLayer);
+    if (box) return chatThumbnail(pickedLayer.image,box);
+    return;
+  }
+  const cols = Math.min(4,stack.length);
+  const canvas = document.createElement("canvas");
+  canvas.width = cols*104;
+  canvas.height = Math.ceil(stack.length/cols)*98;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle="#edf0ed"; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.font="14px sans-serif";
+  stack.forEach((layer,i) => {
+    const x = (i%cols)*104, y = Math.floor(i/cols)*98;
+    const box = partBounds(layer);
+    if (box) {
+      const scale = Math.min(96/box.width,72/box.height);
+      const w = box.width*scale, h = box.height*scale;
+      ctx.drawImage(layer.image,box.left,box.top,box.width,box.height,x+(104-w)/2,y+(76-h)/2,w,h);
+    }
+    ctx.fillStyle="#213c30"; ctx.fillText(layerTitle(layer.id),x+5,y+92);
+  });
+  return canvas.toDataURL("image/webp",.85);
+}
+
+async function attachmentThumbnail(file) {
+  if (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 20*1024*1024)
+    throw Error("20 MB 이하의 PNG, JPEG, WebP 파일을 첨부하세요.");
+  const bitmap = await createImageBitmap(file).catch(() => { throw Error("첨부 이미지를 읽을 수 없습니다."); });
+  try {
+    if (bitmap.width*bitmap.height > 40000000) throw Error("4천만 화소 이하의 이미지를 첨부하세요.");
+    return chatThumbnail(bitmap,{left:0,top:0,width:bitmap.width,height:bitmap.height});
+  } finally { bitmap.close(); }
+}
+
+async function useChatInput(file) {
+  await selectInput(file);
+  if (selection?.file !== file) throw Error($("status").textContent);
+}
+
 async function sendChat() {
   const request=$("chat-input").value.trim();
   if (!request || chatting || busy || inputLoading) return;
-  const history=conversation.slice(-16).map(m=>({...m,text:m.text.slice(0,3000)}));
+  const history=conversation.slice(-16).map(m=>({role:m.role,text:m.text.slice(0,3000)}));
   const completed=[];
   const executed=new Set();
+  const attachment=$("chat-file").files[0];
   chatting=true;
-  const locked=[$("inputs"),$("h3-panel"),document.querySelector(".history"),document.querySelector(".work"),document.querySelector(".mode-switch")];
+  const locked=[$("chat-attachment"),document.querySelector(".chat-attach"),$("inputs"),$("h3-panel"),document.querySelector(".history"),document.querySelector(".work"),document.querySelector(".mode-switch")];
   locked.forEach(el=>{el.inert=true;});
-  $("chat-input").value="";
   window.syncChatControls();
-  chatLine("user",request);
   try {
+    const image = attachment && await attachmentThumbnail(attachment);
+    if (attachment && !currentJob) await useChatInput(attachment);
+    $("chat-input").value="";
+    $("chat-file").value=""; syncAttachment();
+    chatLine("user",attachment ? request+"\n첨부 · "+attachment.name : request,image);
     for (let step=0;step<8;step++) {
       $("chat-progress").textContent="Qwen이 요청을 읽는 중…";
-      const decision=await post(chatEndpoint,{request,history,completed,context:chatContext(),preview:await chatPreview()}, {}, AbortSignal.timeout(125000));
+      const decision=await post(chatEndpoint,{request,history,completed,context:chatContext(attachment),preview:await chatPreview(attachment && attachment !== selection?.file ? attachment : null)}, {}, AbortSignal.timeout(125000));
       if (decision.name==="reply") { chatLine("assistant",decision.text); break; }
       const {more,...params}=decision.params;
       const signature=JSON.stringify([decision.name,params]);
       if (executed.has(signature)) throw Error("같은 작업이 반복되어 중단했습니다.");
       executed.add(signature);
       $("chat-progress").textContent=decision.name==="decompose" ? "Ming이 레이어를 분해하는 중…" : "H3 Image가 이미지를 만드는 중…";
-      const receipt=await runChatAction(decision.name,params);
+      const receipt=await runChatAction(decision.name,params,attachment);
       completed.push(receipt+" "+(params.prompt || ""));
-      chatLine("assistant",receipt);
+      chatLine("assistant",receipt,resultThumbnail(decision.name));
       if (!more) break;
       if (step===7) chatLine("assistant","한 번에 처리할 수 있는 편집 단계에 도달했습니다. 이어서 요청해 주세요.");
     }
