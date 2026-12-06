@@ -106,3 +106,9 @@
 #chat-panel textarea{display:block;margin:4px 0;resize:vertical}.chat-send-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #chat-send{border:0;border-radius:6px;padding:7px 14px;flex:none;font:inherit;font-size:14px}
 #chat-send:disabled{opacity:.5}
+
+.stack-row .pick-part span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container(max-width:900px){
+  .stack-row .pick-part{flex-basis:calc(100% - 68px)}
+  .stack-row .zoom-part{margin-left:auto}
+}

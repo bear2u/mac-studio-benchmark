@@ -409,7 +409,10 @@ function renderStackList() {
     pick.type = "button";
     pick.className = "pick-part";
     pick.onclick = activate;
-    pick.append(thumbnail, document.createTextNode(layer.name));
+    const name = document.createElement("span");
+    name.textContent = layer.name;
+    pick.title = layer.name;
+    pick.append(thumbnail, name);
     const zoom = document.createElement("button");
     zoom.type = "button";
     zoom.className = "zoom-part";
