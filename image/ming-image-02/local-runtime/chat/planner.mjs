@@ -11,6 +11,7 @@ const qwen = createOpenAICompatible({
 });
 const bodySchema = z.object({
   request: z.string().trim().min(1).max(2500),
+  operation: z.enum(['create','edit']).optional(),
   history: z.array(z.object({ role:z.enum(['user','assistant']), text:z.string().max(3000) })).max(16),
   completed: z.array(z.string().max(2500)).max(8),
   context: z.object({
@@ -44,12 +45,21 @@ try {
     'Previous conversation (background only; these requests are finished): '+JSON.stringify(input.history)+
     '\nSteps already completed for the current request: '+JSON.stringify(input.completed)+
     '\nCurrent user request to address now:\n'+input.request});
-  const result = await generateText({model:qwen(modelId), system, tools, toolChoice:'required', maxRetries:0, temperature:0, maxOutputTokens:1000,
+  const operation = input.operation;
+  const availableTools = operation
+    ? {reply:tools.reply, decompose:tools.decompose, [operation]:tools[operation]}
+    : tools;
+  const modeInstruction = operation ? `
+The user selected ${operation} mode. Interpret short descriptions as requests to ${operation}.
+In create mode add new artwork. In edit mode use the named target, or the selected layer when no other target is specified.
+Explicit decomposition requests are available in either mode.
+If the request explicitly requires the opposite mode, ask the user in Korean to switch the toggle.` : '';
+  const result = await generateText({model:qwen(modelId), system:system+modeInstruction, tools:availableTools, toolChoice:'required', maxRetries:0, temperature:0, maxOutputTokens:1000,
     abortSignal:AbortSignal.timeout(110000),
     messages:[{role:'user',content}],
   });
   const calls = result.toolCalls;
-  if (calls.some(c=>c.invalid || !Object.hasOwn(tools,c.toolName))) throw Error('도구 요청을 해석하지 못했습니다. 요청을 나누어 입력하세요.');
+  if (calls.some(c=>c.invalid || !Object.hasOwn(availableTools,c.toolName))) throw Error('도구 요청을 해석하지 못했습니다. 요청을 나누어 입력하세요.');
   if (calls.length) {
     const {toolName:name,input:args} = calls[0];
     const params = tools[name].inputSchema.parse(args);

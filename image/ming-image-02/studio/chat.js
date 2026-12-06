@@ -16,6 +16,12 @@ window.syncChatControls = () => {
   $("chat-send").disabled = chatting || busy || inputLoading || !$("chat-input").value.trim();
 };
 $("chat-input").oninput = window.syncChatControls;
+const createPlaceholder = $("chat-input").placeholder;
+$("chat-operation").onchange = () => {
+  $("chat-input").placeholder = $("controls").elements["chat-operation"].value === "edit"
+    ? "수정할 이미지나 레이어와 바꿀 내용을 설명하세요."
+    : createPlaceholder;
+};
 
 function syncAttachment() {
   const file = $("chat-file").files[0];
@@ -175,8 +181,9 @@ async function sendChat() {
   const completed=[];
   const executed=new Set();
   const attachment=$("chat-file").files[0];
+  const operation=$("controls").elements["chat-operation"].value;
   chatting=true;
-  const locked=[$("chat-attachment"),document.querySelector(".chat-attach"),$("inputs"),$("h3-panel"),document.querySelector(".history"),document.querySelector(".work"),document.querySelector(".mode-switch")];
+  const locked=[$("chat-operation"),$("chat-attachment"),document.querySelector(".chat-attach"),$("inputs"),$("h3-panel"),document.querySelector(".history"),document.querySelector(".work"),document.querySelector(".mode-switch")];
   locked.forEach(el=>{el.inert=true;});
   window.syncChatControls();
   try {
@@ -187,13 +194,16 @@ async function sendChat() {
     chatLine("user",attachment ? request+"\n첨부 · "+attachment.name : request,image);
     for (let step=0;step<8;step++) {
       $("chat-progress").textContent="Qwen이 요청을 읽는 중…";
-      const decision=await post(chatEndpoint,{request,history,completed,context:chatContext(attachment),preview:await chatPreview(attachment && attachment !== selection?.file ? attachment : null)}, {}, AbortSignal.timeout(125000));
+      const decision=await post(chatEndpoint,{request,operation,history,completed,context:chatContext(attachment),preview:await chatPreview(attachment && attachment !== selection?.file ? attachment : null)}, {}, AbortSignal.timeout(125000));
       if (decision.name==="reply") { chatLine("assistant",decision.text); break; }
+      if ((decision.name==="edit" || decision.name==="create") && decision.name!==operation)
+        throw Error("선택한 작업 모드와 응답이 다릅니다. 로컬 CHAT 런타임 버전을 확인해 주세요.");
       const {more,...params}=decision.params;
       const signature=JSON.stringify([decision.name,params]);
       if (executed.has(signature)) throw Error("같은 작업이 반복되어 중단했습니다.");
       executed.add(signature);
-      $("chat-progress").textContent=decision.name==="decompose" ? "Ming이 레이어를 분해하는 중…" : "H3 Image가 이미지를 만드는 중…";
+      const progress = {decompose:"Ming이 레이어를 분해하는 중…", create:"H3 Image가 이미지를 생성하는 중…", edit:"H3 Image가 이미지를 수정하는 중…"};
+      $("chat-progress").textContent=progress[decision.name];
       const receipt=await runChatAction(decision.name,params,attachment);
       completed.push(receipt+" "+(params.prompt || ""));
       chatLine("assistant",receipt,resultThumbnail(decision.name));

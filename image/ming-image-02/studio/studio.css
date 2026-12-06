@@ -112,3 +112,10 @@
   .stack-row .pick-part{flex-basis:calc(100% - 68px)}
   .stack-row .zoom-part{margin-left:auto}
 }
+
+#chat-operation{display:inline-flex;padding:2px;border:1px solid #ced9d2;border-radius:7px;background:#f1f4f1}
+#chat-operation label{position:relative;cursor:pointer}
+#chat-operation input{position:absolute;opacity:0;width:1px;height:1px}
+#chat-operation span{display:block;padding:3px 12px;border-radius:4px;font-size:13px}
+#chat-operation input:checked + span{background:#195c49;color:white}
+#chat-operation input:focus-visible + span{outline:2px solid #195c49;outline-offset:2px}
