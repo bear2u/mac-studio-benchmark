@@ -38,3 +38,8 @@
 .stack-row.drop-target{outline:2px solid #508570;outline-offset:-2px}
 .stack-row .opacity-control{flex:1 0 100%;display:grid;grid-template-columns:auto minmax(0,1fr) 40px;gap:8px;align-items:center;padding:0 4px 4px 24px;font-size:12px;color:#465a50}
 .opacity-control input{width:100%;min-width:0;margin:0}.opacity-control output{text-align:right;font-variant-numeric:tabular-nums}
+
+#stack-canvas{cursor:crosshair}
+.stack-list-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#picked-layer{font-size:13px;color:#195c49}
+.stack-row[data-picked]{background:#e0eee7;box-shadow:inset 3px 0 #267457}

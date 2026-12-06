@@ -105,6 +105,51 @@ $("restore").onclick = async () => {
 const stackDialog = $("stack-dialog");
 const stackCanvas = $("stack-canvas");
 
+let pickedLayer = null;
+const probe = document.createElement("canvas");
+probe.width = probe.height = 1;
+const probeContext = probe.getContext("2d", {willReadFrequently:true});
+
+function selectStackLayer(layer, reveal = false) {
+  pickedLayer = layer;
+  const list = $("stack-list");
+  for (const row of list.children) {
+    const active = layer != null && row.dataset.layerId === String(layer.id);
+    row.toggleAttribute("data-picked", active);
+    if (active) row.setAttribute("aria-current", "true");
+    else row.removeAttribute("aria-current");
+    if (active && reveal) {
+      row.querySelector('input[type="range"]').focus({preventScroll:true});
+      const box = row.getBoundingClientRect(), view = list.getBoundingClientRect();
+      if (box.top < view.top) list.scrollTop += box.top - view.top;
+      else if (box.bottom > view.bottom) list.scrollTop += box.bottom - view.bottom;
+    }
+  }
+  $("picked-layer").textContent = layer ? layerTitle(layer.id) + " 선택됨" : "";
+}
+
+stackCanvas.parentElement.addEventListener("click", event => {
+  // The canvas element fills its grid cell, but object-fit centers the bitmap inside it.
+  const rect = stackCanvas.getBoundingClientRect();
+  const scale = Math.min(rect.width / stackCanvas.width, rect.height / stackCanvas.height);
+  if (!scale) return;
+  const left = rect.left + (rect.width - stackCanvas.width * scale) / 2;
+  const top = rect.top + (rect.height - stackCanvas.height * scale) / 2;
+  const x = Math.floor((event.clientX - left) / scale);
+  const y = Math.floor((event.clientY - top) / scale);
+  let hit = null;
+  if (x >= 0 && y >= 0 && x < stackCanvas.width && y < stackCanvas.height) {
+    hit = stack.find(layer => {
+      if (!layer.visible || layer.opacity === 0) return false;
+      probeContext.clearRect(0, 0, 1, 1);
+      probeContext.drawImage(layer.image, x, y, 1, 1, 0, 0, 1, 1);
+      const alpha = probeContext.getImageData(0, 0, 1, 1).data[3];
+      return Math.round(alpha * layer.opacity / 100) > 0;
+    });
+  }
+  selectStackLayer(hit || null, true);
+});
+
 function drawStack() {
   const ctx = stackCanvas.getContext("2d");
   ctx.clearRect(0, 0, stackCanvas.width, stackCanvas.height);
@@ -172,6 +217,10 @@ function renderStackList() {
   stack.forEach((layer, position) => {
     const row = document.createElement("li");
     row.className = "stack-row";
+    row.dataset.layerId = layer.id;
+    const activate = () => { if (pickedLayer !== layer) selectStackLayer(layer); };
+    row.addEventListener("pointerdown", activate);
+    row.addEventListener("focusin", activate);
     const grip = document.createElement("span");
     grip.className = "grip";
     grip.title = layer.name + " 드래그로 순서 변경";
@@ -222,6 +271,7 @@ function renderStackList() {
     row.append(opacity);
     list.append(row);
   });
+  selectStackLayer(pickedLayer);
 }
 
 async function openStack() {
@@ -257,6 +307,8 @@ function clearResults() {
   $("retry-save").hidden = true;
   if (stackDialog.open) stackDialog.close();
   stack = [];
+  pickedLayer = null;
+  $("picked-layer").textContent = "";
   $("stack-list").replaceChildren();
   $("open-stack").hidden = true;
   for (const url of resultUrls) URL.revokeObjectURL(url);
