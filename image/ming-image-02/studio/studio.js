@@ -41,10 +41,45 @@ jobsDB.read("jobs").then(records => {
   showJobs();
 }).catch(() => { $("history-note").textContent = "브라우저 저장소를 열 수 없습니다. 기존 예제 작업은 열 수 있습니다."; });
 
+function layerEdits() {
+  return stack.map(({id,visible,opacity,x,y}) => ({id,visible,opacity,x,y}));
+}
+
+let editHistory = [];
+let historyIndex = 0;
+function updateHistoryButtons() {
+  $("undo-edit").disabled = historyIndex <= 0;
+  $("redo-edit").disabled = historyIndex + 1 >= editHistory.length;
+}
+
+function commitEdit() {
+  const next = layerEdits();
+  if (JSON.stringify(next) === JSON.stringify(editHistory[historyIndex])) return;
+  editHistory.splice(historyIndex + 1);
+  editHistory.push(next);
+  historyIndex = editHistory.length - 1;
+  updateHistoryButtons();
+  remember();
+}
+
+function stepHistory(delta) {
+  const next = historyIndex + delta;
+  if (translation || !editHistory[next]) return;
+  const layers = new Map(stack.map(layer => [layer.id, layer]));
+  stack = editHistory[next].map(edit => Object.assign(layers.get(edit.id), edit));
+  historyIndex = next;
+  renderStackList();
+  drawStack();
+  updateHistoryButtons();
+  remember();
+}
+$("undo-edit").onclick = () => stepHistory(-1);
+$("redo-edit").onclick = () => stepHistory(1);
+
 function remember() {
   const job = currentJob;
   if (!job) return;
-  const meta = {...job.meta, updated: Date.now(), edits: stack.map(({id,visible,opacity,x,y}) => ({id,visible,opacity,x,y}))};
+  const meta = {...job.meta, updated: Date.now(), edits: layerEdits()};
   job.meta = meta;
   // Transactions on the metadata store commit in creation order.
   $("history-note").textContent = "작업 저장 중…";
@@ -195,7 +230,7 @@ function endTranslation(event) {
   const {layer,x,y} = translation;
   if (event.type === "pointerup") {
     translatePointer(event);
-    if (layer.x !== x || layer.y !== y) remember();
+    if (layer.x !== x || layer.y !== y) commitEdit();
   } else {
     layer.x = x; layer.y = y; drawStack();
   }
@@ -206,7 +241,7 @@ stackCanvas.onpointerup = stackCanvas.onpointercancel = stackCanvas.onlostpointe
 $("reset-position").onclick = () => {
   if (!pickedLayer) return;
   pickedLayer.x = 0; pickedLayer.y = 0;
-  drawStack(); remember();
+  drawStack(); commitEdit();
 };
 
 function drawStack() {
@@ -236,7 +271,7 @@ function moveLayer(from, to, keyboardOffset = 0) {
     (button.disabled ? row.querySelector("input") : button).focus();
   }
   drawStack();
-  remember();
+  commitEdit();
 }
 
 function enableDrag(grip, row, position) {
@@ -294,7 +329,7 @@ function renderStackList() {
     toggle.onchange = () => {
       layer.visible = toggle.checked;
       drawStack();
-      remember();
+      commitEdit();
     };
     const thumbnail = layer.image.cloneNode();
     thumbnail.className = "";
@@ -327,8 +362,8 @@ function renderStackList() {
       layer.opacity = Number(slider.value);
       value.value = layer.opacity + "%";
       drawStack();
-      remember();
     };
+    slider.onchange = commitEdit;
     opacity.append("불투명도",slider,value);
     row.append(opacity);
     list.append(row);
@@ -395,6 +430,9 @@ function clearResults() {
   $("retry-save").hidden = true;
   if (stackDialog.open) stackDialog.close();
   stack = [];
+  editHistory = [];
+  historyIndex = 0;
+  updateHistoryButtons();
   pickedLayer = null;
   $("picked-layer").textContent = "";
   $("stack-list").replaceChildren();
@@ -435,6 +473,7 @@ function render(blobs, descriptions, edits, compositeName) {
       x:Number.isSafeInteger(e.x) ? e.x : 0, y:Number.isSafeInteger(e.y) ? e.y : 0,
       opacity:Number.isFinite(e.opacity) ? Math.max(0,Math.min(100,e.opacity)) : 100}));
   }
+  editHistory = [layerEdits()];
   $("layers").firstElementChild.click();
   $("open-stack").hidden = false;
 }
