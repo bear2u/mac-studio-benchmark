@@ -686,6 +686,89 @@ async function getImages(payload, count, headers, signal, localResponse) {
   }));
 }
 $("controls").onsubmit = event => { event.preventDefault(); if (!$("controls").classList.contains("chat-mode")) decompose(); };
+// Follow the transparent gap between two limbs. Continue its last known position
+// through connected fabric (e.g. the waistband) and rows containing just one foot.
+function rigSeams(data, width, height) {
+  const rows = [];
+  let occupied = 0;
+  for (let y=0; y<height; y++) {
+    const runs = [];
+    let start = -1;
+    for (let x=0; x<=width; x++) {
+      const solid = x<width && data[(y*width+x)*4+3]>=64;
+      if (solid && start<0) start=x;
+      if (!solid && start>=0) {
+        if (x-start>=3) runs.push([start,x]);
+        start=-1;
+      }
+    }
+    if (!runs.length) continue;
+    occupied++;
+    // Use the two widest runs; tiny detached antialiasing fragments and
+    // outlines do not reliably indicate a second limb.
+    if (runs.length<2) continue;
+    runs.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
+    const [left,right]=runs.slice(0,2).sort((a,b)=>a[0]-b[0]);
+    const gap=right[0]-left[1];
+    if (gap>=3 && gap>=.1*Math.min(left[1]-left[0],right[1]-right[0]))
+      rows.push({y,x:(left[1]+right[0])/2});
+  }
+  if (rows.length<Math.max(4,occupied*.22)) return null;
+  const seams = new Int32Array(height);
+  let next=0;
+  for (let y=0; y<height; y++) {
+    while (next<rows.length-1 && rows[next].y<y) next++;
+    const b=rows[next], a=rows[Math.max(0,next-1)];
+    const fraction=Math.min(1,Math.max(0,(y-a.y)/(b.y-a.y || 1)));
+    seams[y]=Math.round(a.x+fraction*(b.x-a.x));
+  }
+  return seams;
+}
+
+async function splitRigPair(blob) {
+  const image = await createImageBitmap(blob);
+  const canvas = document.createElement("canvas");
+  canvas.width=image.width; canvas.height=image.height;
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  try { ctx.drawImage(image,0,0); } finally { image.close(); }
+  const {width,height}=canvas;
+  const left=ctx.getImageData(0,0,width,height);
+  const seams=rigSeams(left.data,width,height);
+  if (!seams) return null;
+  const right=ctx.createImageData(width,height);
+  for (let y=0; y<height; y++) {
+    const from=(y*width+seams[y])*4, end=(y+1)*width*4;
+    right.data.set(left.data.subarray(from,end),from);
+    left.data.fill(0,from,end);
+  }
+  ctx.putImageData(left,0,0);
+  const leftBlob=await pngBlob(canvas);
+  ctx.putImageData(right,0,0);
+  return [leftBlob,await pngBlob(canvas)];
+}
+
+async function expandRigLayers(images, descriptions, kinds) {
+  if (kinds.length!==descriptions.length || images.length!==kinds.length+1)
+    throw Error("리깅 파츠 계획과 모델 출력 수가 다릅니다.");
+  const blobs=[images[0]], labels=[], grouped=[];
+  for (const [i,kind] of kinds.entries()) {
+    const original=images[i+1];
+    const name=kind==="armPair" ? "팔·손" : kind==="legPair" ? "다리·발" : "";
+    if (name) {
+      const pair=await splitRigPair(original);
+      if (pair) {
+        blobs.push(...pair);
+        labels.push("화면 왼쪽 "+name,"화면 오른쪽 "+name);
+        continue;
+      }
+      grouped.push(name);
+    }
+    blobs.push(original); labels.push(descriptions[i]);
+  }
+  const note=grouped.length ? " 좌우 경계가 불분명해 "+grouped.join(", ")+"은 한 장에 유지했습니다." : "";
+  return {blobs,labels,note};
+}
+
 async function decompose(options = {}) {
   if (!selection || busy) return false;
   const localEngine = local || options.chat;
@@ -710,17 +793,21 @@ async function decompose(options = {}) {
       if (!job.event_id) throw new Error("공식 Space가 작업 번호를 반환하지 않았습니다.");
       result = await awaitResult(job.event_id,headers,signal);
     }
-    const blobs = await getImages(result,count,headers,signal,localEngine);
+    const images = await getImages(result,count,headers,signal,localEngine);
+    const {blobs, labels, note} = options.rigKinds
+      ? await expandRigLayers(images,desc,options.rigKinds)
+      : {blobs:images, labels:desc};
     if (source !== selection.file) {
       URL.revokeObjectURL(selection.url);
       selection = {file:source,url:URL.createObjectURL(source)};
     }
-    render(blobs, desc);
-    const meta = {id:crypto.randomUUID(), name:$("filename").textContent, count, descriptions:desc, created:Date.now()};
+    render(blobs, labels);
+    const meta = {id:crypto.randomUUID(), name:$("filename").textContent, count:labels.length || count, descriptions:labels, created:Date.now()};
+    if (note) meta.rigNote = note;
     currentJob = {meta, saved:Promise.resolve()};
     const saved = remember();
     clearInterval(clock);
-    status("분해 완료 · "+count+"장 · 전체 "+Math.round((Date.now()-start)/1000)+"초");
+    status("분해 완료 · "+stack.length+"장 · 전체 "+Math.round((Date.now()-start)/1000)+"초");
     await Promise.all([openStack(), saved]);
     return true;
   } catch(err) {

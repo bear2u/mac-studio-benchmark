@@ -12,21 +12,32 @@ function setChatMode(enabled) {
 }
 $("manual-mode").onclick = () => setChatMode(false);
 $("chat-mode").onclick = () => setChatMode(true);
+function chatOperation() { return $("controls").elements["chat-operation"].value; }
+function chatRequest() {
+  const text = $("chat-input").value.trim();
+  if (!text && chatOperation()==="rigging" && (selection || $("chat-file").files.length))
+    return "이 캐릭터를 좌우 팔다리가 독립적으로 움직이도록 리깅용 레이어로 분해해 줘.";
+  return text;
+}
 window.syncChatControls = () => {
-  $("chat-send").disabled = chatting || busy || inputLoading || !$("chat-input").value.trim();
+  $("chat-send").disabled = chatting || busy || inputLoading || !chatRequest();
 };
 $("chat-input").oninput = window.syncChatControls;
-const createPlaceholder = $("chat-input").placeholder;
+const chatPlaceholders = {
+  create:$("chat-input").placeholder,
+  edit:"수정할 이미지나 레이어와 바꿀 내용을 설명하세요.",
+  rigging:"캐릭터 이미지를 선택하고 보내세요. 따로 움직일 파츠를 지정할 수도 있습니다."
+};
 $("chat-operation").onchange = () => {
-  $("chat-input").placeholder = $("controls").elements["chat-operation"].value === "edit"
-    ? "수정할 이미지나 레이어와 바꿀 내용을 설명하세요."
-    : createPlaceholder;
+  $("chat-input").placeholder = chatPlaceholders[chatOperation()];
+  window.syncChatControls();
 };
 
 function syncAttachment() {
   const file = $("chat-file").files[0];
   $("chat-attachment").hidden = !file;
   $("chat-filename").textContent = file?.name || "";
+  window.syncChatControls();
 }
 $("chat-file").onchange = syncAttachment;
 $("chat-remove").onclick = () => {
@@ -105,8 +116,8 @@ function chatContext(file) {
 async function runChatAction(name, params, attachment) {
   if (name === "decompose") {
     if (attachment && selection?.file !== attachment) await useChatInput(attachment);
-    if (!await decompose({chat:true,count:params.count,labels:params.labels})) throw Error($("status").textContent);
-    return params.count + "개 레이어로 분해했습니다.";
+    if (!await decompose({chat:true,count:params.count,labels:params.labels,rigKinds:params.rigKinds})) throw Error($("status").textContent);
+    return stack.length + "개 레이어로 분해했습니다." + (currentJob.meta.rigNote || "");
   }
   if (name !== "edit" && name !== "create") throw Error("지원하지 않는 편집 요청입니다.");
   const layerEdit = name==="edit" && params.layerId>0;
@@ -175,20 +186,20 @@ async function useChatInput(file) {
 }
 
 async function sendChat() {
-  const request=$("chat-input").value.trim();
+  const request=chatRequest();
   if (!request || chatting || busy || inputLoading) return;
   const history=conversation.slice(-16).map(m=>({role:m.role,text:m.text.slice(0,3000)}));
   const completed=[];
   const executed=new Set();
   const attachment=$("chat-file").files[0];
-  const operation=$("controls").elements["chat-operation"].value;
+  const operation=chatOperation();
   chatting=true;
   const locked=[$("chat-operation"),$("chat-attachment"),document.querySelector(".chat-attach"),$("inputs"),$("h3-panel"),document.querySelector(".history"),document.querySelector(".work"),document.querySelector(".mode-switch")];
   locked.forEach(el=>{el.inert=true;});
   window.syncChatControls();
   try {
     const image = attachment && await attachmentThumbnail(attachment);
-    if (attachment && !currentJob) await useChatInput(attachment);
+    if (attachment && (!currentJob || operation==="rigging")) await useChatInput(attachment);
     $("chat-input").value="";
     $("chat-file").value=""; syncAttachment();
     chatLine("user",attachment ? request+"\n첨부 · "+attachment.name : request,image);
@@ -199,6 +210,7 @@ async function sendChat() {
       if ((decision.name==="edit" || decision.name==="create") && decision.name!==operation)
         throw Error("선택한 작업 모드와 응답이 다릅니다. 로컬 CHAT 런타임 버전을 확인해 주세요.");
       const {more,...params}=decision.params;
+      if (operation==="rigging" && !Array.isArray(params.rigKinds)) throw Error("리깅 분해를 지원하는 로컬 CHAT 런타임을 확인해 주세요.");
       const signature=JSON.stringify([decision.name,params]);
       if (executed.has(signature)) throw Error("같은 작업이 반복되어 중단했습니다.");
       executed.add(signature);
