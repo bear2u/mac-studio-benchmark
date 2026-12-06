@@ -5,7 +5,7 @@ const endpoint = space + "/gradio_api/call/decompose";
 const local = location.origin === "http://127.0.0.1:8764";
 const publicPage = "https://bear2u.github.io/mac-studio-benchmark/";
 let selection = null, busy = false, resultUrls = [];
-const layerTitle = i => i === 0 ? "합성본" : "레이어 " + String(i).padStart(2, "0");
+const layerTitle = i => i === 0 ? "모델 합성본" : "레이어 " + String(i).padStart(2, "0");
 function status(text, error = false) {
   $("status").textContent = text;
   $("status").classList.toggle("error", error);
@@ -19,7 +19,95 @@ function show(url, title, name) {
   $("save").hidden = !name;
   if (name) { $("save").href = url; $("save").download = name; }
 }
+let stack = [];
+const stackDialog = $("stack-dialog");
+const stackCanvas = $("stack-canvas");
+
+function drawStack() {
+  const ctx = stackCanvas.getContext("2d");
+  ctx.clearRect(0, 0, stackCanvas.width, stackCanvas.height);
+  // The frontmost layer is first in the list, so paint in reverse order.
+  for (let i = stack.length - 1; i >= 0; i--) {
+    if (stack[i].visible) ctx.drawImage(stack[i].image, 0, 0);
+  }
+  const visible = stack.filter(layer => layer.visible).length;
+  $("stack-info").textContent = `${stackCanvas.width} × ${stackCanvas.height} px · ${visible}/${stack.length}장 표시`;
+}
+
+function renderStackList() {
+  const list = $("stack-list");
+  list.replaceChildren();
+  stack.forEach((layer, position) => {
+    const row = document.createElement("li");
+    row.className = "stack-row";
+    const label = document.createElement("label");
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.checked = layer.visible;
+    toggle.setAttribute("aria-label", layer.name + " 표시");
+    toggle.onchange = () => {
+      layer.visible = toggle.checked;
+      drawStack();
+    };
+    const thumbnail = layer.image.cloneNode();
+    thumbnail.className = "";
+    label.append(toggle, thumbnail, document.createTextNode(layer.name));
+    row.append(label);
+    for (const [offset, arrow, direction] of [[-1, "↑", "앞으로"], [1, "↓", "뒤로"]]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = arrow;
+      button.title = layer.name + " " + direction;
+      button.setAttribute("aria-label", button.title);
+      const next = position + offset;
+      button.disabled = next < 0 || next >= stack.length;
+      button.onclick = () => {
+        stack.splice(position, 1);
+        stack.splice(next, 0, layer);
+        renderStackList();
+        const buttons = list.children[next].querySelectorAll("button");
+        const preferred = buttons[offset === -1 ? 0 : 1];
+        (preferred.disabled ? list.children[next].querySelector("input") : preferred).focus();
+        drawStack();
+      };
+      row.append(button);
+    }
+    list.append(row);
+  });
+}
+
+$("open-stack").onclick = async () => {
+  const current = stack;
+  try {
+    await Promise.all(current.map(layer => layer.image.decode()));
+    if (current !== stack || !current.length) return;
+    const image = current[0].image;
+    stackCanvas.width = image.naturalWidth;
+    stackCanvas.height = image.naturalHeight;
+    renderStackList();
+    drawStack();
+    stackDialog.showModal();
+  } catch {
+    if (current === stack) status("레이어 이미지를 열 수 없습니다.", true);
+  }
+};
+$("close-stack").onclick = () => stackDialog.close();
+$("export-stack").onclick = () => {
+  stackCanvas.toBlob(blob => {
+    if (!blob) { $("stack-info").textContent = "합성 PNG를 저장하지 못했습니다."; return; }
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "recomposed.png";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  }, "image/png");
+};
+
 function clearResults() {
+  if (stackDialog.open) stackDialog.close();
+  stack = [];
+  $("stack-list").replaceChildren();
+  $("open-stack").hidden = true;
   for (const url of resultUrls) URL.revokeObjectURL(url);
   resultUrls = [];
   $("layers").className = "";
@@ -27,7 +115,7 @@ function clearResults() {
   $("total").textContent = "";
   $("save").hidden = true;
 }
-function render(blobs) {
+function render(blobs, descriptions) {
   clearResults();
   resultUrls = blobs.map(blob => URL.createObjectURL(blob));
   $("layers").className = "tiles";
@@ -38,6 +126,10 @@ function render(blobs) {
     const img = document.createElement("img"); img.src = url; img.className = "thumb"; img.alt = "";
     const label = document.createElement("span"); label.textContent = layerTitle(i);
     button.append(img, label);
+    if (i > 0) {
+      const description = descriptions[i - 1];
+      stack.push({image: img, visible: true, name: description ? layerTitle(i) + " · " + description : layerTitle(i)});
+    }
     button.onclick = () => {
       for (const other of $("layers").children) other.setAttribute("aria-pressed", String(other === button));
       show(url, layerTitle(i), (i ? "layer-" + String(i).padStart(2, "0") : "composite") + ".png");
@@ -45,6 +137,7 @@ function render(blobs) {
     $("layers").append(button);
   });
   $("layers").firstElementChild.click();
+  $("open-stack").hidden = false;
 }
 $("provider").textContent = local ? "이 Mac에서 MLX 8비트 모델로 처리합니다." : "분해를 누르면 이미지가 Hugging Face 공식 Space로 전송됩니다. 이 Space의 GPU 시간 제한을 충족하는 Hugging Face 계정이 필요합니다.";
 if (local) {
@@ -176,7 +269,7 @@ $("controls").onsubmit = async e => {
       result = await awaitResult(job.event_id,headers,signal);
     }
     const blobs = await getImages(result,count,headers,signal);
-    render(blobs); status("분해 완료 · "+count+"장 · 전체 "+Math.round((Date.now()-start)/1000)+"초");
+    render(blobs, desc); status("분해 완료 · "+count+"장 · 전체 "+Math.round((Date.now()-start)/1000)+"초");
   } catch(err) {
     let msg = err.message || "분해에 실패했습니다.";
     if (!local && /quota|duration|subscribe|unauthori|401|403|authentication/i.test(msg)) {

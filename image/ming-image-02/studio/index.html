@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이미지 레이어 분해 · Ming-Image</title>
-<link rel="stylesheet" href="studio.css?v=4"><script src="studio.js?v=3" defer></script></head>
+<link rel="stylesheet" href="studio.css?v=5"><script src="studio.js?v=5" defer></script></head>
 <body>
 <header><a id="back" href="../../../?section=image#ming-image-design-layer">← Mac AI 벤치마크</a><span>Ming-Image 0.2 Design-Layer</span></header>
 <main><h1>이미지 레이어 분해</h1>
@@ -23,5 +23,17 @@
 </form>
 <section class="work"><div class="bar"><h2 id="view-title">미리보기</h2><a id="save" hidden>PNG 저장 ↓</a></div>
 <div class="canvas" id="canvas"><span id="empty">선택한 이미지가 여기에 표시됩니다.</span><img id="preview" hidden alt="선택한 이미지"></div>
-<div class="bar"><h2>레이어</h2><span id="total"></span></div><div id="layers"><p class="hint">분해가 끝나면 각 레이어를 선택해 볼 수 있습니다.</p></div>
-</section></div></main></body></html>
+<div class="bar"><h2>레이어</h2><div class="layer-actions"><span id="total"></span><button id="open-stack" type="button" aria-haspopup="dialog" hidden>레이어 패널 열기</button></div></div><div id="layers"><p class="hint">분해가 끝나면 각 레이어를 선택해 볼 수 있습니다.</p></div>
+</section></div></main>
+<dialog id="stack-dialog" aria-labelledby="stack-title">
+  <div class="stack-head"><h2 id="stack-title">레이어 합성</h2><button type="button" id="close-stack" autofocus>닫기</button></div>
+  <div class="stack-body">
+    <div class="stack-stage"><canvas id="stack-canvas" aria-label="표시 중인 레이어를 겹친 이미지"></canvas></div>
+    <section class="stack-controls" aria-labelledby="stack-list-title">
+      <h3 id="stack-list-title">레이어 순서</h3>
+      <p>목록 위쪽이 이미지의 앞쪽입니다.</p>
+      <ol id="stack-list"></ol>
+    </section>
+  </div>
+  <div class="stack-foot"><span id="stack-info" role="status"></span><button type="button" id="export-stack">합성 PNG 저장</button></div>
+</dialog></body></html>
