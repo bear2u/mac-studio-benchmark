@@ -161,7 +161,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
 <header class="top">
   <div class="shell">
     <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
-    <time class="date" datetime="2026-12-05">2026.12.05</time>
+    <time class="date" datetime="2026-12-06">2026.12.06</time>
   </div>
 </header>
 <section class="hero" aria-labelledby="title">
@@ -712,6 +712,63 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       "longFirst": 43.875,
       "longTotal": 50.079
     }
+  },
+  {
+    "id": "ming-image-design-layer",
+    "group": "image",
+    "model": "Ming-Image 0.2 Design-Layer",
+    "runtime": "Swift / MLX · 8비트 · RGBA 레이어 분해",
+    "parameters": "약 6.15B · DiT",
+    "parameterNote": "실행한 체크포인트의 DiT 가중치와 편향을 집계했습니다. 모델 전체 다운로드 용량은 28.3 GB입니다.",
+    "parameterSource": "https://huggingface.co/mlx-community/Ming-Image-0.2-Design-Layer-8bit",
+    "metric": "69.0",
+    "unit": "초 · 캐릭터 11개 레이어 분해",
+    "context": "공식 예제 3종을 각각 1회 실행했습니다. 생성 시간은 모델 준비 후 분해 요청부터 PNG 데이터 반환까지입니다.",
+    "rows": [
+      [
+        "공통 설정",
+        "512 해상도 버킷 · 12스텝 · CFG 2.0 · 시드 42"
+      ],
+      [
+        "S4 크리스마스 포스터 · 448×544",
+        "47.4초 · 6장 · 재합성 PSNR 25.1 dB"
+      ],
+      [
+        "S6 캐릭터 리깅 · 430×576",
+        "69.0초 · 11장 · 재합성 PSNR 30.1 dB"
+      ],
+      [
+        "S8 바운딩 박스 · 576×430",
+        "40.9초 · 6장 · 재합성 PSNR 21.5 dB"
+      ],
+      [
+        "재합성 PSNR",
+        "출력 레이어를 뒤에서 앞으로 겹친 이미지와 출력 크기로 맞춘 입력 원본을 비교했습니다."
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "image",
+        "path": "image/ming-image-02/christmas.png",
+        "label": "포스터 · 글자, 리본, 트리, 장식, 솔가지, 배경이 나뉘었습니다."
+      },
+      {
+        "kind": "image",
+        "path": "image/ming-image-02/rigging.png",
+        "label": "캐릭터 · 앞머리와 뒷머리의 겹침 순서가 맞았습니다. 눈썹 레이어에는 볼터치도 포함됐습니다."
+      },
+      {
+        "kind": "image",
+        "path": "image/ming-image-02/bbox.png",
+        "label": "바운딩 박스 · 고양이, 꽃병, 책, 액자, 조명이 분리됐습니다. 조명을 지운 배경에 흐릿한 음영이 남았습니다."
+      }
+    ],
+    "files": [
+      [
+        "원본 레이어 PNG 23장, 화면 캡처 3장, 설정 및 실행 로그 (ZIP)",
+        "image/ming-image-02/Ming-Image-8bit-results.zip"
+      ]
+    ]
   },
   {
     "id": "h3-image",
@@ -1672,6 +1729,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-06', kind: '추가', title: 'Ming-Image 0.2 · 포스터, 캐릭터 리깅, 바운딩 박스 레이어 분해', href: '?section=image#ming-image-design-layer' },
   { date: '2026-12-06', kind: '추가', title: 'Haru 122B · 한국어 실시간 음성 대화와 응답 녹음', href: '?section=other#haru-122b' },
   { date: '2026-12-05', kind: '추가', title: 'Qwen4-35B-A3B · 토큰 처리 속도, 기본 능력과 에이전트 평가', href: 'text/qwen4-35b/' },
   { date: '2026-12-01', kind: '수정', title: 'USJ 복셀 파크에 쥬라기 파크·원더랜드·1인칭 걷기 추가', href: '3d/usj-park/index.html#wonderland' },
