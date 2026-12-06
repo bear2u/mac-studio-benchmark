@@ -161,3 +161,5 @@ $("controls").onsubmit = async e => {
     status(msg,true);
   } finally { clearInterval(clock); busy = false; $("inputs").disabled = false; $("run").textContent="분해"; }
 };
+// An image can be selected while the deferred script is still downloading.
+if ($("file").files.length) $("file").onchange();
