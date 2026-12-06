@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이미지 레이어 분해 · Ming-Image</title>
-<link rel="stylesheet" href="studio.css"><script src="studio.js?v=2" defer></script></head>
+<link rel="stylesheet" href="studio.css?v=3"><script src="studio.js?v=3" defer></script></head>
 <body>
 <header><a id="back" href="../../../?section=image#ming-image-design-layer">← Mac AI 벤치마크</a><span>Ming-Image 0.2 Design-Layer</span></header>
 <main><h1>이미지 레이어 분해</h1>
@@ -8,15 +8,20 @@
 <form id="controls"><fieldset id="inputs"><legend>입력 이미지</legend>
 <label class="upload" for="file"><strong>이미지 첨부</strong><span>PNG · JPEG · WebP</span><input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
 <div class="fileinfo" id="filename">선택한 파일 없음</div>
+<fieldset class="sample-picker"><legend>샘플 선택</legend><div class="sample-grid">
+<button type="button" class="sample" data-src="samples/01-jazz-poster.png" data-count="5" aria-pressed="false"><img src="samples/01-jazz-poster.webp" alt=""><span>재즈 포스터</span></button>
+<button type="button" class="sample" data-src="samples/02-courier.png" data-count="8" aria-pressed="false"><img src="samples/02-courier.webp" alt=""><span>배달원 캐릭터</span></button>
+<button type="button" class="sample" data-src="samples/03-still-life.png" data-count="5" aria-pressed="false"><img src="samples/03-still-life.webp" alt=""><span>머그컵 정물</span></button>
+</div></fieldset>
 <label class="setting" for="count">레이어 수 <input id="count" type="number" min="2" max="12" value="5" required></label>
 <details><summary>레이어 지정 (선택)</summary><label for="description">앞에서 뒤 순서로 분리할 요소를 한 줄에 하나씩 적으세요.</label><textarea id="description" rows="4" maxlength="11000" placeholder="글자&#10;인물&#10;배경"></textarea></details>
 <p class="provider" id="provider"></p>
 <details id="credentials"><summary>Hugging Face 계정 연결</summary><label for="token">GPU 할당량을 사용할 계정의 액세스 토큰</label><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="hf_…"><small>현재 탭에서 공식 Space 요청에만 사용합니다.</small></details>
 <button id="run" type="submit" disabled>분해</button></fieldset>
-<p class="status" id="status" role="status" aria-live="polite">이미지를 첨부하세요.</p>
+<p class="status" id="status" role="status" aria-live="polite">샘플을 선택하거나 이미지를 첨부하세요.</p>
 <p id="alternative"><a href="http://127.0.0.1:8764/">모델을 설치한 Mac에서 로컬 실행 ↗</a></p>
 </form>
 <section class="work"><div class="bar"><h2 id="view-title">미리보기</h2><a id="save" hidden>PNG 저장 ↓</a></div>
-<div class="canvas" id="canvas"><span id="empty">첨부한 이미지가 여기에 표시됩니다.</span><img id="preview" hidden alt="선택한 이미지"></div>
+<div class="canvas" id="canvas"><span id="empty">선택한 이미지가 여기에 표시됩니다.</span><img id="preview" hidden alt="선택한 이미지"></div>
 <div class="bar"><h2>레이어</h2><span id="total"></span></div><div id="layers"><p class="hint">분해가 끝나면 각 레이어를 선택해 볼 수 있습니다.</p></div>
 </section></div></main></body></html>

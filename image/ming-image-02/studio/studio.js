@@ -53,29 +53,54 @@ if (local) {
   $("alternative").firstElementChild.href = publicPage + "image/ming-image-02/studio/";
   $("alternative").firstElementChild.textContent = "공식 Space로 실행하는 화면 ↗";
 }
-$("file").onchange = async () => {
+let inputVersion = 0;
+const samples = document.querySelectorAll(".sample");
+async function selectInput(file, sample = null) {
+  const version = ++inputVersion;
   if (selection) URL.revokeObjectURL(selection.url);
-  selection = null; clearResults(); $("run").disabled = true;
-  $("preview").hidden = true; $("preview").removeAttribute("src");
-  $("empty").hidden = false; $("view-title").textContent = "미리보기";
-  const file = $("file").files[0];
-  $("filename").textContent = file?.name || "선택한 파일 없음";
-  if (!file) { status("이미지를 첨부하세요."); return; }
-  if (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 20 * 1024 * 1024) {
-    status("20 MB 이하의 PNG, JPEG, WebP 파일을 선택하세요.", true); return;
-  }
-  const url = URL.createObjectURL(file);
+  selection = null;
+  clearResults();
+  $("run").disabled = true;
+  $("preview").hidden = true;
+  $("preview").removeAttribute("src");
+  $("empty").hidden = false;
+  $("view-title").textContent = "미리보기";
+  for (const item of samples) item.setAttribute("aria-pressed", "false");
+  $("filename").textContent = sample ? sample.textContent.trim() : file?.name || "선택한 파일 없음";
+  if (!file && !sample) { status("샘플을 선택하거나 이미지를 첨부하세요."); return; }
+
+  let url;
   try {
+    if (sample) {
+      $("file").value = "";
+      status("샘플 원본을 불러오는 중…");
+      const response = await fetch(sample.dataset.src);
+      if (!response.ok) throw new Error("샘플 이미지를 불러올 수 없습니다.");
+      file = await response.blob();
+    }
+    if (version !== inputVersion) return;
+    if (!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size > 20 * 1024 * 1024) {
+      throw new Error("20 MB 이하의 PNG, JPEG, WebP 파일을 선택하세요.");
+    }
+    url = URL.createObjectURL(file);
     const img = new Image(); img.src = url; await img.decode();
+    if (version !== inputVersion) { URL.revokeObjectURL(url); return; }
     if (img.naturalWidth * img.naturalHeight > 40000000) throw new Error("4천만 화소 이하의 이미지를 선택하세요.");
-    if ($("file").files[0] !== file) { URL.revokeObjectURL(url); return; }
-    selection = {file, url}; show(url,"입력 이미지"); $("run").disabled = false;
+    if (sample) {
+      sample.setAttribute("aria-pressed", "true");
+      if (!$("description").value.trim()) $("count").value = sample.dataset.count;
+    }
+    selection = {file, url};
+    show(url, "입력 이미지");
+    $("run").disabled = false;
     status("분해할 준비가 됐습니다.");
   } catch (err) {
-    URL.revokeObjectURL(url);
-    if ($("file").files[0] === file) status(err.message || "이미지를 읽을 수 없습니다.",true);
+    if (url) URL.revokeObjectURL(url);
+    if (version === inputVersion) status(err.message || "이미지를 읽을 수 없습니다.", true);
   }
-};
+}
+$("file").onchange = () => selectInput($("file").files[0]);
+for (const sample of samples) sample.onclick = () => selectInput(null, sample);
 function asDataUrl(file) {
   return new Promise((resolve,reject) => {
     const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => reject(new Error("파일 읽기 실패")); r.readAsDataURL(file);
