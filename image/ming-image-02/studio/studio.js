@@ -180,7 +180,8 @@ function partBounds(layer) {
   layer.bounds = right < left ? null : {left, top, width:right-left+1, height:bottom-top+1};
   return layer.bounds;
 }
-function openPartView(layer) {
+function openPartView(position) {
+  const layer = stack[position];
   const box = partBounds(layer);
   const canvas = $("part-view-image");
   $("part-view-title").textContent = layer.name + " 확대 보기";
@@ -193,7 +194,14 @@ function openPartView(layer) {
     canvas.getContext("2d").drawImage(layer.image, box.left, box.top, box.width, box.height,
       0, 0, box.width, box.height);
   }
-  $("part-view").showModal();
+  $("part-position").textContent = (position + 1) + " / " + stack.length;
+  $("part-prev").disabled = position === 0;
+  $("part-next").disabled = position === stack.length - 1;
+  $("part-prev").onclick = () => openPartView(position - 1);
+  $("part-next").onclick = () => openPartView(position + 1);
+  $("save-cropped-part").disabled = !box;
+  $("save-cropped-part").onclick = () => downloadCanvas(canvas, "layer-" + String(layer.id).padStart(2,"0") + "-cropped.png");
+  if (!$("part-view").open) $("part-view").showModal();
 }
 
 function drawSelection() {
@@ -365,7 +373,7 @@ function renderStackList() {
     zoom.title = layer.name + " 확대 보기";
     zoom.setAttribute("aria-label", zoom.title);
     zoom.setAttribute("aria-haspopup", "dialog");
-    zoom.onclick = () => openPartView(layer);
+    zoom.onclick = () => openPartView(position);
     row.append(toggle, pick, zoom);
     for (const [offset, arrow, direction] of [[-1, "↑", "앞으로"], [1, "↓", "뒤로"]]) {
       const button = document.createElement("button");
