@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이미지 레이어 분해 · Ming-Image</title>
-<link rel="stylesheet" href="studio.css?v=5"><script src="studio.js?v=5" defer></script></head>
+<link rel="stylesheet" href="studio.css?v=6"><script src="jobs.js?v=1" defer></script><script src="studio.js?v=6" defer></script></head>
 <body>
 <header><a id="back" href="../../../?section=image#ming-image-design-layer">← Mac AI 벤치마크</a><span>Ming-Image 0.2 Design-Layer</span></header>
 <main><h1>이미지 레이어 분해</h1>
@@ -20,6 +20,12 @@
 <button id="run" type="submit" disabled>분해</button></fieldset>
 <p class="status" id="status" role="status" aria-live="polite">샘플을 선택하거나 이미지를 첨부하세요.</p>
 <p id="alternative"><a href="http://127.0.0.1:8764/">모델을 설치한 Mac에서 로컬 실행 ↗</a></p>
+<section class="history" aria-labelledby="history-title">
+  <h2 id="history-title">저장된 작업</h2>
+  <div><select id="jobs" aria-label="저장된 작업 선택"></select><button id="restore" type="button">열기</button></div>
+  <small id="history-note" role="status">새 작업과 편집 내용은 이 브라우저에 자동 저장됩니다.</small>
+  <button id="retry-save" type="button" hidden>저장 다시 시도</button>
+</section>
 </form>
 <section class="work"><div class="bar"><h2 id="view-title">미리보기</h2><a id="save" hidden>PNG 저장 ↓</a></div>
 <div class="canvas" id="canvas"><span id="empty">선택한 이미지가 여기에 표시됩니다.</span><img id="preview" hidden alt="선택한 이미지"></div>
@@ -31,7 +37,7 @@
     <div class="stack-stage"><canvas id="stack-canvas" aria-label="표시 중인 레이어를 겹친 이미지"></canvas></div>
     <section class="stack-controls" aria-labelledby="stack-list-title">
       <h3 id="stack-list-title">레이어 순서</h3>
-      <p>목록 위쪽이 이미지의 앞쪽입니다.</p>
+      <p>왼쪽 손잡이를 드래그해 순서를 바꾸세요. 위쪽 레이어가 앞에 놓입니다.</p>
       <ol id="stack-list"></ol>
     </section>
   </div>

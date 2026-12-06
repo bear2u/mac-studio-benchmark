@@ -20,6 +20,88 @@ function show(url, title, name) {
   if (name) { $("save").href = url; $("save").download = name; }
 }
 let stack = [];
+let currentJob = null;
+const knownJobs = new Map(archivedJobs.map(job => [job.id, job]));
+const historyDefault = "새 작업과 편집 내용은 이 브라우저에 자동 저장됩니다.";
+function showJobs(selected = $("jobs").value) {
+  const sorted = [...knownJobs.values()].sort((a, b) => (b.created || 0) - (a.created || 0));
+  $("jobs").replaceChildren(...sorted.map(job => {
+    const date = job.created ? new Date(job.created).toLocaleString("ko-KR") + " · " : "";
+    return new Option(date + job.name + " · " + job.count + "장", job.id);
+  }));
+  if (knownJobs.has(selected)) $("jobs").value = selected;
+}
+showJobs();
+jobsDB.read("jobs").then(records => {
+  for (const job of records) {
+    if (!knownJobs.get(job.id)?.updated) knownJobs.set(job.id, job);
+  }
+  showJobs();
+}).catch(() => { $("history-note").textContent = "브라우저 저장소를 열 수 없습니다. 기존 예제 작업은 열 수 있습니다."; });
+
+function remember() {
+  const job = currentJob;
+  if (!job) return;
+  const meta = {...job.meta, updated: Date.now(), edits: stack.map(({id,visible,opacity}) => ({id,visible,opacity}))};
+  job.meta = meta;
+  // Transactions on the metadata store commit in creation order.
+  $("history-note").textContent = "작업 저장 중…";
+  job.saved = jobsDB.write(meta, job.pendingImages).then(() => {
+    job.pendingImages = null;
+    knownJobs.set(meta.id, meta);
+    if (currentJob === job && job.meta === meta) {
+      showJobs(meta.id);
+      $("history-note").textContent = "현재 작업을 이 브라우저에 저장했습니다.";
+      $("retry-save").hidden = true;
+    }
+  }).catch(() => {
+    if (currentJob === job && job.meta === meta) {
+      $("history-note").textContent = "저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.";
+      $("retry-save").hidden = false;
+    }
+  });
+  return job.saved;
+}
+$("retry-save").onclick = remember;
+
+$("restore").onclick = async () => {
+  if (busy) return;
+  const id = $("jobs").value;
+  const fallback = knownJobs.get(id);
+  if (!fallback) return;
+  busy = true;
+  $("inputs").disabled = true;
+  $("restore").disabled = true;
+  ++inputVersion;
+  try {
+    await currentJob?.saved;
+    const meta = await jobsDB.read("jobs",id).catch(() => null) || fallback;
+    const archive = archivedJobs.find(job => job.id === id);
+    const images = archive ? await loadArchivedImages(archive) : await jobsDB.read("images",id);
+    if (!images?.input || images.blobs.length !== meta.count + 1) throw new Error("작업의 원본 이미지를 찾을 수 없습니다.");
+    const desc = meta.descriptions || [];
+    render(images.blobs, desc, meta.edits, archive?.compositeName);
+    if (selection) URL.revokeObjectURL(selection.url);
+    selection = {file:images.input, url:URL.createObjectURL(images.input)};
+    $("filename").textContent = meta.name;
+    $("file").value = "";
+    for (const sample of samples) sample.setAttribute("aria-pressed","false");
+    $("count").value = meta.count;
+    $("description").value = desc.join("\n");
+    $("run").disabled = false;
+    currentJob = {meta, saved:Promise.resolve(), pendingImages:null};
+    $("history-note").textContent = historyDefault;
+    $("jobs").value = id;
+    status(meta.name + " · 저장된 레이어를 열었습니다.");
+    await openStack();
+  } catch (err) {
+    status(err.message || "저장된 작업을 열 수 없습니다.", true);
+  } finally {
+    busy = false;
+    $("inputs").disabled = false;
+    $("restore").disabled = false;
+  }
+};
 const stackDialog = $("stack-dialog");
 const stackCanvas = $("stack-canvas");
 
@@ -28,10 +110,60 @@ function drawStack() {
   ctx.clearRect(0, 0, stackCanvas.width, stackCanvas.height);
   // The frontmost layer is first in the list, so paint in reverse order.
   for (let i = stack.length - 1; i >= 0; i--) {
-    if (stack[i].visible) ctx.drawImage(stack[i].image, 0, 0);
+    if (stack[i].visible) {
+      ctx.globalAlpha = stack[i].opacity / 100;
+      ctx.drawImage(stack[i].image, 0, 0);
+    }
   }
+  ctx.globalAlpha = 1;
   const visible = stack.filter(layer => layer.visible).length;
   $("stack-info").textContent = `${stackCanvas.width} × ${stackCanvas.height} px · ${visible}/${stack.length}장 표시`;
+}
+
+function moveLayer(from, to, keyboardOffset = 0) {
+  if (from === to || to < 0 || to >= stack.length) return;
+  const [layer] = stack.splice(from, 1);
+  stack.splice(to, 0, layer);
+  renderStackList();
+  if (keyboardOffset) {
+    const row = $("stack-list").children[to];
+    const button = row.querySelector(keyboardOffset === -1 ? ".forward" : ".backward");
+    (button.disabled ? row.querySelector("input") : button).focus();
+  }
+  drawStack();
+  remember();
+}
+
+function enableDrag(grip, row, position) {
+  grip.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    const list = $("stack-list");
+    grip.setPointerCapture(event.pointerId);
+    row.classList.add("drag-source");
+    let target;
+    function locate(ev) {
+      target?.classList.remove("drop-target");
+      const bounds = list.getBoundingClientRect();
+      if (ev.clientY < bounds.top + 24) list.scrollTop -= 18;
+      if (ev.clientY > bounds.bottom - 24) list.scrollTop += 18;
+      target = document.elementFromPoint(ev.clientX,ev.clientY)?.closest(".stack-row");
+      if (target && target !== row) target.classList.add("drop-target");
+    }
+    function finish(ev) {
+      if (ev.pointerId !== event.pointerId) return;
+      const dropped = ev.type === "pointerup";
+      if (dropped) locate(ev);
+      const to = Array.from(list.children).indexOf(target);
+      target?.classList.remove("drop-target");
+      row.classList.remove("drag-source");
+      grip.onpointermove = grip.onpointerup = grip.onpointercancel = grip.onlostpointercapture = null;
+      if (grip.hasPointerCapture(ev.pointerId)) grip.releasePointerCapture(ev.pointerId);
+      if (dropped) moveLayer(position, to);
+    }
+    grip.onpointermove = ev => { if (ev.pointerId === event.pointerId) locate(ev); };
+    grip.onpointerup = grip.onpointercancel = grip.onlostpointercapture = finish;
+  };
 }
 
 function renderStackList() {
@@ -40,6 +172,13 @@ function renderStackList() {
   stack.forEach((layer, position) => {
     const row = document.createElement("li");
     row.className = "stack-row";
+    const grip = document.createElement("span");
+    grip.className = "grip";
+    grip.title = layer.name + " 드래그로 순서 변경";
+    grip.setAttribute("aria-hidden", "true");
+    grip.textContent = "⠿";
+    enableDrag(grip, row, position);
+    row.append(grip);
     const label = document.createElement("label");
     const toggle = document.createElement("input");
     toggle.type = "checkbox";
@@ -48,6 +187,7 @@ function renderStackList() {
     toggle.onchange = () => {
       layer.visible = toggle.checked;
       drawStack();
+      remember();
     };
     const thumbnail = layer.image.cloneNode();
     thumbnail.className = "";
@@ -61,22 +201,30 @@ function renderStackList() {
       button.setAttribute("aria-label", button.title);
       const next = position + offset;
       button.disabled = next < 0 || next >= stack.length;
-      button.onclick = () => {
-        stack.splice(position, 1);
-        stack.splice(next, 0, layer);
-        renderStackList();
-        const buttons = list.children[next].querySelectorAll("button");
-        const preferred = buttons[offset === -1 ? 0 : 1];
-        (preferred.disabled ? list.children[next].querySelector("input") : preferred).focus();
-        drawStack();
-      };
+      button.className = offset === -1 ? "forward" : "backward";
+      button.onclick = () => moveLayer(position, next, offset);
       row.append(button);
     }
+    const opacity = document.createElement("label");
+    opacity.className = "opacity-control";
+    const slider = document.createElement("input");
+    slider.type = "range"; slider.min = 0; slider.max = 100; slider.value = layer.opacity;
+    slider.setAttribute("aria-label", layer.name + " 불투명도");
+    const value = document.createElement("output");
+    value.value = layer.opacity + "%";
+    slider.oninput = () => {
+      layer.opacity = Number(slider.value);
+      value.value = layer.opacity + "%";
+      drawStack();
+      remember();
+    };
+    opacity.append("불투명도",slider,value);
+    row.append(opacity);
     list.append(row);
   });
 }
 
-$("open-stack").onclick = async () => {
+async function openStack() {
   const current = stack;
   try {
     await Promise.all(current.map(layer => layer.image.decode()));
@@ -90,7 +238,8 @@ $("open-stack").onclick = async () => {
   } catch {
     if (current === stack) status("레이어 이미지를 열 수 없습니다.", true);
   }
-};
+}
+$("open-stack").onclick = openStack;
 $("close-stack").onclick = () => stackDialog.close();
 $("export-stack").onclick = () => {
   stackCanvas.toBlob(blob => {
@@ -104,6 +253,8 @@ $("export-stack").onclick = () => {
 };
 
 function clearResults() {
+  currentJob = null;
+  $("retry-save").hidden = true;
   if (stackDialog.open) stackDialog.close();
   stack = [];
   $("stack-list").replaceChildren();
@@ -115,7 +266,7 @@ function clearResults() {
   $("total").textContent = "";
   $("save").hidden = true;
 }
-function render(blobs, descriptions) {
+function render(blobs, descriptions, edits, compositeName) {
   clearResults();
   resultUrls = blobs.map(blob => URL.createObjectURL(blob));
   $("layers").className = "tiles";
@@ -124,18 +275,23 @@ function render(blobs, descriptions) {
     const button = document.createElement("button");
     button.type = "button"; button.className = "tile";
     const img = document.createElement("img"); img.src = url; img.className = "thumb"; img.alt = "";
-    const label = document.createElement("span"); label.textContent = layerTitle(i);
+    const label = document.createElement("span"); label.textContent = i === 0 && compositeName ? compositeName : layerTitle(i);
     button.append(img, label);
     if (i > 0) {
       const description = descriptions[i - 1];
-      stack.push({image: img, visible: true, name: description ? layerTitle(i) + " · " + description : layerTitle(i)});
+      stack.push({id:i, image: img, visible: true, opacity:100, name: description ? layerTitle(i) + " · " + description : layerTitle(i)});
     }
     button.onclick = () => {
       for (const other of $("layers").children) other.setAttribute("aria-pressed", String(other === button));
-      show(url, layerTitle(i), (i ? "layer-" + String(i).padStart(2, "0") : "composite") + ".png");
+      show(url, label.textContent, (i ? "layer-" + String(i).padStart(2, "0") : "composite") + ".png");
     };
     $("layers").append(button);
   });
+  if (edits?.length === stack.length && new Set(edits.map(e => e.id)).size === stack.length &&
+      edits.every(e => Number.isInteger(e.id) && e.id >= 1 && e.id <= stack.length)) {
+    stack = edits.map(e => ({...stack[e.id - 1], visible:e.visible !== false,
+      opacity:Number.isFinite(e.opacity) ? Math.max(0,Math.min(100,e.opacity)) : 100}));
+  }
   $("layers").firstElementChild.click();
   $("open-stack").hidden = false;
 }
@@ -254,7 +410,7 @@ $("controls").onsubmit = async e => {
   const spec = "Decompose this image into " + count + " layers." + (desc.length ? "\n" + desc.map((s,i)=> "Layer "+(i+1)+": "+s).join("\n") : "");
   const token = $("token").value.trim();
   const headers = !local && token ? {Authorization:"Bearer "+token} : {};
-  busy = true; $("inputs").disabled = true; $("run").textContent = "분해 중…";
+  busy = true; $("restore").disabled = true; $("inputs").disabled = true; $("run").textContent = "분해 중…";
   const start = Date.now();
   const tick = () => status((local ? "Mac에서 처리 중" : "공식 Space에 요청 중") + " · " + Math.floor((Date.now()-start)/1000) + "초");
   tick(); const clock = setInterval(tick,1000);
@@ -269,7 +425,11 @@ $("controls").onsubmit = async e => {
       result = await awaitResult(job.event_id,headers,signal);
     }
     const blobs = await getImages(result,count,headers,signal);
-    render(blobs, desc); status("분해 완료 · "+count+"장 · 전체 "+Math.round((Date.now()-start)/1000)+"초");
+    render(blobs, desc);
+    const meta = {id:crypto.randomUUID(), name:$("filename").textContent, count, descriptions:desc, created:Date.now()};
+    currentJob = {meta, pendingImages:{input:selection.file, blobs}, saved:Promise.resolve()};
+    await remember();
+    status("분해 완료 · "+count+"장 · 전체 "+Math.round((Date.now()-start)/1000)+"초");
   } catch(err) {
     let msg = err.message || "분해에 실패했습니다.";
     if (!local && /quota|duration|subscribe|unauthori|401|403|authentication/i.test(msg)) {
@@ -277,7 +437,7 @@ $("controls").onsubmit = async e => {
       msg = "공식 Space의 인증 또는 GPU 할당량 제한입니다. 사용 가능한 계정 토큰을 입력하거나 이 Mac의 8비트 모델로 열어 주세요. ("+msg+")";
     }
     status(msg,true);
-  } finally { clearInterval(clock); busy = false; $("inputs").disabled = false; $("run").textContent="분해"; }
+  } finally { clearInterval(clock); busy = false; $("restore").disabled = false; $("inputs").disabled = false; $("run").textContent="분해"; }
 };
 // An image can be selected while the deferred script is still downloading.
 if ($("file").files.length) $("file").onchange();
