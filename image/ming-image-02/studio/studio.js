@@ -42,7 +42,7 @@ jobsDB.read("jobs").then(records => {
 function remember() {
   const job = currentJob;
   if (!job) return;
-  const meta = {...job.meta, updated: Date.now(), edits: stack.map(({id,visible,opacity}) => ({id,visible,opacity}))};
+  const meta = {...job.meta, updated: Date.now(), edits: stack.map(({id,visible,opacity,x,y}) => ({id,visible,opacity,x,y}))};
   job.meta = meta;
   // Transactions on the metadata store commit in creation order.
   $("history-note").textContent = "작업 저장 중…";
@@ -125,30 +125,117 @@ function selectStackLayer(layer, reveal = false) {
       else if (box.bottom > view.bottom) list.scrollTop += box.bottom - view.bottom;
     }
   }
-  $("picked-layer").textContent = layer ? layerTitle(layer.id) + " 선택됨" : "";
+  drawSelection();
 }
 
-stackCanvas.parentElement.addEventListener("click", event => {
-  // The canvas element fills its grid cell, but object-fit centers the bitmap inside it.
+const overlay = $("selection-overlay");
+const outline = overlay.getContext("2d", {willReadFrequently:true});
+
+// Measure the part in its original coordinates, ignoring fully transparent padding.
+function partBounds(layer) {
+  if (layer.bounds !== undefined) return layer.bounds;
+  const {width, height} = overlay;
+  outline.clearRect(0, 0, width, height);
+  outline.drawImage(layer.image, 0, 0);
+  const pixels = outline.getImageData(0, 0, width, height).data;
+  let left = width, top = height, right = -1, bottom = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!pixels[(y * width + x) * 4 + 3]) continue;
+      left = Math.min(left, x); right = Math.max(right, x);
+      top = Math.min(top, y); bottom = y;
+    }
+  }
+  layer.bounds = right < left ? null : {left, top, width:right-left+1, height:bottom-top+1};
+  return layer.bounds;
+}
+function drawSelection() {
+  const layer = pickedLayer;
+  const box = layer ? partBounds(layer) : null;
+  outline.clearRect(0, 0, overlay.width, overlay.height);
+  $("export-part").disabled = !layer;
+  $("reset-position").disabled = !layer || (!layer.x && !layer.y);
+  $("picked-layer").textContent = layer ? layerTitle(layer.id) + ` 선택 · X ${layer.x} / Y ${layer.y}` : "";
+  if (!box || !layer.visible || !layer.opacity) return;
+  // This overlay is independent of the image used for PNG export.
+  outline.save();
+  outline.drawImage(layer.image, layer.x, layer.y);
+  outline.globalCompositeOperation = "source-in";
+  outline.fillStyle = "rgba(0, 169, 255, .22)";
+  outline.fillRect(0, 0, overlay.width, overlay.height);
+  outline.globalCompositeOperation = "source-over";
+  const rect = [box.left + layer.x + .5, box.top + layer.y + .5, Math.max(1,box.width-1), Math.max(1,box.height-1)];
+  outline.strokeStyle = "white"; outline.lineWidth = 2;
+  outline.strokeRect(...rect);
+  outline.strokeStyle = "#005da9"; outline.setLineDash([5,4]);
+  outline.strokeRect(...rect);
+  outline.restore();
+}
+
+function imagePoint(event) {
   const rect = stackCanvas.getBoundingClientRect();
   const scale = Math.min(rect.width / stackCanvas.width, rect.height / stackCanvas.height);
-  if (!scale) return;
   const left = rect.left + (rect.width - stackCanvas.width * scale) / 2;
   const top = rect.top + (rect.height - stackCanvas.height * scale) / 2;
-  const x = Math.floor((event.clientX - left) / scale);
-  const y = Math.floor((event.clientY - top) / scale);
-  let hit = null;
-  if (x >= 0 && y >= 0 && x < stackCanvas.width && y < stackCanvas.height) {
-    hit = stack.find(layer => {
-      if (!layer.visible || layer.opacity === 0) return false;
-      probeContext.clearRect(0, 0, 1, 1);
-      probeContext.drawImage(layer.image, x, y, 1, 1, 0, 0, 1, 1);
-      const alpha = probeContext.getImageData(0, 0, 1, 1).data[3];
-      return Math.round(alpha * layer.opacity / 100) > 0;
-    });
+  return {x:(event.clientX-left)/scale, y:(event.clientY-top)/scale};
+}
+function hitLayer(point) {
+  if (point.x < 0 || point.y < 0 || point.x >= stackCanvas.width || point.y >= stackCanvas.height) return null;
+  return stack.find(layer => {
+    const x = Math.floor(point.x) - layer.x, y = Math.floor(point.y) - layer.y;
+    if (!layer.visible || !layer.opacity || x < 0 || y < 0 || x >= layer.image.naturalWidth || y >= layer.image.naturalHeight) return false;
+    probeContext.clearRect(0,0,1,1);
+    probeContext.drawImage(layer.image,x,y,1,1,0,0,1,1);
+    return Math.round(probeContext.getImageData(0,0,1,1).data[3] * layer.opacity / 100) > 0;
+  }) || null;
+}
+
+let translation = null;
+stackCanvas.parentElement.onpointerdown = event => {
+  if (event.button !== 0 || !event.isPrimary || translation) return;
+  const start = imagePoint(event);
+  const layer = hitLayer(start);
+  selectStackLayer(layer, true);
+  if (!layer) return;
+  event.preventDefault();
+  stackCanvas.focus({preventScroll:true});
+  stackCanvas.setPointerCapture(event.pointerId);
+  translation = {id:event.pointerId, layer, start, x:layer.x, y:layer.y};
+};
+function translatePointer(event) {
+  if (!translation || translation.id !== event.pointerId) return;
+  const {layer,start,x,y} = translation;
+  const point = imagePoint(event);
+  layer.x = x + Math.round(point.x-start.x);
+  layer.y = y + Math.round(point.y-start.y);
+  drawStack();
+}
+stackCanvas.onpointermove = translatePointer;
+function endTranslation(event) {
+  if (!translation || translation.id !== event.pointerId) return;
+  const {layer,x,y} = translation;
+  if (event.type === "pointerup") {
+    translatePointer(event);
+    if (layer.x !== x || layer.y !== y) remember();
+  } else {
+    layer.x = x; layer.y = y; drawStack();
   }
-  selectStackLayer(hit || null, true);
-});
+  translation = null;
+  if (stackCanvas.hasPointerCapture(event.pointerId)) stackCanvas.releasePointerCapture(event.pointerId);
+}
+stackCanvas.onpointerup = stackCanvas.onpointercancel = stackCanvas.onlostpointercapture = endTranslation;
+stackCanvas.onkeydown = event => {
+  const delta = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+  if (!pickedLayer || !delta || translation) return;
+  event.preventDefault();
+  pickedLayer.x += delta[0]; pickedLayer.y += delta[1];
+  drawStack(); remember();
+};
+$("reset-position").onclick = () => {
+  if (!pickedLayer) return;
+  pickedLayer.x = 0; pickedLayer.y = 0;
+  drawStack(); remember();
+};
 
 function drawStack() {
   const ctx = stackCanvas.getContext("2d");
@@ -157,10 +244,11 @@ function drawStack() {
   for (let i = stack.length - 1; i >= 0; i--) {
     if (stack[i].visible) {
       ctx.globalAlpha = stack[i].opacity / 100;
-      ctx.drawImage(stack[i].image, 0, 0);
+      ctx.drawImage(stack[i].image, stack[i].x, stack[i].y);
     }
   }
   ctx.globalAlpha = 1;
+  drawSelection();
   const visible = stack.filter(layer => layer.visible).length;
   $("stack-info").textContent = `${stackCanvas.width} × ${stackCanvas.height} px · ${visible}/${stack.length}장 표시`;
 }
@@ -282,6 +370,7 @@ async function openStack() {
     const image = current[0].image;
     stackCanvas.width = image.naturalWidth;
     stackCanvas.height = image.naturalHeight;
+    overlay.width = stackCanvas.width; overlay.height = stackCanvas.height;
     renderStackList();
     drawStack();
     stackDialog.showModal();
@@ -291,15 +380,25 @@ async function openStack() {
 }
 $("open-stack").onclick = openStack;
 $("close-stack").onclick = () => stackDialog.close();
-$("export-stack").onclick = () => {
-  stackCanvas.toBlob(blob => {
+function downloadCanvas(canvas, filename) {
+  canvas.toBlob(blob => {
     if (!blob) { $("stack-info").textContent = "합성 PNG를 저장하지 못했습니다."; return; }
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "recomposed.png";
+    link.download = filename;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
   }, "image/png");
+}
+$("export-stack").onclick = () => downloadCanvas(stackCanvas, "recomposed.png");
+$("export-part").onclick = () => {
+  if (!pickedLayer) return;
+  const part = document.createElement("canvas");
+  part.width = stackCanvas.width; part.height = stackCanvas.height;
+  const ctx = part.getContext("2d");
+  ctx.globalAlpha = pickedLayer.opacity / 100;
+  ctx.drawImage(pickedLayer.image, pickedLayer.x, pickedLayer.y);
+  downloadCanvas(part, "layer-" + String(pickedLayer.id).padStart(2,"0") + "-positioned.png");
 };
 
 function clearResults() {
@@ -331,7 +430,7 @@ function render(blobs, descriptions, edits, compositeName) {
     button.append(img, label);
     if (i > 0) {
       const description = descriptions[i - 1];
-      stack.push({id:i, image: img, visible: true, opacity:100, name: description ? layerTitle(i) + " · " + description : layerTitle(i)});
+      stack.push({id:i, image: img, visible: true, opacity:100, x:0, y:0, name: description ? layerTitle(i) + " · " + description : layerTitle(i)});
     }
     button.onclick = () => {
       for (const other of $("layers").children) other.setAttribute("aria-pressed", String(other === button));
@@ -342,6 +441,7 @@ function render(blobs, descriptions, edits, compositeName) {
   if (edits?.length === stack.length && new Set(edits.map(e => e.id)).size === stack.length &&
       edits.every(e => Number.isInteger(e.id) && e.id >= 1 && e.id <= stack.length)) {
     stack = edits.map(e => ({...stack[e.id - 1], visible:e.visible !== false,
+      x:Number.isSafeInteger(e.x) ? e.x : 0, y:Number.isSafeInteger(e.y) ? e.y : 0,
       opacity:Number.isFinite(e.opacity) ? Math.max(0,Math.min(100,e.opacity)) : 100}));
   }
   $("layers").firstElementChild.click();

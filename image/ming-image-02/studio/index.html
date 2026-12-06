@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이미지 레이어 분해 · Ming-Image</title>
-<link rel="stylesheet" href="studio.css?v=7"><script src="jobs.js?v=1" defer></script><script src="studio.js?v=7" defer></script></head>
+<link rel="stylesheet" href="studio.css?v=8"><script src="jobs.js?v=1" defer></script><script src="studio.js?v=8" defer></script></head>
 <body>
 <header><a id="back" href="../../../?section=image#ming-image-design-layer">← Mac AI 벤치마크</a><span>Ming-Image 0.2 Design-Layer</span></header>
 <main><h1>이미지 레이어 분해</h1>
@@ -34,12 +34,12 @@
 <dialog id="stack-dialog" aria-labelledby="stack-title">
   <div class="stack-head"><h2 id="stack-title">레이어 합성</h2><button type="button" id="close-stack" autofocus>닫기</button></div>
   <div class="stack-body">
-    <div class="stack-stage"><canvas id="stack-canvas" aria-label="표시 중인 레이어를 겹친 이미지"></canvas></div>
+    <div class="stack-stage"><canvas id="stack-canvas" tabindex="0" aria-label="합성 이미지. 파츠를 드래그하거나 선택 후 방향키로 이동하세요."></canvas><canvas id="selection-overlay" aria-hidden="true"></canvas></div>
     <section class="stack-controls" aria-labelledby="stack-list-title">
       <div class="stack-list-head"><h3 id="stack-list-title">레이어 순서</h3><span id="picked-layer" role="status"></span></div>
-      <p>그림을 누르면 해당 레이어가 선택됩니다. 손잡이를 드래그해 겹침 순서를 바꾸세요.</p>
+      <p>그림에서 파츠를 눌러 선택하고 드래그해 옮기세요. 목록의 손잡이는 겹침 순서를 바꿉니다.</p>
       <ol id="stack-list"></ol>
     </section>
   </div>
-  <div class="stack-foot"><span id="stack-info" role="status"></span><button type="button" id="export-stack">합성 PNG 저장</button></div>
+  <div class="stack-foot"><span id="stack-info" role="status"></span><div class="stack-tools"><button type="button" id="reset-position" disabled>선택 파츠 원위치</button><button type="button" id="export-part" disabled>선택 파츠 PNG 저장</button><button type="button" id="export-stack">합성 PNG 저장</button></div></div>
 </dialog></body></html>
