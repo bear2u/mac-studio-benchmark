@@ -11,8 +11,6 @@ function status(text, error = false) {
   $("status").classList.toggle("error", error);
 }
 function show(url, title, name) {
-  $("result-preview").hidden = true;
-  $("save-result").hidden = true;
   $("empty").hidden = true;
   $("preview").hidden = false;
   $("preview").src = url;
@@ -139,7 +137,7 @@ $("restore").onclick = async () => {
     $("restore").disabled = false;
   }
 };
-const stackDialog = $("stack-dialog");
+const stackEditor = $("stack-editor");
 const stackCanvas = $("stack-canvas");
 
 let pickedLayer = null;
@@ -382,28 +380,19 @@ async function openStack() {
     overlay.width = stackCanvas.width; overlay.height = stackCanvas.height;
     renderStackList();
     drawStack();
-    stackDialog.showModal();
+    $("preview-panel").hidden = true;
+    stackEditor.hidden = false;
+    if (window.matchMedia("(max-width:740px)").matches) stackEditor.scrollIntoView({block:"start"});
   } catch {
     if (current === stack) status("레이어 이미지를 열 수 없습니다.", true);
   }
 }
 $("open-stack").onclick = openStack;
-$("close-stack").onclick = () => stackDialog.close();
-stackDialog.onclose = () => {
-  if (!stack.length || stackDialog.open) return;
-  const preview = $("result-preview");
-  preview.width = stackCanvas.width;
-  preview.height = stackCanvas.height;
-  preview.getContext("2d").drawImage(stackCanvas, 0, 0);
-  $("view-title").textContent = "합성 결과";
-  $("preview").hidden = true;
-  $("empty").hidden = true;
-  preview.hidden = false;
-  for (const tile of $("layers").children) tile.setAttribute("aria-pressed", "false");
-  $("save").hidden = true;
-  $("save-result").hidden = false;
+$("show-originals").onclick = () => {
+  stackEditor.hidden = true;
+  $("preview-panel").hidden = false;
+  $("open-stack").focus({preventScroll:true});
 };
-$("save-result").onclick = () => downloadCanvas($("result-preview"), "recomposed.png");
 function downloadCanvas(canvas, filename) {
   canvas.toBlob(blob => {
     if (!blob) { $("stack-info").textContent = "합성 PNG를 저장하지 못했습니다."; return; }
@@ -428,7 +417,8 @@ $("export-part").onclick = () => {
 function clearResults() {
   currentJob = null;
   $("retry-save").hidden = true;
-  if (stackDialog.open) stackDialog.close();
+  stackEditor.hidden = true;
+  $("preview-panel").hidden = false;
   stack = [];
   editHistory = [];
   historyIndex = 0;
@@ -437,8 +427,6 @@ function clearResults() {
   $("picked-layer").textContent = "";
   $("stack-list").replaceChildren();
   $("open-stack").hidden = true;
-  $("result-preview").hidden = true;
-  $("save-result").hidden = true;
   for (const url of resultUrls) URL.revokeObjectURL(url);
   resultUrls = [];
   $("layers").className = "";
