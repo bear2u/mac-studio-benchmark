@@ -155,17 +155,24 @@ function selectStackLayer(layer) {
 const overlay = $("selection-overlay");
 const outline = overlay.getContext("2d", {willReadFrequently:true});
 
-// Measure the part in its original coordinates, ignoring fully transparent padding.
+// Some PNGs contain nearly invisible alpha noise across their transparent margins.
 function partBounds(layer) {
   if (layer.bounds !== undefined) return layer.bounds;
-  const {width, height} = overlay;
-  outline.clearRect(0, 0, width, height);
-  outline.drawImage(layer.image, 0, 0);
-  const pixels = outline.getImageData(0, 0, width, height).data;
+  const width = layer.image.naturalWidth, height = layer.image.naturalHeight;
+  const source = document.createElement("canvas");
+  source.width = width; source.height = height;
+  const ctx = source.getContext("2d");
+  ctx.drawImage(layer.image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, width, height).data;
+  let peakAlpha = 0;
+  for (let i = 3; i < pixels.length && peakAlpha < 255; i += 4) {
+    peakAlpha = Math.max(peakAlpha, pixels[i]);
+  }
+  const marginAlpha = Math.floor(peakAlpha / 64);
   let left = width, top = height, right = -1, bottom = -1;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (!pixels[(y * width + x) * 4 + 3]) continue;
+      if (pixels[(y * width + x) * 4 + 3] <= marginAlpha) continue;
       left = Math.min(left, x); right = Math.max(right, x);
       top = Math.min(top, y); bottom = y;
     }
@@ -173,6 +180,22 @@ function partBounds(layer) {
   layer.bounds = right < left ? null : {left, top, width:right-left+1, height:bottom-top+1};
   return layer.bounds;
 }
+function openPartView(layer) {
+  const box = partBounds(layer);
+  const canvas = $("part-view-image");
+  $("part-view-title").textContent = layer.name + " 확대 보기";
+  canvas.setAttribute("aria-label", layer.name);
+  canvas.hidden = !box;
+  $("part-view-empty").hidden = Boolean(box);
+  if (box) {
+    canvas.width = box.width;
+    canvas.height = box.height;
+    canvas.getContext("2d").drawImage(layer.image, box.left, box.top, box.width, box.height,
+      0, 0, box.width, box.height);
+  }
+  $("part-view").showModal();
+}
+
 function drawSelection() {
   const layer = pickedLayer;
   const box = layer ? partBounds(layer) : null;
@@ -336,7 +359,14 @@ function renderStackList() {
     pick.className = "pick-part";
     pick.onclick = activate;
     pick.append(thumbnail, document.createTextNode(layer.name));
-    row.append(toggle, pick);
+    const zoom = document.createElement("button");
+    zoom.type = "button";
+    zoom.className = "zoom-part";
+    zoom.title = layer.name + " 확대 보기";
+    zoom.setAttribute("aria-label", zoom.title);
+    zoom.setAttribute("aria-haspopup", "dialog");
+    zoom.onclick = () => openPartView(layer);
+    row.append(toggle, pick, zoom);
     for (const [offset, arrow, direction] of [[-1, "↑", "앞으로"], [1, "↓", "뒤로"]]) {
       const button = document.createElement("button");
       button.type = "button";
@@ -415,6 +445,7 @@ $("export-part").onclick = () => {
 };
 
 function clearResults() {
+  if ($("part-view").open) $("part-view").close();
   currentJob = null;
   $("retry-save").hidden = true;
   stackEditor.hidden = true;
