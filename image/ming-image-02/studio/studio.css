@@ -78,3 +78,15 @@
 .h3-file-row{display:flex;align-items:center;gap:4px;margin-bottom:4px}
 .h3-file-row button{flex:none;font-size:12px}
 #stack-editor #delete-part{color:#8b3833}
+
+.mode-switch{display:flex;gap:4px;padding:3px;margin-bottom:16px;border:1px solid #cad5ce;border-radius:8px;background:#ecf1ed}
+.mode-switch button{flex:1;border:0;border-radius:5px;background:transparent;color:#43594c;padding:7px;font:inherit;font-size:14px}
+.mode-switch [aria-pressed=true],#chat-send{background:#195c49;color:white}
+#controls.chat-mode .manual-options,#controls.chat-mode #h3-panel>label,#controls.chat-mode #h3-prompt,#controls.chat-mode .h3-actions,#controls.chat-mode #h3-target,#controls.chat-mode #h3-status{display:none}
+#chat-panel{margin-top:18px}.chat-help,#chat-panel label,#chat-progress{font-size:13px;color:#465a50}
+#chat-log{max-height:34dvh;overflow:auto;display:grid;gap:7px;margin:10px 0}
+#chat-log p{margin:0;border-radius:8px;padding:7px 9px;background:white;border:1px solid #d6ded8;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#chat-log .chat-user{background:#e5efe8;margin-left:14px}
+#chat-panel textarea{display:block;margin:4px 0;resize:vertical}.chat-send-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#chat-send{border:0;border-radius:6px;padding:7px 14px;flex:none;font:inherit;font-size:14px}
+#chat-send:disabled{opacity:.5}

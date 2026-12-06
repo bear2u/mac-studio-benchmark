@@ -67,10 +67,16 @@ def generate(payload):
             green_subject = green_subject or np.count_nonzero(green & visible) > .08 * np.count_nonzero(visible)
         key = "magenta" if green_subject else "green"
         key_rgb = (255, 0, 255) if green_subject else (0, 255, 0)
-        scene = ref is not None and ref.getchannel("A").getextrema()[0] == 255
+        full_image = payload.get("fullImage") is True
+        scene = full_image or (ref is not None and ref.getchannel("A").getextrema()[0] == 255)
         args = [str(CLI), "generate", "--model", str(MODEL), "--text-encoder", str(MODEL / "text_encoder"),
                 "--seed", str(secrets.randbelow(2**31)), "--output", str(folder / "result.png")]
         width = height = 768
+        aspect = payload.get("aspect", 1)
+        if full_image and isinstance(aspect, (float, int)) and .1 <= aspect <= 10:
+            ratio = max(.4, min(2.5, aspect))
+            width = round(768 * ratio**.5 / 32) * 32
+            height = round(768 / ratio**.5 / 32) * 32
         instruction = prompt.strip()
         if ref is not None:
             ratio = max(.4, min(2.5, ref.width / ref.height))
@@ -92,10 +98,10 @@ def generate(payload):
             args.extend(["--image", str(path)])
             guide_labels.append(f"<Picture {i}> ({label})")
         if guide_labels:
-            action = "Edit the specified subject" if ref is not None else "Create the requested new part"
+            action = "Edit the specified image" if ref is not None else "Create the requested image"
             instruction += (f". {action}, using {' and '.join(guide_labels)} as visual references. "
                             "Match relevant design details, identity, palette, materials and line style. "
-                            "Show only the requested subject; omit reference backgrounds and panels.")
+                            "Do not reproduce the reference panels.")
         if not scene:
             instruction += f". One isolated subject, fully in frame, on a uniform pure chroma {key} backdrop, no ground, no shadow, no text unless requested."
         args.extend(["--width", str(width), "--height", str(height), "--", instruction])

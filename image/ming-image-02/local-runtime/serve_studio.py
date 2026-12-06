@@ -6,6 +6,7 @@ import io
 import os
 import json
 import re
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -23,6 +24,7 @@ SLOT = threading.Lock()
 ASSETS = {"/": ("index.html", "text/html; charset=utf-8"),
           "/studio.css": ("studio.css", "text/css; charset=utf-8"),
           "/studio.js": ("studio.js", "text/javascript; charset=utf-8")}
+ASSETS["/chat.js"] = ("chat.js", "text/javascript; charset=utf-8")
 ASSETS["/jobs.js"] = ("jobs.js", "text/javascript; charset=utf-8")
 for image in (UI / "archive").glob("*/*.png"):
     name = image.relative_to(UI).as_posix()
@@ -67,12 +69,31 @@ def process(payload):
             return "data:image/png;base64,"+base64.b64encode(p.read_bytes()).decode("ascii")
         return {"composite":data_url(d/"input_composite.png"),"layers":[data_url(p) for p in layers]}
 
+BROWSER_APIS = ("/api/h3-part", "/api/chat", "/api/decompose")
+
+
+def chat_decision(payload):
+    root = Path(__file__).parent / "chat"
+    node = shutil.which("node")
+    if not node:
+        versions = sorted((Path.home() / ".nvm/versions/node").glob("v*/bin/node"), reverse=True)
+        node = str(versions[0]) if versions else None
+    if not node or not (root / "node_modules/ai").is_dir():
+        raise RuntimeError("로컬 CHAT 런타임이 없습니다. chat 폴더에서 npm ci를 실행하세요.")
+    run = subprocess.run([node, str(root / "planner.mjs")], input=json.dumps(payload),
+                         text=True, capture_output=True, timeout=120)
+    if run.returncode:
+        print(run.stderr[:500], flush=True)
+        raise RuntimeError("로컬 Qwen 응답을 처리하지 못했습니다. 8765 포트의 Qwen4 서버와 요청 내용을 확인하세요.")
+    return json.loads(run.stdout)
+
+
 class Handler(BaseHTTPRequestHandler):
     def send(self,code,mime,body):
         self.send_response(code)
         self.send_header("Content-Type",mime)
         self.send_header("Content-Length",str(len(body)))
-        if self.path == "/api/h3-part" and self.headers.get("Origin") == "https://bear2u.github.io":
+        if self.path in BROWSER_APIS and self.headers.get("Origin") == "https://bear2u.github.io":
             self.send_header("Access-Control-Allow-Origin", "https://bear2u.github.io")
             self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Allow-Methods", "POST")
@@ -94,19 +115,20 @@ class Handler(BaseHTTPRequestHandler):
         self.send(200,mime,(UI/name).read_bytes())
 
     def do_OPTIONS(self):
-        if self.path == "/api/h3-part" and self.headers.get("Host") == ORIGIN.split("//")[1] and self.headers.get("Origin") == "https://bear2u.github.io":
+        if self.path in BROWSER_APIS and self.headers.get("Host") == ORIGIN.split("//")[1] and self.headers.get("Origin") == "https://bear2u.github.io":
             self.send(204, "text/plain", b"")
         else:
             self.send_error(403)
 
     def do_POST(self):
-        if self.path not in ("/api/decompose", "/api/h3-part"):
+        if self.path not in BROWSER_APIS:
             self.send_error(404);return
-        origins = (ORIGIN, "https://bear2u.github.io") if self.path == "/api/h3-part" else (ORIGIN,)
+        origins = (ORIGIN, "https://bear2u.github.io")
         if self.headers.get_content_type() != "application/json" or self.headers.get("Origin") not in origins or self.headers.get("Host") != ORIGIN.split("//")[1]:
             self.respond(403,{"error":"로컬 실행 화면에서 요청하세요."});return
         length=self.headers.get("Content-Length","")
-        if not length.isdecimal() or int(length)>LIMIT*4//3+100000:
+        max_body = 4_000_000 if self.path == "/api/chat" else LIMIT*4//3+100000
+        if not length.isdecimal() or int(length)>max_body:
             self.respond(413,{"error":"이미지가 너무 큽니다."});return
         if not SLOT.acquire(blocking=False):
             self.respond(409,{"error":"Mac에서 다른 이미지를 처리 중입니다. 잠시 후 다시 시도하세요."});return
@@ -114,7 +136,12 @@ class Handler(BaseHTTPRequestHandler):
             self.connection.settimeout(60)
             payload=json.loads(self.rfile.read(int(length)))
             if not isinstance(payload,dict): raise ValueError("잘못된 요청입니다.")
-            response=h3_parts.generate(payload) if self.path == "/api/h3-part" else process(payload)
+            if self.path == "/api/chat":
+                response = chat_decision(payload)
+            elif self.path == "/api/h3-part":
+                response = h3_parts.generate(payload)
+            else:
+                response = process(payload)
             self.respond(200,response)
         except (ValueError,binascii.Error,UnidentifiedImageError,Image.DecompressionBombError,OSError) as exc:
             self.respond(400,{"error":str(exc)[:250]})

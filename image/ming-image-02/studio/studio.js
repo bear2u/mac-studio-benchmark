@@ -149,6 +149,7 @@ $("restore").onclick = async () => {
     currentJob = {meta, saved:Promise.resolve(), storedAssets:assets.map((_,i) => i)};
     $("history-note").textContent = historyDefault;
     $("jobs").value = id;
+    window.restoreStudioChat?.(meta.chat);
     status(meta.name + " · 저장된 레이어를 열었습니다.");
     await openStack();
   } catch (err) {
@@ -501,6 +502,7 @@ $("export-part").onclick = () => {
 };
 
 function clearResults() {
+  document.dispatchEvent(new Event("studio:reset"));
   if ($("part-view").open) $("part-view").close();
   currentJob = null;
   $("retry-save").hidden = true;
@@ -668,41 +670,48 @@ async function awaitResult(id, headers, signal) {
     }
   } finally { await reader.cancel().catch(()=>{}); }
 }
-async function getImages(payload, count, headers, signal) {
+async function getImages(payload, count, headers, signal, localResponse) {
   if (!payload?.composite || !Array.isArray(payload.layers) || payload.layers.length !== count) throw new Error("서버가 요청한 레이어를 모두 반환하지 않았습니다.");
   return Promise.all([payload.composite,...payload.layers].map(async value => {
     const url = new URL(value, space);
-    if (local ? !value.startsWith("data:image/png;base64,") : url.origin !== space) throw new Error("결과 이미지 주소를 확인할 수 없습니다.");
-    const r = await fetch(url,{headers:local ? {} : headers,signal});
+    if (localResponse ? !value.startsWith("data:image/png;base64,") : url.origin !== space) throw new Error("결과 이미지 주소를 확인할 수 없습니다.");
+    const r = await fetch(url,{headers:localResponse ? {} : headers,signal});
     if (!r.ok) throw new Error("PNG 다운로드 오류 · HTTP " + r.status);
     const blob = await r.blob();
     if (blob.type !== "image/png") throw new Error("PNG 결과를 열 수 없습니다.");
     return blob;
   }));
 }
-$("controls").onsubmit = async e => {
-  e.preventDefault(); if (!selection || busy) return;
-  const count = Number($("count").value);
-  const desc = $("description").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-  if (desc.length && desc.length !== count) { status("레이어 수와 지정한 줄 수를 맞춰 주세요.",true); return; }
+$("controls").onsubmit = event => { event.preventDefault(); if (!$("controls").classList.contains("chat-mode")) decompose(); };
+async function decompose(options = {}) {
+  if (!selection || busy) return false;
+  const localEngine = local || options.chat;
+  const count = options.count ?? Number($("count").value);
+  const desc = options.labels ?? $("description").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if (desc.length && desc.length !== count) { status("레이어 수와 지정한 줄 수를 맞춰 주세요.",true); return false; }
   const spec = "Decompose this image into " + count + " layers." + (desc.length ? "\n" + desc.map((s,i)=> "Layer "+(i+1)+": "+s).join("\n") : "");
   const token = $("token").value.trim();
-  const headers = !local && token ? {Authorization:"Bearer "+token} : {};
+  const headers = !localEngine && token ? {Authorization:"Bearer "+token} : {};
   busy = true; updateH3Controls(); $("restore").disabled = true; $("inputs").disabled = true; $("run").textContent = "분해 중…";
   const start = Date.now();
-  const tick = () => status((local ? "Mac에서 처리 중" : "공식 Space에 요청 중") + " · " + Math.floor((Date.now()-start)/1000) + "초");
+  const tick = () => status((localEngine ? "Mac에서 처리 중" : "공식 Space에 요청 중") + " · " + Math.floor((Date.now()-start)/1000) + "초");
   tick(); const clock = setInterval(tick,1000);
   try {
     const signal = AbortSignal.timeout(15*60*1000);
-    const image = await asDataUrl(selection.file);
+    const source = options.chat && currentJob ? await pngBlob(stackCanvas) : selection.file;
+    const image = await asDataUrl(source);
     let result;
-    if (local) result = await post("/api/decompose",{image,count,spec},headers,signal);
+    if (localEngine) result = await post("http://127.0.0.1:8764/api/decompose",{image,count,spec},headers,signal);
     else {
       const job = await post(endpoint,{data:[image,"512 · fastest",4,1.0,42,count,spec]},headers,signal);
       if (!job.event_id) throw new Error("공식 Space가 작업 번호를 반환하지 않았습니다.");
       result = await awaitResult(job.event_id,headers,signal);
     }
-    const blobs = await getImages(result,count,headers,signal);
+    const blobs = await getImages(result,count,headers,signal,localEngine);
+    if (source !== selection.file) {
+      URL.revokeObjectURL(selection.url);
+      selection = {file:source,url:URL.createObjectURL(source)};
+    }
     render(blobs, desc);
     const meta = {id:crypto.randomUUID(), name:$("filename").textContent, count, descriptions:desc, created:Date.now()};
     currentJob = {meta, saved:Promise.resolve()};
@@ -710,16 +719,19 @@ $("controls").onsubmit = async e => {
     clearInterval(clock);
     status("분해 완료 · "+count+"장 · 전체 "+Math.round((Date.now()-start)/1000)+"초");
     await Promise.all([openStack(), saved]);
+    return true;
   } catch(err) {
     let msg = err.message || "분해에 실패했습니다.";
-    if (!local && /quota|duration|subscribe|unauthori|401|403|authentication/i.test(msg)) {
+    if (!localEngine && /quota|duration|subscribe|unauthori|401|403|authentication/i.test(msg)) {
       $("credentials").open = true;
       msg = "공식 Space의 인증 또는 GPU 할당량 제한입니다. 사용 가능한 계정 토큰을 입력하거나 이 Mac의 8비트 모델로 열어 주세요. ("+msg+")";
     }
     status(msg,true);
+    return false;
   } finally { clearInterval(clock); busy = false; updateH3Controls(); $("restore").disabled = false; $("inputs").disabled = false; $("run").textContent="분해"; }
-};
+}
 function updateH3Controls() {
+  window.syncChatControls?.();
   const ready = !busy && !inputLoading && Boolean($("h3-prompt").value.trim());
   $("h3-add").disabled = !ready;
   $("h3-edit").disabled = !ready || !pickedLayer || stackEditor.hidden;
@@ -774,8 +786,8 @@ async function attachGuides(data, target) {
 $("h3-guide-file").onchange = () => { $("clear-guide").hidden = !$("h3-guide-file").files.length; };
 $("clear-guide").onclick = () => { $("h3-guide-file").value = ""; $("clear-guide").hidden = true; };
 
-async function generatePart(edit) {
-  const prompt = $("h3-prompt").value.trim();
+async function generatePart(edit, options = {}) {
+  const prompt = options.prompt ?? $("h3-prompt").value.trim();
   const target = edit ? pickedLayer : null;
   if (busy || inputLoading || !prompt || (edit && !target)) return;
   const input = selection;
@@ -791,6 +803,18 @@ async function generatePart(edit) {
   const timer = setInterval(tick,1000);
   try {
     const data = {prompt};
+    if (options.fullImage) {
+      data.fullImage = true;
+      const src = currentJob ? stackCanvas : $("preview");
+      data.aspect = currentJob ? src.width/src.height : (src.naturalWidth/src.naturalHeight || 1);
+      if (options.editWhole) {
+        if (currentJob) data.reference = stackCanvas.toDataURL("image/png");
+        else {
+          await src.decode();
+          data.reference = guidePng(src, {left:0,top:0,width:src.naturalWidth,height:src.naturalHeight});
+        }
+      }
+    }
     let bounds;
     if (target) {
       bounds = partBounds(target);
@@ -819,7 +843,13 @@ async function generatePart(edit) {
       background = await pngBlob(fittedCanvas(original,width,height,{left:0,top:0,width,height}));
     }
     const fit = bounds || {left:Math.round(width*.1), top:Math.round(height*.1), width:width*.8, height:height*.8};
-    const blob = await pngBlob(fittedCanvas(image,width,height,fit));
+    let output;
+    if (options.fullImage) {
+      output = document.createElement("canvas");
+      output.width = width; output.height = height;
+      output.getContext("2d").drawImage(image,0,0,width,height);
+    } else output = fittedCanvas(image,width,height,fit);
+    const blob = await pngBlob(output);
     const shortName = "H3 · " + prompt.slice(0,60);
     if (!currentJob) {
       const first = background || blob;
@@ -857,8 +887,10 @@ async function generatePart(edit) {
     await openStack();
     await currentJob.saved;
     $("h3-status").textContent = (edit ? "선택 파츠를 수정했습니다." : "새 파츠를 추가했습니다.") + " · " + Math.round((Date.now()-start)/1000) + "초";
+    return true;
   } catch (err) {
     $("h3-status").textContent = err instanceof TypeError ? "로컬 H3 서버에 연결할 수 없습니다. 이 Mac에서 Ming-Image 웹 실행을 시작하고 브라우저의 로컬 네트워크 접근을 허용하세요." : err.message;
+    return false;
   } finally {
     clearInterval(timer);
     busy = false;
