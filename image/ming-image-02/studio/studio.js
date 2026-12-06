@@ -11,6 +11,8 @@ function status(text, error = false) {
   $("status").classList.toggle("error", error);
 }
 function show(url, title, name) {
+  $("result-preview").hidden = true;
+  $("save-result").hidden = true;
   $("empty").hidden = true;
   $("preview").hidden = false;
   $("preview").src = url;
@@ -352,6 +354,21 @@ async function openStack() {
 }
 $("open-stack").onclick = openStack;
 $("close-stack").onclick = () => stackDialog.close();
+stackDialog.onclose = () => {
+  if (!stack.length || stackDialog.open) return;
+  const preview = $("result-preview");
+  preview.width = stackCanvas.width;
+  preview.height = stackCanvas.height;
+  preview.getContext("2d").drawImage(stackCanvas, 0, 0);
+  $("view-title").textContent = "합성 결과";
+  $("preview").hidden = true;
+  $("empty").hidden = true;
+  preview.hidden = false;
+  for (const tile of $("layers").children) tile.setAttribute("aria-pressed", "false");
+  $("save").hidden = true;
+  $("save-result").hidden = false;
+};
+$("save-result").onclick = () => downloadCanvas($("result-preview"), "recomposed.png");
 function downloadCanvas(canvas, filename) {
   canvas.toBlob(blob => {
     if (!blob) { $("stack-info").textContent = "합성 PNG를 저장하지 못했습니다."; return; }
@@ -382,6 +399,8 @@ function clearResults() {
   $("picked-layer").textContent = "";
   $("stack-list").replaceChildren();
   $("open-stack").hidden = true;
+  $("result-preview").hidden = true;
+  $("save-result").hidden = true;
   for (const url of resultUrls) URL.revokeObjectURL(url);
   resultUrls = [];
   $("layers").className = "";
@@ -552,8 +571,10 @@ $("controls").onsubmit = async e => {
     render(blobs, desc);
     const meta = {id:crypto.randomUUID(), name:$("filename").textContent, count, descriptions:desc, created:Date.now()};
     currentJob = {meta, pendingImages:{input:selection.file, blobs}, saved:Promise.resolve()};
-    await remember();
+    const saved = remember();
+    clearInterval(clock);
     status("분해 완료 · "+count+"장 · 전체 "+Math.round((Date.now()-start)/1000)+"초");
+    await Promise.all([openStack(), saved]);
   } catch(err) {
     let msg = err.message || "분해에 실패했습니다.";
     if (!local && /quota|duration|subscribe|unauthori|401|403|authentication/i.test(msg)) {

@@ -10,8 +10,10 @@
 
 .layer-actions,.stack-head,.stack-foot{display:flex;align-items:center;gap:12px}
 .layer-actions{flex-wrap:wrap;justify-content:flex-end}
-#open-stack,#stack-dialog button{font:inherit;border:1px solid #b4c2bb;border-radius:6px;background:white;color:#24382e;padding:5px 10px}
-#open-stack{font-size:14px}
+#open-stack,#save-result,#stack-dialog button{font:inherit;border:1px solid #b4c2bb;border-radius:6px;background:white;color:#24382e;padding:5px 10px}
+#save-result,#open-stack{font-size:14px}
+#open-stack{background:#195c49;color:white;border-color:#195c49}
+#result-preview{width:100%;height:100%;object-fit:contain}
 #stack-dialog{width:min(980px,94vw);max-width:none;max-height:92dvh;border:1px solid #b6c4bc;border-radius:12px;color:#1d2928;background:#f7f8f5;padding:0}
 #stack-dialog::backdrop{background:rgb(15 24 22 / 55%)}
 .stack-head,.stack-foot{justify-content:space-between;padding:12px 18px}
