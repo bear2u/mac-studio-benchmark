@@ -106,24 +106,13 @@ const stackDialog = $("stack-dialog");
 const stackCanvas = $("stack-canvas");
 
 let pickedLayer = null;
-const probe = document.createElement("canvas");
-probe.width = probe.height = 1;
-const probeContext = probe.getContext("2d", {willReadFrequently:true});
-
-function selectStackLayer(layer, reveal = false) {
+function selectStackLayer(layer) {
   pickedLayer = layer;
   const list = $("stack-list");
   for (const row of list.children) {
     const active = layer != null && row.dataset.layerId === String(layer.id);
     row.toggleAttribute("data-picked", active);
-    if (active) row.setAttribute("aria-current", "true");
-    else row.removeAttribute("aria-current");
-    if (active && reveal) {
-      row.querySelector('input[type="range"]').focus({preventScroll:true});
-      const box = row.getBoundingClientRect(), view = list.getBoundingClientRect();
-      if (box.top < view.top) list.scrollTop += box.top - view.top;
-      else if (box.bottom > view.bottom) list.scrollTop += box.bottom - view.bottom;
-    }
+    row.querySelector(".pick-part").setAttribute("aria-pressed", String(active));
   }
   drawSelection();
 }
@@ -156,7 +145,9 @@ function drawSelection() {
   $("export-part").disabled = !layer;
   $("reset-position").disabled = !layer || (!layer.x && !layer.y);
   $("picked-layer").textContent = layer ? layerTitle(layer.id) + ` 선택 · X ${layer.x} / Y ${layer.y}` : "";
-  if (!box || !layer.visible || !layer.opacity) return;
+  const movable = Boolean(box && layer.visible && layer.opacity);
+  stackCanvas.toggleAttribute("data-movable", movable);
+  if (!movable) return;
   // This overlay is independent of the image used for PNG export.
   outline.save();
   outline.drawImage(layer.image, layer.x, layer.y);
@@ -179,26 +170,12 @@ function imagePoint(event) {
   const top = rect.top + (rect.height - stackCanvas.height * scale) / 2;
   return {x:(event.clientX-left)/scale, y:(event.clientY-top)/scale};
 }
-function hitLayer(point) {
-  if (point.x < 0 || point.y < 0 || point.x >= stackCanvas.width || point.y >= stackCanvas.height) return null;
-  return stack.find(layer => {
-    const x = Math.floor(point.x) - layer.x, y = Math.floor(point.y) - layer.y;
-    if (!layer.visible || !layer.opacity || x < 0 || y < 0 || x >= layer.image.naturalWidth || y >= layer.image.naturalHeight) return false;
-    probeContext.clearRect(0,0,1,1);
-    probeContext.drawImage(layer.image,x,y,1,1,0,0,1,1);
-    return Math.round(probeContext.getImageData(0,0,1,1).data[3] * layer.opacity / 100) > 0;
-  }) || null;
-}
-
 let translation = null;
-stackCanvas.parentElement.onpointerdown = event => {
-  if (event.button !== 0 || !event.isPrimary || translation) return;
+stackCanvas.onpointerdown = event => {
+  if (event.button !== 0 || !event.isPrimary || translation || !stackCanvas.hasAttribute("data-movable")) return;
+  const layer = pickedLayer;
   const start = imagePoint(event);
-  const layer = hitLayer(start);
-  selectStackLayer(layer, true);
-  if (!layer) return;
   event.preventDefault();
-  stackCanvas.focus({preventScroll:true});
   stackCanvas.setPointerCapture(event.pointerId);
   translation = {id:event.pointerId, layer, start, x:layer.x, y:layer.y};
 };
@@ -224,13 +201,6 @@ function endTranslation(event) {
   if (stackCanvas.hasPointerCapture(event.pointerId)) stackCanvas.releasePointerCapture(event.pointerId);
 }
 stackCanvas.onpointerup = stackCanvas.onpointercancel = stackCanvas.onlostpointercapture = endTranslation;
-stackCanvas.onkeydown = event => {
-  const delta = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
-  if (!pickedLayer || !delta || translation) return;
-  event.preventDefault();
-  pickedLayer.x += delta[0]; pickedLayer.y += delta[1];
-  drawStack(); remember();
-};
 $("reset-position").onclick = () => {
   if (!pickedLayer) return;
   pickedLayer.x = 0; pickedLayer.y = 0;
@@ -307,8 +277,7 @@ function renderStackList() {
     row.className = "stack-row";
     row.dataset.layerId = layer.id;
     const activate = () => { if (pickedLayer !== layer) selectStackLayer(layer); };
-    row.addEventListener("pointerdown", activate);
-    row.addEventListener("focusin", activate);
+    row.onclick = event => { if (event.target === row) activate(); };
     const grip = document.createElement("span");
     grip.className = "grip";
     grip.title = layer.name + " 드래그로 순서 변경";
@@ -316,7 +285,6 @@ function renderStackList() {
     grip.textContent = "⠿";
     enableDrag(grip, row, position);
     row.append(grip);
-    const label = document.createElement("label");
     const toggle = document.createElement("input");
     toggle.type = "checkbox";
     toggle.checked = layer.visible;
@@ -328,8 +296,12 @@ function renderStackList() {
     };
     const thumbnail = layer.image.cloneNode();
     thumbnail.className = "";
-    label.append(toggle, thumbnail, document.createTextNode(layer.name));
-    row.append(label);
+    const pick = document.createElement("button");
+    pick.type = "button";
+    pick.className = "pick-part";
+    pick.onclick = activate;
+    pick.append(thumbnail, document.createTextNode(layer.name));
+    row.append(toggle, pick);
     for (const [offset, arrow, direction] of [[-1, "↑", "앞으로"], [1, "↓", "뒤로"]]) {
       const button = document.createElement("button");
       button.type = "button";
