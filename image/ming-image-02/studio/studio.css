@@ -63,3 +63,11 @@
 #part-view-empty{padding:6px 10px;background:#f7f8f5}
 
 #part-position{align-self:center;color:#52645a;font-size:14px;font-variant-numeric:tabular-nums}
+
+#h3-panel{margin-top:20px}
+#h3-panel label,#h3-status{font-size:14px}
+#h3-panel textarea{display:block;margin:4px 0 8px;resize:vertical}
+.h3-actions{display:flex;gap:6px;flex-wrap:wrap}
+.h3-actions button{background:white;color:#195c49;border:1px solid #83a291;border-radius:6px;padding:6px 10px;font-size:14px}
+.h3-actions button:disabled{color:#728278;cursor:default;opacity:.65}
+#h3-status{margin:6px 0;overflow-wrap:anywhere}

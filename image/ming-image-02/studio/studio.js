@@ -21,6 +21,8 @@ function show(url, title, name) {
 }
 let stack = [];
 let currentJob = null;
+let assets = [];
+let compositeTitle = "";
 const knownJobs = new Map(archivedJobs.map(job => [job.id, job]));
 const historyDefault = "새 작업과 편집 내용은 이 브라우저에 자동 저장됩니다.";
 function showJobs(selected = $("jobs").value) {
@@ -40,7 +42,7 @@ jobsDB.read("jobs").then(records => {
 }).catch(() => { $("history-note").textContent = "브라우저 저장소를 열 수 없습니다. 기존 예제 작업은 열 수 있습니다."; });
 
 function layerEdits() {
-  return stack.map(({id,visible,opacity,x,y}) => ({id,visible,opacity,x,y}));
+  return stack.map(({id,asset,visible,opacity,x,y,name}) => ({id,asset,visible,opacity,x,y,name}));
 }
 
 let editHistory = [];
@@ -63,8 +65,10 @@ function commitEdit() {
 function stepHistory(delta) {
   const next = historyIndex + delta;
   if (translation || !editHistory[next]) return;
-  const layers = new Map(stack.map(layer => [layer.id, layer]));
-  stack = editHistory[next].map(edit => Object.assign(layers.get(edit.id), edit));
+  const selectedId = pickedLayer?.id;
+  stack = editHistory[next].map(edit => ({...edit, image:assets[edit.asset].image}));
+  pickedLayer = stack.find(layer => layer.id === selectedId) || null;
+  renderTiles();
   historyIndex = next;
   renderStackList();
   drawStack();
@@ -77,12 +81,23 @@ $("redo-edit").onclick = () => stepHistory(1);
 function remember() {
   const job = currentJob;
   if (!job) return;
-  const meta = {...job.meta, updated: Date.now(), edits: layerEdits()};
+  const edits = layerEdits();
+  if (!archivedJobs.some(archive => archive.id === job.meta.id)) {
+    // Persist only active pixels. Undo keeps old versions in memory while this job is open.
+    const used = [0, ...new Set(stack.map(layer => layer.asset).sort((a,b) => a-b))];
+    if (!job.storedAssets || used.length !== job.storedAssets.length || used.some((id,i) => id !== job.storedAssets[i])) {
+      job.pendingImages = {input:selection.file, blobs:used.map(id => assets[id].blob)};
+      job.storedAssets = used;
+    }
+    for (const edit of edits) edit.asset = used.indexOf(edit.asset);
+  }
+  const meta = {...job.meta, updated:Date.now(), count:stack.length, edits};
   job.meta = meta;
   // Transactions on the metadata store commit in creation order.
   $("history-note").textContent = "작업 저장 중…";
-  job.saved = jobsDB.write(meta, job.pendingImages).then(() => {
-    job.pendingImages = null;
+  const pending = job.pendingImages;
+  job.saved = jobsDB.write(meta, pending).then(() => {
+    if (job.pendingImages === pending) job.pendingImages = null;
     knownJobs.set(meta.id, meta);
     if (currentJob === job && job.meta === meta) {
       showJobs(meta.id);
@@ -104,27 +119,34 @@ $("restore").onclick = async () => {
   const id = $("jobs").value;
   const fallback = knownJobs.get(id);
   if (!fallback) return;
-  busy = true;
+  busy = true; updateH3Controls();
   $("inputs").disabled = true;
   $("restore").disabled = true;
   ++inputVersion;
+  inputLoading = false;
   try {
     await currentJob?.saved;
     const meta = await jobsDB.read("jobs",id).catch(() => null) || fallback;
     const archive = archivedJobs.find(job => job.id === id);
     const images = archive ? await loadArchivedImages(archive) : await jobsDB.read("images",id);
-    if (!images?.input || images.blobs.length !== meta.count + 1) throw new Error("작업의 원본 이미지를 찾을 수 없습니다.");
+    if (!images?.input || !Array.isArray(images.blobs) || images.blobs.length < 2) {
+      throw new Error("작업의 원본 이미지를 찾을 수 없습니다.");
+    }
+    const savedLayers = meta.edits;
+    if (savedLayers ? savedLayers.length !== meta.count || savedLayers.some(e => !images.blobs[e.asset ?? e.id]) : images.blobs.length !== meta.count + 1) {
+      throw new Error("작업에 저장된 파츠 이미지를 찾을 수 없습니다.");
+    }
     const desc = meta.descriptions || [];
-    render(images.blobs, desc, meta.edits, archive?.compositeName);
+    render(images.blobs, desc, meta.edits, meta.compositeName || archive?.compositeName);
     if (selection) URL.revokeObjectURL(selection.url);
     selection = {file:images.input, url:URL.createObjectURL(images.input)};
     $("filename").textContent = meta.name;
     $("file").value = "";
     for (const sample of samples) sample.setAttribute("aria-pressed","false");
-    $("count").value = meta.count;
+    $("count").value = Math.min(12, Math.max(2, meta.decomposeCount || meta.count));
     $("description").value = desc.join("\n");
     $("run").disabled = false;
-    currentJob = {meta, saved:Promise.resolve(), pendingImages:null};
+    currentJob = {meta, saved:Promise.resolve(), storedAssets:assets.map((_,i) => i)};
     $("history-note").textContent = historyDefault;
     $("jobs").value = id;
     status(meta.name + " · 저장된 레이어를 열었습니다.");
@@ -133,6 +155,7 @@ $("restore").onclick = async () => {
     status(err.message || "저장된 작업을 열 수 없습니다.", true);
   } finally {
     busy = false;
+    updateH3Controls();
     $("inputs").disabled = false;
     $("restore").disabled = false;
   }
@@ -150,6 +173,7 @@ function selectStackLayer(layer) {
     row.querySelector(".pick-part").setAttribute("aria-pressed", String(active));
   }
   drawSelection();
+  updateH3Controls();
 }
 
 const overlay = $("selection-overlay");
@@ -420,6 +444,7 @@ async function openStack() {
     drawStack();
     $("preview-panel").hidden = true;
     stackEditor.hidden = false;
+    updateH3Controls();
     if (window.matchMedia("(max-width:740px)").matches) stackEditor.scrollIntoView({block:"start"});
   } catch {
     if (current === stack) status("레이어 이미지를 열 수 없습니다.", true);
@@ -430,6 +455,7 @@ $("show-originals").onclick = () => {
   stackEditor.hidden = true;
   $("preview-panel").hidden = false;
   $("open-stack").focus({preventScroll:true});
+  updateH3Controls();
 };
 function downloadCanvas(canvas, filename) {
   canvas.toBlob(blob => {
@@ -468,40 +494,56 @@ function clearResults() {
   $("open-stack").hidden = true;
   for (const url of resultUrls) URL.revokeObjectURL(url);
   resultUrls = [];
+  assets = [];
+  updateH3Controls();
   $("layers").className = "";
   $("layers").textContent = "";
   $("total").textContent = "";
   $("save").hidden = true;
 }
-function render(blobs, descriptions, edits, compositeName) {
-  clearResults();
-  resultUrls = blobs.map(blob => URL.createObjectURL(blob));
+function addAsset(blob) {
+  const url = URL.createObjectURL(blob);
+  resultUrls.push(url);
+  const image = new Image();
+  image.src = url;
+  return assets.push({blob, image}) - 1;
+}
+function renderTiles() {
+  $("layers").replaceChildren();
   $("layers").className = "tiles";
-  $("total").textContent = (blobs.length - 1) + "장 · 앞에서 뒤 순서";
-  resultUrls.forEach((url, i) => {
+  $("total").textContent = stack.length + "장 · 앞에서 뒤 순서";
+  for (const item of [{id:0, asset:0, name:compositeTitle}, ...stack]) {
     const button = document.createElement("button");
     button.type = "button"; button.className = "tile";
-    const img = document.createElement("img"); img.src = url; img.className = "thumb"; img.alt = "";
-    const label = document.createElement("span"); label.textContent = i === 0 && compositeName ? compositeName : layerTitle(i);
+    const img = assets[item.asset].image.cloneNode();
+    img.className = "thumb"; img.alt = "";
+    const label = document.createElement("span");
+    label.textContent = item.id ? layerTitle(item.id) : item.name;
     button.append(img, label);
-    if (i > 0) {
-      const description = descriptions[i - 1];
-      stack.push({id:i, image: img, visible: true, opacity:100, x:0, y:0, name: description ? layerTitle(i) + " · " + description : layerTitle(i)});
-    }
     button.onclick = () => {
       for (const other of $("layers").children) other.setAttribute("aria-pressed", String(other === button));
-      show(url, label.textContent, (i ? "layer-" + String(i).padStart(2, "0") : "composite") + ".png");
+      show(img.src, label.textContent, (item.id ? "layer-" + String(item.id).padStart(2, "0") : "composite") + ".png");
     };
     $("layers").append(button);
-  });
-  if (edits?.length === stack.length && new Set(edits.map(e => e.id)).size === stack.length &&
-      edits.every(e => Number.isInteger(e.id) && e.id >= 1 && e.id <= stack.length)) {
-    stack = edits.map(e => ({...stack[e.id - 1], visible:e.visible !== false,
-      x:Number.isSafeInteger(e.x) ? e.x : 0, y:Number.isSafeInteger(e.y) ? e.y : 0,
-      opacity:Number.isFinite(e.opacity) ? Math.max(0,Math.min(100,e.opacity)) : 100}));
   }
-  editHistory = [layerEdits()];
   $("layers").firstElementChild.click();
+}
+function render(blobs, descriptions, edits, compositeName) {
+  clearResults();
+  blobs.forEach(addAsset);
+  compositeTitle = compositeName || layerTitle(0);
+  const initial = edits?.length && new Set(edits.map(e => e.id)).size === edits.length &&
+    edits.every(e => Number.isInteger(e.id) && e.id > 0 && assets[e.asset ?? e.id])
+    ? edits : blobs.slice(1).map((_, i) => ({id:i+1}));
+  stack = initial.map(e => {
+    const asset = e.asset ?? e.id;
+    const desc = descriptions[e.id - 1];
+    return {id:e.id, asset, image:assets[asset].image, name:e.name || layerTitle(e.id) + (desc ? " · " + desc : ""),
+      visible:e.visible !== false, opacity:Number.isFinite(e.opacity) ? Math.max(0,Math.min(100,e.opacity)) : 100,
+      x:Number.isSafeInteger(e.x) ? e.x : 0, y:Number.isSafeInteger(e.y) ? e.y : 0};
+  });
+  editHistory = [layerEdits()];
+  renderTiles();
   $("open-stack").hidden = false;
 }
 $("provider").textContent = local ? "이 Mac에서 MLX 8비트 모델로 처리합니다." : "분해를 누르면 이미지가 Hugging Face 공식 Space로 전송됩니다. 이 Space의 GPU 시간 제한을 충족하는 Hugging Face 계정이 필요합니다.";
@@ -512,9 +554,11 @@ if (local) {
   $("alternative").firstElementChild.textContent = "공식 Space로 실행하는 화면 ↗";
 }
 let inputVersion = 0;
+let inputLoading = false;
 const samples = document.querySelectorAll(".sample");
 async function selectInput(file, sample = null) {
   const version = ++inputVersion;
+  inputLoading = Boolean(file || sample);
   if (selection) URL.revokeObjectURL(selection.url);
   selection = null;
   clearResults();
@@ -555,6 +599,8 @@ async function selectInput(file, sample = null) {
   } catch (err) {
     if (url) URL.revokeObjectURL(url);
     if (version === inputVersion) status(err.message || "이미지를 읽을 수 없습니다.", true);
+  } finally {
+    if (version === inputVersion) { inputLoading = false; updateH3Controls(); }
   }
 }
 $("file").onchange = () => selectInput($("file").files[0]);
@@ -619,7 +665,7 @@ $("controls").onsubmit = async e => {
   const spec = "Decompose this image into " + count + " layers." + (desc.length ? "\n" + desc.map((s,i)=> "Layer "+(i+1)+": "+s).join("\n") : "");
   const token = $("token").value.trim();
   const headers = !local && token ? {Authorization:"Bearer "+token} : {};
-  busy = true; $("restore").disabled = true; $("inputs").disabled = true; $("run").textContent = "분해 중…";
+  busy = true; updateH3Controls(); $("restore").disabled = true; $("inputs").disabled = true; $("run").textContent = "분해 중…";
   const start = Date.now();
   const tick = () => status((local ? "Mac에서 처리 중" : "공식 Space에 요청 중") + " · " + Math.floor((Date.now()-start)/1000) + "초");
   tick(); const clock = setInterval(tick,1000);
@@ -636,7 +682,7 @@ $("controls").onsubmit = async e => {
     const blobs = await getImages(result,count,headers,signal);
     render(blobs, desc);
     const meta = {id:crypto.randomUUID(), name:$("filename").textContent, count, descriptions:desc, created:Date.now()};
-    currentJob = {meta, pendingImages:{input:selection.file, blobs}, saved:Promise.resolve()};
+    currentJob = {meta, saved:Promise.resolve()};
     const saved = remember();
     clearInterval(clock);
     status("분해 완료 · "+count+"장 · 전체 "+Math.round((Date.now()-start)/1000)+"초");
@@ -648,7 +694,129 @@ $("controls").onsubmit = async e => {
       msg = "공식 Space의 인증 또는 GPU 할당량 제한입니다. 사용 가능한 계정 토큰을 입력하거나 이 Mac의 8비트 모델로 열어 주세요. ("+msg+")";
     }
     status(msg,true);
-  } finally { clearInterval(clock); busy = false; $("restore").disabled = false; $("inputs").disabled = false; $("run").textContent="분해"; }
+  } finally { clearInterval(clock); busy = false; updateH3Controls(); $("restore").disabled = false; $("inputs").disabled = false; $("run").textContent="분해"; }
 };
+function updateH3Controls() {
+  const ready = !busy && !inputLoading && Boolean($("h3-prompt").value.trim());
+  $("h3-add").disabled = !ready;
+  $("h3-edit").disabled = !ready || !pickedLayer || stackEditor.hidden;
+  $("h3-target").textContent = pickedLayer && !stackEditor.hidden
+    ? "수정 대상 · " + pickedLayer.name : "수정할 파츠는 오른쪽 목록에서 선택하세요.";
+}
+function pngBlob(canvas) {
+  return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("파츠 PNG를 만들 수 없습니다.")), "image/png"));
+}
+function fittedCanvas(image, width, height, box) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
+  const w = Math.max(1, Math.round(image.naturalWidth * scale));
+  const h = Math.max(1, Math.round(image.naturalHeight * scale));
+  const x = box.left + Math.round((box.width - w) / 2);
+  const y = box.top + Math.round((box.height - h) / 2);
+  canvas.getContext("2d").drawImage(image, x, y, w, h);
+  return canvas;
+}
+async function generatePart(edit) {
+  const prompt = $("h3-prompt").value.trim();
+  const target = edit ? pickedLayer : null;
+  if (busy || inputLoading || !prompt || (edit && !target)) return;
+  const input = selection;
+  const firstGeneratedLayer = !currentJob && !input;
+  ++inputVersion;
+  busy = true;
+  $("inputs").disabled = $("restore").disabled = $("h3-panel").disabled = true;
+  stackEditor.inert = $("preview-panel").inert = true;
+  updateH3Controls();
+  const start = Date.now();
+  const tick = () => { $("h3-status").textContent = "이 Mac에서 H3 Image " + (edit ? "수정" : "생성") + " 중 · " + Math.floor((Date.now()-start)/1000) + "초"; };
+  tick();
+  const timer = setInterval(tick,1000);
+  try {
+    const data = {prompt};
+    let bounds;
+    if (target) {
+      bounds = partBounds(target);
+      if (!bounds) throw new Error("전체가 투명한 레이어입니다. 새 파츠 생성을 사용하세요.");
+      const ref = document.createElement("canvas");
+      ref.width = bounds.width; ref.height = bounds.height;
+      ref.getContext("2d").drawImage(target.image, -bounds.left, -bounds.top);
+      data.reference = ref.toDataURL("image/png");
+    }
+    const result = await post("http://127.0.0.1:8764/api/h3-part", data, {}, AbortSignal.timeout(14*60*1000));
+    if (!result.image?.startsWith("data:image/png;base64,")) throw new Error("H3 Image가 PNG를 반환하지 않았습니다.");
+    const image = new Image();
+    image.src = result.image;
+    await image.decode();
+    let width = currentJob ? stackCanvas.width : 768;
+    let height = currentJob ? stackCanvas.height : 768;
+    let background = null;
+    if (!currentJob && input) {
+      const original = new Image();
+      original.src = input.url;
+      await original.decode();
+      const scale = Math.min(1, 1536 / Math.max(original.naturalWidth, original.naturalHeight));
+      width = Math.max(1, Math.round(original.naturalWidth * scale));
+      height = Math.max(1, Math.round(original.naturalHeight * scale));
+      background = await pngBlob(fittedCanvas(original,width,height,{left:0,top:0,width,height}));
+    }
+    const fit = bounds || {left:Math.round(width*.1), top:Math.round(height*.1), width:width*.8, height:height*.8};
+    const blob = await pngBlob(fittedCanvas(image,width,height,fit));
+    const shortName = "H3 · " + prompt.slice(0,60);
+    if (!currentJob) {
+      const first = background || blob;
+      render([first, first], [background ? "입력 이미지" : shortName], null, "시작 이미지");
+      if (!input) {
+        selection = {file:first, url:URL.createObjectURL(first)};
+        $("filename").textContent = shortName;
+        $("run").disabled = false;
+        status("생성한 이미지를 분해할 수 있습니다.");
+      }
+      currentJob = {meta:{id:crypto.randomUUID(), name:$("filename").textContent,
+        created:Date.now(), descriptions:[], compositeName:"시작 이미지"}, saved:Promise.resolve()};
+    }
+    if (archivedJobs.some(job => job.id === currentJob.meta.id)) {
+      const meta = {...currentJob.meta, id:crypto.randomUUID(), created:Date.now(), name:currentJob.meta.name+" · H3 편집"};
+      currentJob = {meta, saved:Promise.resolve()};
+    }
+    // Keep immutable source images so undo can restore a previous image as well as its position.
+    if (!firstGeneratedLayer) {
+      const asset = addAsset(blob);
+      await assets[asset].image.decode();
+      if (target) {
+        Object.assign(target, {asset, image:assets[asset].image, bounds:undefined});
+        pickedLayer = target;
+      } else {
+        const id = Math.max(0, ...stack.map(layer => layer.id)) + 1;
+        pickedLayer = {id, asset, image:assets[asset].image, name:layerTitle(id)+" · "+shortName,
+          x:0, y:0, opacity:100, visible:true};
+        stack.unshift(pickedLayer);
+      }
+    } else {
+      pickedLayer = stack[0];
+    }
+    currentJob.meta.decomposeCount ??= Number($("count").value);
+    renderTiles();
+    if (firstGeneratedLayer) remember();
+    else commitEdit();
+    await openStack();
+    await currentJob.saved;
+    $("h3-status").textContent = (edit ? "선택 파츠를 수정했습니다." : "새 파츠를 추가했습니다.") + " · " + Math.round((Date.now()-start)/1000) + "초";
+  } catch (err) {
+    $("h3-status").textContent = err instanceof TypeError ? "로컬 H3 서버에 연결할 수 없습니다. 이 Mac에서 Ming-Image 웹 실행을 시작하고 브라우저의 로컬 네트워크 접근을 허용하세요." : err.message;
+  } finally {
+    clearInterval(timer);
+    busy = false;
+    $("inputs").disabled = $("restore").disabled = $("h3-panel").disabled = false;
+    stackEditor.inert = $("preview-panel").inert = false;
+    updateH3Controls();
+  }
+}
+$("h3-prompt").oninput = updateH3Controls;
+$("h3-add").onclick = () => generatePart(false);
+$("h3-edit").onclick = () => generatePart(true);
+$("h3-status").textContent = local ? "이 Mac의 MiniMax H3 Image로 실행합니다." : "H3는 이 브라우저를 연 Mac의 로컬 서버에서 실행합니다.";
+
 // An image can be selected while the deferred script is still downloading.
 if ($("file").files.length) $("file").onchange();

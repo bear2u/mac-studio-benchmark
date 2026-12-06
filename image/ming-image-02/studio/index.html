@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이미지 레이어 분해 · Ming-Image</title>
-<link rel="stylesheet" href="studio.css?v=14"><script src="jobs.js?v=1" defer></script><script src="studio.js?v=14" defer></script></head>
+<link rel="stylesheet" href="studio.css?v=15"><script src="jobs.js?v=1" defer></script><script src="studio.js?v=15" defer></script></head>
 <body>
 <header><a id="back" href="../../../?section=image#ming-image-design-layer">← Mac AI 벤치마크</a><span>Ming-Image 0.2 Design-Layer</span></header>
 <main><h1>이미지 레이어 분해</h1>
@@ -20,6 +20,12 @@
 <button id="run" type="submit" disabled>분해</button></fieldset>
 <p class="status" id="status" role="status" aria-live="polite">샘플을 선택하거나 이미지를 첨부하세요.</p>
 <p id="alternative"><a href="http://127.0.0.1:8764/">모델을 설치한 Mac에서 로컬 실행 ↗</a></p>
+<fieldset id="h3-panel"><legend>H3 Image · 파츠 편집</legend>
+<label for="h3-prompt">프롬프트</label>
+<textarea id="h3-prompt" rows="3" maxlength="2500" placeholder="예: 빨간 리본 파츠를 만들어 줘"></textarea>
+<div class="h3-actions"><button type="button" id="h3-add" disabled>새 파츠 생성</button><button type="button" id="h3-edit" disabled>선택 파츠 수정</button></div>
+<small id="h3-target">수정할 파츠는 오른쪽 목록에서 선택하세요.</small>
+<p id="h3-status" role="status"></p></fieldset>
 <section class="history" aria-labelledby="history-title">
   <h2 id="history-title">저장된 작업</h2>
   <div><select id="jobs" aria-label="저장된 작업 선택"></select><button id="restore" type="button">열기</button></div>
@@ -32,7 +38,7 @@
 <div class="bar"><h2>레이어</h2><div class="layer-actions"><span id="total"></span></div></div><div id="layers"><p class="hint">분해가 끝나면 각 레이어를 선택해 볼 수 있습니다.</p></div>
 </div>
 <section id="stack-editor" aria-labelledby="stack-title" hidden>
-  <div class="stack-head"><h2 id="stack-title">레이어 합성</h2><button type="button" id="show-originals" aria-controls="preview-panel">원본 레이어 보기</button></div>
+  <div class="stack-head"><h2 id="stack-title">레이어 합성</h2><button type="button" id="show-originals" aria-controls="preview-panel">레이어 PNG 보기</button></div>
   <div class="stack-body">
     <div class="stack-stage"><canvas id="stack-canvas" aria-label="합성 이미지. 목록에서 선택한 레이어를 드래그해 이동하세요."></canvas><canvas id="selection-overlay" aria-hidden="true"></canvas></div>
     <section class="stack-controls" aria-labelledby="stack-list-title">
