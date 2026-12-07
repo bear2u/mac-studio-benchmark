@@ -110,9 +110,20 @@ main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-off
 <ul>
 <li><strong>8-bit:</strong> 생각 ON은 업무와 코딩 모두 BF16과 같았고(60/60, 36/36), 생각 OFF 코딩 첫 패치도 27/36로 BF16과 같았습니다. 업무 OFF는 2회 실패했습니다.</li>
 <li><strong>4-bit:</strong> 생각 ON은 업무 60/60, 코딩 최종 36/36으로 유지됐지만 코딩 생성 토큰이 BF16의 약 1.7배로 늘어 평균 시간이 더 길었습니다. 생각 OFF 코딩은 떨어졌습니다. 첫 패치 27/36 → 20/36, 최종 28/36 → 24/36.</li>
-<li><strong>BF16 + MTP:</strong> 업무는 OFF·ON 모두 60/60이었고 평균 시간이 OFF 3.39 → 3.03초, ON 6.49 → 5.81초로 줄었습니다. 코딩 평균 시간도 OFF 21.40 → 16.65초, ON 23.91 → 19.90초로 줄었습니다. 코딩 ON 최종은 33/36으로 BF16의 36/36보다 3회 적었습니다. 실패 3회는 설정 스키마 이전 2회와 상품 검색 1회로, 모두 정상 제출된 패치가 숨은 테스트 조건을 놓친 경우였고 반복 출력이나 깨진 출력은 없었습니다. MTP는 본 모델이 매 위치의 토큰을 직접 샘플링하고 제안과 같을 때만 받아들이므로 출력 분포가 바뀌지 않습니다. 따라서 샘플링 편차로 보이지만, 36회 한 번의 측정으로는 구분할 수 없습니다.</li>
+<li><strong>BF16 + MTP:</strong> 업무는 OFF·ON 모두 60/60이었고 평균 시간이 OFF 3.39 → 3.03초, ON 6.49 → 5.81초로 줄었습니다. 코딩 평균 시간도 OFF 21.40 → 16.65초, ON 23.91 → 19.90초로 줄었습니다. 표의 코딩 ON 최종 33/36은 첫 시드 세트의 결과이며, 아래처럼 시드를 바꾸면 36/36이었습니다.</li>
 </ul>
-<p class="note">샘플링은 온도 0.6, top-p 0.95, top-k 20이라 같은 구성을 다시 돌려도 1~2회 차이는 날 수 있습니다. 시간은 추론과 도구 실행을 포함하며, 같은 Mac에서 다른 작업 없이 측정했습니다.</p>
+<h3>MTP 코딩 결과 재확인 · 시드 두 세트</h3>
+<p>첫 측정에서 MTP의 생각 ON 코딩 최종이 33/36으로 BF16(36/36)보다 낮게 나와 다시 확인했습니다. 같은 시드로 MTP를 한 번 더 돌리자 72회 대화가 <strong>글자 단위로 모두 같게</strong> 재현됐습니다. 시드가 같으면 샘플도 같으므로 이 재실행으로는 우연인지 가릴 수 없습니다. 그래서 새 시드 세 개로 MTP와 BF16을 함께 돌렸습니다.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="시드 두 세트의 코딩 결과"><table><thead><tr><th scope="col">구성 · 시드</th><th scope="col">첫 패치 OFF</th><th scope="col">첫 패치 ON</th><th scope="col">최종 OFF</th><th scope="col">최종 ON</th><th scope="col">평균 OFF</th><th scope="col">평균 ON</th></tr></thead><tbody>
+<tr><th scope="row">BF16 · 시드 127·421·991 (12월 5일)</th><td>27/36</td><td>34/36</td><td>28/36</td><td>36/36</td><td>21.40초</td><td>23.91초</td></tr>
+<tr><th scope="row">BF16 · 시드 2024·3141·7777</th><td>30/36</td><td>34/36</td><td>31/36</td><td>35/36</td><td>16.41초</td><td>22.99초</td></tr>
+<tr><th scope="row"><strong>BF16 합계</strong></th><td>57/72</td><td>68/72</td><td>59/72</td><td><strong>71/72</strong></td><td></td><td></td></tr>
+<tr><th scope="row">BF16 + MTP · 시드 127·421·991</th><td>25/36</td><td>31/36</td><td>26/36</td><td>33/36</td><td>16.65초</td><td>19.90초</td></tr>
+<tr><th scope="row">BF16 + MTP · 시드 2024·3141·7777</th><td>27/36</td><td>36/36</td><td>28/36</td><td>36/36</td><td>15.66초</td><td>18.07초</td></tr>
+<tr><th scope="row"><strong>BF16 + MTP 합계</strong></th><td>52/72</td><td>67/72</td><td>54/72</td><td><strong>69/72</strong></td><td></td><td></td></tr>
+</tbody></table></div>
+<p>새 시드에서는 생각 ON 최종이 <strong>MTP 36/36, BF16 35/36</strong>으로 순서가 뒤집혔습니다. 두 세트를 합친 72회 기준으로 생각 ON 최종은 BF16 71/72, MTP 69/72, 생각 OFF 최종은 BF16 59/72, MTP 54/72입니다. 네 지표 모두 피셔 정확 검정 p값이 0.42 이상으로, 두 구성의 차이는 시드에 따른 편차와 구분되지 않습니다. 평균 시간은 두 시드 세트 모두 MTP가 짧았습니다.</p>
+<p class="note">샘플링은 온도 0.6, top-p 0.95, top-k 20입니다. 같은 시드에서는 결과가 그대로 재현되고, 시드가 바뀌면 같은 구성에서도 과제 몇 개의 성패가 바뀝니다. 시간은 추론과 도구 실행을 포함합니다. 새 시드 실행 중에는 같은 Mac의 서버로 Hermes 테스트 요청이 몇 건 있어 일부 실행 시간에 영향을 줬을 수 있습니다.</p>
 </section>
 
 <section id="basics"><h2>BF16 기본 능력</h2>
