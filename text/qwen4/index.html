@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Qwen4-35B-A3B를 M5 Ultra에서 BF16·MTP·8-bit·4-bit로 실측한 속도와 에이전트 품질, 기본 능력, 권장 실행 설정을 한 페이지에 정리했습니다.">
+<title>Qwen4-35B-A3B 종합 · Mac AI 벤치마크</title>
+<style>
+:root {color-scheme:light;--ink:#19233a;--dim:#53617a;--blue:#264bbb;--line:#dbe2ee;--good:#1f7a4d;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}
+* {box-sizing:border-box}
+body {margin:0;background:#f3f5fa;color:var(--ink);line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.wrap {max-width:1040px;width:calc(100% - 2.5rem);margin:auto}
+header {background:white;border-bottom:1px solid var(--line)}
+header .wrap {display:flex;align-items:center;justify-content:space-between;padding:.9rem 0;gap:1rem}
+a {color:var(--blue);text-underline-offset:.2em}
+header a {font-weight:700;text-decoration:none}
+header time, .note {color:var(--dim);font-size:.9rem}
+.hero {background:#121c38;color:white;padding:2.6rem 0}
+h1 {font-size:clamp(1.8rem,4vw,2.9rem);letter-spacing:-.045em;line-height:1.2;margin:0 0 .65rem}
+.hero p {margin:0;color:#d3ddf3}
+nav {display:flex;gap:1.1rem;flex-wrap:wrap;margin:1.25rem 0}
+section {background:white;border:1px solid var(--line);border-radius:.7rem;margin:1rem 0;padding:clamp(1rem,3vw,2rem);scroll-margin-top:1rem}
+h2,h3 {line-height:1.35;letter-spacing:-.035em}
+h2 {margin:0 0 .5rem} h3 {font-size:1.1rem;margin:1.5rem 0 .4rem} p {margin:.6rem 0 1rem}
+.scroll {overflow-x:auto;margin:.6rem 0 1rem}
+table {width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td {padding:.48rem .7rem;text-align:right;border-bottom:1px solid var(--line)}
+thead th {background:#eff3fb;color:#324361} th:first-child {text-align:left}
+tbody th {font-weight:550} small {color:var(--dim);font-weight:400}
+.cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;margin:1rem 0}
+.card {border:1px solid var(--line);border-radius:.6rem;padding:1rem}
+.card.pick {border-color:var(--good);box-shadow:inset 0 3px 0 var(--good)}
+.card b {display:block;font-size:1.05rem} .card .big {font-size:1.7rem;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.card p {margin:.3rem 0 0;font-size:.92rem;color:var(--dim)}
+pre {background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:.5rem;overflow-x:auto;font-size:.85rem;line-height:1.5}
+details {border-top:1px solid var(--line);padding-top:.8rem;margin-top:1rem}
+summary {cursor:pointer;color:var(--blue);font-weight:650} li+li {margin-top:.35rem}
+main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="../../?section=text#qwen4-35b">← Mac AI 벤치마크</a><time datetime="2026-12-07">2026.12.07</time></div></header>
+<div class="hero"><div class="wrap"><h1>Qwen4-35B-A3B 종합</h1><p>Apple M5 Ultra · 통합 메모리 256GB · MLX 0.32.5 · MLX-VLM 0.8.3 · 속도, 품질, 실행 설정을 한곳에 정리</p></div></div>
+<main class="wrap">
+<nav aria-label="목차"><a href="#summary">요약</a><a href="#speed">구성별 속도</a><a href="#server">서버 실측</a><a href="#mtp">MTP</a><a href="#quality">구성별 품질</a><a href="#basics">기본 능력</a><a href="#run">실행 설정</a><a href="#method">측정 조건</a></nav>
+
+<section id="summary"><h2>요약</h2>
+<p>35B 파라미터 중 토큰당 3B만 쓰는 MoE 모델입니다. 전문가 256개 중 8개가 활성화되고, 40층 중 4층마다 전체 어텐션을 씁니다. 모델에 MTP(다음 토큰 예측) 헤드가 들어 있어 별도 드래프트 모델 없이 추측 디코딩을 쓸 수 있습니다.</p>
+<div class="cards">
+<div class="card pick"><b>권장 · BF16 + MTP</b><span class="big">77.7</span> 토큰/초<p>짧은 응답 디코딩 +30%. 온도 0에서 출력이 BF16과 글자 단위로 같았고, 업무·코딩 평균 시간이 10~22% 줄었습니다. 메모리 +0.5GB.</p></div>
+<div class="card"><b>8-bit</b><span class="big">73.7</span> 토큰/초<p>+23%, 디스크 56GB. 에이전트·코딩 결과가 BF16과 같은 수준이었습니다.</p></div>
+<div class="card"><b>4-bit</b><span class="big">82.7</span> 토큰/초<p>+38%, 디스크 30GB로 가장 빠릅니다. 다만 생각 OFF 코딩 첫 패치 통과가 BF16 27/36, 4-bit 20/36였습니다.</p></div>
+<div class="card"><b>BF16 기본값</b><span class="big">59.8</span> 토큰/초<p>디스크 106GB(Engram n-gram 임베딩 41GB 포함). 256GB에서는 메모리 한도 조정 없이 스왑 0으로 동작했습니다.</p></div>
+</div>
+<p class="note">큰 숫자는 서버로 512토큰을 생성한 4종 요청(코드·에세이·목록·한국어)의 디코딩 평균입니다. 사이트 공통 기준(512·90,000토큰 입력)은 아래 표에 있습니다.</p>
+</section>
+
+<section id="speed"><h2>구성별 속도 · 사이트 공통 기준</h2>
+<p>다른 텍스트 모델과 같은 한국어 소설을 512토큰과 90,000토큰으로 잘라 넣고 256토큰을 생성했습니다. MTP는 짧은 입력 디코딩을 <strong>+6%</strong>, 4-bit는 <strong>+33%</strong> 올렸습니다. 90,000토큰 입력에서는 MTP +11%, 4-bit +27%였습니다. 소설 이어쓰기는 다음 토큰을 맞히기 어려워, 코드·목록 요청(아래 서버 실측)보다 MTP 이득이 작았습니다.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="구성별 512·90,000토큰 처리 속도"><table><thead><tr><th scope="col">구성</th><th scope="col">디스크 크기</th><th scope="col">512 디코딩</th><th scope="col">512 첫 토큰</th><th scope="col">90K 입력 처리</th><th scope="col">90K 첫 토큰</th><th scope="col">90K 디코딩</th><th scope="col">90K 피크 메모리</th></tr></thead><tbody>
+<tr><th scope="row">BF16<br><small>기존 기본값</small></th><td>106GB</td><td>62.32토큰/초</td><td>0.20초</td><td>3,313토큰/초</td><td>27.17초</td><td>44.83토큰/초</td><td>77.0GB</td></tr>
+<tr><th scope="row">BF16 + MTP<br><small>권장 · 출력 동일</small></th><td>106GB + 0.5GB</td><td>66.00토큰/초</td><td>0.19초</td><td>3,462토큰/초</td><td>26.00초</td><td>49.98토큰/초</td><td>77.5GB</td></tr>
+<tr><th scope="row">8-bit<br><small>메모리 절약</small></th><td>56GB</td><td>72.91토큰/초</td><td>0.17초</td><td>3,668토큰/초</td><td>24.54초</td><td>49.74토큰/초</td><td>66.7GB</td></tr>
+<tr><th scope="row">4-bit<br><small>가장 빠름</small></th><td>30GB</td><td>82.58토큰/초</td><td>0.16초</td><td>3,763토큰/초</td><td>23.92초</td><td>57.03토큰/초</td><td>38.6GB</td></tr>
+</tbody></table></div>
+<p class="note">생각 OFF · 온도 0 · 프리필 단위 2,048토큰 · 예열 후 길이별 1회 · 캐시 재사용 0토큰. 모델을 직접 불러 <code>stream_generate</code>로 측정했습니다. 디코딩은 첫 토큰부터 마지막 토큰까지의 구간으로 계산했고, MTP는 한 번에 여러 토큰을 내므로 토큰 수 기준으로 셌습니다. MTP는 4-bit 드래프터, 블록 2입니다.</p>
+<p class="note"><strong>디스크 캐시가 비어 있으면 긴 입력이 느려집니다.</strong> 다른 모델을 돌린 직후 BF16을 처음 측정했을 때 90,000토큰 첫 토큰이 53.18초(입력 처리 1,692토큰/초)였고, 바로 다시 측정하자 27.17초였습니다. 디스크에서 메모리 매핑되는 Engram 임베딩을 처음 읽는 비용으로 보입니다. 표에는 다시 측정한 값을 넣었습니다. 2026년 12월 5일 BF16 상세 페이지의 90,000토큰 수치(첫 토큰 59.58초)도 같은 영향을 받았을 수 있습니다.</p>
+</section>
+
+<section id="server"><h2>서버 실측 · 구성 9가지</h2>
+<p>실제로 쓰는 <code>mlx_vlm.server</code>(OpenAI 호환)에 같은 요청을 보내 한 번에 한 변수만 바꿔 비교했습니다. 짧은 요청 4종은 512토큰, 긴 요청은 약 14,000토큰 입력에 256토큰 출력입니다.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="서버 요청별 디코딩 속도"><table><thead><tr><th scope="col">구성</th><th scope="col">코드</th><th scope="col">에세이</th><th scope="col">목록</th><th scope="col">한국어</th><th scope="col">짧은 4종 평균</th><th scope="col">BF16 대비</th><th scope="col">16K 입력 디코딩</th><th scope="col">MTP 수락률</th><th scope="col">피크</th></tr></thead><tbody>
+<tr><th scope="row">BF16</th><td>60.0</td><td>59.1</td><td>59.8</td><td>60.2</td><td><strong>59.8</strong></td><td>+0%</td><td>53.2</td><td>—</td><td>73.6GB</td></tr>
+<tr><th scope="row">BF16 + MTP · BF16 드래프터 · 블록 2</th><td>82.5</td><td>73.5</td><td>79.4</td><td>75.7</td><td><strong>77.8</strong></td><td>+30%</td><td>59.8</td><td>73% · 47%</td><td>75.3GB</td></tr>
+<tr><th scope="row">BF16 + MTP · 4-bit 드래프터 · 블록 2</th><td>81.8</td><td>72.4</td><td>79.5</td><td>77.3</td><td><strong>77.7</strong></td><td>+30%</td><td>62.4</td><td>71% · 51%</td><td>74.1GB</td></tr>
+<tr><th scope="row">BF16 + MTP · 블록 3</th><td>80.0</td><td>70.8</td><td>76.7</td><td>71.5</td><td><strong>74.8</strong></td><td>+25%</td><td>60.6</td><td>56% · 47%</td><td>75.3GB</td></tr>
+<tr><th scope="row">BF16 + MTP · 블록 4</th><td>73.2</td><td>68.0</td><td>70.0</td><td>66.3</td><td><strong>69.4</strong></td><td>+16%</td><td>60.9</td><td>43% · 47%</td><td>75.3GB</td></tr>
+<tr><th scope="row">8-bit</th><td>73.7</td><td>73.7</td><td>73.7</td><td>73.6</td><td><strong>73.7</strong></td><td>+23%</td><td>63.3</td><td>—</td><td>63.3GB</td></tr>
+<tr><th scope="row">8-bit + MTP</th><td>63.6</td><td>55.8</td><td>59.9</td><td>60.1</td><td><strong>59.8</strong></td><td>+0%</td><td>46.6</td><td>73% · 45%</td><td>63.8GB</td></tr>
+<tr><th scope="row">4-bit</th><td>82.4</td><td>82.8</td><td>82.9</td><td>82.6</td><td><strong>82.7</strong></td><td>+38%</td><td>73.1</td><td>—</td><td>35.2GB</td></tr>
+<tr><th scope="row">4-bit + MTP</th><td>85.7</td><td>74.2</td><td>82.6</td><td>78.0</td><td><strong>80.1</strong></td><td>+34%</td><td>62.8</td><td>68% · 45%</td><td>35.7GB</td></tr>
+</tbody></table></div>
+<p class="note">단위는 토큰/초. 요청별 2회 중 두 번째 값이며 두 회차는 프롬프트 첫 줄을 달리해 캐시를 피했습니다. MTP 수락률은 짧은 4종 · 16K 입력 순서입니다. 모든 구성에서 측정 중 스왑 증가는 0MB였습니다.</p>
+<ul>
+<li><strong>MTP는 BF16에서만 이득이었습니다.</strong> 8-bit와 4-bit에 MTP를 붙이면 오히려 느려졌습니다. 양자화된 MoE에서는 여러 토큰을 한 번에 검증하는 비용이 커서, 수락률이 같아도 이득이 상쇄됩니다.</li>
+<li><strong>블록 2가 가장 빨랐습니다.</strong> 블록을 3, 4로 늘리면 제안 토큰 수락률이 떨어져 속도가 내려갔습니다.</li>
+<li><strong>드래프터는 4-bit로 충분했습니다.</strong> BF16 드래프터(1.6GB)와 4-bit 드래프터(0.5GB)의 속도가 같았고, 4-bit 쪽 16K 입력 디코딩이 조금 더 빨랐습니다.</li>
+<li><strong>서버 오버헤드는 없었습니다.</strong> 서버 텍스트 디코딩(약 60토큰/초)이 직접 호출(58토큰/초)과 같았습니다.</li>
+</ul>
+</section>
+
+<section id="mtp"><h2>MTP 추측 디코딩</h2>
+<p>MTP 헤드가 다음 토큰 1개를 미리 제안하고, 본 모델이 제안과 자기 다음 토큰을 한 번에 계산해 일치하는 만큼 받아들입니다. 본 모델이 모든 위치의 토큰을 직접 정하므로 결과 분포는 바뀌지 않습니다. 온도 0에서 코드·에세이·목록·한국어·16K 요청 5종의 출력이 MTP 없는 BF16과 <strong>글자 단위로 같았습니다</strong>(블록 2·3, BF16·4-bit 드래프터 모두). 8-bit와 4-bit 본 모델은 첫 몇 문장 안에서 BF16과 다른 문장으로 갈라졌습니다.</p>
+<p>제안 수락률은 짧은 요청에서 71%, 소설 16K 입력 요약에서 51%였습니다. 코드와 목록처럼 형식이 예측 가능한 글에서 수락률과 속도 이득이 컸습니다.</p>
+<h3>호환성 패치</h3>
+<p>MLX-VLM 0.8.3의 Qwen4 MTP 드래프터는 모델 종류가 <code>qwen4_exp</code>일 때만 붙습니다. 공개 체크포인트는 <code>qwen4_moe</code>로 표시되어 MTP가 조용히 꺼진 채로 동작합니다. 같은 구현을 쓰므로 조건 한 줄을 고쳐 <code>qwen4_moe</code>도 받도록 했습니다.</p>
+<pre>mlx_vlm/speculative/drafters/qwen4_exp_mtp/qwen4_exp_mtp.py
+-    if not str(model_type).startswith("qwen4_exp"):
++    if not str(model_type).startswith(("qwen4_exp", "qwen4_moe")):</pre>
+</section>
+
+<section id="quality"><h2>구성별 품질 · 에이전트 실측</h2>
+<p>기존 BF16 평가와 같은 과제·시드·채점기로 한국어 업무 20과제(120회)와 Python 코딩 12과제(72회)를 다시 돌렸습니다.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="구성별 에이전트 품질"><table><thead><tr><th scope="col">구성</th><th scope="col">업무 성공 OFF</th><th scope="col">업무 성공 ON</th><th scope="col">업무 평균 OFF</th><th scope="col">업무 평균 ON</th><th scope="col">코딩 첫 패치 OFF</th><th scope="col">코딩 첫 패치 ON</th><th scope="col">코딩 최종 OFF</th><th scope="col">코딩 최종 ON</th><th scope="col">코딩 평균 OFF</th><th scope="col">코딩 평균 ON</th></tr></thead><tbody>
+<tr><th scope="row">BF16</th><td>60/60</td><td>60/60</td><td>3.39초</td><td>6.49초</td><td>27/36</td><td>34/36</td><td>28/36</td><td>36/36</td><td>21.40초</td><td>23.91초</td></tr>
+<tr><th scope="row">BF16 + MTP</th><td>60/60</td><td>60/60</td><td>3.03초</td><td>5.81초</td><td>25/36</td><td>31/36</td><td>26/36</td><td>33/36</td><td>16.65초</td><td>19.90초</td></tr>
+<tr><th scope="row">8-bit</th><td>58/60</td><td>60/60</td><td>3.14초</td><td>5.33초</td><td>27/36</td><td>36/36</td><td>27/36</td><td>36/36</td><td>15.04초</td><td>19.43초</td></tr>
+<tr><th scope="row">4-bit</th><td>59/60</td><td>60/60</td><td>3.39초</td><td>4.86초</td><td>20/36</td><td>35/36</td><td>24/36</td><td>36/36</td><td>13.52초</td><td>30.28초</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>8-bit:</strong> 생각 ON은 업무와 코딩 모두 BF16과 같았고(60/60, 36/36), 생각 OFF 코딩 첫 패치도 27/36로 BF16과 같았습니다. 업무 OFF는 2회 실패했습니다.</li>
+<li><strong>4-bit:</strong> 생각 ON은 업무 60/60, 코딩 최종 36/36으로 유지됐지만 코딩 생성 토큰이 BF16의 약 1.7배로 늘어 평균 시간이 더 길었습니다. 생각 OFF 코딩은 떨어졌습니다. 첫 패치 27/36 → 20/36, 최종 28/36 → 24/36.</li>
+<li><strong>BF16 + MTP:</strong> 업무는 OFF·ON 모두 60/60이었고 평균 시간이 OFF 3.39 → 3.03초, ON 6.49 → 5.81초로 줄었습니다. 코딩 평균 시간도 OFF 21.40 → 16.65초, ON 23.91 → 19.90초로 줄었습니다. 코딩 ON 최종은 33/36으로 BF16의 36/36보다 3회 적었습니다. 실패 3회는 설정 스키마 이전 2회와 상품 검색 1회로, 모두 정상 제출된 패치가 숨은 테스트 조건을 놓친 경우였고 반복 출력이나 깨진 출력은 없었습니다. MTP는 본 모델이 매 위치의 토큰을 직접 샘플링하고 제안과 같을 때만 받아들이므로 출력 분포가 바뀌지 않습니다. 따라서 샘플링 편차로 보이지만, 36회 한 번의 측정으로는 구분할 수 없습니다.</li>
+</ul>
+<p class="note">샘플링은 온도 0.6, top-p 0.95, top-k 20이라 같은 구성을 다시 돌려도 1~2회 차이는 날 수 있습니다. 시간은 추론과 도구 실행을 포함하며, 같은 Mac에서 다른 작업 없이 측정했습니다.</p>
+</section>
+
+<section id="basics"><h2>BF16 기본 능력</h2>
+<p>2026년 12월 5일 BF16으로 측정한 결과입니다. 문항별 질문·답변, 과제별 표는 <a href="../qwen4-35b/">BF16 상세 실측 페이지</a>에 있습니다.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="BF16 기본 능력 요약"><table><thead><tr><th scope="col">항목</th><th scope="col">결과</th></tr></thead><tbody>
+<tr><th scope="row">한국어 12문항 · 답 내용</th><td>11/12</td></tr>
+<tr><th scope="row">한국어 12문항 · 요청 형식까지 충족</th><td>5/12</td></tr>
+<tr><th scope="row">공식 GPQA</th><td>86.9</td></tr>
+<tr><th scope="row">공식 DeepSWE v1.1</th><td>61.8</td></tr>
+<tr><th scope="row">공식 Terminal Bench 4.1</th><td>21.2</td></tr>
+<tr><th scope="row">공식 Work360</th><td>42.9</td></tr>
+<tr><th scope="row">공식 문맥 한도</th><td>1,048,576토큰</td></tr>
+</tbody></table></div>
+<p>오답 1개는 평균 속력 문항에서 220 ÷ 4를 50으로 계산한 것입니다(정답 55). 형식 불일치는 숫자만 요청했는데 굵은 글씨나 풀이를 붙이거나, JSON을 코드 블록으로 감싼 경우였습니다.</p>
+</section>
+
+<section id="run"><h2>실행 설정</h2>
+<h3>권장 · BF16 + MTP 서버</h3>
+<pre># 1) 본 모델에서 MTP 드래프터 추출 (4-bit, 0.5GB)
+python -m mlx_vlm.split_mtp --model Qwen4-35B-A3B-MLX-BF16 \
+  --output drafters/mtp-q4 --model-type qwen4_exp --q-bits 4
+
+# 2) 서버 실행
+mlx_vlm.server --host 127.0.0.1 --port 8765 \
+  --model Qwen4-35B-A3B-MLX-BF16 --max-num-seqs 1 \
+  --draft-model drafters/mtp-q4 --draft-kind mtp --draft-block-size 2</pre>
+<h3>메모리를 줄일 때 · 8-bit</h3>
+<pre>mlx_vlm.convert --hf-path Qwen4-35B-A3B-MLX-BF16 \
+  --mlx-path Qwen4-35B-A3B-MLX-8bit -q --q-bits 8   # 약 20초
+mlx_vlm.server --model Qwen4-35B-A3B-MLX-8bit --max-num-seqs 1   # MTP는 붙이지 않음</pre>
+<ul>
+<li><strong>메모리 한도(<code>iogpu.wired_limit_mb</code>)는 바꾸지 않았습니다.</strong> 256GB에서 BF16 피크가 약 75GB였고 스왑이 늘지 않았습니다. 128GB 이하 Mac에서는 확인하지 않았습니다.</li>
+<li><strong>KV 캐시 양자화는 쓰지 않았습니다.</strong> 40층 중 10층만 전체 어텐션이라 KV 캐시가 작고, 이 Mac에서는 메모리가 병목이 아니었습니다.</li>
+<li>Engram n-gram 임베딩(41GB)은 디스크에서 메모리 매핑되어 피크 메모리에 다 잡히지 않습니다.</li>
+</ul>
+</section>
+
+<section id="method"><h2>측정 조건</h2>
+<p>Mac Studio M5 Ultra, 통합 메모리 256GB. MLX 0.32.5, MLX-VLM 0.8.3. BF16은 공식 체크포인트(리비전 849378c)를 MLX 형식으로 바꾼 것이고, 8-bit·4-bit는 이를 <code>mlx_vlm.convert</code>로 그룹 64 양자화했습니다. 측정 중에는 다른 GPU 작업을 하지 않았고, 운영 서버(8765번 포트)는 켜 둔 채 유휴 상태였습니다.</p>
+<p>서버 실측은 비스트리밍 <code>/v1/chat/completions</code>로 보냈고 속도는 서버가 돌려준 <code>timings</code> 값입니다. 생각 OFF, 온도 0, 동시 요청 1개입니다. 품질 실측의 과제 구성과 채점 방식은 <a href="../qwen4-35b/#method">BF16 상세 페이지의 측정 조건</a>과 같습니다.</p>
+<p class="note">결과의 범위는 이 Mac과 위 버전입니다. MTP 속도 이득은 글의 종류에 따라 달라지며, 동시 요청이 여러 개일 때는 측정하지 않았습니다.</p>
+</section>
+</main></body></html>

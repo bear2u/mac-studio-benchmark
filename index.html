@@ -301,94 +301,82 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     "id": "qwen4-35b",
     "group": "text",
     "model": "Qwen4-35B-A3B",
-    "parameters": "35B · 토큰당 3B 활성 · BF16",
-    "parameterNote": "공식 원본 체크포인트. 이미지와 텍스트 입력을 지원합니다.",
+    "parameters": "35B · 토큰당 3B 활성 · BF16 + MTP",
+    "parameterNote": "공식 원본 체크포인트에 내장 MTP 헤드로 추측 디코딩을 켰습니다. 출력은 MTP 없는 BF16과 같습니다.",
     "parameterSource": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
-    "detailPage": "text/qwen4-35b/",
-    "runtime": "MLX-VLM 0.8.3 · 생각 모드 OFF / ON",
-    "metric": "41.92",
+    "detailPage": "text/qwen4/",
+    "runtime": "MLX-VLM 0.8.3 · MTP 블록 2 · 생각 OFF / ON",
+    "metric": "49.98",
     "unit": "토큰/초 · 디코딩",
-    "context": "한국어 소설 · 입력 90,000토큰 · 출력 256토큰 · 생각 OFF",
+    "context": "한국어 소설 · 입력 90,000토큰 · 출력 256토큰 · 생각 OFF · BF16 + MTP",
     "rows": [
       [
         "512 입력 → 256 출력",
-        "디코딩 58.34토큰/초 · 첫 토큰 0.57초 · 전체 4.94초"
+        "디코딩 66.00토큰/초 · 첫 토큰 0.19초 · 전체 4.05초"
       ],
       [
         "90,000 입력 → 256 출력",
-        "디코딩 41.92토큰/초 · 첫 토큰 59.58초 · 전체 65.68초"
+        "디코딩 49.98토큰/초 · 첫 토큰 26.00초 · 전체 31.12초"
       ],
       [
-        "입력 처리 속도 · 512 / 90,000토큰",
-        "899.60 / 1510.67토큰/초"
+        "512 디코딩 · 구성별",
+        "BF16 62.3 · MTP 66.0 · 8bit 72.9 · 4bit 82.6"
+      ],
+      [
+        "90,000 디코딩 · 구성별",
+        "BF16 44.8 · MTP 50.0 · 8bit 49.7 · 4bit 57.0"
+      ],
+      [
+        "코딩 최종 · 생각 ON",
+        "BF16 36/36 · MTP 33/36 · 8bit 36/36 · 4bit 36/36"
+      ],
+      [
+        "코딩 최종 · 생각 OFF",
+        "BF16 28/36 · MTP 26/36 · 8bit 27/36 · 4bit 24/36"
+      ],
+      [
+        "업무 성공 · 60회 중 OFF, ON",
+        "BF16 60, 60 · MTP 60, 60 · 8bit 58, 60 · 4bit 59, 60"
       ],
       [
         "측정 조건",
-        "예열 후 길이별 1회 · 온도 0 · 요청 간 KV 캐시 재사용 없음 · MTP 끔. 디코딩은 첫 토큰 이후 255토큰 기준입니다."
-      ],
-      [
-        "한국어 기초 · 형식 포함 통과",
-        "산술 1/3 · 논리 1/3 · 독해 1/3 · 구조화 출력 2/3"
-      ],
-      [
-        "모델 카드 수록 점수",
-        "GPQA 86.9 · DeepSWE v1.1 61.8 · Terminal Bench 4.1 21.2 · Work360 42.9"
-      ],
-      [
-        "코딩 첫 패치 통과",
-        "OFF 27/36 · ON 34/36"
-      ],
-      [
-        "코딩 평균 완료 시간",
-        "OFF 21.40초 · ON 23.91초"
-      ],
-      [
-        "한국어 업무 성공",
-        "OFF 60/60 · ON 60/60"
-      ],
-      [
-        "업무 평균 완료 시간",
-        "OFF 3.39초 · ON 6.49초"
+        "예열 후 길이별 1회 · 온도 0 · 캐시 재사용 없음. MTP는 4-bit 드래프터, 블록 2입니다."
       ]
     ],
-    "bar": 41.919,
+    "bar": 49.983,
     "highlights": [
       [
-        "공식 문맥 한도",
-        "1,048,576토큰"
+        "MTP · 서버 짧은 요청 디코딩",
+        "+30% · 온도 0 출력 동일"
       ],
       [
-        "한국어 기초 · 답 내용",
-        "11/12"
+        "4-bit · 서버 짧은 요청 디코딩",
+        "+38% · 디스크 30GB"
       ],
       [
-        "지정 형식까지 충족",
-        "5/12"
+        "8-bit 코딩 최종 · ON",
+        "36/36"
       ],
       [
-        "과학 추론 · 공식 GPQA",
+        "로컬 업무 성공 · BF16 OFF / ON",
+        "60/60 / 60/60"
+      ],
+      [
+        "공식 GPQA",
         "86.9"
       ],
       [
-        "코딩 · 공식 DeepSWE v1.1",
-        "61.8"
-      ],
-      [
-        "로컬 코딩 해결 · OFF → ON",
-        "28/36 → 36/36"
-      ],
-      [
-        "로컬 업무 성공 · OFF / ON",
-        "각 60/60"
+        "공식 문맥 한도",
+        "1,048,576토큰"
       ]
     ],
     "comparison": {
-      "shortDecode": 58.34109,
-      "shortFirst": 0.57016,
-      "shortTotal": 4.94363,
-      "longDecode": 41.91858,
-      "longFirst": 59.58145,
-      "longTotal": 65.67811
+      "shortDecode": 65.99877,
+      "shortFirst": 0.18717,
+      "shortTotal": 4.05353,
+      "longDecode": 49.98279,
+      "longFirst": 26.00057,
+      "longTotal": 31.11978
     }
   },
   {
@@ -1731,6 +1719,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-07', kind: '수정', title: 'Qwen4-35B-A3B 최적화 종합 (MTP·8-bit·4-bit 속도와 품질)', href: 'text/qwen4/' },
   { date: '2026-12-06', kind: '추가', title: 'Ming-Image · 내 이미지로 레이어 분해하기', href: 'image/ming-image-02/studio/' },
   { date: '2026-12-06', kind: '추가', title: 'Ming-Image 0.2 · 포스터, 캐릭터 리깅, 바운딩 박스 레이어 분해', href: '?section=image#ming-image-design-layer' },
   { date: '2026-12-06', kind: '추가', title: 'Haru 122B · 한국어 실시간 음성 대화와 응답 녹음', href: '?section=other#haru-122b' },
