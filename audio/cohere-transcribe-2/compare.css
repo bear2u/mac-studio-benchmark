@@ -1,0 +1,28 @@
+.listen { margin-top: 1.5rem; }
+.listen h2 { margin: 0 0 .8rem; }
+audio { width: 100%; }
+.hint, .controls label { color: #52617a; font-size: .93rem; }
+.jumps { display: flex; flex-wrap: wrap; gap: .45rem; margin: .7rem 0; }
+.jumps button {
+  background: white; color: #283851; border: 1px solid #ccd5e1; border-radius: .4rem;
+  padding: .4rem .65rem; font: inherit; cursor: pointer;
+}
+.jumps button span { font-variant-numeric: tabular-nums; }
+.jumps button[aria-current] { background: #823050; color: white; border-color: #823050; }
+button:focus-visible, input:focus-visible { outline: 3px solid #3157c8; outline-offset: 2px; }
+.passage { margin-top: 1rem; border-top: 1px solid #dbe2ee; padding-top: .6rem; }
+.reference { padding: .7rem .85rem; background: #f4f6fa; border-radius: .35rem; }
+.reference strong { margin-right: .5em; }
+.transcripts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.transcripts h4 { margin: .4rem 0; color: #243552; }
+.transcripts p { margin: 0; overflow-wrap: anywhere; }
+mark { background: #ffedc1; color: #493514; padding: 0 .08em; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: white; font-variant-numeric: tabular-nums; }
+th, td { padding: .6rem; text-align: right; border-bottom: 1px solid #dbe2ee; white-space: nowrap; }
+th:first-child { text-align: left; }
+.resources { margin-top: 1.5rem; }
+@media (max-width: 640px) {
+  .transcripts { grid-template-columns: 1fr; gap: .6rem; }
+  .transcripts > div + div { border-top: 1px solid #e3e8f0; }
+}

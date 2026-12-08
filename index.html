@@ -1570,6 +1570,35 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "cohere-transcribe-2",
+    "group": "audio",
+    "model": "Cohere Transcribe 2 · 한영 혼합 음성 인식",
+    "detailPage": "audio/cohere-transcribe-2/",
+    "runtime": "MLX Audio · OmniVoice 합성 음성 · Whisper large-v3 비교",
+    "parameters": "2.15B · Nano 0.45B",
+    "parameterNote": "Cohere Transcribe 2와 Nano는 BF16으로 실행했습니다.",
+    "parameterSource": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
+    "metric": "0.48",
+    "unit": "초 · Transcribe 2의 65.24초 음성 전사",
+    "context": "한국어와 영어가 섞인 음성으로 모델별 속도와 전문용어 인식을 비교했습니다.",
+    "rows": [
+      [
+        "같은 음성 처리 · 3회 중앙값",
+        "Transcribe 2 0.477초 · Nano 0.293초 · Whisper large-v3 1.595초"
+      ],
+      [
+        "FLEURS 한국어 CER · 382개 녹음",
+        "Transcribe 2 3.98% · Nano 4.71% · Whisper large-v3 4.94%"
+      ]
+    ],
+    "files": [
+      [
+        "OmniVoice 음성을 들으며 세 모델의 전사 비교하기",
+        "audio/cohere-transcribe-2/"
+      ]
+    ]
+  },
+  {
     "id": "omnivoice-korean",
     "group": "audio",
     "model": "OmniVoice · 한국어 음성 합성",
@@ -1950,6 +1979,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-08', kind: '추가', title: 'Cohere Transcribe 2 · 한영 혼합 음성 듣기와 세 모델 전사 비교', href: 'audio/cohere-transcribe-2/' },
   { date: '2026-12-08', kind: '추가', title: 'OmniVoice · 한국어 음성 합성 10건 실측', href: '?section=audio#omnivoice-korean' },
   { date: '2026-12-08', kind: '수정', title: 'Vidu S3 Avatar Mini · 한국어 음성(OmniVoice)으로 30초 영상 추가', href: 'video/vidu-s3/#avatar-korean' },
   { date: '2026-12-08', kind: '추가', title: 'Vidu S3 Avatar Mini · 사진과 음성으로 30초 아바타 영상 실측', href: '?section=video#vidu-s3-avatar-mini' },
