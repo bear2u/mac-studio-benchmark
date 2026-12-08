@@ -35,14 +35,17 @@ tbody th {font-weight:550} small {color:var(--dim);font-weight:400}
 pre {background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:.5rem;overflow-x:auto;font-size:.85rem;line-height:1.5}
 details {border-top:1px solid var(--line);padding-top:.8rem;margin-top:1rem}
 summary {cursor:pointer;color:var(--blue);font-weight:650} li+li {margin-top:.35rem}
+figure {margin:1rem 0} figure img {display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.5rem}
+figcaption {color:var(--dim);font-size:.9rem;margin-top:.4rem}
+.shots {display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem;margin:1rem 0} .shots figure {margin:0}
 main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-offset:2px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="../../?section=text#qwen4-35b">← Mac AI 벤치마크</a><time datetime="2026-12-07">2026.12.07</time></div></header>
+<header><div class="wrap"><a href="../../?section=text#qwen4-35b">← Mac AI 벤치마크</a><time datetime="2026-12-08">2026.12.08</time></div></header>
 <div class="hero"><div class="wrap"><h1>Qwen4-35B-A3B 종합</h1><p>Apple M5 Ultra · 통합 메모리 256GB · MLX 0.32.5 · MLX-VLM 0.8.3 · 속도, 품질, 실행 설정을 한곳에 정리</p></div></div>
 <main class="wrap">
-<nav aria-label="목차"><a href="#summary">요약</a><a href="#speed">구성별 속도</a><a href="#server">서버 실측</a><a href="#mtp">MTP</a><a href="#quality">구성별 품질</a><a href="#basics">기본 능력</a><a href="#run">실행 설정</a><a href="#method">측정 조건</a></nav>
+<nav aria-label="목차"><a href="#summary">요약</a><a href="#speed">구성별 속도</a><a href="#server">서버 실측</a><a href="#mtp">MTP</a><a href="#quality">구성별 품질</a><a href="#basics">기본 능력</a><a href="#blender">Blender 모델링</a><a href="#run">실행 설정</a><a href="#method">측정 조건</a></nav>
 
 <section id="summary"><h2>요약</h2>
 <p>35B 파라미터 중 토큰당 3B만 쓰는 MoE 모델입니다. 전문가 256개 중 8개가 활성화되고, 40층 중 4층마다 전체 어텐션을 씁니다. 모델에 MTP(다음 토큰 예측) 헤드가 들어 있어 별도 드래프트 모델 없이 추측 디코딩을 쓸 수 있습니다.</p>
@@ -138,6 +141,57 @@ main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-off
 <tr><th scope="row">공식 문맥 한도</th><td>1,048,576토큰</td></tr>
 </tbody></table></div>
 <p>오답 1개는 평균 속력 문항에서 220 ÷ 4를 50으로 계산한 것입니다(정답 55). 형식 불일치는 숫자만 요청했는데 굵은 글씨나 풀이를 붙이거나, JSON을 코드 블록으로 감싼 경우였습니다.</p>
+</section>
+
+<section id="blender"><h2>Blender 모델링 · 배 3종</h2>
+<p>2026년 12월 8일, Qwen4가 Blender 파이썬(bpy) 스크립트를 써서 배를 어디까지 만들 수 있는지 봤습니다. 과제는 조각배, 9m 요트, 20m 어선 세 가지이고 뒤로 갈수록 요구 부품이 많습니다. 모델이 쓴 스크립트를 Blender 5.3에서 화면 없이 실행하고, 오류가 나면 오류 내용을, 성공하면 네 방향 렌더 이미지와 오브젝트·정점 수를 다시 보여 주며 스크립트 전체를 고쳐 쓰게 했습니다. 과제당 4라운드입니다.</p>
+<div class="cards">
+<div class="card"><b>조각배</b><span class="big">4/4</span> 라운드 성공<p>첫 시도 204초에 선체·좌석·노가 모두 나왔습니다. 오브젝트 7개.</p></div>
+<div class="card"><b>요트 9m</b><span class="big">3/4</span> 라운드에서 모델 생성<p>1라운드는 빈 장면, 2라운드부터 형태가 나왔습니다. 오브젝트 14개, 재질 9종.</p></div>
+<div class="card"><b>어선 20m</b><span class="big">3/4</span> 라운드 성공<p>첫 시도 527초에 부품 46개. 3라운드 오류를 4라운드에서 고쳤습니다. 오브젝트 53개, 재질 18종.</p></div>
+</div>
+<div class="shots">
+<figure><img src="blender/rowboat.jpg" alt="나무 조각배 렌더. 속이 빈 선체에 좌석 두 개와 노 두 개" width="960" height="720" loading="lazy"><figcaption>조각배 · 4라운드</figcaption></figure>
+<figure><img src="blender/sailboat.jpg" alt="흰 선체에 돛 두 장이 달린 요트 렌더" width="960" height="720" loading="lazy"><figcaption>요트 · 4라운드</figcaption></figure>
+<figure><img src="blender/trawler.jpg" alt="초록 선체에 흰 조타실이 있는 어선 렌더" width="960" height="720" loading="lazy"><figcaption>어선 · 4라운드</figcaption></figure>
+</div>
+<h3>라운드별 기록</h3>
+<div class="scroll" role="region" tabindex="0" aria-label="Blender 모델링 라운드별 기록"><table><thead><tr><th scope="col">과제 · 라운드</th><th scope="col">소요</th><th scope="col">출력 토큰</th><th scope="col">그중 생각</th><th scope="col">스크립트 줄</th><th scope="col">오브젝트</th><th scope="col">재질</th><th scope="col" style="text-align:left">결과</th></tr></thead><tbody>
+<tr><th scope="row">조각배 · 1</th><td>204초</td><td>14,150</td><td>10,884</td><td>296</td><td>6</td><td>5</td><td style="text-align:left;white-space:normal">오류 없음. 선체·좌석 2개·노 2개가 한 번에 나옴</td></tr>
+<tr><th scope="row">조각배 · 2</th><td>203초</td><td>12,062</td><td>8,817</td><td>254</td><td>7</td><td>5</td><td style="text-align:left;white-space:normal">오류 없음. 노를 뱃전 밖으로 펼침</td></tr>
+<tr><th scope="row">조각배 · 3</th><td>86초</td><td>6,156</td><td>2,614</td><td>262</td><td>7</td><td>5</td><td style="text-align:left;white-space:normal">오류 없음</td></tr>
+<tr><th scope="row">조각배 · 4</th><td>135초</td><td>9,942</td><td>6,136</td><td>257</td><td>7</td><td>5</td><td style="text-align:left;white-space:normal">오류 없음. 뱃머리 곡선 추가, 노 하나가 선체와 겹침</td></tr>
+<tr><th scope="row">요트 · 1</th><td>210초</td><td>15,690</td><td>8,914</td><td>226</td><td>0</td><td>0</td><td style="text-align:left;white-space:normal">오류는 없으나 장면에 메시가 남지 않음</td></tr>
+<tr><th scope="row">요트 · 2</th><td>82초</td><td>5,996</td><td>2,603</td><td>215</td><td>11</td><td>8</td><td style="text-align:left;white-space:normal">오류 없음. 선체·돛·선실·용골이 처음 나옴</td></tr>
+<tr><th scope="row">요트 · 3</th><td>192초</td><td>14,000</td><td>9,119</td><td>265</td><td>14</td><td>9</td><td style="text-align:left;white-space:normal">오류 없음. 난간·가로대 추가</td></tr>
+<tr><th scope="row">요트 · 4</th><td>144초</td><td>10,462</td><td>5,381</td><td>269</td><td>14</td><td>9</td><td style="text-align:left;white-space:normal">오류 없음</td></tr>
+<tr><th scope="row">어선 · 1</th><td>527초</td><td>39,185</td><td>31,093</td><td>439</td><td>46</td><td>17</td><td style="text-align:left;white-space:normal">오류 없음. 수선 흰 띠가 끊겨 있음</td></tr>
+<tr><th scope="row">어선 · 2</th><td>279초</td><td>20,252</td><td>10,932</td><td>492</td><td>51</td><td>18</td><td style="text-align:left;white-space:normal">오류 없음</td></tr>
+<tr><th scope="row">어선 · 3</th><td>324초</td><td>23,537</td><td>13,479</td><td>534</td><td>—</td><td>—</td><td style="text-align:left;white-space:normal">실행 오류 (IndexError, 선체 면 생성 중)</td></tr>
+<tr><th scope="row">어선 · 4</th><td>164초</td><td>11,954</td><td>2,127</td><td>535</td><td>53</td><td>18</td><td style="text-align:left;white-space:normal">오류를 고쳐 실행 성공. 수선 띠가 이어짐</td></tr>
+</tbody></table></div>
+<p>12라운드 중 실행 오류는 1회였고, 다음 라운드에 오류 내용을 보고 고쳤습니다. 소요 시간은 요청 전송부터 응답 수신까지이며 대부분이 생각 토큰입니다. 어선 첫 시도는 출력 39,185토큰 중 31,093토큰이 생각이었습니다.</p>
+<h3>어선 · 첫 시도와 4라운드</h3>
+<div class="shots">
+<figure><img src="blender/trawler-r1.jpg" alt="어선 1라운드 네 방향 렌더. 수선의 흰 띠가 조각나 있음" width="1200" height="900" loading="lazy"><figcaption>1라운드. 조타실, 굴뚝, 돛대와 붐, 그물 드럼, 난간, 구명환, 현창, 프로펠러가 한 번에 들어갔습니다. 수선의 흰 띠는 끊겨 있습니다.</figcaption></figure>
+<figure><img src="blender/trawler-r4.jpg" alt="어선 4라운드 네 방향 렌더. 수선 띠가 선체를 따라 이어짐" width="1200" height="900" loading="lazy"><figcaption>4라운드. 수선 띠가 선체를 따라 이어지고 선체 아래가 붉은색으로 나뉘었습니다. 선체 옆 방현재는 빠졌습니다.</figcaption></figure>
+</div>
+<h3>요트와 조각배 · 수정 전후</h3>
+<div class="shots">
+<figure><img src="blender/sailboat-r2.jpg" alt="요트 2라운드 네 방향 렌더" width="1200" height="900" loading="lazy"><figcaption>요트 2라운드</figcaption></figure>
+<figure><img src="blender/sailboat-r4.jpg" alt="요트 4라운드 네 방향 렌더. 난간과 돛대 가로대가 추가됨" width="1200" height="900" loading="lazy"><figcaption>요트 4라운드. 난간과 돛대 가로대가 추가되고 선실 창이 바뀌었습니다.</figcaption></figure>
+<figure><img src="blender/rowboat-r1.jpg" alt="조각배 1라운드 네 방향 렌더" width="1200" height="900" loading="lazy"><figcaption>조각배 1라운드</figcaption></figure>
+<figure><img src="blender/rowboat-r4.jpg" alt="조각배 4라운드 네 방향 렌더. 노 하나가 선체 안쪽과 겹침" width="1200" height="900" loading="lazy"><figcaption>조각배 4라운드. 뱃머리가 올라갔지만 노 하나가 선체와 겹칩니다.</figcaption></figure>
+</div>
+<h3>관찰</h3>
+<ul>
+<li><strong>되는 것:</strong> 요청한 부품을 빠뜨리지 않고 이름 붙은 오브젝트와 재질로 나눠 만들고, 크기를 요청 길이(9m, 20m)에 맞췄습니다. 선체는 단면을 계산해 bmesh로 직접 면을 만드는 방식이었습니다.</li>
+<li><strong>한계:</strong> 세 결과 모두 각진 저폴리곤이고 정점은 4,000~6,000개 수준입니다. 요트의 돛은 평면 삼각형이고, 용골과 방향타는 선체에서 조금 떠 있습니다. 게임 소품이나 초안 수준이며 사실적인 모델은 아닙니다.</li>
+<li><strong>렌더를 보고 고치기:</strong> 어선의 수선 띠, 요트의 난간처럼 나아진 부분이 있었지만, 조각배 4라운드의 노처럼 새로 어긋난 부분도 생겼습니다. 라운드를 거듭한다고 항상 좋아지지는 않았습니다.</li>
+<li><strong>생각 토큰 한도:</strong> 처음에는 출력 한도를 24,000토큰으로 뒀는데, 요트 4회와 어선 1회가 모두 생각만 하다 한도에 닿아 코드를 내지 못했습니다. 한도를 60,000토큰으로 올린 뒤의 결과가 위 표입니다. 조각배는 24,000토큰 한도에서 나온 결과입니다.</li>
+</ul>
+<p>최종 스크립트: <a href="blender/rowboat.py">조각배</a> · <a href="blender/sailboat.py">요트</a> · <a href="blender/trawler.py">어선</a>. Blender에서 <code>blender -b -P 파일.py</code>로 실행하면 같은 장면이 만들어집니다.</p>
+<p class="note">조건: mlx-serve 26.12.2의 Qwen4-35B-A3B BF16, 생각 ON, 온도 0.6, 이미지 입력 사용. 대화는 과제 설명, 직전 스크립트, 직전 실행 결과만 남기고 보냈습니다. 렌더는 Blender 5.3.0 EEVEE, 카메라와 조명은 테스트 쪽에서 고정했습니다. 과제당 1회 실행이라 시드에 따른 편차는 보지 않았습니다. 결과물의 품질은 렌더를 눈으로 본 평가입니다.</p>
 </section>
 
 <section id="run"><h2>실행 설정</h2>
