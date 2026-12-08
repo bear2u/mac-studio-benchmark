@@ -18,7 +18,7 @@ details.prompt pre{white-space:pre-wrap;font-size:.82rem;background:#f4f6fa;padd
 <p>해상도 프리셋 512(출력은 2배), 시드 42, 24fps. 각 예제를 텍스트 임베딩 캐시가 없는 상태에서 1회 실행했고, 다른 생성 작업은 동시에 돌리지 않았습니다. 전체 시간은 <code>/usr/bin/time</code>으로 잰 프로세스 시작부터 종료까지이며 모델 로딩과 MP4 저장을 포함합니다. 최대 메모리는 같은 도구가 보고한 peak memory footprint입니다. 가중치는 이미 디스크에 있는 상태였습니다.</p>
 <p>Pro 백본(MoE, 125~133B)과 실시간 스트리밍(S3-Studio)은 포팅하지 않았습니다.</p>
 <p><a href="https://huggingface.co/GensPI/Vidu-S3">모델 페이지</a> · <a href="https://github.com/shengshu-ai/Vidu-S3">코드 저장소</a></p></details>
-<h2>예제별 결과</h2><nav class="questions" aria-label="바로가기"><a href="#editing-mini">Editing Mini</a><a href="#avatar-mini">Avatar Mini</a><a href="#realtime">실시간 여부</a></nav>
+<h2>예제별 결과</h2><nav class="questions" aria-label="바로가기"><a href="#editing-mini">Editing Mini</a><a href="#avatar-mini">Avatar Mini</a><a href="#avatar-korean">Avatar Mini · 한국어</a><a href="#realtime">실시간 여부</a></nav>
 
 <article id="editing-mini"><header><span>editing-mini</span><strong>9분 09초</strong></header>
 <h3>Editing Mini · 인물과 배경 교체</h3><p>원본 영상의 움직임은 그대로 두고 글과 참고 이미지로 지시한 내용을 바꾸는 모델입니다. 입력은 정원에서 말하는 남성의 30초 영상, 참고 이미지 두 장(바꿀 인물, 바꿀 배경), 편집 프롬프트 3,325자입니다.</p>
@@ -76,6 +76,16 @@ Preserve existing screen overlays outside the declared edit scope.</pre></detail
 <tr><td>전체 (음성 합치기와 MP4 저장 포함)</td><td>517초</td></tr></table>
 <dl class="metrics small"><div><dt>출력</dt><dd>768×1376 · 721프레임 + 음성</dd></div><div><dt>최대 메모리</dt><dd>51.2 GB</dd></div><div><dt>청크 하나</dt><dd>12프레임(0.5초)</dd></div></dl>
 <details class="prompt"><summary>프롬프트 타임라인 요약 (구간별 Shot Overview)</summary><table class="stages shots"><tr><td>0–3초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; greets the camera with a natural right-hand wave, a warm smile, and a gentle head tilt.</td></tr><tr><td>3–6초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; performs one pronounced look-back over her left shoulder and returns cleanly to the camera with an open left-palm gesture.</td></tr><tr><td>6–9초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; shares a cozy crescent-eye smile and soft blink as she opens both palms warmly at chest level.</td></tr><tr><td>9–12초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; flashes a cheeky grin with a subtle brow lift and holds a steady right-hand V sign beside her cheek.</td></tr><tr><td>12–15초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; shifts from a brief cute pout into an encouraging grin with bouncing double thumbs-up.</td></tr><tr><td>15–18초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; tilts her head inquisitively with a brief thoughtful lip-purse and raises her right index finger near her cheek.</td></tr><tr><td>18–21초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; glances down tenderly as she forms a two-hand heart at chest level, then looks back up shyly at the camera.</td></tr><tr><td>21–24초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; offers a warm dimpled smile and extends a comforting open left palm forward toward the camera.</td></tr><tr><td>24–27초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; transitions from a playful reluctant lip-press into a bright nod and a cute right-hand OK sign beside her cheek.</td></tr><tr><td>27–30초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; gives a radiant crescent-eye farewell smile with a lively multi-beat left-hand wave.</td></tr></table></details>
+</article>
+
+<article id="avatar-korean"><header><span>avatar-korean</span><strong>8분 02초</strong></header>
+<h3>Avatar Mini · 한국어 음성</h3><p>같은 인물 사진과 같은 프롬프트 타임라인에 음성만 한국어로 바꿔 30초 영상을 한 번 더 만들었습니다. 음성은 OmniVoice(k2-fsa, 0.2.1)로 생성했습니다: PyTorch 2.8 · MPS · FP32, 디코딩 64스텝, 언어 한국어, 목소리 지정 "female, young adult, moderate pitch". 30.1초 분량(24kHz 모노)이 9.1초에 나왔습니다(모델 로딩 제외).</p>
+<details class="prompt"><summary>한국어 대본</summary><pre>안녕하세요, 여러분! 오늘도 제 방송에 와 주셔서 정말 감사합니다. 저기 뒤에 있는 인형들 보이시나요? 하나하나 제가 직접 골라서 모은 친구들이에요. 이 방에 있으면 마음이 참 편안해져요. 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해 드릴게요. 첫 번째는 바로 이 분홍색 원피스예요. 정말 예쁘죠? 궁금한 게 있으면 댓글로 편하게 물어봐 주세요. 그럼 끝까지 함께해 주세요. 좋아요와 구독도 잊지 마세요!</pre></details>
+<div class="clip tall"><video controls preload="none" playsinline poster="avatar-korean.jpg" src="avatar-korean.mp4"></video></div>
+<p>결과 영상입니다(사이트용으로 480픽셀 폭으로 축소, 음성 포함). 생성된 음성을 Whisper large-v3-turbo로 받아쓴 결과는 대본과 같았고, 차이는 띄어쓰기와 "원피스예요 → 원피스에요" 표기뿐이었습니다. 영상에서는 말하는 동안 입모양이 계속 바뀌고, 손 흔들기·V 사인·OK 사인이 영어 음성 때와 같은 순서로 나옵니다. 입모양과 한국어 발음이 얼마나 정확히 맞는지는 수치로 재지 않았습니다. 이 모델이 음성 특징을 뽑는 데 쓰는 wav2vec2-base-960h는 영어 음성으로 학습된 모델입니다.</p>
+<a class="shot" href="avatar-korean-frames.jpg"><img src="avatar-korean-frames.jpg" loading="lazy" width="1536" height="344" alt="한국어 음성 결과에서 뽑은 프레임 8장"></a>
+<p>이 실행은 프롬프트 임베딩이 캐시된 상태여서 T5Gemma 단계(영어 예제에서 16초)가 빠졌습니다. 단계별 시간은 기록하지 않았고 전체 시간만 쟀습니다.</p>
+<dl class="metrics small"><div><dt>전체 실행</dt><dd>482초</dd></div><div><dt>출력</dt><dd>768×1376 · 721프레임 + 음성</dd></div><div><dt>음성 생성</dt><dd>9.1초</dd></div></dl>
 </article>
 
 <article id="realtime"><header><span>realtime</span><strong>불가</strong></header>

@@ -1180,13 +1180,19 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     "parameterNote": "실측에 쓴 가중치 파일에서 집계했고 제작사 표와 같습니다. T5Gemma, DAC, Wav2Vec, VAE는 별도입니다.",
     "metric": "517",
     "unit": "초 · 30초 영상 전체 실행",
-    "context": "768×1376 · 721프레임 · 24fps · 음성 포함. 사진 한 장과 30초 음성, 10개 구간 프롬프트로 손짓과 표정을 지시했습니다.",
+    "context": "768×1376 · 721프레임 · 24fps · 음성 포함. 사진 한 장과 30초 음성, 10개 구간 프롬프트로 손짓과 표정을 지시했습니다. 한국어 음성으로도 같은 길이의 영상을 만들었습니다.",
     "samples": [
       {
         "kind": "video",
         "path": "video/vidu-s3/avatar.mp4",
         "poster": "video/vidu-s3/avatar.jpg",
-        "label": "30초 결과 · 사이트용 축소본, 음성 포함"
+        "label": "영어 음성 · 30초 결과 · 사이트용 축소본"
+      },
+      {
+        "kind": "video",
+        "path": "video/vidu-s3/avatar-korean.mp4",
+        "poster": "video/vidu-s3/avatar-korean.jpg",
+        "label": "한국어 음성(OmniVoice) · 30초 결과 · 사이트용 축소본"
       }
     ],
     "rows": [
@@ -1213,6 +1219,10 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       [
         "4초 영상",
         "100초 · 97프레임"
+      ],
+      [
+        "한국어 음성 · 30초 영상",
+        "482초 · OmniVoice로 만든 30.1초 음성(9.1초 소요), 프롬프트 임베딩 캐시 사용"
       ],
       [
         "조건",
@@ -1876,6 +1886,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-08', kind: '수정', title: 'Vidu S3 Avatar Mini · 한국어 음성(OmniVoice)으로 30초 영상 추가', href: 'video/vidu-s3/#avatar-korean' },
   { date: '2026-12-08', kind: '추가', title: 'Vidu S3 Avatar Mini · 사진과 음성으로 30초 아바타 영상 실측', href: '?section=video#vidu-s3-avatar-mini' },
   { date: '2026-12-08', kind: '추가', title: 'Vidu S3 Editing Mini · 30초 영상 인물·배경 교체 실측', href: '?section=video#vidu-s3-editing-mini' },
   { date: '2026-12-08', kind: '추가', title: 'SnapRef Moss PRE1 · 한 캐릭터의 카페·해변 참조 생성 비교', href: '?section=image#snapref-moss' },
