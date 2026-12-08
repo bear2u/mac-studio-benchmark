@@ -1234,7 +1234,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
   },
   {
     "id": "haru-122b",
-    "group": "other",
+    "group": "audio",
     "model": "Haru-122B-A10B-Preview · 한국어 실시간 음성 대화",
     "parameters": "122B MoE · 토큰당 10B 활성",
     "parameterNote": "IQ2_S + IQ4_XS 양자화 가중치 54.56 GB를 사용했습니다.",
@@ -1294,7 +1294,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
   },
   {
     "id": "ming-tts",
-    "group": "other",
+    "group": "audio",
     "model": "Ming 3.0 TTS",
     "parameters": "0.5B 체크포인트",
     "parameterNote": "실행에 사용한 BF16 체크포인트 기준입니다.",
@@ -1334,7 +1334,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
   },
   {
     "id": "yue2",
-    "group": "other",
+    "group": "audio",
     "model": "YuE2-3B",
     "parameters": "3B 생성 모델",
     "parameterNote": "오디오 디코더 YuE2-Vae는 별도입니다.",
@@ -1370,7 +1370,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
   },
 {
   "id": "sam-audio",
-  "group": "other",
+  "group": "audio",
   "model": "Meta SAM-Audio Small · 효과음 제거",
   "runtime": "AudioGhost e1691a3 · PyTorch 2.9 · CPU FP32",
   "parameters": "714M · 로드된 모델 전체",
@@ -1922,11 +1922,11 @@ const labels = {
   text: ['텍스트 모델', '출력 토큰/초 · 막대는 기록된 디코딩 수치'],
   image: ['이미지 모델', '이미지 한 장의 생성 시간'],
   video: ['비디오 모델', '클립 한 편의 생성 시간'],
-  audio: ['오디오 모델', '음성 합성 · 음성 길이 대비 생성 시간과 받아쓰기 정확도'],
+  audio: ['오디오 모델', '음성 합성, 실시간 음성 대화, 노래 생성, 소리 분리'],
   upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
   wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
   game: ['게임', '캐릭터 모션 생성과 게임에 적용한 스프라이트'],
-  other: ['기타', '실시간 음성 대화, 음성 합성, 노래 생성, 소리 분리, 3D 장면 생성'],
+  other: ['기타', '3D 장면 생성'],
 };
 // Each family entry links to its measured run in the existing benchmark catalog.
 const h3Family = [
@@ -1959,7 +1959,7 @@ const recentUpdates = [
   { date: '2026-12-07', kind: '수정', title: 'Qwen4-35B-A3B 최적화 종합 (MTP·8-bit·4-bit 속도와 품질)', href: 'text/qwen4/' },
   { date: '2026-12-06', kind: '추가', title: 'Ming-Image · 내 이미지로 레이어 분해하기', href: 'image/ming-image-02/studio/' },
   { date: '2026-12-06', kind: '추가', title: 'Ming-Image 0.2 · 포스터, 캐릭터 리깅, 바운딩 박스 레이어 분해', href: '?section=image#ming-image-design-layer' },
-  { date: '2026-12-06', kind: '추가', title: 'Haru 122B · 한국어 실시간 음성 대화와 응답 녹음', href: '?section=other#haru-122b' },
+  { date: '2026-12-06', kind: '추가', title: 'Haru 122B · 한국어 실시간 음성 대화와 응답 녹음', href: '?section=audio#haru-122b' },
   { date: '2026-12-05', kind: '추가', title: 'Qwen4-35B-A3B · 토큰 처리 속도, 기본 능력과 에이전트 평가', href: 'text/qwen4-35b/' },
   { date: '2026-12-01', kind: '수정', title: 'USJ 복셀 파크에 쥬라기 파크·원더랜드·1인칭 걷기 추가', href: '3d/usj-park/index.html#wonderland' },
   { date: '2026-12-01', kind: '수정', title: 'USJ 복셀 파크에 미니언 파크·방향키 추가', href: '3d/usj-park/index.html#minion-park' },
@@ -1975,7 +1975,7 @@ const recentUpdates = [
   { date: '2026-11-28', kind: '추가', title: 'H3 롱테이크 제작 가이드', href: 'video/h3-continuity/index.html' },
   { date: '2026-11-28', kind: '수정', title: '전신 캐릭터 스왑 최종 비교 영상', href: '?section=video#swap-result' },
   { date: '2026-11-28', kind: '추가', title: 'H3 패밀리 모델·어댑터 모음', href: '?section=h3' },
-  { date: '2026-11-28', kind: '추가', title: 'SAM-Audio 효과음 제거 실측', href: '?section=other#sam-audio' },
+  { date: '2026-11-28', kind: '추가', title: 'SAM-Audio 효과음 제거 실측', href: '?section=audio#sam-audio' },
   { date: '2026-11-26', kind: '수정', title: 'Bonsai 27B 속도 측정 당시 메모리 조건', href: '?section=text#bonsai' },
 ];
 const updatesPanel = document.querySelector('#recent-updates');
