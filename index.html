@@ -58,6 +58,7 @@ main { padding-block: 2rem 4.2rem; }
 .group { margin-top: 2.45rem; --accent: #345dd4; --tint: #eaf0ff; }
 .group[data-group="image"] { --accent: #5b42ae; --tint: #f0ebfc; }
 .group[data-group="video"] { --accent: #087263; --tint: #e4f5ef; }
+.group[data-group="audio"] { --accent: #a3325f; --tint: #fbeaf1; }
 .group[data-group="other"] { --accent: #8a511b; --tint: #fbf0df; }
 .group-head { display: flex; gap: 1.1rem; justify-content: space-between; align-items: baseline; margin-bottom: .75rem; flex-wrap: wrap; }
 .group-head h2 { margin: 0; font-size: clamp(1.4rem, 4vw, 1.8rem); letter-spacing: -.055em; line-height: 1.2; }
@@ -184,6 +185,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       <button type="button" data-filter="text" aria-pressed="false">텍스트</button>
       <button type="button" data-filter="image" aria-pressed="false">이미지</button>
       <button type="button" data-filter="video" aria-pressed="false">비디오</button>
+      <button type="button" data-filter="audio" aria-pressed="false">오디오</button>
       <button type="button" data-filter="upscale" aria-pressed="false">업스케일</button>
       <button type="button" data-filter="wemm" aria-pressed="false">상품 사진</button>
       <button type="button" data-filter="h3" aria-pressed="false">H3 패밀리</button>
@@ -199,7 +201,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
   <nav class="jumps" aria-label="섹션 바로가기">
     <span>바로가기</span>
     <a href="#group-text">텍스트</a><a href="#group-image">이미지</a>
-    <a href="#group-video">비디오</a><a href="#group-upscale">업스케일</a><a href="?section=wemm">상품 사진</a><a href="?section=h3">H3 패밀리</a><a href="?section=game">게임</a><a href="#group-other">기타</a><a href="#metric-guide">측정 기준</a>
+    <a href="#group-video">비디오</a><a href="#group-audio">오디오</a><a href="#group-upscale">업스케일</a><a href="?section=wemm">상품 사진</a><a href="?section=h3">H3 패밀리</a><a href="?section=game">게임</a><a href="#group-other">기타</a><a href="#metric-guide">측정 기준</a>
   </nav>
   <section class="updates" id="recent-updates" aria-labelledby="updates-title" hidden>
     <h2 id="updates-title">최근 업데이트</h2>
@@ -1569,7 +1571,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
   },
   {
     "id": "omnivoice-korean",
-    "group": "other",
+    "group": "audio",
     "model": "OmniVoice · 한국어 음성 합성",
     "runtime": "omnivoice 0.2.1 · PyTorch 2.8 · MPS · FP32",
     "parameters": "0.61B · 오디오 토크나이저 포함 0.81B",
@@ -1920,6 +1922,7 @@ const labels = {
   text: ['텍스트 모델', '출력 토큰/초 · 막대는 기록된 디코딩 수치'],
   image: ['이미지 모델', '이미지 한 장의 생성 시간'],
   video: ['비디오 모델', '클립 한 편의 생성 시간'],
+  audio: ['오디오 모델', '음성 합성 · 음성 길이 대비 생성 시간과 받아쓰기 정확도'],
   upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
   wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
   game: ['게임', '캐릭터 모션 생성과 게임에 적용한 스프라이트'],
@@ -1947,7 +1950,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
-  { date: '2026-12-08', kind: '추가', title: 'OmniVoice · 한국어 음성 합성 10건 실측', href: '?section=other#omnivoice-korean' },
+  { date: '2026-12-08', kind: '추가', title: 'OmniVoice · 한국어 음성 합성 10건 실측', href: '?section=audio#omnivoice-korean' },
   { date: '2026-12-08', kind: '수정', title: 'Vidu S3 Avatar Mini · 한국어 음성(OmniVoice)으로 30초 영상 추가', href: 'video/vidu-s3/#avatar-korean' },
   { date: '2026-12-08', kind: '추가', title: 'Vidu S3 Avatar Mini · 사진과 음성으로 30초 아바타 영상 실측', href: '?section=video#vidu-s3-avatar-mini' },
   { date: '2026-12-08', kind: '추가', title: 'Vidu S3 Editing Mini · 30초 영상 인물·배경 교체 실측', href: '?section=video#vidu-s3-editing-mini' },
