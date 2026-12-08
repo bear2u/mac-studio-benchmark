@@ -1567,6 +1567,67 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       ]
     ]
   },
+  {
+    "id": "omnivoice-korean",
+    "group": "other",
+    "model": "OmniVoice · 한국어 음성 합성",
+    "runtime": "omnivoice 0.2.1 · PyTorch 2.8 · MPS · FP32",
+    "parameters": "0.61B · 오디오 토크나이저 포함 0.81B",
+    "parameterNote": "0.61B는 모델 페이지의 본체 집계이고, 0.81B는 실행 중 올라간 전체 파라미터를 센 값입니다.",
+    "parameterSource": "https://huggingface.co/k2-fsa/OmniVoice",
+    "metric": "9.0",
+    "unit": "초 · 30초 음성 생성",
+    "context": "한국어 231자 · 30.1초 · 24kHz 모노 · 64스텝. 모델 로딩 제외. 10건 중 7건은 받아쓰기가 대본과 같았습니다.",
+    "detailPage": "audio/omnivoice/index.html",
+    "samples": [
+      {
+        "path": "./audio/omnivoice/half-minute.mp3",
+        "label": "30초 분량 · 여성 목소리 지정 · 64스텝"
+      },
+      {
+        "path": "./audio/omnivoice/one-minute.mp3",
+        "label": "긴 내레이션 49초 · 자동 분할"
+      },
+      {
+        "path": "./audio/omnivoice/male.mp3",
+        "label": "남성 목소리 지정 · 11초"
+      },
+      {
+        "path": "./audio/omnivoice/mixed.mp3",
+        "label": "숫자·영어 혼합 · 큰 금액을 잘못 읽은 케이스"
+      }
+    ],
+    "rows": [
+      [
+        "같은 문단 · 16 / 32 / 64스텝",
+        "1.29 / 2.26 / 4.23초 · 음성 약 11초"
+      ],
+      [
+        "긴 내레이션",
+        "28.9초 · 음성 49.5초, 글자 오류율 1.9%"
+      ],
+      [
+        "목소리 복제",
+        "7.19초 · 음성 6.8초, 11초 참고 음성 사용"
+      ],
+      [
+        "실시간 배율 · 64스텝",
+        "0.30 (30초 분량) · 0.38 (11초) · 0.76 (3초)"
+      ],
+      [
+        "받아쓰기 글자 오류율",
+        "7건 0% · 30초 분량 0.6% · 긴 내레이션 1.9% · 숫자·영어 혼합 19.6%"
+      ],
+      [
+        "모델 로딩 · 최대 메모리",
+        "1.7초 · 15.6 GB"
+      ],
+      [
+        "조건",
+        "2026.12.08 · 케이스별 1회 · 시드 42 · Whisper large-v3-turbo로 받아쓰기"
+      ]
+    ]
+  },
 {
   "id": "kandinsky-image-sr",
   "group": "upscale",
@@ -1886,6 +1947,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-08', kind: '추가', title: 'OmniVoice · 한국어 음성 합성 10건 실측', href: '?section=other#omnivoice-korean' },
   { date: '2026-12-08', kind: '수정', title: 'Vidu S3 Avatar Mini · 한국어 음성(OmniVoice)으로 30초 영상 추가', href: 'video/vidu-s3/#avatar-korean' },
   { date: '2026-12-08', kind: '추가', title: 'Vidu S3 Avatar Mini · 사진과 음성으로 30초 아바타 영상 실측', href: '?section=video#vidu-s3-avatar-mini' },
   { date: '2026-12-08', kind: '추가', title: 'Vidu S3 Editing Mini · 30초 영상 인물·배경 교체 실측', href: '?section=video#vidu-s3-editing-mini' },

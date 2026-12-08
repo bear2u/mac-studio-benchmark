@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OmniVoice · 한국어 음성 합성</title><link rel="stylesheet" href="../../wemm/detail.css"><style>
+.metrics.small{gap:1.2rem;margin:.6rem 0}.metrics.small dd{font-size:1.1rem}audio{width:100%;margin:.5rem 0}.voice{font-size:.88rem;color:#56657d}
+table.stages{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.92rem}table.stages td,table.stages th{border-bottom:1px solid #dbe2ee;padding:.4rem .5rem;text-align:right;white-space:nowrap}table.stages td:first-child,table.stages th:first-child{text-align:left;white-space:normal}.scroll{overflow-x:auto}
+details.prompt pre{white-space:pre-wrap;font-size:.85rem;background:#f4f6fa;padding:.8rem;border-radius:.4rem}</style></head>
+<body><header class="top"><div class="wrap"><a href="../../index.html">Mac AI 벤치마크</a><time datetime="2026-12-08">2026.12.08</time></div></header>
+<main class="wrap"><nav class="models" aria-label="이동"><a href="../../index.html?section=other">← 모델 목록</a></nav>
+<h1>OmniVoice · 한국어 음성 합성</h1><p>OmniVoice는 글을 음성으로 바꾸는 모델로, 목소리를 글로 지정하거나 참고 음성을 복제할 수 있습니다. 한국어 대본으로 길이, 디코딩 스텝 수, 목소리 방식을 바꿔 가며 10건을 생성하고, 각 결과를 Whisper로 받아써서 대본과 비교했습니다.</p>
+<dl class="metrics">
+  <div><dt>30초 음성 생성 · 64스텝</dt><dd>9.0초</dd></div>
+  <div><dt>대본과 같게 받아쓴 케이스</dt><dd>7 / 10</dd></div>
+  <div><dt>최대 메모리</dt><dd>15.6 GB</dd></div>
+</dl>
+<details class="conditions"><summary>실행 환경과 측정 방법</summary>
+<p>Mac Studio M5 Ultra, 통합 메모리 256GB. omnivoice 0.2.1(k2-fsa), PyTorch 2.8.0, MPS, FP32. 가중치는 k2-fsa/OmniVoice로 본체 2.45GB와 오디오 토크나이저 0.81GB입니다. 가중치가 디스크에 있는 상태에서 모델 로딩은 1.7초였습니다.</p>
+<p>언어는 한국어로 지정했고 시드는 케이스마다 42로 고정했습니다. 스텝 수 외의 생성 옵션은 기본값입니다(guidance 2.0, 30초가 넘는 대본은 15초 단위 분할). 출력은 24kHz 모노이며, 이 페이지의 음성은 96kbps MP3로 변환한 것입니다. 한 프로세스에서 10건을 순서대로 한 번씩 생성했고, 측정 전에 짧은 문장 하나로 예열했습니다. 다른 생성 작업은 동시에 돌리지 않았습니다.</p>
+<p>생성 시간은 generate 호출부터 GPU 동기화까지이며 모델 로딩과 파일 저장은 뺐습니다. 실시간 배율은 생성 시간을 음성 길이로 나눈 값으로, 1보다 작으면 재생 시간보다 빨리 만든 것입니다. 최대 메모리는 10건 전체 실행(77.8초)에 대해 <code>/usr/bin/time</code>이 보고한 peak memory footprint입니다.</p>
+<p>글자 오류율은 Whisper large-v3-turbo로 받아쓴 글과 대본에서 한글·영문·숫자만 남기고 비교한 편집 거리 비율입니다. 받아쓰기 자체의 오류와 표기 차이도 섞여 있어 발음 정확도의 근사치입니다. 높이 중앙값은 pYIN으로 잰 기본 주파수의 중앙값입니다. 음질과 자연스러움은 수치로 재지 않았고 사람이 듣고 평가하지도 않았습니다.</p>
+<p><a href="https://huggingface.co/k2-fsa/OmniVoice">모델 페이지</a> · <a href="https://github.com/k2-fsa/OmniVoice">코드 저장소</a></p></details>
+<h2>한눈에 보기</h2>
+<div class="scroll"><table class="stages"><tr><th>케이스</th><th>스텝</th><th>음성 길이</th><th>생성 시간</th><th>실시간 배율</th><th>글자 오류율</th></tr><tr><td><a href="#short">짧은 문장</a></td><td>64</td><td>3.3초</td><td>2.53초</td><td>0.76</td><td>0.0%</td></tr><tr><td><a href="#para-16">문단 · 16스텝</a></td><td>16</td><td>11.4초</td><td>1.29초</td><td>0.11</td><td>0.0%</td></tr><tr><td><a href="#para-32">문단 · 32스텝 (기본값)</a></td><td>32</td><td>11.4초</td><td>2.26초</td><td>0.20</td><td>0.0%</td></tr><tr><td><a href="#para-64">문단 · 64스텝</a></td><td>64</td><td>11.2초</td><td>4.23초</td><td>0.38</td><td>0.0%</td></tr><tr><td><a href="#half-minute">30초 분량</a></td><td>64</td><td>30.1초</td><td>9.00초</td><td>0.30</td><td>0.6%</td></tr><tr><td><a href="#one-minute">긴 내레이션</a></td><td>64</td><td>49.5초</td><td>28.90초</td><td>0.58</td><td>1.9%</td></tr><tr><td><a href="#male">남성 목소리 지정</a></td><td>64</td><td>11.4초</td><td>4.22초</td><td>0.37</td><td>0.0%</td></tr><tr><td><a href="#auto">목소리 지정 없음</a></td><td>64</td><td>10.9초</td><td>4.24초</td><td>0.39</td><td>0.0%</td></tr><tr><td><a href="#clone">목소리 복제</a></td><td>64</td><td>6.8초</td><td>7.19초</td><td>1.06</td><td>0.0%</td></tr><tr><td><a href="#mixed">숫자와 영어가 섞인 문장</a></td><td>64</td><td>17.8초</td><td>6.27초</td><td>0.35</td><td>19.6%</td></tr></table></div>
+<h2>케이스별 결과</h2><nav class="questions" aria-label="바로가기"><a href="#short">짧은 문장</a><a href="#para-16">문단 · 16스텝</a><a href="#para-32">문단 · 32스텝 (기본값)</a><a href="#para-64">문단 · 64스텝</a><a href="#half-minute">30초 분량</a><a href="#one-minute">긴 내레이션</a><a href="#male">남성 목소리 지정</a><a href="#auto">목소리 지정 없음</a><a href="#clone">목소리 복제</a><a href="#mixed">숫자와 영어가 섞인 문장</a></nav>
+
+<article id="short"><header><span>short</span><strong>2.53초</strong></header>
+<h3>짧은 문장</h3><p class="voice">여성 목소리 지정 · 64스텝 · 대본 22자</p>
+<details class="prompt" open><summary>대본</summary><pre>안녕하세요. 오늘은 한국어로 이야기해요.</pre></details>
+<audio controls preload="none" src="short.mp3"></audio>
+<p>받아쓰기가 대본과 같았습니다. 3초짜리 음성인데 생성에 2.5초가 걸려, 짧은 문장에서는 길이에 비해 시간이 많이 듭니다.</p>
+<details class="prompt"><summary>Whisper 받아쓰기</summary><pre>안녕하세요. 오늘은 한국어로 이야기해요.</pre></details>
+<dl class="metrics small"><div><dt>음성 길이</dt><dd>3.32초</dd></div><div><dt>생성 시간</dt><dd>2.53초</dd></div><div><dt>실시간 배율</dt><dd>0.76</dd></div><div><dt>글자 오류율</dt><dd>0.0% (0/17자)</dd></div><div><dt>높이 중앙값</dt><dd>295Hz</dd></div></dl>
+</article>
+<article id="para-16"><header><span>para-16</span><strong>1.29초</strong></header>
+<h3>문단 · 16스텝</h3><p class="voice">여성 목소리 지정 · 16스텝 · 대본 86자</p>
+<details class="prompt" open><summary>대본</summary><pre>안녕하세요, 여러분! 오늘도 제 방송에 와 주셔서 정말 감사합니다. 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해 드릴게요. 끝까지 함께해 주세요!</pre></details>
+<audio controls preload="none" src="para-16.mp3"></audio>
+<p>16스텝에서도 받아쓰기는 대본과 같았습니다. 음질 차이는 수치로 재지 않았으니 아래 32·64스텝과 직접 비교해 들어 보세요.</p>
+<details class="prompt"><summary>Whisper 받아쓰기</summary><pre>안녕하세요 여러분 오늘도 제 방송에 와주셔서 정말 감사합니다 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해 드릴게요 끝까지 함께 해주세요</pre></details>
+<dl class="metrics small"><div><dt>음성 길이</dt><dd>11.44초</dd></div><div><dt>생성 시간</dt><dd>1.29초</dd></div><div><dt>실시간 배율</dt><dd>0.11</dd></div><div><dt>글자 오류율</dt><dd>0.0% (0/61자)</dd></div><div><dt>높이 중앙값</dt><dd>285Hz</dd></div></dl>
+</article>
+<article id="para-32"><header><span>para-32</span><strong>2.26초</strong></header>
+<h3>문단 · 32스텝 (기본값)</h3><p class="voice">여성 목소리 지정 · 32스텝 · 대본 86자</p>
+<details class="prompt" open><summary>대본</summary><pre>안녕하세요, 여러분! 오늘도 제 방송에 와 주셔서 정말 감사합니다. 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해 드릴게요. 끝까지 함께해 주세요!</pre></details>
+<audio controls preload="none" src="para-32.mp3"></audio>
+<p>모델 기본값입니다. 받아쓰기는 대본과 같았습니다.</p>
+<details class="prompt"><summary>Whisper 받아쓰기</summary><pre>안녕하세요, 여러분. 오늘도 제 방송에 와주셔서 정말 감사합니다. 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해드릴게요. 끝까지 함께해주세요.</pre></details>
+<dl class="metrics small"><div><dt>음성 길이</dt><dd>11.44초</dd></div><div><dt>생성 시간</dt><dd>2.26초</dd></div><div><dt>실시간 배율</dt><dd>0.20</dd></div><div><dt>글자 오류율</dt><dd>0.0% (0/61자)</dd></div><div><dt>높이 중앙값</dt><dd>273Hz</dd></div></dl>
+</article>
+<article id="para-64"><header><span>para-64</span><strong>4.23초</strong></header>
+<h3>문단 · 64스텝</h3><p class="voice">여성 목소리 지정 · 64스텝 · 대본 86자</p>
+<details class="prompt" open><summary>대본</summary><pre>안녕하세요, 여러분! 오늘도 제 방송에 와 주셔서 정말 감사합니다. 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해 드릴게요. 끝까지 함께해 주세요!</pre></details>
+<audio controls preload="none" src="para-64.mp3"></audio>
+<p>스텝을 두 배로 늘리면 생성 시간도 거의 두 배가 됩니다(2.26초 → 4.23초). 받아쓰기 결과는 16·32스텝과 차이가 없었습니다.</p>
+<details class="prompt"><summary>Whisper 받아쓰기</summary><pre>안녕하세요, 여러분, 오늘도 제 방송에 와주셔서 정말 감사합니다, 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해 드릴게요, 끝까지 함께해 주세요.</pre></details>
+<dl class="metrics small"><div><dt>음성 길이</dt><dd>11.17초</dd></div><div><dt>생성 시간</dt><dd>4.23초</dd></div><div><dt>실시간 배율</dt><dd>0.38</dd></div><div><dt>글자 오류율</dt><dd>0.0% (0/61자)</dd></div><div><dt>높이 중앙값</dt><dd>271Hz</dd></div></dl>
+</article>
+<article id="half-minute"><header><span>half-minute</span><strong>9.00초</strong></header>
+<h3>30초 분량</h3><p class="voice">여성 목소리 지정 · 64스텝 · 대본 231자</p>
+<details class="prompt"><summary>대본</summary><pre>안녕하세요, 여러분! 오늘도 제 방송에 와 주셔서 정말 감사합니다. 저기 뒤에 있는 인형들 보이시나요? 하나하나 제가 직접 골라서 모은 친구들이에요. 이 방에 있으면 마음이 참 편안해져요. 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해 드릴게요. 첫 번째는 바로 이 분홍색 원피스예요. 정말 예쁘죠? 궁금한 게 있으면 댓글로 편하게 물어봐 주세요. 그럼 끝까지 함께해 주세요. 좋아요와 구독도 잊지 마세요!</pre></details>
+<audio controls preload="none" src="half-minute.mp3"></audio>
+<p>받아쓰기 차이는 한 글자(원피스예요 → 원피스에요)로, 발음이 같은 표기 차이입니다. 이 음성은 Vidu S3 Avatar Mini 한국어 영상의 구동 음성으로 썼습니다.</p>
+<details class="prompt"><summary>Whisper 받아쓰기</summary><pre>안녕하세요 여러분 오늘도 제 방송에 와주셔서 정말 감사합니다 저기 뒤에 있는 인형들 보이시나요 하나하나 제가 직접 골라서 모은 친구들이에요 이 방에 있으면 마음이 참 편안해져요 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해드릴게요 첫 번째는 바로 이 분홍색 원피스에요 정말 예쁘죠 궁금한 게 있으면 댓글로 편하게 물어봐주세요 그럼 끝까지 함께 해주세요. 좋아요와 구독도 잊지 마세요.</pre></details>
+<dl class="metrics small"><div><dt>음성 길이</dt><dd>30.10초</dd></div><div><dt>생성 시간</dt><dd>9.00초</dd></div><div><dt>실시간 배율</dt><dd>0.30</dd></div><div><dt>글자 오류율</dt><dd>0.6% (1/162자)</dd></div><div><dt>높이 중앙값</dt><dd>279Hz</dd></div></dl>
+</article>
+<article id="one-minute"><header><span>one-minute</span><strong>28.90초</strong></header>
+<h3>긴 내레이션</h3><p class="voice">여성 목소리 지정 · 자동 분할 · 64스텝 · 대본 375자</p>
+<details class="prompt"><summary>대본</summary><pre>밤새 내리던 비가 그치고 창밖이 조금씩 밝아 옵니다. 골목의 물웅덩이마다 아침 하늘이 작게 담겨 있습니다. 빵집에서는 갓 구운 식빵 냄새가 흘러나오고, 가게 주인은 젖은 차양을 천천히 걷어 올립니다. 버스 정류장에는 우산을 접은 사람들이 나란히 서서 같은 방향을 바라봅니다. 누군가는 이어폰을 꽂고, 누군가는 따뜻한 커피를 두 손으로 감싸 쥡니다. 학교로 가는 아이들은 일부러 웅덩이를 밟으며 깔깔 웃습니다. 나뭇잎 끝에 매달린 물방울이 햇빛을 받아 반짝이다가 톡 하고 떨어집니다. 어제의 걱정은 빗물과 함께 조금 씻겨 내려간 것 같습니다. 오늘은 서두르지 않고, 한 걸음씩 천천히 걸어 보려고 합니다. 비가 그친 아침은 언제나 무언가를 다시 시작하기에 좋은 시간입니다.</pre></details>
+<audio controls preload="none" src="one-minute.mp3"></audio>
+<p>대본 270자가 49.5초 음성으로 나왔습니다. 30초를 넘으면 모델이 15초 단위로 나눠 생성합니다. 받아쓰기에서 다섯 글자가 달랐습니다: "물웅덩이"가 "무릉덩이"로, "주인은"이 "주위는"으로, "감싸 쥡니다"가 "감싸줍니다"로 적혔습니다. 발음이 뭉개진 것인지 받아쓰기 오류인지는 구분하지 않았습니다. 목소리 높이 중앙값은 앞 15초 274Hz, 뒤 15초 276Hz로 비슷했습니다.</p>
+<details class="prompt"><summary>Whisper 받아쓰기</summary><pre>밤새 내리던 비가 그치고 창밖이 조금씩 밝아옵니다, 골목의 무릉덩이마다 아침 하늘이 작게 담겨 있습니다. 빵집에서는 갓 구운 식빵 냄새가 흘러나오고, 가게 주위는 젖은 차양을 천천히 걷어 올립니다. 버스 정류장에는 우산을 접은 사람들이 나란히 서서 같은 방향을 바라봅니다, 누군가는 이어폰을 꽂고, 누군가는 따뜻한 커피를 두 손으로 감싸줍니다. 학교로 가는 아이들은 일부러 웅덩이를 밟으며 깔깔 웃습니다. 나뭇잎 끝에 매달린 물방울이 햇빛을 받아 반짝이다가 톡 하고 떨어집니다. 어제의 걱정은 빗물과 함께 조금 씻겨 내려간 것 같습니다. 오늘은 서두르지 않고 한 걸음씩 천천히 걸어보려고 합니다. 비가 그친 아침은 언제나 무언가를 다시 시작하기에 좋은 시간입니다.</pre></details>
+<dl class="metrics small"><div><dt>음성 길이</dt><dd>49.45초</dd></div><div><dt>생성 시간</dt><dd>28.90초</dd></div><div><dt>실시간 배율</dt><dd>0.58</dd></div><div><dt>글자 오류율</dt><dd>1.9% (5/270자)</dd></div><div><dt>높이 중앙값</dt><dd>276Hz</dd></div></dl>
+</article>
+<article id="male"><header><span>male</span><strong>4.22초</strong></header>
+<h3>남성 목소리 지정</h3><p class="voice">male, middle-aged, low pitch · 64스텝 · 대본 86자</p>
+<details class="prompt" open><summary>대본</summary><pre>안녕하세요, 여러분! 오늘도 제 방송에 와 주셔서 정말 감사합니다. 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해 드릴게요. 끝까지 함께해 주세요!</pre></details>
+<audio controls preload="none" src="male.mp3"></audio>
+<p>목소리 높이 중앙값이 167Hz로, 여성 지정(271Hz)보다 뚜렷하게 낮습니다. 받아쓰기는 대본과 같았습니다. 제작사 문서에 따르면 목소리 지정은 중국어와 영어 데이터로만 학습되어 다른 언어에서는 불안정할 수 있습니다.</p>
+<details class="prompt"><summary>Whisper 받아쓰기</summary><pre>안녕하세요 여러분 오늘도 제 방송에 와주셔서 정말 감사합니다 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해드릴게요 끝까지 함께 해주세요</pre></details>
+<dl class="metrics small"><div><dt>음성 길이</dt><dd>11.44초</dd></div><div><dt>생성 시간</dt><dd>4.22초</dd></div><div><dt>실시간 배율</dt><dd>0.37</dd></div><div><dt>글자 오류율</dt><dd>0.0% (0/61자)</dd></div><div><dt>높이 중앙값</dt><dd>167Hz</dd></div></dl>
+</article>
+<article id="auto"><header><span>auto</span><strong>4.24초</strong></header>
+<h3>목소리 지정 없음</h3><p class="voice">모델이 알아서 선택 · 64스텝 · 대본 86자</p>
+<details class="prompt" open><summary>대본</summary><pre>안녕하세요, 여러분! 오늘도 제 방송에 와 주셔서 정말 감사합니다. 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해 드릴게요. 끝까지 함께해 주세요!</pre></details>
+<audio controls preload="none" src="auto.mp3"></audio>
+<p>목소리를 지정하지 않으면 모델이 고릅니다. 이 시드에서는 높이 중앙값 240Hz의 목소리가 나왔습니다. 받아쓰기는 대본과 같았습니다.</p>
+<details class="prompt"><summary>Whisper 받아쓰기</summary><pre>안녕하세요 여러분, 오늘도 제 방송에 와주셔서 정말 감사합니다, 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해 드릴게요, 끝까지 함께해 주세요.</pre></details>
+<dl class="metrics small"><div><dt>음성 길이</dt><dd>10.91초</dd></div><div><dt>생성 시간</dt><dd>4.24초</dd></div><div><dt>실시간 배율</dt><dd>0.39</dd></div><div><dt>글자 오류율</dt><dd>0.0% (0/61자)</dd></div><div><dt>높이 중앙값</dt><dd>240Hz</dd></div></dl>
+</article>
+<article id="clone"><header><span>clone</span><strong>7.19초</strong></header>
+<h3>목소리 복제</h3><p class="voice">para-64 결과를 참고 음성으로 사용 · 64스텝 · 대본 55자</p>
+<details class="prompt" open><summary>대본</summary><pre>방금 들으신 목소리를 참고해서 새로운 문장을 읽고 있습니다. 같은 사람처럼 들리는지 확인해 주세요.</pre></details>
+<audio controls preload="none" src="clone.mp3"></audio>
+<p>para-64 결과(11.2초)와 그 대본을 참고로 주고 새 문장을 읽혔습니다. 높이 중앙값이 274Hz로 참고 음성(271Hz)과 비슷합니다. 화자가 같은 사람처럼 들리는지는 수치로 재지 않았습니다. 참고 음성을 처리하는 시간 때문에 실시간 배율이 1.06으로 가장 느렸습니다.</p>
+<details class="prompt"><summary>Whisper 받아쓰기</summary><pre>방금 들으신 목소리를 참고해서 새로운 문장을 읽고 있습니다. 같은 사람처럼 들리는지 확인해주세요.</pre></details>
+<dl class="metrics small"><div><dt>음성 길이</dt><dd>6.79초</dd></div><div><dt>생성 시간</dt><dd>7.19초</dd></div><div><dt>실시간 배율</dt><dd>1.06</dd></div><div><dt>글자 오류율</dt><dd>0.0% (0/41자)</dd></div><div><dt>높이 중앙값</dt><dd>274Hz</dd></div></dl>
+</article>
+<article id="mixed"><header><span>mixed</span><strong>발음 오류</strong></header>
+<h3>숫자와 영어가 섞인 문장</h3><p class="voice">여성 목소리 지정 · 64스텝 · 대본 121자</p>
+<details class="prompt"><summary>대본</summary><pre>2026년 12월 8일 오전 11시 30분, Mac Studio M5 Ultra에서 3.5GB 모델을 64스텝으로 돌렸더니 9.1초가 걸렸습니다. 가격은 1,290,000원이고 문의는 02-1234-5678로 주세요.</pre></details>
+<audio controls preload="none" src="mixed.mp3"></audio>
+<p>실패 케이스입니다. "1,290,000원"이 "1209문 천원"처럼 들리게 읽혔습니다. 날짜, 시각, "3.5GB", "9.1초", 전화번호는 받아쓰기에 그대로 나왔습니다. "Mac Studio"가 "막 스튜디오"로 적힌 것은 받아쓰기가 한글로 옮긴 것이라 오류율 19.6%에는 이런 표기 차이도 들어 있습니다. 큰 숫자는 미리 한글로 풀어 쓰는 편이 안전합니다. 모델의 숫자 정규화 옵션은 쓰지 않았습니다.</p>
+<details class="prompt"><summary>Whisper 받아쓰기</summary><pre>2026년 12월 8일 오전 11시 30분 막 스튜디오 M5 울트라에서 3.5GB 모델을 64스텝으로 돌렸더니 9.1초가 걸렸습니다. 가격은 1209문 천원이고 문의는 02-12345678로 주세요.</pre></details>
+<dl class="metrics small"><div><dt>음성 길이</dt><dd>17.76초</dd></div><div><dt>생성 시간</dt><dd>6.27초</dd></div><div><dt>실시간 배율</dt><dd>0.35</dd></div><div><dt>글자 오류율</dt><dd>19.6% (18/92자)</dd></div><div><dt>높이 중앙값</dt><dd>311Hz</dd></div></dl>
+</article>
+</main></body></html>
