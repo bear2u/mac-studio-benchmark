@@ -1119,6 +1119,108 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "vidu-s3-editing-mini",
+    "group": "video",
+    "runtime": "PyTorch 2.15 · MPS · INT8 가중치를 BF16으로 풀어 실행",
+    "parameterSource": "https://huggingface.co/GensPI/Vidu-S3",
+    "detailPage": "video/vidu-s3/index.html",
+    "model": "Vidu S3 Editing Mini · 영상 속 인물·배경 교체",
+    "parameters": "12.8B 백본 + 6.5B 리파이너",
+    "parameterNote": "실측에 쓴 가중치 파일에서 집계했고 제작사 표와 같습니다. T5Gemma 텍스트 인코더와 VAE는 별도입니다.",
+    "metric": "549",
+    "unit": "초 · 30초 영상 전체 실행",
+    "context": "832×1248 · 720프레임 · 24fps · 음성 없음. 원본 영상의 동작을 유지하며 참고 이미지 두 장으로 인물과 배경을 바꿨습니다.",
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/vidu-s3/editing-compare.mp4",
+        "poster": "video/vidu-s3/editing-compare.jpg",
+        "label": "왼쪽 원본, 오른쪽 결과 · 사이트용 축소본"
+      }
+    ],
+    "rows": [
+      [
+        "백본 생성",
+        "185초 · 181청크 × 1.02초"
+      ],
+      [
+        "리파이너 + 디코드",
+        "295초 · 181청크 × 1.63초"
+      ],
+      [
+        "텍스트 인코딩 · VAE 인코드 · 모델 로딩",
+        "14 + 12 + 31초"
+      ],
+      [
+        "최대 메모리",
+        "50.5 GB"
+      ],
+      [
+        "실시간 대비",
+        "약 18배 느림"
+      ],
+      [
+        "같은 입력의 첫 실행",
+        "573초"
+      ],
+      [
+        "조건",
+        "2026.12.08 · 공식 예제 1회 · 프리셋 512 · 시드 42 · NVIDIA 전용 코드를 MPS로 포팅"
+      ]
+    ]
+  },
+  {
+    "id": "vidu-s3-avatar-mini",
+    "group": "video",
+    "runtime": "PyTorch 2.15 · MPS · INT8 가중치를 BF16으로 풀어 실행",
+    "parameterSource": "https://huggingface.co/GensPI/Vidu-S3",
+    "detailPage": "video/vidu-s3/index.html",
+    "model": "Vidu S3 Avatar Mini · 사진과 음성으로 말하는 아바타",
+    "parameters": "19.2B 백본 + 12.9B 리파이너",
+    "parameterNote": "실측에 쓴 가중치 파일에서 집계했고 제작사 표와 같습니다. T5Gemma, DAC, Wav2Vec, VAE는 별도입니다.",
+    "metric": "517",
+    "unit": "초 · 30초 영상 전체 실행",
+    "context": "768×1376 · 721프레임 · 24fps · 음성 포함. 사진 한 장과 30초 음성, 10개 구간 프롬프트로 손짓과 표정을 지시했습니다.",
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/vidu-s3/avatar.mp4",
+        "poster": "video/vidu-s3/avatar.jpg",
+        "label": "30초 결과 · 사이트용 축소본, 음성 포함"
+      }
+    ],
+    "rows": [
+      [
+        "백본 생성",
+        "165초 · 61청크 × 2.70초"
+      ],
+      [
+        "리파이너 + 디코드",
+        "244초 · 60청크 × 4.07초"
+      ],
+      [
+        "텍스트 인코딩 · 음성 인코딩 · 모델 로딩",
+        "16 + 29 + 55초"
+      ],
+      [
+        "최대 메모리",
+        "51.2 GB"
+      ],
+      [
+        "실시간 대비",
+        "약 17배 느림"
+      ],
+      [
+        "4초 영상",
+        "100초 · 97프레임"
+      ],
+      [
+        "조건",
+        "2026.12.08 · 공식 예제 1회 · 프리셋 512 · 시드 42 · NVIDIA 전용 코드를 MPS로 포팅"
+      ]
+    ]
+  },
+  {
     "id": "haru-122b",
     "group": "other",
     "model": "Haru-122B-A10B-Preview · 한국어 실시간 음성 대화",
@@ -1774,6 +1876,8 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-08', kind: '추가', title: 'Vidu S3 Avatar Mini · 사진과 음성으로 30초 아바타 영상 실측', href: '?section=video#vidu-s3-avatar-mini' },
+  { date: '2026-12-08', kind: '추가', title: 'Vidu S3 Editing Mini · 30초 영상 인물·배경 교체 실측', href: '?section=video#vidu-s3-editing-mini' },
   { date: '2026-12-08', kind: '추가', title: 'SnapRef Moss PRE1 · 한 캐릭터의 카페·해변 참조 생성 비교', href: '?section=image#snapref-moss' },
   { date: '2026-12-07', kind: '수정', title: 'Qwen4 MTP 코딩 결과 재확인 · 시드 두 세트 비교', href: 'text/qwen4/#quality' },
   { date: '2026-12-07', kind: '수정', title: 'Qwen4-35B-A3B 최적화 종합 (MTP·8-bit·4-bit 속도와 품질)', href: 'text/qwen4/' },
