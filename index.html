@@ -162,7 +162,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
 <header class="top">
   <div class="shell">
     <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
-    <time class="date" datetime="2026-12-06">2026.12.06</time>
+    <time class="date" datetime="2026-12-09">2026.12.09</time>
   </div>
 </header>
 <section class="hero" aria-labelledby="title">
@@ -948,6 +948,61 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       [
         "게임 입력과 타격",
         "A·D로 달리는 중 Space를 누르면 이동 방향으로 벱니다. 질주 공격의 재생 프레임 13~17에서 전방 사거리에 들어온 수정에 한 번만 피해를 줍니다. 프레임 번호는 0부터 시작합니다."
+      ]
+    ]
+  },
+  {
+    "id": "rgb-mocap",
+    "group": "video",
+    "model": "RGB MoCap · 2D 모션 캡처",
+    "runtime": "PyTorch 2.7.1 · Apple MPS · YOLOv8x / ViTPose / HMR2",
+    "parameterNote": "Mac 전용 포팅 버전 54338bc에서 기본 GVHMR 전처리를 실행했습니다.",
+    "parameterSource": "https://github.com/Deexv/RGBmocap-mac-version/tree/54338bc",
+    "metric": "59.76",
+    "unit": "초 · 인물 추적과 관절·영상 특징 추출 합계",
+    "context": "22.58초 안무 영상에서 677프레임 모두 인물을 검출하고, 한 사람의 2D 관절 17개를 추출했습니다.",
+    "rows": [
+      [
+        "측정 조건",
+        "2026.12.09 · macOS 27.2.1 · 1회"
+      ],
+      [
+        "입력 영상",
+        "1080×1920 · 60fps · 1,355프레임"
+      ],
+      [
+        "분석 영상",
+        "30fps · 677프레임"
+      ],
+      [
+        "인물 추적 · YOLO",
+        "23.80초"
+      ],
+      [
+        "2D 관절 및 영상 특징 추출 · ViTPose / HMR2",
+        "35.97초"
+      ],
+      [
+        "시간 집계",
+        "두 단계의 원시 경과시간 합산 · 영상 변환 및 비교본 인코딩 제외"
+      ],
+      [
+        "GVHMR 3D 재구성",
+        "미측정 · SMPL-X Neutral 모델 필요"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/rgb-mocap/dance-original-and-motion.mp4",
+        "label": "왼쪽은 원본 안무, 오른쪽은 추적한 한 사람의 2D 뼈대입니다."
+      }
+    ],
+    "parameters": "모델 3종 · 합산 미측정",
+    "files": [
+      [
+        "원본 안무와 2D 뼈대 비교 영상 (MP4)",
+        "video/rgb-mocap/dance-original-and-motion.mp4"
       ]
     ]
   },
@@ -1954,7 +2009,7 @@ const models = JSON.parse(document.querySelector('#benchmarks').textContent);
 const labels = {
   text: ['텍스트 모델', '출력 토큰/초 · 막대는 기록된 디코딩 수치'],
   image: ['이미지 모델', '이미지 한 장의 생성 시간'],
-  video: ['비디오 모델', '클립 한 편의 생성 시간'],
+  video: ['비디오 모델', '클립 생성 및 모션 캡처 시간'],
   audio: ['오디오 모델', '음성 합성, 실시간 음성 대화, 노래 생성, 소리 분리'],
   upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
   wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
@@ -1983,6 +2038,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-09', kind: '추가', title: 'RGB MoCap · 안무 영상의 2D 관절 추적 실측과 원본 비교', href: '?section=video#rgb-mocap' },
   { date: '2026-12-08', kind: '추가', title: 'Qwen4-35B-A3B · Blender로 배 3종 모델링 실측', href: 'text/qwen4/#blender' },
   { date: '2026-12-08', kind: '추가', title: 'Cohere Transcribe 2 · 한영 혼합 음성 듣기와 세 모델 전사 비교', href: 'audio/cohere-transcribe-2/' },
   { date: '2026-12-08', kind: '추가', title: 'OmniVoice · 한국어 음성 합성 10건 실측', href: '?section=audio#omnivoice-korean' },
