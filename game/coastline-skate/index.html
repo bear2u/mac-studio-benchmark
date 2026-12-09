@@ -27,21 +27,21 @@ section+section{border-top:1px solid var(--line);margin-top:27px;padding-top:24p
 <button type="button" data-view="comparison" aria-pressed="true">나란히 비교</button>
 <button type="button" data-view="original" aria-pressed="false">H3 원본</button>
 <button type="button" data-view="gameplay" aria-pressed="false">모바일 게임</button>
-<a id="download" href="comparison.mp4" download>비교 영상 다운로드</a></div>
-<figure><div class="viewer"><video controls playsinline preload="none" poster="comparison.jpg" src="comparison.mp4" aria-label="원본과 게임 비교 영상"></video></div>
+<a id="download" href="comparison.mp4?v=2" download>비교 영상 다운로드</a></div>
+<figure><div class="viewer"><video controls playsinline preload="none" poster="comparison.jpg?v=2" src="comparison.mp4?v=2" aria-label="원본과 게임 비교 영상"></video></div>
 <figcaption id="caption" aria-live="polite">왼쪽은 H3 원본, 오른쪽은 같은 구간을 달리는 실제 모바일 게임 화면입니다.</figcaption></figure>
 <div role="group" class="moments" aria-label="주요 장면으로 이동">
 <button type="button" data-time="19"><time>0:19</time> 보드슬라이드</button>
 <button type="button" data-time="24"><time>0:24</time> 킥플립</button>
 <button type="button" data-time="167"><time>2:47</time> 하이 에어 플립</button>
 <button type="button" data-time="283"><time>4:43</time> 펜스 올리</button></div>
-<noscript><p><a href="original.mp4">H3 원본 열기</a> · <a href="gameplay.mp4">모바일 게임 영상 열기</a></p></noscript>
+<noscript><p><a href="original.mp4">H3 원본 열기</a> · <a href="gameplay.mp4?v=2">모바일 게임 영상 열기</a></p></noscript>
 <dl class="stats">
 <div><dt>영상 길이</dt><dd>5분 8초</dd></div><div><dt>주행 거리</dt><dd>3.78 km</dd></div>
 <div><dt>트릭 착지</dt><dd>19회</dd></div><div><dt>완주 점수</dt><dd>11,200점</dd></div></dl>
 <section><h2>킥플립 한 번을 게임에 옮기는 과정</h2>
 <div class="columns"><div><h3>영상에서 추출한 몸동작</h3>
-<p>RGB MoCap으로 라이더를 추적하고 ViTPose로 2D 관절 위치를 구했습니다. 이 위치와 Apple Vision의 3D 자세 추정을 결합해 골반을 기준으로 17개 관절의 움직임을 저장했습니다. 게임 속 라이더가 무릎을 당기고 팔을 벌리는 자세에 이 데이터가 쓰입니다.</p></div>
+<p>RGB MoCap으로 라이더를 추적하고 ViTPose로 2D 관절 위치를 구했습니다. 이 위치와 Apple Vision의 3D 자세 추정을 결합해 골반을 기준으로 17개 관절의 움직임을 저장했습니다. 게임 속 라이더가 무릎을 당기고 팔을 벌리는 자세에 이 데이터가 쓰입니다. 머리는 옷깃 안쪽에 고정한 목을 중심으로 기울여, 상체를 숙이는 동안에도 어깨와 이어지게 했습니다.</p></div>
 <div><h3>입력에 반응하는 보드</h3>
 <p>점프 높이, 보드 회전, 레일 접촉과 착지 판정은 Three.js 게임에서 계산합니다. 원본을 보면서 도약과 착지 시점을 맞췄습니다. 좌우 주행 경로는 영상 속 발과 차선 위치를 기준으로 추정하고, 차선이 가려진 일부 장면은 직접 보정했습니다.</p></div></div>
 <p class="note">이 실험에서 RGB MoCap은 GVHMR 전처리까지 사용했습니다. GVHMR 전신 추론과 FBX 리타기팅은 실행하지 않았습니다.</p></section>
@@ -63,6 +63,9 @@ const views = {
   original: ['H3 원본', 'H3에서 생성한 가로 영상 24편을 주행 순서로 연결했습니다.'],
   gameplay: ['모바일 게임 영상', '실제 게임의 영상 라인 재현 모드를 세로 화면과 터치 HUD까지 함께 녹화했습니다.']
 };
+function mediaFile(view, extension) {
+  return view + '.' + extension + (view === 'original' ? '' : '?v=2');
+}
 let selected = 'comparison', pendingTime = null, pendingPlay = false;
 function seek(time, play) {
   pendingTime = time;
@@ -87,16 +90,16 @@ for (const button of document.querySelectorAll('[data-view]')) {
     const [label, caption] = views[next];
     for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b === button));
     const link = document.getElementById('download');
-    link.href = next + '.mp4';
+    link.href = mediaFile(next, 'mp4');
     link.textContent = label + ' 다운로드';
     document.getElementById('caption').textContent = caption;
     player.setAttribute('aria-label', label);
     player.dataset.view = next;
-    player.poster = next + '.jpg';
+    player.poster = mediaFile(next, 'jpg');
     pendingTime = time;
     pendingPlay = playing;
     player.preload = 'metadata';
-    player.src = next + '.mp4';
+    player.src = mediaFile(next, 'mp4');
     player.load();
   });
 }
