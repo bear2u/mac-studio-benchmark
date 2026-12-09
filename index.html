@@ -886,6 +886,39 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "coastline-skate",
+    "detailPage": "game/coastline-skate/",
+    "group": "game",
+    "model": "Coastline Skate · 영상에서 모바일 3D 게임으로",
+    "runtime": "MiniMax H3 · RGB MoCap · Apple Vision · Three.js",
+    "parameters": "약 20.11B · H3 Pruned DiT",
+    "parameterNote": "H3는 레퍼런스 영상을 생성하고 RGB MoCap과 Apple Vision은 게임에 쓸 관절 동작을 추출했습니다.",
+    "parameterSource": "https://huggingface.co/multimodalart/MiniMax-H3-Pruned",
+    "metric": "5분 8초",
+    "unit": "24개 장면 · 모바일 세로 주행",
+    "context": "H3 영상에서 17개 관절의 동작을 추출해 스케이터에 적용했습니다. 원본과 실제 게임의 3.78 km 주행을 나란히 볼 수 있습니다.",
+    "files": [
+      [
+        "원본·게임 비교 및 측정 결과 보기",
+        "game/coastline-skate/"
+      ]
+    ],
+    "rows": [
+      [
+        "실행 환경",
+        "Mac Studio · Apple M5 Ultra · 통합 메모리 256 GB"
+      ],
+      [
+        "영상 라인 재현",
+        "실제 게임의 자동 주행으로 트릭 19회 착지 · 11,200점"
+      ],
+      [
+        "모션 전처리",
+        "14.375초 클립 19개 기준 중앙값. 인물 추적 31.15초, 관절·특징 추출 61.30초."
+      ]
+    ]
+  },
+  {
     "id": "h3-game-sprites",
     "group": "game",
     "model": "MiniMax H3 FL2VA · 월광참 스프라이트",
@@ -2013,7 +2046,7 @@ const labels = {
   audio: ['오디오 모델', '음성 합성, 실시간 음성 대화, 노래 생성, 소리 분리'],
   upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
   wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
-  game: ['게임', '캐릭터 모션 생성과 게임에 적용한 스프라이트'],
+  game: ['게임', '영상 기반 3D 게임과 캐릭터 모션·스프라이트 실험'],
   other: ['기타', '3D 장면 생성'],
 };
 // Each family entry links to its measured run in the existing benchmark catalog.
@@ -2038,6 +2071,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-09', kind: '추가', title: 'Coastline Skate · H3 원본과 모바일 3D 게임 완주 비교', href: 'game/coastline-skate/' },
   { date: '2026-12-09', kind: '추가', title: 'RGB MoCap · 안무 영상의 2D 관절 추적 실측과 원본 비교', href: '?section=video#rgb-mocap' },
   { date: '2026-12-08', kind: '추가', title: 'Qwen4-35B-A3B · Blender로 배 3종 모델링 실측', href: 'text/qwen4/#blender' },
   { date: '2026-12-08', kind: '추가', title: 'Cohere Transcribe 2 · 한영 혼합 음성 듣기와 세 모델 전사 비교', href: 'audio/cohere-transcribe-2/' },
