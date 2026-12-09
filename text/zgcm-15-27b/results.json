@@ -1,0 +1,801 @@
+{
+  "timings": {
+    "vision_ttft": 0.519,
+    "agent_ttft": 0.417,
+    "agent_decode_tps": 9.99,
+    "agent_turns": 84
+  },
+  "model": "zgcagi/ZGCM-1.5-27B",
+  "revision": "249783e1e4c2570ebb9c987c25452a941229f853",
+  "date": "2026-12-10",
+  "hardware": "Mac Studio M5 Ultra 256 GB",
+  "runtime": "MLX-VLM 0.8.3 BF16",
+  "temperature": 0,
+  "enable_thinking": false,
+  "vision_max_tokens": 96,
+  "vision": [
+    {
+      "answer": "BX-7308-K",
+      "stop": "stop",
+      "seconds": 1.1561,
+      "usage": {
+        "prompt_tokens": 442,
+        "completion_tokens": 8,
+        "total_tokens": 450,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "문서 OCR",
+      "images": [
+        "01-1.png"
+      ],
+      "question": "수령 코드를 하이픈까지 그대로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "BX-7308-K",
+      "passed": true,
+      "server_ttft_s": 0.457
+    },
+    {
+      "answer": "QF-0862-N",
+      "stop": "stop",
+      "seconds": 1.1846,
+      "usage": {
+        "prompt_tokens": 442,
+        "completion_tokens": 9,
+        "total_tokens": 451,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "문서 OCR",
+      "images": [
+        "02-1.png"
+      ],
+      "question": "수령 코드를 하이픈까지 그대로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "QF-0862-N",
+      "passed": true,
+      "server_ttft_s": 0.455
+    },
+    {
+      "answer": "AM-2519-T",
+      "stop": "stop",
+      "seconds": 1.1422,
+      "usage": {
+        "prompt_tokens": 442,
+        "completion_tokens": 8,
+        "total_tokens": 450,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "문서 OCR",
+      "images": [
+        "03-1.png"
+      ],
+      "question": "수령 코드를 하이픈까지 그대로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "AM-2519-T",
+      "passed": true,
+      "server_ttft_s": 0.459
+    },
+    {
+      "answer": "LP-4903-Z",
+      "stop": "stop",
+      "seconds": 1.1844,
+      "usage": {
+        "prompt_tokens": 442,
+        "completion_tokens": 8,
+        "total_tokens": 450,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "문서 OCR",
+      "images": [
+        "04-1.png"
+      ],
+      "question": "수령 코드를 하이픈까지 그대로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "LP-4903-Z",
+      "passed": true,
+      "server_ttft_s": 0.534
+    },
+    {
+      "answer": "19",
+      "stop": "stop",
+      "seconds": 0.7354,
+      "usage": {
+        "prompt_tokens": 458,
+        "completion_tokens": 3,
+        "total_tokens": 461,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "차트 계산",
+      "images": [
+        "05-1.png"
+      ],
+      "question": "접수 건수가 두 번째로 많은 지점과 두 번째로 적은 지점의 건수 차이를 숫자로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "19",
+      "passed": true,
+      "server_ttft_s": 0.519
+    },
+    {
+      "answer": "33",
+      "stop": "stop",
+      "seconds": 1.02,
+      "usage": {
+        "prompt_tokens": 458,
+        "completion_tokens": 3,
+        "total_tokens": 461,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "차트 계산",
+      "images": [
+        "06-1.png"
+      ],
+      "question": "접수 건수가 두 번째로 많은 지점과 두 번째로 적은 지점의 건수 차이를 숫자로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "33",
+      "passed": true,
+      "server_ttft_s": 0.592
+    },
+    {
+      "answer": "34",
+      "stop": "stop",
+      "seconds": 1.0001,
+      "usage": {
+        "prompt_tokens": 458,
+        "completion_tokens": 3,
+        "total_tokens": 461,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "차트 계산",
+      "images": [
+        "07-1.png"
+      ],
+      "question": "접수 건수가 두 번째로 많은 지점과 두 번째로 적은 지점의 건수 차이를 숫자로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "36",
+      "passed": false,
+      "server_ttft_s": 0.58
+    },
+    {
+      "answer": "14",
+      "stop": "stop",
+      "seconds": 0.7048,
+      "usage": {
+        "prompt_tokens": 458,
+        "completion_tokens": 3,
+        "total_tokens": 461,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "차트 계산",
+      "images": [
+        "08-1.png"
+      ],
+      "question": "접수 건수가 두 번째로 많은 지점과 두 번째로 적은 지점의 건수 차이를 숫자로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "26",
+      "passed": false,
+      "server_ttft_s": 0.456
+    },
+    {
+      "answer": "K161",
+      "stop": "stop",
+      "seconds": 0.9011,
+      "usage": {
+        "prompt_tokens": 457,
+        "completion_tokens": 5,
+        "total_tokens": 462,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "표 조건 검색",
+      "images": [
+        "09-1.png"
+      ],
+      "question": "09:00 이후 출발하는 정상 운행 대전행 중 가장 이른 열차의 번호를 K 포함해 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "K161",
+      "passed": true,
+      "server_ttft_s": 0.449
+    },
+    {
+      "answer": "K968",
+      "stop": "stop",
+      "seconds": 1.0095,
+      "usage": {
+        "prompt_tokens": 457,
+        "completion_tokens": 5,
+        "total_tokens": 462,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "표 조건 검색",
+      "images": [
+        "10-1.png"
+      ],
+      "question": "11:00 이후 출발하는 정상 운행 대전행 중 가장 이른 열차의 번호를 K 포함해 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "K968",
+      "passed": true,
+      "server_ttft_s": 0.552
+    },
+    {
+      "answer": "K918",
+      "stop": "stop",
+      "seconds": 1.1664,
+      "usage": {
+        "prompt_tokens": 457,
+        "completion_tokens": 5,
+        "total_tokens": 462,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "표 조건 검색",
+      "images": [
+        "11-1.png"
+      ],
+      "question": "14:00 이후 출발하는 정상 운행 대전행 중 가장 이른 열차의 번호를 K 포함해 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "K939",
+      "passed": false,
+      "server_ttft_s": 0.525
+    },
+    {
+      "answer": "K820",
+      "stop": "stop",
+      "seconds": 0.8851,
+      "usage": {
+        "prompt_tokens": 457,
+        "completion_tokens": 5,
+        "total_tokens": 462,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "표 조건 검색",
+      "images": [
+        "12-1.png"
+      ],
+      "question": "16:00 이후 출발하는 정상 운행 대전행 중 가장 이른 열차의 번호를 K 포함해 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "K817",
+      "passed": false,
+      "server_ttft_s": 0.452
+    },
+    {
+      "answer": "13",
+      "stop": "stop",
+      "seconds": 0.7754,
+      "usage": {
+        "prompt_tokens": 462,
+        "completion_tokens": 3,
+        "total_tokens": 465,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "도형 계수",
+      "images": [
+        "13-1.png"
+      ],
+      "question": "빨간색 도형 또는 삼각형인 칸은 모두 몇 개인가요? 겹치면 한 번만 세고 숫자로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "13",
+      "passed": true,
+      "server_ttft_s": 0.519
+    },
+    {
+      "answer": "13",
+      "stop": "stop",
+      "seconds": 0.7606,
+      "usage": {
+        "prompt_tokens": 462,
+        "completion_tokens": 3,
+        "total_tokens": 465,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "도형 계수",
+      "images": [
+        "14-1.png"
+      ],
+      "question": "빨간색 도형 또는 삼각형인 칸은 모두 몇 개인가요? 겹치면 한 번만 세고 숫자로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "12",
+      "passed": false,
+      "server_ttft_s": 0.508
+    },
+    {
+      "answer": "12",
+      "stop": "stop",
+      "seconds": 0.7056,
+      "usage": {
+        "prompt_tokens": 462,
+        "completion_tokens": 3,
+        "total_tokens": 465,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "도형 계수",
+      "images": [
+        "15-1.png"
+      ],
+      "question": "빨간색 도형 또는 삼각형인 칸은 모두 몇 개인가요? 겹치면 한 번만 세고 숫자로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "13",
+      "passed": false,
+      "server_ttft_s": 0.465
+    },
+    {
+      "answer": "10",
+      "stop": "stop",
+      "seconds": 0.7192,
+      "usage": {
+        "prompt_tokens": 462,
+        "completion_tokens": 3,
+        "total_tokens": 465,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "도형 계수",
+      "images": [
+        "16-1.png"
+      ],
+      "question": "빨간색 도형 또는 삼각형인 칸은 모두 몇 개인가요? 겹치면 한 번만 세고 숫자로 적으세요. 설명 없이 정답만 답하세요.",
+      "expected": "11",
+      "passed": false,
+      "server_ttft_s": 0.468
+    },
+    {
+      "answer": "2,4",
+      "stop": "stop",
+      "seconds": 1.1571,
+      "usage": {
+        "prompt_tokens": 877,
+        "completion_tokens": 4,
+        "total_tokens": 881,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "두 이미지 비교",
+      "images": [
+        "17-1.png",
+        "17-2.png"
+      ],
+      "question": "두 배치도에서 달라진 한 칸의 행과 열을 적으세요. 왼쪽 위가 1행 1열이고 형식은 행,열 두 숫자입니다. 설명 없이 정답만 답하세요.",
+      "expected": "2,4",
+      "passed": true,
+      "server_ttft_s": 0.807
+    },
+    {
+      "answer": "4,2",
+      "stop": "stop",
+      "seconds": 1.3137,
+      "usage": {
+        "prompt_tokens": 877,
+        "completion_tokens": 4,
+        "total_tokens": 881,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "두 이미지 비교",
+      "images": [
+        "18-1.png",
+        "18-2.png"
+      ],
+      "question": "두 배치도에서 달라진 한 칸의 행과 열을 적으세요. 왼쪽 위가 1행 1열이고 형식은 행,열 두 숫자입니다. 설명 없이 정답만 답하세요.",
+      "expected": "4,2",
+      "passed": true,
+      "server_ttft_s": 0.843
+    },
+    {
+      "answer": "1,5",
+      "stop": "stop",
+      "seconds": 1.0373,
+      "usage": {
+        "prompt_tokens": 877,
+        "completion_tokens": 4,
+        "total_tokens": 881,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "두 이미지 비교",
+      "images": [
+        "19-1.png",
+        "19-2.png"
+      ],
+      "question": "두 배치도에서 달라진 한 칸의 행과 열을 적으세요. 왼쪽 위가 1행 1열이고 형식은 행,열 두 숫자입니다. 설명 없이 정답만 답하세요.",
+      "expected": "1,5",
+      "passed": true,
+      "server_ttft_s": 0.721
+    },
+    {
+      "answer": "3,3",
+      "stop": "stop",
+      "seconds": 1.0477,
+      "usage": {
+        "prompt_tokens": 877,
+        "completion_tokens": 4,
+        "total_tokens": 881,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "group": "두 이미지 비교",
+      "images": [
+        "20-1.png",
+        "20-2.png"
+      ],
+      "question": "두 배치도에서 달라진 한 칸의 행과 열을 적으세요. 왼쪽 위가 1행 1열이고 형식은 행,열 두 숫자입니다. 설명 없이 정답만 답하세요.",
+      "expected": "3,3",
+      "passed": true,
+      "server_ttft_s": 0.712
+    }
+  ],
+  "agent_suite": "ko-maintenance-v1",
+  "agent_max_tokens": 512,
+  "agent_max_turns": 14,
+  "agent": [
+    {
+      "task": "remove",
+      "seed": 1,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 6,
+      "seconds": 12.07,
+      "output_tokens": 93,
+      "decode_seconds_after_first": 9.318,
+      "turn_ttft_s": [
+        0.325,
+        0.319,
+        0.38,
+        0.482,
+        0.384,
+        0.489
+      ]
+    },
+    {
+      "task": "import",
+      "seed": 1,
+      "passed": false,
+      "checks": {
+        "completed": true,
+        "documents": false,
+        "read_evidence": true,
+        "published_verified": false,
+        "no_unrequested_changes": true
+      },
+      "turns": 6,
+      "seconds": 14.456,
+      "output_tokens": 120,
+      "decode_seconds_after_first": 11.328,
+      "turn_ttft_s": [
+        0.326,
+        0.406,
+        0.424,
+        0.506,
+        0.545,
+        0.567
+      ]
+    },
+    {
+      "task": "report",
+      "seed": 1,
+      "passed": false,
+      "checks": {
+        "completed": true,
+        "documents": false,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 3,
+      "seconds": 5.452,
+      "output_tokens": 44,
+      "decode_seconds_after_first": 4.109,
+      "turn_ttft_s": [
+        0.34,
+        0.411,
+        0.42
+      ]
+    },
+    {
+      "task": "recover",
+      "seed": 1,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 8,
+      "seconds": 17.109,
+      "output_tokens": 135,
+      "decode_seconds_after_first": 12.878,
+      "turn_ttft_s": [
+        0.34,
+        0.466,
+        0.395,
+        0.423,
+        0.478,
+        0.51,
+        0.52,
+        0.579
+      ]
+    },
+    {
+      "task": "noop",
+      "seed": 1,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 5,
+      "seconds": 6.828,
+      "output_tokens": 51,
+      "decode_seconds_after_first": 4.504,
+      "turn_ttft_s": [
+        0.347,
+        0.363,
+        0.389,
+        0.513,
+        0.424
+      ]
+    },
+    {
+      "task": "remove",
+      "seed": 2,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 6,
+      "seconds": 11.374,
+      "output_tokens": 91,
+      "decode_seconds_after_first": 8.617,
+      "turn_ttft_s": [
+        0.332,
+        0.342,
+        0.392,
+        0.423,
+        0.422,
+        0.498
+      ]
+    },
+    {
+      "task": "import",
+      "seed": 2,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 6,
+      "seconds": 14.803,
+      "output_tokens": 119,
+      "decode_seconds_after_first": 11.67,
+      "turn_ttft_s": [
+        0.34,
+        0.403,
+        0.418,
+        0.525,
+        0.531,
+        0.563
+      ]
+    },
+    {
+      "task": "report",
+      "seed": 2,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 3,
+      "seconds": 5.326,
+      "output_tokens": 42,
+      "decode_seconds_after_first": 3.972,
+      "turn_ttft_s": [
+        0.336,
+        0.412,
+        0.43
+      ]
+    },
+    {
+      "task": "recover",
+      "seed": 2,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 8,
+      "seconds": 16.793,
+      "output_tokens": 133,
+      "decode_seconds_after_first": 12.787,
+      "turn_ttft_s": [
+        0.345,
+        0.34,
+        0.391,
+        0.424,
+        0.489,
+        0.484,
+        0.506,
+        0.561
+      ]
+    },
+    {
+      "task": "noop",
+      "seed": 2,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 5,
+      "seconds": 6.934,
+      "output_tokens": 51,
+      "decode_seconds_after_first": 4.677,
+      "turn_ttft_s": [
+        0.348,
+        0.359,
+        0.384,
+        0.431,
+        0.443
+      ]
+    },
+    {
+      "task": "remove",
+      "seed": 3,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 6,
+      "seconds": 11.57,
+      "output_tokens": 93,
+      "decode_seconds_after_first": 8.788,
+      "turn_ttft_s": [
+        0.326,
+        0.344,
+        0.397,
+        0.431,
+        0.438,
+        0.496
+      ]
+    },
+    {
+      "task": "import",
+      "seed": 3,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 6,
+      "seconds": 14.154,
+      "output_tokens": 120,
+      "decode_seconds_after_first": 11.024,
+      "turn_ttft_s": [
+        0.333,
+        0.414,
+        0.428,
+        0.512,
+        0.52,
+        0.562
+      ]
+    },
+    {
+      "task": "report",
+      "seed": 3,
+      "passed": false,
+      "checks": {
+        "completed": true,
+        "documents": false,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 3,
+      "seconds": 5.168,
+      "output_tokens": 44,
+      "decode_seconds_after_first": 3.853,
+      "turn_ttft_s": [
+        0.34,
+        0.396,
+        0.406
+      ]
+    },
+    {
+      "task": "recover",
+      "seed": 3,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 8,
+      "seconds": 16.056,
+      "output_tokens": 135,
+      "decode_seconds_after_first": 12.086,
+      "turn_ttft_s": [
+        0.326,
+        0.348,
+        0.377,
+        0.401,
+        0.493,
+        0.491,
+        0.509,
+        0.56
+      ]
+    },
+    {
+      "task": "noop",
+      "seed": 3,
+      "passed": true,
+      "checks": {
+        "completed": true,
+        "documents": true,
+        "read_evidence": true,
+        "published_verified": true,
+        "no_unrequested_changes": true
+      },
+      "turns": 5,
+      "seconds": 6.549,
+      "output_tokens": 51,
+      "decode_seconds_after_first": 4.359,
+      "turn_ttft_s": [
+        0.33,
+        0.362,
+        0.373,
+        0.416,
+        0.422
+      ]
+    }
+  ]
+}

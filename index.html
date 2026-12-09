@@ -162,7 +162,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
 <header class="top">
   <div class="shell">
     <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
-    <time class="date" datetime="2026-12-09">2026.12.09</time>
+    <time class="date" datetime="2026-12-10">2026.12.10</time>
   </div>
 </header>
 <section class="hero" aria-labelledby="title">
@@ -299,6 +299,59 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
 </template>
 <script id="benchmarks" type="application/json">
 [
+  {
+    "id": "zgcm-15-27b",
+    "group": "text",
+    "model": "ZGCM-1.5-27B",
+    "parameters": "27B · BF16 · 이미지 + 텍스트",
+    "parameterNote": "공식 원본 가중치 11개 파일의 SHA-256을 확인했습니다.",
+    "parameterSource": "https://huggingface.co/zgcagi/ZGCM-1.5-27B",
+    "detailPage": "text/zgcm-15-27b/",
+    "runtime": "MLX-VLM 0.8.3 · 온도 0 · 생각 OFF",
+    "metric": "13/20",
+    "unit": "멀티모달 정답",
+    "context": "한국어 에이전트 12/15 성공 · 성공 작업 중앙값 11.82초",
+    "rows": [
+      [
+        "멀티모달 · 5유형",
+        "65% · 응답 중앙값 1.01초"
+      ],
+      [
+        "문서 OCR",
+        "4 / 4"
+      ],
+      [
+        "차트 계산",
+        "2 / 4"
+      ],
+      [
+        "표 조건 검색",
+        "2 / 4"
+      ],
+      [
+        "도형 계수",
+        "1 / 4"
+      ],
+      [
+        "두 이미지 비교",
+        "4 / 4"
+      ],
+      [
+        "모의 사이트 관리",
+        "12 / 15 · 80%"
+      ]
+    ],
+    "files": [
+      [
+        "입력 이미지와 문항별 결과",
+        "text/zgcm-15-27b/#vision"
+      ],
+      [
+        "에이전트 작업별 시간과 턴 수",
+        "text/zgcm-15-27b/#agent"
+      ]
+    ]
+  },
   {
     "id": "qwen4-35b",
     "group": "text",
@@ -2071,6 +2124,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-10', kind: '추가', title: 'ZGCM-1.5-27B · 멀티모달 20문항과 한국어 에이전트 15회', href: 'text/zgcm-15-27b/' },
   { date: '2026-12-09', kind: '추가', title: 'Coastline Skate · H3 원본과 모바일 3D 게임 완주 비교', href: 'game/coastline-skate/' },
   { date: '2026-12-09', kind: '추가', title: 'RGB MoCap · 안무 영상의 2D 관절 추적 실측과 원본 비교', href: '?section=video#rgb-mocap' },
   { date: '2026-12-08', kind: '추가', title: 'Qwen4-35B-A3B · Blender로 배 3종 모델링 실측', href: 'text/qwen4/#blender' },
@@ -2410,8 +2464,8 @@ function render() {
       }
       if (ids.has('raon-1-mini-mlx') && ids.has('deepseek')) {
         const agents = renderComparison('agent-bench', '한국어 에이전트 작업 성공률',
-          '2026.11.25~26 · 모의 사이트 관리 5종 × 입력 3세트. 공통 JSON 도구, 추론 끄기, 작업당 최대 14턴. 실제 문서 상태와 게시 확인으로 자동 채점했습니다. 시간은 성공한 작업 기준입니다. Inkling은 최종 JSON 응답 파서 수정 후 재측정했습니다.',
-          ['raon-1-mini-mlx', 'deepseek', 'inkling', 'bonsai'], [["전체 성공", "10 / 15", "14 / 15", "15 / 15", "11 / 15"], ["CPU 카드 제거", "3 / 3", "3 / 3", "3 / 3", "3 / 3"], ["최신 성공 기록 반영", "1 / 3", "2 / 3", "3 / 3", "2 / 3"], ["통계 보고서 작성", "0 / 3", "3 / 3", "3 / 3", "0 / 3"], ["503 복구 후 게시 확인", "3 / 3", "3 / 3", "3 / 3", "3 / 3"], ["조건 판단 및 상태 기록", "3 / 3", "3 / 3", "3 / 3", "3 / 3"], ["성공 작업 시간 중앙값", "1.20초", "2.59초", "22.03초", "3.86초"]]);
+          '2026.11.25~26 · ZGCM은 2026.12.10 측정 · 모의 사이트 관리 5종 × 입력 3세트. 공통 JSON 도구, 추론 끄기, 작업당 최대 14턴. 실제 문서 상태와 게시 확인으로 자동 채점했습니다. 시간은 성공한 작업 기준입니다. Inkling은 최종 JSON 응답 파서 수정 후 재측정했습니다.',
+          ['raon-1-mini-mlx', 'deepseek', 'inkling', 'bonsai', 'zgcm-15-27b'], [["전체 성공", "10 / 15", "14 / 15", "15 / 15", "11 / 15", "12 / 15"], ["CPU 카드 제거", "3 / 3", "3 / 3", "3 / 3", "3 / 3", "3 / 3"], ["최신 성공 기록 반영", "1 / 3", "2 / 3", "3 / 3", "2 / 3", "2 / 3"], ["통계 보고서 작성", "0 / 3", "3 / 3", "3 / 3", "0 / 3", "1 / 3"], ["503 복구 후 게시 확인", "3 / 3", "3 / 3", "3 / 3", "3 / 3", "3 / 3"], ["조건 판단 및 상태 기록", "3 / 3", "3 / 3", "3 / 3", "3 / 3", "3 / 3"], ["성공 작업 시간 중앙값", "1.20초", "2.59초", "22.03초", "3.86초", "11.82초"]]);
         textGroup.append(agents);
       }
     }
