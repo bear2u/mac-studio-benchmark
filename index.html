@@ -761,6 +761,62 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     }
   },
   {
+    "id": "fashn-vton-15",
+    "group": "image",
+    "model": "FASHN VTON 1.5 · 가상 피팅",
+    "runtime": "Mac Studio M5 Ultra · PyTorch MPS · FP32",
+    "parameters": "972M · 피팅 모델",
+    "parameterNote": "자세 추정에 DWPose, 인체 분할에 FASHN Human Parser를 사용했습니다.",
+    "parameterSource": "https://fashn.ai/research/vton-1-5",
+    "metric": "43.5",
+    "unit": "초 · 블랙 티셔츠 피팅",
+    "context": "인물에게 참고 의상을 입히는 작업을 착용 사진과 제품 사진으로 시험했습니다. 웹 서버 시간은 모델을 올려 둔 상태에서 요청을 보내 PNG를 받기까지 측정했습니다.",
+    "rows": [
+      [
+        "공통 설정",
+        "30스텝 · CFG 1.5 · 시드 42 · segmentation-free 모드"
+      ],
+      [
+        "블랙 티셔츠 · 착용 사진",
+        "웹 요청 43.53초 · 576×864. 별도 CLI 실행은 모델 로딩과 파일 저장 포함 48.59초였고, 그중 샘플링에 약 37초가 걸렸습니다."
+      ],
+      [
+        "화이트 스커트 · 제품 사진",
+        "웹 요청 43.39초 · 576×823. 데님 쇼츠가 흰색 프릴이 겹친 스커트로 바뀌었습니다."
+      ],
+      [
+        "실행 환경",
+        "인체 분할과 자세 추정은 CPU에서, 피팅 모델은 Apple GPU에서 실행했습니다. 위치 임베딩의 배정밀도 계산은 CPU에서 처리했습니다."
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "image",
+        "path": "image/fashn-vton-15/tee.jpg",
+        "label": "블랙 티셔츠 · 가슴의 로고가 몸 각도를 따랐고 왼쪽 창문의 밝기도 변했습니다."
+      },
+      {
+        "kind": "image",
+        "path": "image/fashn-vton-15/skirt.jpg",
+        "label": "화이트 스커트 · 허리 밴드와 프릴이 반영됐습니다. 휴대폰을 든 손과 분홍 상의가 유지됐습니다."
+      }
+    ],
+    "files": [
+      [
+        "FASHN 공식 추론 코드",
+        "https://github.com/fashn-AI/fashn-vton-1.5"
+      ],
+      [
+        "모델 가중치",
+        "https://huggingface.co/fashn-ai/fashn-vton-1.5"
+      ],
+      [
+        "공식 샘플로 피팅해 보기",
+        "https://huggingface.co/spaces/fashn-ai/fashn-vton-1.5"
+      ]
+    ]
+  },
+  {
     "id": "ming-image-design-layer",
     "detailPage": "image/ming-image-02/studio/",
     "group": "image",
@@ -2185,6 +2241,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-10', kind: '추가', title: 'FASHN VTON 1.5 · 티셔츠와 스커트 가상 피팅 실측', href: '?section=image#fashn-vton-15' },
   { date: '2026-12-10', kind: '수정', title: 'Kyutai MIRAGE · 이상 상황 경고를 빨간 알람으로 입힌 영상 추가', href: 'video/mirage/index.html#alarm' },
   { date: '2026-12-10', kind: '추가', title: 'Kyutai MIRAGE · 1분 주방 영상으로 먼저 말하는 시점 실측', href: '?section=video#kyutai-mirage' },
   { date: '2026-12-10', kind: '추가', title: 'ZGCM-1.5-27B · 멀티모달 20문항과 한국어 에이전트 15회', href: 'text/zgcm-15-27b/' },
