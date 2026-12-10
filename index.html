@@ -1906,6 +1906,41 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "dexter-1-08b",
+    "group": "other",
+    "model": "Dexter-1 0.8B · Codex 마우스 조작",
+    "runtime": "Codex CLI · Dexter MCP 0.1.0 · MLX 0.32.5",
+    "parameters": "0.8B",
+    "parameterNote": "개발사가 공개한 모델 규모",
+    "parameterSource": "https://huggingface.co/SteelmanLabs/Dexter-1-0.8B",
+    "metric": "8/10",
+    "unit": "회 성공 · 브라우저 동작 5종 × 2회",
+    "context": "M5 Ultra 256GB · 독립 Chromium 1024×768 · 화면 픽셀 입력",
+    "rows": [
+      [
+        "동작 실행 중앙값",
+        "0.61초"
+      ],
+      [
+        "서버 추론 중앙값",
+        "69.8 ms · 35회"
+      ],
+      [
+        "클릭 · 우클릭 · 더블클릭",
+        "각 2/2"
+      ],
+      [
+        "드래그 앤 드롭",
+        "2/2"
+      ],
+      [
+        "슬라이더 75%",
+        "0/2 · 두 번 모두 91%"
+      ]
+    ],
+    "detailPage": "dexter-1-08b/index.html"
+  },
+  {
     "id": "cohere-transcribe-2",
     "group": "audio",
     "model": "Cohere Transcribe 2 · 한영 혼합 음성 인식",
@@ -2291,7 +2326,7 @@ const labels = {
   upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
   wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
   game: ['게임', '영상 기반 3D 게임과 캐릭터 모션·스프라이트 실험'],
-  other: ['기타', '3D 장면 생성'],
+  other: ['기타', '3D 장면 생성 · 컴퓨터 화면 조작'],
 };
 // Each family entry links to its measured run in the existing benchmark catalog.
 const h3Family = [
@@ -2315,6 +2350,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-11', kind: '추가', title: 'Dexter-1 0.8B · Codex 화면 조작 10회 실측', href: '?section=other#dexter-1-08b' },
   { date: '2026-12-10', kind: '추가', title: 'Ideogram 4.6 dev · 생성·편집 28건과 FASHN 가상 피팅 비교', href: 'image/ideogram-46/' },
   { date: '2026-12-10', kind: '추가', title: 'FASHN VTON 1.5 · 티셔츠와 스커트 가상 피팅 실측', href: '?section=image#fashn-vton-15' },
   { date: '2026-12-10', kind: '수정', title: 'Kyutai MIRAGE · 이상 상황 경고를 빨간 알람으로 입힌 영상 추가', href: 'video/mirage/index.html#alarm' },

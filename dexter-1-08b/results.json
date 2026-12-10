@@ -1,0 +1,606 @@
+{
+  "date": "2026-12-11",
+  "hardware": "Mac Studio M5 Ultra 256 GB",
+  "system": "macOS 27.2.1",
+  "codex_cli": "0.175.0",
+  "planner": "gpt-6.2-sol",
+  "mlx": "0.32.5",
+  "dexter_git": "92e4d53e40e5eaf059d5b615927f03422083dc7c",
+  "model_revision": "96ffac45378292ec2ec1eb1964e5667a7edd8b10",
+  "interface": "Dedicated 1024x768 headless Chromium. Upstream Dexter MCP and ThinSession with a test capture and mouse adapter.",
+  "scoring": {
+    "click": "Trusted click on confirm and Confirmed label",
+    "right": "Trusted contextmenu on options and Opened label",
+    "double": "Trusted dblclick on folder and Opened label",
+    "slider": "Volume exactly 75% after model action and a trusted input on volume",
+    "drop": "Pointer down on file, release over archive, trusted drop and Archived label"
+  },
+  "server_forward_ms": {
+    "n": 35,
+    "median": 69.8,
+    "p95": 75.7,
+    "max": 75.9
+  },
+  "calls": [
+    {
+      "server": "dexter",
+      "tool": "act",
+      "arguments": {}
+    },
+    {
+      "server": "dexter",
+      "tool": "act",
+      "arguments": {
+        "actions": [
+          {
+            "id": "c1",
+            "instruction": "Click the \"Confirm\" button",
+            "end": "release",
+            "tool": "pointer",
+            "timeout_s": 15
+          },
+          {
+            "id": "r1",
+            "instruction": "Right-click the \"Options\" button",
+            "end": "release",
+            "tool": "pointer",
+            "timeout_s": 15
+          },
+          {
+            "id": "d1",
+            "instruction": "Double-click the \"Folder\" button",
+            "end": "status",
+            "tool": "pointer",
+            "timeout_s": 15
+          },
+          {
+            "id": "s1",
+            "instruction": "Drag the \"Volume\" slider to 75 percent",
+            "end": "release",
+            "tool": "pointer",
+            "timeout_s": 15
+          },
+          {
+            "id": "f1",
+            "instruction": "Drag the purple \"File\" tile into the \"Archive\" box",
+            "end": "release",
+            "tool": "pointer",
+            "timeout_s": 15
+          }
+        ]
+      }
+    },
+    {
+      "server": "dexter",
+      "tool": "act",
+      "arguments": {
+        "wait_s": 18
+      }
+    },
+    {
+      "server": "dexter",
+      "tool": "act",
+      "arguments": {
+        "wait_s": 18
+      }
+    },
+    {
+      "server": "dexter",
+      "tool": "act",
+      "arguments": {
+        "actions": [
+          {
+            "id": "c2",
+            "instruction": "Click the \"Confirm\" button",
+            "end": "release",
+            "tool": "pointer",
+            "timeout_s": 15
+          },
+          {
+            "id": "r2",
+            "instruction": "Right-click the \"Options\" button",
+            "end": "release",
+            "tool": "pointer",
+            "timeout_s": 15
+          },
+          {
+            "id": "d2",
+            "instruction": "Double-click the \"Folder\" button",
+            "end": "status",
+            "tool": "pointer",
+            "timeout_s": 15
+          },
+          {
+            "id": "s2",
+            "instruction": "Drag the \"Volume\" slider to 75 percent",
+            "end": "release",
+            "tool": "pointer",
+            "timeout_s": 15
+          },
+          {
+            "id": "f2",
+            "instruction": "Drag the purple \"File\" tile into the \"Archive\" box",
+            "end": "release",
+            "tool": "pointer",
+            "timeout_s": 15
+          }
+        ]
+      }
+    },
+    {
+      "server": "dexter",
+      "tool": "act",
+      "arguments": {
+        "wait_s": 18
+      }
+    },
+    {
+      "server": "dexter",
+      "tool": "act",
+      "arguments": {
+        "wait_s": 18
+      }
+    },
+    {
+      "server": "dexter",
+      "tool": "close",
+      "arguments": {}
+    }
+  ],
+  "trials": [
+    {
+      "instruction": "Click the \"Confirm\" button",
+      "end": "released",
+      "seconds": 0.4,
+      "start": 1796941156.598345,
+      "end_time": 1796941156.9968798,
+      "outputs": [
+        "Confirmed",
+        "Ready",
+        "Ready",
+        "20%",
+        "Ready"
+      ],
+      "events": [
+        {
+          "type": "pointerdown",
+          "target": "confirm",
+          "value": 0,
+          "t": 1796941156909
+        },
+        {
+          "type": "pointerup",
+          "target": "confirm",
+          "value": 0,
+          "t": 1796941156946
+        },
+        {
+          "type": "click",
+          "target": "confirm",
+          "value": 0,
+          "t": 1796941156946
+        }
+      ],
+      "pass": true,
+      "action_id": "c1",
+      "case": "클릭"
+    },
+    {
+      "instruction": "Right-click the \"Options\" button",
+      "end": "released",
+      "seconds": 0.38,
+      "start": 1796941157.0899572,
+      "end_time": 1796941157.473877,
+      "outputs": [
+        "Ready",
+        "Opened",
+        "Ready",
+        "20%",
+        "Ready"
+      ],
+      "events": [
+        {
+          "type": "pointerdown",
+          "target": "options",
+          "value": 2,
+          "t": 1796941157401
+        },
+        {
+          "type": "contextmenu",
+          "target": "options",
+          "value": 2,
+          "t": 1796941157401
+        },
+        {
+          "type": "pointerup",
+          "target": "options",
+          "value": 2,
+          "t": 1796941157439
+        }
+      ],
+      "pass": true,
+      "action_id": "r1",
+      "case": "우클릭"
+    },
+    {
+      "instruction": "Double-click the \"Folder\" button",
+      "end": "complete",
+      "seconds": 0.65,
+      "start": 1796941157.574913,
+      "end_time": 1796941158.2207518,
+      "outputs": [
+        "Ready",
+        "Ready",
+        "Opened",
+        "20%",
+        "Ready"
+      ],
+      "events": [
+        {
+          "type": "pointerdown",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941157843
+        },
+        {
+          "type": "pointerup",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941157876
+        },
+        {
+          "type": "click",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941157876
+        },
+        {
+          "type": "pointerdown",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941157910
+        },
+        {
+          "type": "pointerup",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941157943
+        },
+        {
+          "type": "click",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941157943
+        },
+        {
+          "type": "dblclick",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941157943
+        }
+      ],
+      "pass": true,
+      "action_id": "d1",
+      "case": "더블클릭"
+    },
+    {
+      "instruction": "Drag the \"Volume\" slider to 75 percent",
+      "end": "released",
+      "seconds": 0.61,
+      "start": 1796941158.316459,
+      "end_time": 1796941158.9313579,
+      "outputs": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "91%",
+        "Ready"
+      ],
+      "events": [
+        {
+          "type": "pointerdown",
+          "target": "volume",
+          "value": 0,
+          "t": 1796941158419
+        },
+        {
+          "type": "value",
+          "target": "volume",
+          "value": 73,
+          "t": 1796941158630
+        },
+        {
+          "type": "value",
+          "target": "volume",
+          "value": 91,
+          "t": 1796941158847
+        },
+        {
+          "type": "pointerup",
+          "target": "volume",
+          "value": 0,
+          "t": 1796941158897
+        },
+        {
+          "type": "click",
+          "target": "volume",
+          "value": 0,
+          "t": 1796941158897
+        }
+      ],
+      "pass": false,
+      "action_id": "s1",
+      "case": "슬라이더 75%"
+    },
+    {
+      "instruction": "Drag the purple \"File\" tile into the \"Archive\" box",
+      "end": "released",
+      "seconds": 1.15,
+      "start": 1796941159.020243,
+      "end_time": 1796941160.174737,
+      "outputs": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "20%",
+        "Archived"
+      ],
+      "events": [
+        {
+          "type": "pointerdown",
+          "target": "file",
+          "value": 0,
+          "t": 1796941159413
+        },
+        {
+          "type": "pointerup",
+          "target": "archive",
+          "value": 0,
+          "t": 1796941160146
+        },
+        {
+          "type": "drop",
+          "target": "archive",
+          "value": true,
+          "t": 1796941160146
+        },
+        {
+          "type": "click",
+          "target": "",
+          "value": 0,
+          "t": 1796941160146
+        }
+      ],
+      "pass": true,
+      "action_id": "f1",
+      "case": "드래그 앤 드롭"
+    },
+    {
+      "instruction": "Click the \"Confirm\" button",
+      "end": "released",
+      "seconds": 0.45,
+      "start": 1796941166.469113,
+      "end_time": 1796941166.91859,
+      "outputs": [
+        "Confirmed",
+        "Ready",
+        "Ready",
+        "20%",
+        "Ready"
+      ],
+      "events": [
+        {
+          "type": "pointerdown",
+          "target": "confirm",
+          "value": 0,
+          "t": 1796941166825
+        },
+        {
+          "type": "pointerup",
+          "target": "confirm",
+          "value": 0,
+          "t": 1796941166864
+        },
+        {
+          "type": "click",
+          "target": "confirm",
+          "value": 0,
+          "t": 1796941166864
+        }
+      ],
+      "pass": true,
+      "action_id": "c2",
+      "case": "클릭"
+    },
+    {
+      "instruction": "Right-click the \"Options\" button",
+      "end": "released",
+      "seconds": 0.43,
+      "start": 1796941174.963663,
+      "end_time": 1796941175.395278,
+      "outputs": [
+        "Ready",
+        "Opened",
+        "Ready",
+        "20%",
+        "Ready"
+      ],
+      "events": [
+        {
+          "type": "pointerdown",
+          "target": "options",
+          "value": 2,
+          "t": 1796941175323
+        },
+        {
+          "type": "contextmenu",
+          "target": "options",
+          "value": 2,
+          "t": 1796941175323
+        },
+        {
+          "type": "pointerup",
+          "target": "options",
+          "value": 2,
+          "t": 1796941175359
+        }
+      ],
+      "pass": true,
+      "action_id": "r2",
+      "case": "우클릭"
+    },
+    {
+      "instruction": "Double-click the \"Folder\" button",
+      "end": "complete",
+      "seconds": 0.95,
+      "start": 1796941175.496927,
+      "end_time": 1796941176.44485,
+      "outputs": [
+        "Ready",
+        "Ready",
+        "Opened",
+        "20%",
+        "Ready"
+      ],
+      "events": [
+        {
+          "type": "pointerdown",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941175859
+        },
+        {
+          "type": "pointerup",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941175898
+        },
+        {
+          "type": "click",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941175898
+        },
+        {
+          "type": "pointerdown",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941175898
+        },
+        {
+          "type": "pointerup",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941175931
+        },
+        {
+          "type": "click",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941175931
+        },
+        {
+          "type": "dblclick",
+          "target": "folder",
+          "value": 0,
+          "t": 1796941175931
+        }
+      ],
+      "pass": true,
+      "action_id": "d2",
+      "case": "더블클릭"
+    },
+    {
+      "instruction": "Drag the \"Volume\" slider to 75 percent",
+      "end": "released",
+      "seconds": 0.61,
+      "start": 1796941176.543123,
+      "end_time": 1796941177.156194,
+      "outputs": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "91%",
+        "Ready"
+      ],
+      "events": [
+        {
+          "type": "pointerdown",
+          "target": "volume",
+          "value": 0,
+          "t": 1796941176646
+        },
+        {
+          "type": "value",
+          "target": "volume",
+          "value": 73,
+          "t": 1796941176860
+        },
+        {
+          "type": "value",
+          "target": "volume",
+          "value": 91,
+          "t": 1796941177074
+        },
+        {
+          "type": "pointerup",
+          "target": "volume",
+          "value": 0,
+          "t": 1796941177120
+        },
+        {
+          "type": "click",
+          "target": "volume",
+          "value": 0,
+          "t": 1796941177121
+        }
+      ],
+      "pass": false,
+      "action_id": "s2",
+      "case": "슬라이더 75%"
+    },
+    {
+      "instruction": "Drag the purple \"File\" tile into the \"Archive\" box",
+      "end": "released",
+      "seconds": 1.25,
+      "start": 1796941177.2542999,
+      "end_time": 1796941178.503463,
+      "outputs": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "20%",
+        "Archived"
+      ],
+      "events": [
+        {
+          "type": "pointerdown",
+          "target": "file",
+          "value": 0,
+          "t": 1796941177570
+        },
+        {
+          "type": "pointerup",
+          "target": "archive",
+          "value": 0,
+          "t": 1796941178449
+        },
+        {
+          "type": "drop",
+          "target": "archive",
+          "value": true,
+          "t": 1796941178449
+        },
+        {
+          "type": "click",
+          "target": "",
+          "value": 0,
+          "t": 1796941178449
+        }
+      ],
+      "pass": true,
+      "action_id": "f2",
+      "case": "드래그 앤 드롭"
+    }
+  ]
+}
