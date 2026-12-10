@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ideogram 4.6 dev · 로컬 테스트</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#19233a;font:16px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;word-break:keep-all}main{max-width:1390px;margin:auto;padding:clamp(16px,4vw,58px)}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,62px);letter-spacing:-.05em}h2{font-size:21px;margin:18px 0 6px}a{color:#204ec7}header{margin-bottom:26px}small{font-size:13px;color:#52685e}nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}button{font:inherit;font-size:14px;cursor:pointer;color:#284b3e;padding:7px 14px;border-radius:24px;border:1px solid #ced6cf;background:white}button[aria-pressed=true]{background:#254aba;color:white}section{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px;align-items:start}
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#19233a;font:16px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;word-break:keep-all}main{max-width:1390px;margin:auto;padding:clamp(16px,4vw,58px)}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,62px);letter-spacing:-.05em}h2{font-size:21px;margin:18px 0 6px}a{color:#204ec7}header{margin-bottom:26px}small{font-size:13px;color:#52685e}nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}button{font:inherit;font-size:14px;cursor:pointer;color:#284b3e;padding:7px 14px;border-radius:24px;border:1px solid #ced6cf;background:white}button[aria-pressed=true]{background:#254aba;color:white}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(445px,100%),1fr));gap:18px;align-items:start}
 article{border:1px solid #dedfd8;border-radius:14px;overflow:hidden;background:white}article[hidden]{display:none}.pic{display:flex;background:#e9edf5;align-items:center;justify-content:center;height:325px}.pic a{flex:1;min-width:0;height:100%}.pic img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}.content{padding:18px}h3{letter-spacing:-.04em;font-size:19px;line-height:1.35;margin:6px 0 10px}b{font-size:12px;background:#def1e4;color:#176043;padding:4px 7px;border-radius:5px;white-space:nowrap}.warn{background:#ffedd2;color:#844415}.content p{font-size:15px;min-height:4.9em}details{margin-top:10px;border-top:1px solid #eee;padding-top:10px;font-size:14px}summary{cursor:pointer;color:#204ec7}pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}footer{margin:24px 0;color:#47574e;font-size:14px}strong{color:#16583f}.summary{padding:16px 20px;border-left:4px solid #3157c8;background:#e6edff;margin:16px 0}
 
 .crumb{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:25px;font-size:14px;font-weight:650}
@@ -9,13 +9,28 @@ a{text-underline-offset:3px}button:focus-visible,a:focus-visible,summary:focus-v
 .pic{height:clamp(260px,27vw,335px)}.pic img{transition:opacity .2s}.pic img:hover{opacity:.91}
 #fitting{scroll-margin-top:20px;border-top:1px solid #ced6e5;margin-top:42px;padding:16px 0}
 #fitting h2{font-size:27px;letter-spacing:-.04em}#fitting p{max-width:78ch;margin:8px 0 15px}
-.tryon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-figure{margin:0}figure img{display:block;width:100%;aspect-ratio:7/10;object-fit:contain;background:white;border-radius:10px}
-figcaption{font-size:14px;font-weight:600;margin-top:6px}
-@media(max-width:620px){.tryon{grid-template-columns:1fr 1fr;gap:8px}.tryon figure:last-child{grid-column:1/-1}.content p{min-height:0;margin-bottom:12px}}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#fff}
+.pair figure{margin:0;min-width:0;background:#e9edf5}
+.pair figcaption{text-align:center;font-size:14px;line-height:34px;font-weight:700;background:#f3f5f9;color:#4d5d74}
+.pair figure+figure figcaption{background:#e6edff;color:#214bb3}
+.photos{display:grid;grid-template:100% / 100%;height:clamp(220px,23vw,314px);gap:2px}
+.photos a{min-width:0;min-height:0;display:block}
+.photos img{display:block;object-fit:contain;width:100%;height:100%;cursor:zoom-in}
+.photos img:hover{opacity:.91}
+.count-2{grid-template:repeat(2,minmax(0,1fr)) / 1fr}
+.count-3{grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr))}
+.count-3 a:first-child{grid-column:1/-1}
+.fitting-pair,.garment{max-width:900px;margin:auto}
+.fitting-pair{border:1px solid #dbe2ee;border-radius:14px;overflow:hidden}
+.fitting-pair .photos{height:auto;aspect-ratio:7/10}
+.garment,.garment a{display:flex;align-items:center;gap:10px}
+.garment{flex-wrap:wrap;justify-content:space-between;font-size:14px;padding:12px 0}
+.garment img{width:46px;height:64px;object-fit:contain;border-radius:5px;background:white}
+@media(max-width:990px){.pair:not(.fitting-pair) .photos{height:clamp(156px,46vw,370px)}}
+@media(max-width:620px){.content p{min-height:0;margin-bottom:12px}.pair figcaption{font-size:13px;line-height:30px}.content{padding:14px}.garment{font-size:13px}}
 </style><main><header><div class="crumb"><a href="../../?section=image#ideogram-46">← Mac AI 벤치마크 · 이미지</a><a href="#fitting">가상 피팅 비교 ↓</a></div><small>2026.12.10　/　APPLE M5 ULTRA　/　MPS · BF16</small><h1>Ideogram 4.6 dev</h1><p>실제 추론 28건 · 출력 28장　<strong>성공 24건</strong> · 부분 성공 3건 · 중단 1건</p>
 <div class="summary">가방의 문구 교체, 한글 제목, 세 장 합성은 요청대로 나왔다. 수채화와 포스터 스타일 변환은 일부만 적용됐고 선글라스 추가 장면에 얼룩이 남았다. 4K UHD 생성은 메모리 사용량 때문에 중단했다.</div>
-<p>사진을 누르면 원본이 열립니다. 각 카드에서 입력 사진과 프롬프트를 확인할 수 있습니다.</p></header>
+<p>편집 사례는 왼쪽이 원본, 오른쪽이 결과입니다. 사진을 누르면 큰 이미지가 열립니다.</p></header>
 <nav><button>전체</button><button>생성·글자</button><button>편집</button><button>합성·피팅</button><button>자동 확장</button><button>제어·해상도</button><button>Diffusers</button><button>부분 성공</button><button>중단</button></nav><section><article data-group="생성·글자" data-state="성공"><div class="pic"><a href="01-product.png" target="_blank"><img loading="lazy" alt="제품 사진과 영문 로고" src="01-product.png"></a></div>
   <div class="content"><small>01　생성·글자</small><h3>제품 사진과 영문 로고 <b class="">성공</b></h3>
   <p>푸른 가방 앞면에 BLOOM이 정확히 인쇄됐고 오른쪽에 레몬이 놓였다.</p><small>640 × 640　·　5.81초　·　시드 42</small>
@@ -97,22 +112,40 @@ figcaption{font-size:14px;font-weight:600;margin-top:6px}
 }</pre></details></div></article><article data-group="생성·글자" data-state="성공"><div class="pic"><a href="24-1024.png" target="_blank"><img loading="lazy" alt="정사각형 1024" src="24-1024.png"></a></div>
   <div class="content"><small>24　생성·글자</small><h3>정사각형 1024 <b class="">성공</b></h3>
   <p>1024 × 1024 크기로 붓 세 자루와 천 케이스를 생성했다.</p><small>1024 × 1024　·　18.06초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="24-1024.json" target="_blank">실행 기록</a><pre>An open natural linen tool roll containing three wooden paint brushes, neatly arranged on an old oak workbench, editorial product photography, top view, side window light, crisp texture.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pic"><a href="06-green.png" target="_blank"><img loading="lazy" alt="가방 색상 변경" src="06-green.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="24-1024.json" target="_blank">실행 기록</a><pre>An open natural linen tool roll containing three wooden paint brushes, neatly arranged on an old oak workbench, editorial product photography, top view, side window light, crisp texture.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="01-product.png" target="_blank" rel="noopener"><img loading="lazy" src="01-product.png" alt="가방 색상 변경 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="06-green.png" target="_blank" rel="noopener"><img loading="lazy" src="06-green.png" alt="가방 색상 변경 결과"></a></div></figure>
+</div>
   <div class="content"><small>06　편집</small><h3>가방 색상 변경 <b class="">성공</b></h3>
   <p>녹색 가방에 로고·레몬의 위치를 유지했다. 원본과 RGB가 같은 픽셀은 56.98%다.</p><small>640 × 640　·　6.57초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="06-green.json" target="_blank">실행 기록</a><pre>Change only the blue fabric of the tote bag in image 1 to forest green. Keep the white BLOOM lettering, handles, lemon, composition, shadows and background otherwise identical.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pic"><a href="07-raw.png" target="_blank"><img loading="lazy" alt="Snapback 끄기" src="07-raw.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="06-green.json" target="_blank">실행 기록</a><pre>Change only the blue fabric of the tote bag in image 1 to forest green. Keep the white BLOOM lettering, handles, lemon, composition, shadows and background otherwise identical.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="01-product.png" target="_blank" rel="noopener"><img loading="lazy" src="01-product.png" alt="Snapback 끄기 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="07-raw.png" target="_blank" rel="noopener"><img loading="lazy" src="07-raw.png" alt="Snapback 끄기 결과"></a></div></figure>
+</div>
   <div class="content"><small>07　편집</small><h3>Snapback 끄기 <b class="">성공</b></h3>
   <p>06과 같은 조건에서 원본 픽셀 복원만 껐다. 원본과 RGB가 같은 픽셀은 1.78%다.</p><small>640 × 640　·　6.46초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="07-raw.json" target="_blank">실행 기록</a><pre>Change only the blue fabric of the tote bag in image 1 to forest green. Keep the white BLOOM lettering, handles, lemon, composition, shadows and background otherwise identical.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pic"><a href="08-remove.png" target="_blank"><img loading="lazy" alt="연속 편집 ① 레몬 삭제" src="08-remove.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="07-raw.json" target="_blank">실행 기록</a><pre>Change only the blue fabric of the tote bag in image 1 to forest green. Keep the white BLOOM lettering, handles, lemon, composition, shadows and background otherwise identical.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="06-green.png" target="_blank" rel="noopener"><img loading="lazy" src="06-green.png" alt="연속 편집 ① 레몬 삭제 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="08-remove.png" target="_blank" rel="noopener"><img loading="lazy" src="08-remove.png" alt="연속 편집 ① 레몬 삭제 결과"></a></div></figure>
+</div>
   <div class="content"><small>08　편집</small><h3>연속 편집 ① 레몬 삭제 <b class="">성공</b></h3>
   <p>06에서 레몬이 사라졌다. 가방과 글자는 그대로 보인다.</p><small>640 × 640　·　6.8초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="06-green.png" target="_blank">참조 1</a> <a href="08-remove.json" target="_blank">실행 기록</a><pre>Remove the lemon from image 1 and fill its place with the same background. Keep the green tote bag, lettering, and lighting unaltered.</pre></details></div></article><article data-group="편집" data-state="부분 성공"><div class="pic"><a href="09-add.png" target="_blank"><img loading="lazy" alt="연속 편집 ② 선글라스 추가" src="09-add.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="06-green.png" target="_blank">참조 1</a> <a href="08-remove.json" target="_blank">실행 기록</a><pre>Remove the lemon from image 1 and fill its place with the same background. Keep the green tote bag, lettering, and lighting unaltered.</pre></details></div></article><article data-group="편집" data-state="부분 성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="08-remove.png" target="_blank" rel="noopener"><img loading="lazy" src="08-remove.png" alt="연속 편집 ② 선글라스 추가 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="09-add.png" target="_blank" rel="noopener"><img loading="lazy" src="09-add.png" alt="연속 편집 ② 선글라스 추가 결과"></a></div></figure>
+</div>
   <div class="content"><small>09　편집</small><h3>연속 편집 ② 선글라스 추가 <b class="warn">부분 성공</b></h3>
   <p>08에서 선글라스가 추가됐다. 안경 주변에 밝은 얼룩이 남았다.</p><small>640 × 640　·　6.62초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="08-remove.png" target="_blank">참조 1</a> <a href="09-add.json" target="_blank">실행 기록</a><pre>Place a pair of round tortoiseshell sunglasses on the table to the right of the tote bag in image 1. Keep the rest unchanged.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pic"><a href="10-type.png" target="_blank"><img loading="lazy" alt="로고 문구 교체" src="10-type.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="08-remove.png" target="_blank">참조 1</a> <a href="09-add.json" target="_blank">실행 기록</a><pre>Place a pair of round tortoiseshell sunglasses on the table to the right of the tote bag in image 1. Keep the rest unchanged.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="01-product.png" target="_blank" rel="noopener"><img loading="lazy" src="01-product.png" alt="로고 문구 교체 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="10-type.png" target="_blank" rel="noopener"><img loading="lazy" src="10-type.png" alt="로고 문구 교체 결과"></a></div></figure>
+</div>
   <div class="content"><small>10　편집</small><h3>로고 문구 교체 <b class="">성공</b></h3>
   <p>BLOOM을 NOVA로 바꾸면서 흰색 대문자와 중앙 정렬을 유지했다.</p><small>640 × 640　·　6.63초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="10-type.json" target="_blank">실행 기록</a><pre>Replace the printed word BLOOM with &quot;NOVA&quot; in white uppercase letters. Preserve all other details of image 1.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pic"><a href="11-background.png" target="_blank"><img loading="lazy" alt="JSON으로 배경 교체" src="11-background.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="10-type.json" target="_blank">실행 기록</a><pre>Replace the printed word BLOOM with &quot;NOVA&quot; in white uppercase letters. Preserve all other details of image 1.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="01-product.png" target="_blank" rel="noopener"><img loading="lazy" src="01-product.png" alt="JSON으로 배경 교체 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="11-background.png" target="_blank" rel="noopener"><img loading="lazy" src="11-background.png" alt="JSON으로 배경 교체 결과"></a></div></figure>
+</div>
   <div class="content"><small>11　편집</small><h3>JSON으로 배경 교체 <b class="">성공</b></h3>
   <p>해변과 나무 벤치로 바꾸고 가방과 레몬을 유지했다. 정사각형을 가로형으로 바꿨다.</p><small>800 × 512　·　6.98초　·　시드 42</small>
   <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="11-background.json" target="_blank">실행 기록</a><pre>{
@@ -138,22 +171,40 @@ figcaption{font-size:14px;font-weight:600;margin-top:6px}
       }
     ]
   }
-}</pre></details></div></article><article data-group="편집" data-state="부분 성공"><div class="pic"><a href="12-style.png" target="_blank"><img loading="lazy" alt="수채화 스타일 변환" src="12-style.png"></a></div>
+}</pre></details></div></article><article data-group="편집" data-state="부분 성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="01-product.png" target="_blank" rel="noopener"><img loading="lazy" src="01-product.png" alt="수채화 스타일 변환 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="12-style.png" target="_blank" rel="noopener"><img loading="lazy" src="12-style.png" alt="수채화 스타일 변환 결과"></a></div></figure>
+</div>
   <div class="content"><small>12　편집</small><h3>수채화 스타일 변환 <b class="warn">부분 성공</b></h3>
   <p>가방에 얼룩진 붓 질감이 생겼지만 배경과 레몬은 사진처럼 남았다.</p><small>640 × 640　·　6.62초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="12-style.json" target="_blank">실행 기록</a><pre>Repaint image 1 as a loose hand-painted watercolor illustration on textured paper with visible translucent pigment blooms and pencil outlines. Keep composition and text.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pic"><a href="20-material.png" target="_blank"><img loading="lazy" alt="소재 변경" src="20-material.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="12-style.json" target="_blank">실행 기록</a><pre>Repaint image 1 as a loose hand-painted watercolor illustration on textured paper with visible translucent pigment blooms and pencil outlines. Keep composition and text.</pre></details></div></article><article data-group="편집" data-state="성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="01-product.png" target="_blank" rel="noopener"><img loading="lazy" src="01-product.png" alt="소재 변경 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="20-material.png" target="_blank" rel="noopener"><img loading="lazy" src="20-material.png" alt="소재 변경 결과"></a></div></figure>
+</div>
   <div class="content"><small>20　편집</small><h3>소재 변경 <b class="">성공</b></h3>
   <p>갈색과 가죽에 가까운 표면이 반영됐다. 가방 형태와 레몬이 남았다.</p><small>640 × 640　·　10.64초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="20-material.json" target="_blank">실행 기록</a><pre>Change the blue canvas tote bag into a brown pebbled leather bag with stitched leather handles. Preserve the white BLOOM print, lemon, framing and background.</pre></details></div></article><article data-group="합성·피팅" data-state="부분 성공"><div class="pic"><a href="13-combine.png" target="_blank"><img loading="lazy" alt="두 이미지의 스타일 결합" src="13-combine.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="20-material.json" target="_blank">실행 기록</a><pre>Change the blue canvas tote bag into a brown pebbled leather bag with stitched leather handles. Preserve the white BLOOM print, lemon, framing and background.</pre></details></div></article><article data-group="합성·피팅" data-state="부분 성공"><div class="pair">
+  <figure><figcaption>원본 2장</figcaption><div class="photos count-2"><a href="01-product.png" target="_blank" rel="noopener"><img loading="lazy" src="01-product.png" alt="두 이미지의 스타일 결합 원본 1"></a><a href="05-palette.png" target="_blank" rel="noopener"><img loading="lazy" src="05-palette.png" alt="두 이미지의 스타일 결합 원본 2"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="13-combine.png" target="_blank" rel="noopener"><img loading="lazy" src="13-combine.png" alt="두 이미지의 스타일 결합 결과"></a></div></figure>
+</div>
   <div class="content"><small>13　합성·피팅</small><h3>두 이미지의 스타일 결합 <b class="warn">부분 성공</b></h3>
   <p>가방과 BLOOM은 유지했다. 두 번째 포스터의 해와 파도는 옮겼지만 가방은 평면 일러스트로 바뀌지 않았다.</p><small>640 × 800　·　10.56초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="05-palette.png" target="_blank">참조 2</a> <a href="13-combine.json" target="_blank">실행 기록</a><pre>Make a graphic poster of the blue tote bag from image 1 in the flat screen-printed style and palette of image 2. Keep the word BLOOM on the bag. Use the sun and waves from image 2 behind it.</pre></details></div></article><article data-group="합성·피팅" data-state="성공"><div class="pic"><a href="22-three.png" target="_blank"><img loading="lazy" alt="사진 세 장 합성" src="22-three.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="05-palette.png" target="_blank">참조 2</a> <a href="13-combine.json" target="_blank">실행 기록</a><pre>Make a graphic poster of the blue tote bag from image 1 in the flat screen-printed style and palette of image 2. Keep the word BLOOM on the bag. Use the sun and waves from image 2 behind it.</pre></details></div></article><article data-group="합성·피팅" data-state="성공"><div class="pair">
+  <figure><figcaption>원본 3장</figcaption><div class="photos count-3"><a href="01-product.png" target="_blank" rel="noopener"><img loading="lazy" src="01-product.png" alt="사진 세 장 합성 원본 1"></a><a href="14-batch-1.png" target="_blank" rel="noopener"><img loading="lazy" src="14-batch-1.png" alt="사진 세 장 합성 원본 2"></a><a href="14-batch.png" target="_blank" rel="noopener"><img loading="lazy" src="14-batch.png" alt="사진 세 장 합성 원본 3"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="22-three.png" target="_blank" rel="noopener"><img loading="lazy" src="22-three.png" alt="사진 세 장 합성 결과"></a></div></figure>
+</div>
   <div class="content"><small>22　합성·피팅</small><h3>사진 세 장 합성 <b class="">성공</b></h3>
   <p>왼쪽 가방, 오른쪽 장화, 앞쪽 주전자가 한 화면에 들어갔다.</p><small>864 × 576　·　11.99초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="14-batch-1.png" target="_blank">참조 2</a> <a href="14-batch.png" target="_blank">참조 3</a> <a href="22-three.json" target="_blank">실행 기록</a><pre>Design a still life with the blue BLOOM bag from image 1 on the left, the yellow boot from image 2 on the right and the white ceramic teapot from image 3 in front, on a wood table. Show all three objects.</pre></details></div></article><article data-group="합성·피팅" data-state="성공"><div class="pic"><a href="17-fashion.png" target="_blank"><img loading="lazy" alt="인물의 티셔츠 색상 변경" src="17-fashion.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="14-batch-1.png" target="_blank">참조 2</a> <a href="14-batch.png" target="_blank">참조 3</a> <a href="22-three.json" target="_blank">실행 기록</a><pre>Design a still life with the blue BLOOM bag from image 1 on the left, the yellow boot from image 2 on the right and the white ceramic teapot from image 3 in front, on a wood table. Show all three objects.</pre></details></div></article><article data-group="합성·피팅" data-state="성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="model.webp" target="_blank" rel="noopener"><img loading="lazy" src="model.webp" alt="인물의 티셔츠 색상 변경 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="17-fashion.png" target="_blank" rel="noopener"><img loading="lazy" src="17-fashion.png" alt="인물의 티셔츠 색상 변경 결과"></a></div></figure>
+</div>
   <div class="content"><small>17　합성·피팅</small><h3>인물의 티셔츠 색상 변경 <b class="">성공</b></h3>
   <p>흰 티셔츠가 와인색으로 바뀌었다. 모자·문신·앉은 자세와 배경이 유지됐다.</p><small>576 × 864　·　14.51초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="model.webp" target="_blank">참조 1</a> <a href="17-fashion.json" target="_blank">실행 기록</a><pre>Change only the white T-shirt of the seated man to burgundy red. Keep his face, hat, trousers, tattoo, pose and boots unchanged.</pre></details></div></article><article data-group="합성·피팅" data-state="성공"><div class="pic"><a href="25-accessory.png" target="_blank"><img loading="lazy" alt="인물 액세서리 추가" src="25-accessory.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="model.webp" target="_blank">참조 1</a> <a href="17-fashion.json" target="_blank">실행 기록</a><pre>Change only the white T-shirt of the seated man to burgundy red. Keep his face, hat, trousers, tattoo, pose and boots unchanged.</pre></details></div></article><article data-group="합성·피팅" data-state="성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="model.webp" target="_blank" rel="noopener"><img loading="lazy" src="model.webp" alt="인물 액세서리 추가 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="25-accessory.png" target="_blank" rel="noopener"><img loading="lazy" src="25-accessory.png" alt="인물 액세서리 추가 결과"></a></div></figure>
+</div>
   <div class="content"><small>25　합성·피팅</small><h3>인물 액세서리 추가 <b class="">성공</b></h3>
   <p>선글라스가 눈 위치에 추가됐다. 모자와 자세, 손과 배경을 유지했다.</p><small>576 × 864　·　16.65초　·　시드 42</small>
   <details><summary>입력과 실행 정보</summary><a href="model.webp" target="_blank">참조 1</a> <a href="25-accessory.json" target="_blank">실행 기록</a><pre>Add a pair of classic dark aviator sunglasses to the face of the seated person. Preserve his hat, face, shirt, body, hands, boots and background.</pre></details></div></article><article data-group="자동 확장" data-state="성공"><div class="pic"><a href="18-magic.png" target="_blank"><img loading="lazy" alt="Magic Prompt 생성" src="18-magic.png"></a></div>
@@ -162,7 +213,10 @@ figcaption{font-size:14px;font-weight:600;margin-top:6px}
   <details><summary>입력과 실행 정보</summary><a href="18-magic.json" target="_blank">실행 기록</a><pre>A yellow raincoat hanging on a wooden peg, catalog photo.
 
 자동 확장 결과
-{&quot;high_level_description&quot;:&quot;A clean studio catalog photograph of a single mustard-yellow raincoat hanging on a wooden peg against a soft cream-to-sand seamless backdrop, centered with generous breathing room, lit by soft diffused light from the upper left.&quot;,&quot;compositional_deconstruction&quot;:{&quot;background&quot;:&quot;A soft seamless studio backdrop fading smoothly from warm cream at the top to pale sand at the bottom, lit by soft diffused light from the upper left with neutral cool-toned white balance. A subtle soft shadow pools beneath the peg where it meets the backdrop. No props, no styling, no environmental detail beyond the seamless sweep.&quot;,&quot;elements&quot;:[{&quot;type&quot;:&quot;obj&quot;,&quot;desc&quot;:&quot;Single turned wooden peg, warm honey-toned oak with a smooth cylindrical form, mounted on a thin vertical dowel. Anchored slightly above the midline of the frame, centered horizontally, casting a soft shadow beneath where it meets the backdrop.&quot;},{&quot;type&quot;:&quot;obj&quot;,&quot;desc&quot;:&quot;Bright mustard-yellow raincoat, the focal subject filling roughly 70% of the frame height, centered horizontally and hanging straight from the wooden peg. Fully buttoned with all buttons fastened, sleeves hanging evenly to either side, hem showing a slight natural drape. Smooth water-resistant shell fabric with a faint sheen at the shoulder and hem, small collar and cuffs visible. Crisp focus across the entire garment.&quot;}]}}</pre></details></div></article><article data-group="자동 확장" data-state="성공"><div class="pic"><a href="19-magic-edit.png" target="_blank"><img loading="lazy" alt="Magic Prompt 편집" src="19-magic-edit.png"></a></div>
+{&quot;high_level_description&quot;:&quot;A clean studio catalog photograph of a single mustard-yellow raincoat hanging on a wooden peg against a soft cream-to-sand seamless backdrop, centered with generous breathing room, lit by soft diffused light from the upper left.&quot;,&quot;compositional_deconstruction&quot;:{&quot;background&quot;:&quot;A soft seamless studio backdrop fading smoothly from warm cream at the top to pale sand at the bottom, lit by soft diffused light from the upper left with neutral cool-toned white balance. A subtle soft shadow pools beneath the peg where it meets the backdrop. No props, no styling, no environmental detail beyond the seamless sweep.&quot;,&quot;elements&quot;:[{&quot;type&quot;:&quot;obj&quot;,&quot;desc&quot;:&quot;Single turned wooden peg, warm honey-toned oak with a smooth cylindrical form, mounted on a thin vertical dowel. Anchored slightly above the midline of the frame, centered horizontally, casting a soft shadow beneath where it meets the backdrop.&quot;},{&quot;type&quot;:&quot;obj&quot;,&quot;desc&quot;:&quot;Bright mustard-yellow raincoat, the focal subject filling roughly 70% of the frame height, centered horizontally and hanging straight from the wooden peg. Fully buttoned with all buttons fastened, sleeves hanging evenly to either side, hem showing a slight natural drape. Smooth water-resistant shell fabric with a faint sheen at the shoulder and hem, small collar and cuffs visible. Crisp focus across the entire garment.&quot;}]}}</pre></details></div></article><article data-group="자동 확장" data-state="성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="01-product.png" target="_blank" rel="noopener"><img loading="lazy" src="01-product.png" alt="Magic Prompt 편집 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="19-magic-edit.png" target="_blank" rel="noopener"><img loading="lazy" src="19-magic-edit.png" alt="Magic Prompt 편집 결과"></a></div></figure>
+</div>
   <div class="content"><small>19　자동 확장</small><h3>Magic Prompt 편집 <b class="">성공</b></h3>
   <p>사진을 포함한 편집 지시를 자동 확장했다. 가방은 빨간색으로 바뀌고 BLOOM과 레몬은 남았다. 확장에 14.97초가 걸렸다.</p><small>640 × 640　·　22.6초　·　시드 42</small>
   <details><summary>입력과 실행 정보</summary><a href="01-product.png" target="_blank">참조 1</a> <a href="19-magic-edit.json" target="_blank">실행 기록</a><pre>Turn the blue bag red, leave all other details alone.
@@ -193,15 +247,19 @@ A detailed yellow rain boot on a navy backdrop.</pre></details></div></article><
   <details><summary>입력과 실행 정보</summary><a href="26-uhd.json" target="_blank">실행 기록</a><pre>A wide panoramic landscape photograph of green terraced rice fields and a curving trail leading to a small rural cottage, distant layered mountains in the morning mist, soft sunlight, highly detailed.</pre></details></div></article><article data-group="Diffusers" data-state="성공"><div class="pic"><a href="27-diffusers.png" target="_blank"><img loading="lazy" alt="Diffusers 생성" src="27-diffusers.png"></a></div>
   <div class="content"><small>27　Diffusers</small><h3>Diffusers 생성 <b class="">성공</b></h3>
   <p>Diffusers 경로에서 푸른 배경에 노란 주전자를 생성했다.</p><small>512 × 512　·　12.66초　·　시드 42</small>
-  <details><summary>입력과 실행 정보</summary><a href="27-diffusers.json" target="_blank">실행 기록</a><pre>A studio photograph of a yellow enamel teapot against a blue backdrop.</pre></details></div></article><article data-group="Diffusers" data-state="성공"><div class="pic"><a href="28-diffedit.png" target="_blank"><img loading="lazy" alt="Diffusers 편집" src="28-diffedit.png"></a></div>
+  <details><summary>입력과 실행 정보</summary><a href="27-diffusers.json" target="_blank">실행 기록</a><pre>A studio photograph of a yellow enamel teapot against a blue backdrop.</pre></details></div></article><article data-group="Diffusers" data-state="성공"><div class="pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="27-diffusers.png" target="_blank" rel="noopener"><img loading="lazy" src="27-diffusers.png" alt="Diffusers 편집 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="28-diffedit.png" target="_blank" rel="noopener"><img loading="lazy" src="28-diffedit.png" alt="Diffusers 편집 결과"></a></div></figure>
+</div>
   <div class="content"><small>28　Diffusers</small><h3>Diffusers 편집 <b class="">성공</b></h3>
   <p>Diffusers 경로에서 주전자를 빨간색으로 바꿨다. 배경의 파란색은 유지됐다.</p><small>512 × 512　·　12.13초　·　시드 42</small>
   <details><summary>입력과 실행 정보</summary><a href="27-diffusers.png" target="_blank">참조 1</a> <a href="28-diffedit.json" target="_blank">실행 기록</a><pre>Change the yellow teapot in image 1 to bright red. Keep the background identical.</pre></details></div></article></section><div id="fitting"><small>추가 실험 · 28건 집계에서 제외</small><h2>가상 피팅에서 원래 인물 유지하기</h2>
 <p>처음에는 참고 사진 속 모델의 얼굴과 자세까지 결과에 옮겨 왔습니다. FASHN Human Parser로 원피스만 분리하고, 원본 인물이 양손으로 휴대폰을 쥔 자세를 명시했습니다. 다시 생성한 사진에서는 단발머리와 손, 신발, 배경이 유지됐습니다.</p>
-<div class="tryon">
-<figure><a href="person5.png"><img loading="lazy" src="person5.png" alt="분홍 티셔츠와 데님 쇼츠를 입고 거울 앞에 선 인물"></a><figcaption>인물 원본</figcaption></figure>
-<figure><a href="garment1.jpeg"><img loading="lazy" src="garment1.jpeg" alt="빨간 원피스를 입은 참고 모델"></a><figcaption>의상 원본</figcaption></figure>
-<figure><a href="web-shorts-dress.png"><img loading="lazy" src="web-shorts-dress.png" alt="양손으로 휴대폰을 든 원래 인물의 원피스 착용 결과"></a><figcaption>Ideogram · 896 × 1280 · 웹 요청 66.97초</figcaption></figure></div>
+<div class="pair fitting-pair">
+  <figure><figcaption>원본</figcaption><div class="photos count-1"><a href="person5.png" target="_blank" rel="noopener"><img loading="lazy" src="person5.png" alt="레드 원피스 가상 피팅 원본"></a></div></figure>
+  <figure><figcaption>결과</figcaption><div class="photos"><a href="web-shorts-dress.png" target="_blank" rel="noopener"><img loading="lazy" src="web-shorts-dress.png" alt="레드 원피스 가상 피팅 결과"></a></div></figure>
+</div>
+<div class="garment"><a href="garment1.jpeg" target="_blank" rel="noopener"><img loading="lazy" src="garment1.jpeg" alt="참고한 레드 원피스 착용 사진">참고 의상 보기</a><span>Ideogram · 896 × 1280 · 웹 요청 66.97초</span></div>
 <p>웹 요청 시간에는 의상 분리, 모델 로딩, 추론과 PNG 응답이 포함됩니다. 아래 비교표에서 두 모델의 출력 해상도와 입력 지시가 다릅니다. 원피스는 손 위치를 추가로 지시한 결과입니다.</p>
 <a href="fitting-comparison.png"><img loading="lazy" style="display:block;width:100%;max-width:1050px;margin:12px auto" src="fitting-comparison.png" alt="레드 원피스와 화이트 스커트 원본, 의상, FASHN과 Ideogram 피팅 비교표"></a>
 <a href="../../?section=image#fashn-vton-15">FASHN VTON 1.5 실측 보기 →</a></div><footer><h2>시험 조건과 범위</h2>공식 코드 8d4685d에 Mac용 스케줄 계산 수정을 적용했다. 기본 시드는 42, 샘플링은 12단계다. 시간은 모델 로딩을 제외한 호출 및 파일 저장 시간이며 일부 작업이 동시에 실행됐다. 자동 확장은 확장 시간도 포함한다. 성공 여부는 각 예시의 출력과 지시 이행을 확인한 결과이며 일반적인 성공 확률을 뜻하지 않는다.
