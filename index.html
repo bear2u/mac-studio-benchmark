@@ -1168,6 +1168,49 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "dexter-lantern-reels",
+    "group": "game",
+    "model": "Dexter-1 0.8B · 등불 릴 플레이테스트",
+    "runtime": "Codex · Dexter MCP · MLX · Chromium",
+    "parameters": "0.8B",
+    "parameterNote": "Steelman Labs가 공개한 Dexter-1 모델 규모",
+    "parameterSource": "https://huggingface.co/SteelmanLabs/Dexter-1-0.8B",
+    "metric": "9",
+    "unit": "번째 밤 도달 · 7회 방어 성공",
+    "context": "잔잔한 물결 난이도 · 연속 원정 1회 · 전투는 게임의 자동 모드",
+    "rows": [
+      [
+        "심판의 안개기사",
+        "5번째 밤 처치 · 8/8 생존"
+      ],
+      [
+        "원정 결산",
+        "9번째 밤 전멸 · 처치 52 · 보급 구입 4"
+      ],
+      [
+        "포인터 지시",
+        "탐색 12회 + 연속 원정 96회"
+      ],
+      [
+        "동작 실행 중앙값",
+        "0.40초 · 실패와 재시도 포함"
+      ]
+    ],
+    "detailPage": "game/dexter-lantern-reels/index.html",
+    "samples": [
+      {
+        "kind": "image",
+        "path": "game/dexter-lantern-reels/shots/expedition2/night05-result.jpg",
+        "label": "5번째 밤 방어 성공"
+      },
+      {
+        "kind": "image",
+        "path": "game/dexter-lantern-reels/shots/expedition2/expedition-final.jpg",
+        "label": "9번째 밤 원정 결산"
+      }
+    ]
+  },
+  {
     "id": "rgb-mocap",
     "group": "video",
     "model": "RGB MoCap · 2D 모션 캡처",
@@ -2325,7 +2368,7 @@ const labels = {
   audio: ['오디오 모델', '음성 합성, 실시간 음성 대화, 노래 생성, 소리 분리'],
   upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
   wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
-  game: ['게임', '영상 기반 3D 게임과 캐릭터 모션·스프라이트 실험'],
+  game: ['게임', '영상 기반 3D 게임과 캐릭터 모션·스프라이트 실험, AI 모델의 게임 플레이'],
   other: ['기타', '3D 장면 생성 · 컴퓨터 화면 조작'],
 };
 // Each family entry links to its measured run in the existing benchmark catalog.
@@ -2350,6 +2393,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-11', kind: '추가', title: 'Dexter-1 · 등불 릴 9번째 밤 도달 및 조작 전후 화면', href: '?section=game#dexter-lantern-reels' },
   { date: '2026-12-11', kind: '추가', title: 'Dexter-1 0.8B · Codex 화면 조작 10회 실측', href: '?section=other#dexter-1-08b' },
   { date: '2026-12-10', kind: '추가', title: 'Ideogram 4.6 dev · 생성·편집 28건과 FASHN 가상 피팅 비교', href: 'image/ideogram-46/' },
   { date: '2026-12-10', kind: '추가', title: 'FASHN VTON 1.5 · 티셔츠와 스커트 가상 피팅 실측', href: '?section=image#fashn-vton-15' },
