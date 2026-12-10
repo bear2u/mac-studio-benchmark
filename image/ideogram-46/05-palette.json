@@ -1,0 +1,23 @@
+{
+  "prompt": "{\"high_level_description\":\"Minimal travel poster for a seaside town with a large sun and the title TIDE.\",\"style_description\":{\"aesthetics\":\"bold, geometric, minimal\",\"lighting\":\"flat, even\",\"medium\":\"graphic_design\",\"art_style\":\"screen print with solid geometric shapes\",\"color_palette\":[\"#FFF1CC\",\"#FF5733\",\"#093C55\"]},\"compositional_deconstruction\":{\"background\":\"Flat warm cream paper.\",\"elements\":[{\"type\":\"text\",\"text\":\"TIDE\",\"desc\":\"Very large dark navy lettering centered at the top.\"},{\"type\":\"obj\",\"desc\":\"A single vermilion sun above two navy waves across the lower half.\"}]}}",
+  "refs": [],
+  "size": [
+    640,
+    800
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "width": 640,
+    "height": 800
+  },
+  "files": [
+    "05-palette.png"
+  ],
+  "output": [
+    640,
+    800
+  ],
+  "sha256": "4f3dc5c7687449cae42aab955d0a76392ad763c336481b86bd097b4fe323f5dd",
+  "seconds": 6.83
+}

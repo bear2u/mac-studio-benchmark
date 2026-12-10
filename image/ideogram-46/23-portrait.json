@@ -1,0 +1,23 @@
+{
+  "prompt": "A tall narrow decorative botanical textile pattern with a single flowering vine climbing from bottom to top, dark navy background.",
+  "refs": [],
+  "size": [
+    256,
+    1536
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "width": 256,
+    "height": 1536
+  },
+  "files": [
+    "23-portrait.png"
+  ],
+  "output": [
+    256,
+    1536
+  ],
+  "sha256": "1388590a43c4c51a15948866ea3f90dd8fe3e9bb25f89a546d7d251b41ed07ad",
+  "seconds": 5.53
+}

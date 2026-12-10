@@ -1,0 +1,22 @@
+{
+  "prompt": "Turn the blue bag red, leave all other details alone.",
+  "refs": [
+    "01-product.png"
+  ],
+  "size": null,
+  "seed": 42,
+  "magic": true,
+  "options": {},
+  "expanded": "{\"instruction_caption\":{\"high_level_instruction\":\"Change the color of the canvas tote bag from blue to red while preserving the text, lemon, and background.\",\"content_change_instructions\":[{\"type\":\"object_reference:object_modify\",\"desc\":\"Change the color of the canvas tote bag from image 1 from royal blue to vibrant red, keeping the white text \\\"BLOOM\\\" and the yellow lemon unchanged.\"}],\"content_that_stay_the_same\":[{\"type\":\"text_reference:text_same\",\"desc\":\"The white sans-serif text \\\"BLOOM\\\" printed across the front center of the bag from image 1.\"},{\"type\":\"object_reference:object_same\",\"desc\":\"The yellow lemon resting on the sand surface in the bottom-right from image 1.\"},{\"type\":\"background_reference\",\"desc\":\"The beige sand surface and plain warm beige background from image 1.\"}],\"style_change_instructions\":[{\"type\":\"color_palette\",\"desc\":\"Shift the color of the tote bag fabric from deep blue to rich red.\"}],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The soft studio lighting, subtle shadows, and clean product photography style from image 1.\"}]}}",
+  "expand_seconds": 14.97,
+  "files": [
+    "19-magic-edit.png"
+  ],
+  "output": [
+    640,
+    640
+  ],
+  "sha256": "00ec87c64e06fcdf77f75fb768b0a65410ec0199df8414aae5a987f8b3afab0f",
+  "unchanged_pct": 54.413,
+  "seconds": 22.6
+}

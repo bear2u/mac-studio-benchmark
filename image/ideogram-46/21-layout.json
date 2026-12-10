@@ -1,0 +1,23 @@
+{
+  "prompt": "{\"high_level_description\":\"A minimalist red and navy poster with a two-line title on the left and a single red circle on the right.\",\"style_description\":{\"aesthetics\":\"modern Swiss graphic design\",\"lighting\":\"even\",\"medium\":\"graphic_design\",\"art_style\":\"flat solid shapes and bold geometric typography\",\"color_palette\":[\"#FFFFFF\",\"#112244\",\"#FF4433\"]},\"compositional_deconstruction\":{\"background\":\"Pure white background.\",\"elements\":[{\"type\":\"text\",\"bbox\":[260,40,740,465],\"text\":\"OPEN\\nDAILY\",\"desc\":\"Left aligned, bold navy uppercase letters on two lines.\"},{\"type\":\"obj\",\"bbox\":[200,555,800,955],\"desc\":\"A solid red circle on the right side of the composition.\"}]}}",
+  "refs": [],
+  "size": [
+    768,
+    512
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "width": 768,
+    "height": 512
+  },
+  "files": [
+    "21-layout.png"
+  ],
+  "output": [
+    768,
+    512
+  ],
+  "sha256": "d8c662fbe9689e6dafd141d5cc5afa4b1f3d996b216975cfca6e6498fafd6071",
+  "seconds": 6.2
+}

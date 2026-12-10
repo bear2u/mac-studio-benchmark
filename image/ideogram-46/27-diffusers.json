@@ -1,0 +1,13 @@
+{
+  "prompt": "A studio photograph of a yellow enamel teapot against a blue backdrop.",
+  "refs": [],
+  "seed": 42,
+  "files": [
+    "27-diffusers.png"
+  ],
+  "output": [
+    512,
+    512
+  ],
+  "seconds": 12.66
+}

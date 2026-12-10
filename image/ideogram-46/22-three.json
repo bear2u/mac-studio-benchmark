@@ -1,0 +1,27 @@
+{
+  "prompt": "Design a still life with the blue BLOOM bag from image 1 on the left, the yellow boot from image 2 on the right and the white ceramic teapot from image 3 in front, on a wood table. Show all three objects.",
+  "refs": [
+    "01-product.png",
+    "14-batch-1.png",
+    "14-batch.png"
+  ],
+  "size": [
+    864,
+    576
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "width": 864,
+    "height": 576
+  },
+  "files": [
+    "22-three.png"
+  ],
+  "output": [
+    864,
+    576
+  ],
+  "sha256": "bf26d4ff522a11acefb6e045d2015af282865301a573545cc36f74165efedfb7",
+  "seconds": 11.99
+}

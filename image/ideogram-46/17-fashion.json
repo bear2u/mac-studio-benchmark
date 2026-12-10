@@ -1,0 +1,25 @@
+{
+  "prompt": "Change only the white T-shirt of the seated man to burgundy red. Keep his face, hat, trousers, tattoo, pose and boots unchanged.",
+  "refs": [
+    "model.webp"
+  ],
+  "size": [
+    576,
+    864
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "width": 576,
+    "height": 864
+  },
+  "files": [
+    "17-fashion.png"
+  ],
+  "output": [
+    576,
+    864
+  ],
+  "sha256": "c278dabc593dd5e58900e684b5445a0f599bf0fdea11ab488d7ca28ce6158410",
+  "seconds": 14.51
+}

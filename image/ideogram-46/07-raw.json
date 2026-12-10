@@ -1,0 +1,22 @@
+{
+  "prompt": "Change only the blue fabric of the tote bag in image 1 to forest green. Keep the white BLOOM lettering, handles, lemon, composition, shadows and background otherwise identical.",
+  "refs": [
+    "01-product.png"
+  ],
+  "size": null,
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "snapback": false
+  },
+  "files": [
+    "07-raw.png"
+  ],
+  "output": [
+    640,
+    640
+  ],
+  "sha256": "a5e2f1e6fc51915be7929622b3313c2f7d015d13debf2f95f3c5af89d71eb94e",
+  "unchanged_pct": 1.778,
+  "seconds": 6.46
+}

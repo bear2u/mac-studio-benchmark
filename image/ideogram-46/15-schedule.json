@@ -1,0 +1,25 @@
+{
+  "prompt": "Studio product photograph of one cobalt blue canvas tote bag with two handles and the word \"BLOOM\" printed in white bold uppercase letters on its front. Entire bag upright on a pale sand seamless backdrop. A small lemon sits to the right. Warm side lighting, fine textile texture, no other objects.",
+  "refs": [],
+  "size": [
+    512,
+    512
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "schedule": "LogitNormalSchedule(mean=1.25, std=2.25, logsnr_min=-15.0, logsnr_max=18.0)",
+    "num_steps": 6,
+    "width": 512,
+    "height": 512
+  },
+  "files": [
+    "15-schedule.png"
+  ],
+  "output": [
+    512,
+    512
+  ],
+  "sha256": "284e98529b679c892e565e614bc49a530f25f36ad254b936069230c3fac01217",
+  "seconds": 2.12
+}

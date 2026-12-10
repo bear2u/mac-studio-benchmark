@@ -1,0 +1,23 @@
+{
+  "prompt": "An open natural linen tool roll containing three wooden paint brushes, neatly arranged on an old oak workbench, editorial product photography, top view, side window light, crisp texture.",
+  "refs": [],
+  "size": [
+    1024,
+    1024
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "width": 1024,
+    "height": 1024
+  },
+  "files": [
+    "24-1024.png"
+  ],
+  "output": [
+    1024,
+    1024
+  ],
+  "sha256": "4ffee8eb52e765b75101ebf532bbc74816937a32a30659a49fb3223a8e129666",
+  "seconds": 18.06
+}

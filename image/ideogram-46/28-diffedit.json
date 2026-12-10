@@ -1,0 +1,15 @@
+{
+  "prompt": "Change the yellow teapot in image 1 to bright red. Keep the background identical.",
+  "refs": [
+    "27-diffusers.png"
+  ],
+  "seed": 42,
+  "files": [
+    "28-diffedit.png"
+  ],
+  "output": [
+    512,
+    512
+  ],
+  "seconds": 12.13
+}

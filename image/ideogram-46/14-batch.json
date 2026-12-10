@@ -1,0 +1,26 @@
+{
+  "prompt": [
+    "A realistic white ceramic teapot on a dark table.",
+    "A detailed yellow rain boot on a navy backdrop."
+  ],
+  "refs": [],
+  "size": [
+    512,
+    512
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "width": 512,
+    "height": 512
+  },
+  "files": [
+    "14-batch.png",
+    "14-batch-1.png"
+  ],
+  "output": [
+    512,
+    512
+  ],
+  "seconds": 6.32
+}

@@ -1,0 +1,20 @@
+........................................................................ [ 75%]
+.......................                                                  [100%]
+=============================== warnings summary ===============================
+tests/test_pipeline_ideogram4_6.py::test_runs_one_transformer_pass_per_step
+tests/test_pipeline_ideogram4_6.py::test_defaults_are_the_cfg_free_sampler
+tests/test_pipeline_ideogram4_6.py::test_reference_images_change_the_output
+tests/test_pipeline_ideogram4_6.py::test_output_size_defaults_to_the_reference_size
+tests/test_pipeline_ideogram4_6.py::test_output_is_resized_to_a_reference_size_off_the_grid
+tests/test_pipeline_ideogram4_6.py::test_output_is_resized_to_a_reference_size_off_the_grid
+tests/test_pipeline_ideogram4_6.py::test_snapback_is_applied_by_default
+tests/test_pipeline_ideogram4_6.py::test_snapback_skips_outputs_of_another_size_and_text_to_image
+  src/ideogram4/pipeline_ideogram4_6.py:743: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `create_causal_mask`. Use `cache` instead.
+    causal_mask = create_causal_mask(
+
+tests/test_pipeline_ideogram4_6.py: 78 warnings
+  .venv/lib/python3.12/site-packages/transformers/modeling_layers.py:124: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3VLTextDecoderLayer.forward`. Use `cache` instead.
+    return forward(self, *args, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+95 passed, 86 warnings in 16.48s

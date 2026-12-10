@@ -1,0 +1,20 @@
+{
+  "prompt": "Change the blue canvas tote bag into a brown pebbled leather bag with stitched leather handles. Preserve the white BLOOM print, lemon, framing and background.",
+  "refs": [
+    "01-product.png"
+  ],
+  "size": null,
+  "seed": 42,
+  "magic": false,
+  "options": {},
+  "files": [
+    "20-material.png"
+  ],
+  "output": [
+    640,
+    640
+  ],
+  "sha256": "271ebc6d069bb65cf463b0cb80a9d9fd3d2cf6fdb4a997051962150dfca4e28a",
+  "unchanged_pct": 56.211,
+  "seconds": 10.64
+}

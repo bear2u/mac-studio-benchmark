@@ -1,0 +1,25 @@
+{
+  "prompt": "A yellow raincoat hanging on a wooden peg, catalog photo.",
+  "refs": [],
+  "size": [
+    640,
+    640
+  ],
+  "seed": 42,
+  "magic": true,
+  "options": {
+    "width": 640,
+    "height": 640
+  },
+  "expanded": "{\"high_level_description\":\"A clean studio catalog photograph of a single mustard-yellow raincoat hanging on a wooden peg against a soft cream-to-sand seamless backdrop, centered with generous breathing room, lit by soft diffused light from the upper left.\",\"compositional_deconstruction\":{\"background\":\"A soft seamless studio backdrop fading smoothly from warm cream at the top to pale sand at the bottom, lit by soft diffused light from the upper left with neutral cool-toned white balance. A subtle soft shadow pools beneath the peg where it meets the backdrop. No props, no styling, no environmental detail beyond the seamless sweep.\",\"elements\":[{\"type\":\"obj\",\"desc\":\"Single turned wooden peg, warm honey-toned oak with a smooth cylindrical form, mounted on a thin vertical dowel. Anchored slightly above the midline of the frame, centered horizontally, casting a soft shadow beneath where it meets the backdrop.\"},{\"type\":\"obj\",\"desc\":\"Bright mustard-yellow raincoat, the focal subject filling roughly 70% of the frame height, centered horizontally and hanging straight from the wooden peg. Fully buttoned with all buttons fastened, sleeves hanging evenly to either side, hem showing a slight natural drape. Smooth water-resistant shell fabric with a faint sheen at the shoulder and hem, small collar and cuffs visible. Crisp focus across the entire garment.\"}]}}",
+  "expand_seconds": 70.43,
+  "files": [
+    "18-magic.png"
+  ],
+  "output": [
+    640,
+    640
+  ],
+  "sha256": "f9d1d288e2f2d67a9023cba29ca6d8c69d50b9adb7ad658668564247a7edac8c",
+  "seconds": 81.43
+}

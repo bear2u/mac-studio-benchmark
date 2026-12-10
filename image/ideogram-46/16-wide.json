@@ -1,0 +1,23 @@
+{
+  "prompt": "A panoramic coastal landscape with a tiny white lighthouse on the left and distant mountain islands on the right, warm orange sun.",
+  "refs": [],
+  "size": [
+    1536,
+    256
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "width": 1536,
+    "height": 256
+  },
+  "files": [
+    "16-wide.png"
+  ],
+  "output": [
+    1536,
+    256
+  ],
+  "sha256": "cd5af421514c4feb1f89e5da2894b705823904a4035729e8836f6f244bbda791",
+  "seconds": 5.41
+}

@@ -761,6 +761,80 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     }
   },
   {
+    "id": "ideogram-46",
+    "detailPage": "image/ideogram-46/",
+    "group": "image",
+    "model": "Ideogram 4.6 dev · 이미지 생성과 편집",
+    "runtime": "Mac Studio M5 Ultra · 256GB · PyTorch MPS · BF16",
+    "parameters": "9.3B · 이미지 생성 모델",
+    "parameterNote": "텍스트 인코더와 VAE, Magic Prompt 어댑터를 포함한 로컬 파일은 약 38GB입니다.",
+    "parameterSource": "https://github.com/ideogram-oss/ideogram4.6#model-zoo",
+    "metric": "5.81",
+    "unit": "초 · 640×640 제품 사진 1장",
+    "context": "한글 포스터, 로고 교체, 연속 편집, 여러 사진 합성 등 28건을 실행했습니다. 모델 로딩을 제외한 한 번의 호출과 저장 시간입니다. 가상 피팅은 별도로 비교했습니다.",
+    "highlights": [
+      [
+        "성공",
+        "24건"
+      ],
+      [
+        "부분 성공",
+        "3건"
+      ],
+      [
+        "4K 중단",
+        "1건"
+      ]
+    ],
+    "rows": [
+      [
+        "기본 설정",
+        "12스텝 · 시드 42. 같은 입력으로 다시 생성한 5.15초 결과는 첫 이미지와 픽셀까지 일치했습니다."
+      ],
+      [
+        "한글·영문",
+        "한글 포스터 ‘봄의 정원’ 6.85초 · 가방의 BLOOM을 NOVA로 교체 6.63초"
+      ],
+      [
+        "사진 세 장 합성",
+        "가방과 장화, 주전자를 지정한 위치에 배치했습니다. 864×576 · 11.99초"
+      ],
+      [
+        "편집 한계",
+        "선글라스를 추가한 자리에 얼룩이 남았고 수채화와 포스터 스타일은 일부만 반영됐습니다."
+      ],
+      [
+        "4K UHD",
+        "3840×2160 생성 중 시스템 스왑 사용량이 약 35GB까지 늘어 중단했습니다."
+      ],
+      [
+        "가상 피팅",
+        "의상만 분리한 원피스 피팅은 웹 요청 기준 66.97초가 걸렸습니다. 모델 로딩을 포함합니다."
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "image",
+        "path": "image/ideogram-46/22-three.png",
+        "label": "사진 세 장 합성 · 가방은 왼쪽, 장화는 오른쪽, 주전자는 앞쪽에 배치했습니다."
+      }
+    ],
+    "files": [
+      [
+        "28건 결과와 프롬프트 보기",
+        "image/ideogram-46/"
+      ],
+      [
+        "FASHN과 가상 피팅 비교",
+        "image/ideogram-46/#fitting"
+      ],
+      [
+        "공식 모델과 라이선스",
+        "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev"
+      ]
+    ]
+  },
+  {
     "id": "fashn-vton-15",
     "group": "image",
     "model": "FASHN VTON 1.5 · 가상 피팅",
@@ -2241,6 +2315,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-10', kind: '추가', title: 'Ideogram 4.6 dev · 생성·편집 28건과 FASHN 가상 피팅 비교', href: 'image/ideogram-46/' },
   { date: '2026-12-10', kind: '추가', title: 'FASHN VTON 1.5 · 티셔츠와 스커트 가상 피팅 실측', href: '?section=image#fashn-vton-15' },
   { date: '2026-12-10', kind: '수정', title: 'Kyutai MIRAGE · 이상 상황 경고를 빨간 알람으로 입힌 영상 추가', href: 'video/mirage/index.html#alarm' },
   { date: '2026-12-10', kind: '추가', title: 'Kyutai MIRAGE · 1분 주방 영상으로 먼저 말하는 시점 실측', href: '?section=video#kyutai-mirage' },

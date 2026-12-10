@@ -1,0 +1,12 @@
+{
+  "prompt": "A wide panoramic landscape photograph of green terraced rice fields and a curving trail leading to a small rural cottage, distant layered mountains in the morning mist, soft sunlight, highly detailed.",
+  "size": [
+    3840,
+    2160
+  ],
+  "seed": 42,
+  "files": [],
+  "error": "Stopped by operator due to memory pressure. System swap reached 35188 MiB. No output.",
+  "seconds": null,
+  "refs": []
+}

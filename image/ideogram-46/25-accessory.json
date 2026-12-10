@@ -1,0 +1,25 @@
+{
+  "prompt": "Add a pair of classic dark aviator sunglasses to the face of the seated person. Preserve his hat, face, shirt, body, hands, boots and background.",
+  "refs": [
+    "model.webp"
+  ],
+  "size": [
+    576,
+    864
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "width": 576,
+    "height": 864
+  },
+  "files": [
+    "25-accessory.png"
+  ],
+  "output": [
+    576,
+    864
+  ],
+  "sha256": "3125947051031aabb5389f73b9ee892652f26a6c686a5f9b978834a5c1e33981",
+  "seconds": 16.65
+}

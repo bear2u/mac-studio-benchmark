@@ -1,0 +1,25 @@
+{
+  "prompt": "{\"instruction_caption\":{\"high_level_instruction\":\"Keep the bag from image 1 and change the background to an outdoor scene.\",\"content_change_instructions\":[{\"type\":\"background_variation\",\"desc\":\"Place the bag and lemon on a wooden bench on a sunny beach, with the ocean behind.\"}],\"content_that_stay_the_same\":[{\"type\":\"object_reference\",\"desc\":\"Keep the blue bag, white BLOOM print, and lemon from image 1.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"Preserve realistic product photography.\"}]}}",
+  "refs": [
+    "01-product.png"
+  ],
+  "size": [
+    800,
+    512
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "width": 800,
+    "height": 512
+  },
+  "files": [
+    "11-background.png"
+  ],
+  "output": [
+    800,
+    512
+  ],
+  "sha256": "e9736ae136c1bf87b1dca9ac03b5a138613a6c328da457e127cea30bd034b186",
+  "seconds": 6.98
+}

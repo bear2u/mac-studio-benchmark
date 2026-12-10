@@ -1,0 +1,26 @@
+{
+  "prompt": "Make a graphic poster of the blue tote bag from image 1 in the flat screen-printed style and palette of image 2. Keep the word BLOOM on the bag. Use the sun and waves from image 2 behind it.",
+  "refs": [
+    "01-product.png",
+    "05-palette.png"
+  ],
+  "size": [
+    640,
+    800
+  ],
+  "seed": 42,
+  "magic": false,
+  "options": {
+    "width": 640,
+    "height": 800
+  },
+  "files": [
+    "13-combine.png"
+  ],
+  "output": [
+    640,
+    800
+  ],
+  "sha256": "f3759b8fbebcdbaada0883e979a9f12e28ac6d49be8486d86139b924084b8ad7",
+  "seconds": 10.56
+}

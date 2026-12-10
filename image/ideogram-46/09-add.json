@@ -1,0 +1,20 @@
+{
+  "prompt": "Place a pair of round tortoiseshell sunglasses on the table to the right of the tote bag in image 1. Keep the rest unchanged.",
+  "refs": [
+    "08-remove.png"
+  ],
+  "size": null,
+  "seed": 42,
+  "magic": false,
+  "options": {},
+  "files": [
+    "09-add.png"
+  ],
+  "output": [
+    640,
+    640
+  ],
+  "sha256": "cf026bb052c4d600cf3c8dba5dacf716e8959533523b83c473e61ccf5798124f",
+  "unchanged_pct": 91.21,
+  "seconds": 6.62
+}

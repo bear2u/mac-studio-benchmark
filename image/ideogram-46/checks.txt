@@ -1,0 +1,22 @@
+256×256 / 0 refs / expected True True
+240×512 / 0 refs / expected False True
+1025×1024 / 0 refs / expected False True
+4096×4096 / 0 refs / expected True True
+4112×4096 / 0 refs / expected False True
+1536×256 / 0 refs / expected True True
+1552×256 / 0 refs / expected False True
+3840×2160 / 0 refs / expected True True
+8192×2048 / 0 refs / expected True True
+8208×1536 / 0 refs / expected False True
+512×512 / 2 refs / expected True True
+512×512 / 2 refs / expected False True
+invalid JSON schema rejected True
+invalid JSON schema warning True
+mock Hive text True
+mock Hive visual True
+same seed True
+different seed True
+snapback improved exact match True
+FFF1CC pixel share within 25 per channel 49.88
+FF5733 pixel share within 25 per channel 7.8
+093C55 pixel share within 25 per channel 28.87

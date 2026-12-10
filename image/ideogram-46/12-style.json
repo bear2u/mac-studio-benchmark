@@ -1,0 +1,20 @@
+{
+  "prompt": "Repaint image 1 as a loose hand-painted watercolor illustration on textured paper with visible translucent pigment blooms and pencil outlines. Keep composition and text.",
+  "refs": [
+    "01-product.png"
+  ],
+  "size": null,
+  "seed": 42,
+  "magic": false,
+  "options": {},
+  "files": [
+    "12-style.png"
+  ],
+  "output": [
+    640,
+    640
+  ],
+  "sha256": "66ddb6ffe19a4f9446abbacedd0cf2a3f56d282f5729ba98763413dd004f61d7",
+  "unchanged_pct": 57.735,
+  "seconds": 6.62
+}

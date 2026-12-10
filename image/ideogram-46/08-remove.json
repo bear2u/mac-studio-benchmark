@@ -1,0 +1,20 @@
+{
+  "prompt": "Remove the lemon from image 1 and fill its place with the same background. Keep the green tote bag, lettering, and lighting unaltered.",
+  "refs": [
+    "06-green.png"
+  ],
+  "size": null,
+  "seed": 42,
+  "magic": false,
+  "options": {},
+  "files": [
+    "08-remove.png"
+  ],
+  "output": [
+    640,
+    640
+  ],
+  "sha256": "291174c0854199aa9ec9e823aa397c8cdf7623168d247500ba6145ec0674b89b",
+  "unchanged_pct": 93.199,
+  "seconds": 6.8
+}
