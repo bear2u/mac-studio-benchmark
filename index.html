@@ -1415,11 +1415,21 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
         "27초에 경고, 55초 프라이팬 불길은 놓침"
       ],
       [
+        "이상 상황 경고 요청 (영어, 4B)",
+        "27초 냄비 넘침 · 56초 불 켜진 빈 주방"
+      ],
+      [
         "GPU 메모리 (로딩 후)",
         "4B 9.3GB · 9B-demo 19.4GB"
       ]
     ],
     "samples": [
+      {
+        "kind": "video",
+        "path": "video/mirage/alarm-4b.mp4",
+        "label": "MIRAGE가 말한 순간을 빨간 알람으로 입힌 영상 (4B)",
+        "poster": "video/mirage/alarm-poster.jpg"
+      },
       {
         "kind": "video",
         "path": "video/mirage/kitchen.mp4",
@@ -2175,6 +2185,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-10', kind: '수정', title: 'Kyutai MIRAGE · 이상 상황 경고를 빨간 알람으로 입힌 영상 추가', href: 'video/mirage/index.html#alarm' },
   { date: '2026-12-10', kind: '추가', title: 'Kyutai MIRAGE · 1분 주방 영상으로 먼저 말하는 시점 실측', href: '?section=video#kyutai-mirage' },
   { date: '2026-12-10', kind: '추가', title: 'ZGCM-1.5-27B · 멀티모달 20문항과 한국어 에이전트 15회', href: 'text/zgcm-15-27b/' },
   { date: '2026-12-09', kind: '추가', title: 'Coastline Skate · H3 원본과 모바일 3D 게임 완주 비교', href: 'game/coastline-skate/' },
