@@ -1378,6 +1378,57 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "kyutai-mirage",
+    "detailPage": "video/mirage/index.html",
+    "group": "video",
+    "model": "Kyutai MIRAGE · 영상을 보다가 먼저 말하는 모델",
+    "runtime": "PyTorch 2.9 · MPS · BF16 · flash-attn 대체 포팅",
+    "parameters": "4.75B / 9.74B",
+    "parameterNote": "MIRAGE-Qwen3.5-4B와 9B-demo 체크포인트를 올린 뒤 파라미터를 직접 셌습니다(비전 인코더 포함).",
+    "parameterSource": "https://huggingface.co/collections/kyutai/mirage",
+    "metric": "0.31",
+    "unit": "초 · 프레임 하나 처리 (9B-demo, 침묵할 때)",
+    "context": "1초에 한 프레임씩 입력 · 60초 주방 영상 · 6개 요청 × 2개 모델 · 케이스당 1회",
+    "rows": [
+      [
+        "4B · 프레임 하나 처리 (침묵할 때)",
+        "0.30초"
+      ],
+      [
+        "KV 캐시 증가 (두 모델 동일)",
+        "분당 20.8 MiB"
+      ],
+      [
+        "냄비 넘침 알림 (실제 27초)",
+        "4B 27초 · 9B-demo 27초"
+      ],
+      [
+        "사람 나감 알림 (실제 52–53초)",
+        "4B 52초 · 9B-demo 53초 (13초 오경보)"
+      ],
+      [
+        "일어나지 않는 일 요청 · 요청 없음",
+        "두 모델 모두 침묵"
+      ],
+      [
+        "막연한 위험 경고 요청",
+        "27초에 경고, 55초 프라이팬 불길은 놓침"
+      ],
+      [
+        "GPU 메모리 (로딩 후)",
+        "4B 9.3GB · 9B-demo 19.4GB"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/mirage/kitchen.mp4",
+        "label": "입력 영상 · H3로 만든 60초 주방 장면",
+        "poster": "video/mirage/frame-28.jpg"
+      }
+    ]
+  },
+  {
     "id": "haru-122b",
     "group": "audio",
     "model": "Haru-122B-A10B-Preview · 한국어 실시간 음성 대화",
@@ -2095,7 +2146,7 @@ const models = JSON.parse(document.querySelector('#benchmarks').textContent);
 const labels = {
   text: ['텍스트 모델', '출력 토큰/초 · 막대는 기록된 디코딩 수치'],
   image: ['이미지 모델', '이미지 한 장의 생성 시간'],
-  video: ['비디오 모델', '클립 생성 및 모션 캡처 시간'],
+  video: ['비디오 모델', '클립 생성, 모션 캡처 시간과 스트리밍 영상 이해'],
   audio: ['오디오 모델', '음성 합성, 실시간 음성 대화, 노래 생성, 소리 분리'],
   upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
   wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
@@ -2124,6 +2175,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-10', kind: '추가', title: 'Kyutai MIRAGE · 1분 주방 영상으로 먼저 말하는 시점 실측', href: '?section=video#kyutai-mirage' },
   { date: '2026-12-10', kind: '추가', title: 'ZGCM-1.5-27B · 멀티모달 20문항과 한국어 에이전트 15회', href: 'text/zgcm-15-27b/' },
   { date: '2026-12-09', kind: '추가', title: 'Coastline Skate · H3 원본과 모바일 3D 게임 완주 비교', href: 'game/coastline-skate/' },
   { date: '2026-12-09', kind: '추가', title: 'RGB MoCap · 안무 영상의 2D 관절 추적 실측과 원본 비교', href: '?section=video#rgb-mocap' },
