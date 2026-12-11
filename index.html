@@ -1622,19 +1622,23 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     "parameterSource": "https://huggingface.co/lightx2v/SenseNova-Realita-V1.0",
     "metric": "2.4",
     "unit": "분 · 6.6초 영상 한 편 생성 (544×960)",
-    "context": "4 step · 17프레임 구간 10개 · 모델 로딩 제외 · 모드 3종 + 한국어 1건 · 케이스당 1회",
+    "context": "4 step · 17프레임 구간 단위 · 모델 로딩 제외 · 모드 3종 + 한국어 2건 · 케이스당 1회",
     "rows": [
       [
         "영상 1초당 생성 시간",
-        "21.4–22.5초 (실시간보다 약 22배 느림)"
+        "21.4–22.9초 (실시간보다 약 22배 느림)"
       ],
       [
         "Ref2VA · RefA2V · RefA2VA",
         "2분 21초 · 2분 26초 · 2분 24초"
       ],
       [
-        "한국어 대사 (RefA2VA)",
+        "한국어 대사 (RefA2VA, 6.6초)",
         "2분 28초 · Whisper 결과가 대본과 일치"
+      ],
+      [
+        "반 고흐 자화상 35초 독백 (704×768)",
+        "13분 20초 · 짧은 구 10구간으로 나눠 여섯 문장 일치"
       ],
       [
         "영어 대사 Whisper 비교",
@@ -1642,7 +1646,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       ],
       [
         "최대 메모리 사용량",
-        "180GB (3건 연속) · 174GB (1건)"
+        "174GB (6.6초) · 191GB (35초)"
       ],
       [
         "모델 로딩",
@@ -1650,6 +1654,12 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       ]
     ],
     "samples": [
+      {
+        "kind": "video",
+        "path": "video/sensenova-realita/vangogh-ko.mp4",
+        "label": "반 고흐 자화상 · 35초 한국어 독백 (Ref2VA)",
+        "poster": "video/sensenova-realita/vangogh-ko-poster.jpg"
+      },
       {
         "kind": "video",
         "path": "video/sensenova-realita/refa2va-ko.mp4",
@@ -2551,6 +2561,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-11', kind: '수정', title: 'SenseNova-Realita · 반 고흐 자화상 35초 한국어 독백 추가', href: 'video/sensenova-realita/#vangogh-ko' },
   { date: '2026-12-11', kind: '추가', title: 'SenseNova-Realita V1.0 · 사진 한 장으로 말하는 영상과 음성, 한국어 대사 실측', href: '?section=video#sensenova-realita' },
   { date: '2026-12-11', kind: '추가', title: 'Haru 4B와 122B · 동일 한국어 입력 대화 실측', href: 'audio/haru-family/' },
   { date: '2026-12-11', kind: '추가', title: 'AmphionLive 9B · Live2D 한국어 전이중 음성 실측', href: '?section=audio#amphionlive-9b' },
