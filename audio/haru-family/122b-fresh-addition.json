@@ -1,0 +1,637 @@
+{
+  "model_file": "Haru-122B-A10B-Preview-IQ2_S-IQ4_XS.gguf",
+  "weight_bytes": 54560690368,
+  "device": "Metal",
+  "runtime": "speech.cpp 0.16.0",
+  "seed": 42,
+  "input_seconds": 12.533,
+  "frame_count": 94,
+  "frame_budget_ms": 133.33333333333334,
+  "session_init_s": 0.214,
+  "rtt_median_ms": 48.08,
+  "rtt_p95_ms": 67.89,
+  "late_frames": 0,
+  "questions": [
+    {
+      "question": "이 더하기 삼은 얼마예요? 숫자만 말해 주세요.",
+      "start": 1.202,
+      "end": 4.54,
+      "text": "이 더하기 삼은 오예요.",
+      "first_token_after_user_end_s": 3.239,
+      "audible_after_user_end_s": 3.601
+    }
+  ],
+  "frames": [
+    {
+      "rx": 0.18948,
+      "rtt_ms": 54.016,
+      "deadline_margin_ms": 77.182,
+      "rms": 4e-05
+    },
+    {
+      "rx": 0.31119,
+      "rtt_ms": 42.415,
+      "deadline_margin_ms": 88.814,
+      "rms": 0.00016
+    },
+    {
+      "rx": 0.45037,
+      "rtt_ms": 48.272,
+      "deadline_margin_ms": 82.959,
+      "rms": 9e-05
+    },
+    {
+      "rx": 0.57766,
+      "rtt_ms": 42.221,
+      "deadline_margin_ms": 89.002,
+      "rms": 0.00012
+    },
+    {
+      "rx": 0.71949,
+      "rtt_ms": 50.686,
+      "deadline_margin_ms": 80.513,
+      "rms": 0.00013
+    },
+    {
+      "rx": 0.84386,
+      "rtt_ms": 41.721,
+      "deadline_margin_ms": 89.474,
+      "rms": 0.0001
+    },
+    {
+      "rx": 0.98071,
+      "rtt_ms": 45.28,
+      "deadline_margin_ms": 85.953,
+      "rms": 0.00014
+    },
+    {
+      "rx": 1.11063,
+      "rtt_ms": 41.839,
+      "deadline_margin_ms": 89.37,
+      "rms": 0.00018
+    },
+    {
+      "rx": 1.25432,
+      "rtt_ms": 52.195,
+      "deadline_margin_ms": 79.017,
+      "rms": 0.00018
+    },
+    {
+      "rx": 1.37679,
+      "rtt_ms": 42.473,
+      "deadline_margin_ms": 89.88,
+      "rms": 0.00015
+    },
+    {
+      "rx": 1.51663,
+      "rtt_ms": 47.857,
+      "deadline_margin_ms": 83.365,
+      "rms": 0.00011
+    },
+    {
+      "rx": 1.64455,
+      "rtt_ms": 42.413,
+      "deadline_margin_ms": 88.785,
+      "rms": 8e-05
+    },
+    {
+      "rx": 1.77939,
+      "rtt_ms": 45.039,
+      "deadline_margin_ms": 87.278,
+      "rms": 8e-05
+    },
+    {
+      "rx": 1.91457,
+      "rtt_ms": 47.676,
+      "deadline_margin_ms": 85.432,
+      "rms": 0.0001
+    },
+    {
+      "rx": 2.04344,
+      "rtt_ms": 41.336,
+      "deadline_margin_ms": 89.893,
+      "rms": 0.00011
+    },
+    {
+      "rx": 2.1874,
+      "rtt_ms": 51.955,
+      "deadline_margin_ms": 79.271,
+      "rms": 0.0001
+    },
+    {
+      "rx": 2.31056,
+      "rtt_ms": 41.793,
+      "deadline_margin_ms": 89.439,
+      "rms": 0.00011
+    },
+    {
+      "rx": 2.4535,
+      "rtt_ms": 51.548,
+      "deadline_margin_ms": 79.83,
+      "rms": 0.00024
+    },
+    {
+      "rx": 2.57703,
+      "rtt_ms": 41.597,
+      "deadline_margin_ms": 89.639,
+      "rms": 9e-05
+    },
+    {
+      "rx": 2.70952,
+      "rtt_ms": 41.136,
+      "deadline_margin_ms": 90.478,
+      "rms": 0.00011
+    },
+    {
+      "rx": 2.85404,
+      "rtt_ms": 51.93,
+      "deadline_margin_ms": 79.294,
+      "rms": 0.00011
+    },
+    {
+      "rx": 2.97407,
+      "rtt_ms": 38.638,
+      "deadline_margin_ms": 92.595,
+      "rms": 0.00012
+    },
+    {
+      "rx": 3.11643,
+      "rtt_ms": 47.624,
+      "deadline_margin_ms": 83.568,
+      "rms": 0.00013
+    },
+    {
+      "rx": 3.24272,
+      "rtt_ms": 41.446,
+      "deadline_margin_ms": 90.615,
+      "rms": 0.00012
+    },
+    {
+      "rx": 3.38279,
+      "rtt_ms": 47.31,
+      "deadline_margin_ms": 83.88,
+      "rms": 0.00014
+    },
+    {
+      "rx": 3.51061,
+      "rtt_ms": 41.808,
+      "deadline_margin_ms": 89.387,
+      "rms": 0.00015
+    },
+    {
+      "rx": 3.65088,
+      "rtt_ms": 48.771,
+      "deadline_margin_ms": 82.456,
+      "rms": 0.00018
+    },
+    {
+      "rx": 3.80612,
+      "rtt_ms": 70.68,
+      "deadline_margin_ms": 60.547,
+      "rms": 0.00013
+    },
+    {
+      "rx": 3.93725,
+      "rtt_ms": 68.42,
+      "deadline_margin_ms": 62.746,
+      "rms": 0.00015
+    },
+    {
+      "rx": 4.06832,
+      "rtt_ms": 66.18,
+      "deadline_margin_ms": 65.014,
+      "rms": 0.0001
+    },
+    {
+      "rx": 4.20255,
+      "rtt_ms": 67.695,
+      "deadline_margin_ms": 64.119,
+      "rms": 0.00011
+    },
+    {
+      "rx": 4.33574,
+      "rtt_ms": 66.938,
+      "deadline_margin_ms": 64.26,
+      "rms": 0.0001
+    },
+    {
+      "rx": 4.46784,
+      "rtt_ms": 65.761,
+      "deadline_margin_ms": 65.492,
+      "rms": 0.00014
+    },
+    {
+      "rx": 4.60045,
+      "rtt_ms": 64.874,
+      "deadline_margin_ms": 66.214,
+      "rms": 0.00012
+    },
+    {
+      "rx": 4.73296,
+      "rtt_ms": 64.258,
+      "deadline_margin_ms": 67.04,
+      "rms": 0.00011
+    },
+    {
+      "rx": 4.85686,
+      "rtt_ms": 56.561,
+      "deadline_margin_ms": 76.469,
+      "rms": 0.00013
+    },
+    {
+      "rx": 4.98185,
+      "rtt_ms": 46.414,
+      "deadline_margin_ms": 84.814,
+      "rms": 0.00016
+    },
+    {
+      "rx": 5.13407,
+      "rtt_ms": 65.241,
+      "deadline_margin_ms": 65.929,
+      "rms": 0.0002
+    },
+    {
+      "rx": 5.26614,
+      "rtt_ms": 64.034,
+      "deadline_margin_ms": 67.191,
+      "rms": 0.00015
+    },
+    {
+      "rx": 5.40051,
+      "rtt_ms": 65.014,
+      "deadline_margin_ms": 66.159,
+      "rms": 0.00014
+    },
+    {
+      "rx": 5.53415,
+      "rtt_ms": 65.342,
+      "deadline_margin_ms": 65.849,
+      "rms": 0.00011
+    },
+    {
+      "rx": 5.66559,
+      "rtt_ms": 63.798,
+      "deadline_margin_ms": 67.747,
+      "rms": 0.00014
+    },
+    {
+      "rx": 5.7937,
+      "rtt_ms": 58.214,
+      "deadline_margin_ms": 72.966,
+      "rms": 0.00017
+    },
+    {
+      "rx": 5.9219,
+      "rtt_ms": 54.58,
+      "deadline_margin_ms": 78.096,
+      "rms": 0.00019
+    },
+    {
+      "rx": 6.05378,
+      "rtt_ms": 51.638,
+      "deadline_margin_ms": 79.555,
+      "rms": 0.00018
+    },
+    {
+      "rx": 6.18672,
+      "rtt_ms": 51.29,
+      "deadline_margin_ms": 79.944,
+      "rms": 0.00015
+    },
+    {
+      "rx": 6.31013,
+      "rtt_ms": 41.956,
+      "deadline_margin_ms": 89.874,
+      "rms": 0.0001
+    },
+    {
+      "rx": 6.44433,
+      "rtt_ms": 42.191,
+      "deadline_margin_ms": 89.008,
+      "rms": 0.00023
+    },
+    {
+      "rx": 6.57883,
+      "rtt_ms": 43.364,
+      "deadline_margin_ms": 87.832,
+      "rms": 0.0001
+    },
+    {
+      "rx": 6.72096,
+      "rtt_ms": 52.156,
+      "deadline_margin_ms": 79.041,
+      "rms": 7e-05
+    },
+    {
+      "rx": 6.84531,
+      "rtt_ms": 43.176,
+      "deadline_margin_ms": 88.028,
+      "rms": 2e-05
+    },
+    {
+      "rx": 6.98672,
+      "rtt_ms": 51.287,
+      "deadline_margin_ms": 79.95,
+      "rms": 1e-05
+    },
+    {
+      "rx": 7.11034,
+      "rtt_ms": 41.548,
+      "deadline_margin_ms": 89.664,
+      "rms": 4e-05
+    },
+    {
+      "rx": 7.2543,
+      "rtt_ms": 52.162,
+      "deadline_margin_ms": 79.034,
+      "rms": 1e-05
+    },
+    {
+      "rx": 7.37688,
+      "rtt_ms": 42.889,
+      "deadline_margin_ms": 89.79,
+      "rms": 1e-05
+    },
+    {
+      "rx": 7.51641,
+      "rtt_ms": 47.617,
+      "deadline_margin_ms": 83.591,
+      "rms": 1e-05
+    },
+    {
+      "rx": 7.64356,
+      "rtt_ms": 41.32,
+      "deadline_margin_ms": 89.773,
+      "rms": 1e-05
+    },
+    {
+      "rx": 7.77943,
+      "rtt_ms": 43.929,
+      "deadline_margin_ms": 87.241,
+      "rms": 1e-05
+    },
+    {
+      "rx": 7.91559,
+      "rtt_ms": 46.816,
+      "deadline_margin_ms": 84.414,
+      "rms": 1e-05
+    },
+    {
+      "rx": 8.0412,
+      "rtt_ms": 40.268,
+      "deadline_margin_ms": 92.138,
+      "rms": 0.03619
+    },
+    {
+      "rx": 8.18733,
+      "rtt_ms": 51.869,
+      "deadline_margin_ms": 79.34,
+      "rms": 0.16076
+    },
+    {
+      "rx": 8.31075,
+      "rtt_ms": 41.991,
+      "deadline_margin_ms": 89.245,
+      "rms": 0.16456
+    },
+    {
+      "rx": 8.44987,
+      "rtt_ms": 47.752,
+      "deadline_margin_ms": 83.464,
+      "rms": 0.2097
+    },
+    {
+      "rx": 8.57794,
+      "rtt_ms": 42.503,
+      "deadline_margin_ms": 88.725,
+      "rms": 0.20939
+    },
+    {
+      "rx": 8.7205,
+      "rtt_ms": 51.746,
+      "deadline_margin_ms": 79.497,
+      "rms": 0.1644
+    },
+    {
+      "rx": 8.8429,
+      "rtt_ms": 40.662,
+      "deadline_margin_ms": 90.43,
+      "rms": 0.04115
+    },
+    {
+      "rx": 8.98575,
+      "rtt_ms": 51.12,
+      "deadline_margin_ms": 80.922,
+      "rms": 0.09799
+    },
+    {
+      "rx": 9.10821,
+      "rtt_ms": 41.347,
+      "deadline_margin_ms": 91.794,
+      "rms": 0.07315
+    },
+    {
+      "rx": 9.25399,
+      "rtt_ms": 51.848,
+      "deadline_margin_ms": 79.348,
+      "rms": 0.01736
+    },
+    {
+      "rx": 9.37867,
+      "rtt_ms": 43.204,
+      "deadline_margin_ms": 87.999,
+      "rms": 0.06845
+    },
+    {
+      "rx": 9.52044,
+      "rtt_ms": 51.633,
+      "deadline_margin_ms": 79.56,
+      "rms": 0.10255
+    },
+    {
+      "rx": 9.64331,
+      "rtt_ms": 42.77,
+      "deadline_margin_ms": 90.02,
+      "rms": 0.13565
+    },
+    {
+      "rx": 9.78683,
+      "rtt_ms": 52.201,
+      "deadline_margin_ms": 79.833,
+      "rms": 0.0715
+    },
+    {
+      "rx": 9.91229,
+      "rtt_ms": 43.484,
+      "deadline_margin_ms": 87.712,
+      "rms": 0.07348
+    },
+    {
+      "rx": 10.04973,
+      "rtt_ms": 47.623,
+      "deadline_margin_ms": 83.604,
+      "rms": 0.15939
+    },
+    {
+      "rx": 10.17556,
+      "rtt_ms": 41.818,
+      "deadline_margin_ms": 91.102,
+      "rms": 0.19395
+    },
+    {
+      "rx": 10.31666,
+      "rtt_ms": 47.881,
+      "deadline_margin_ms": 83.338,
+      "rms": 0.1339
+    },
+    {
+      "rx": 10.44378,
+      "rtt_ms": 41.686,
+      "deadline_margin_ms": 89.549,
+      "rms": 0.0704
+    },
+    {
+      "rx": 10.58594,
+      "rtt_ms": 50.501,
+      "deadline_margin_ms": 80.73,
+      "rms": 0.00682
+    },
+    {
+      "rx": 10.71077,
+      "rtt_ms": 41.962,
+      "deadline_margin_ms": 89.235,
+      "rms": 0.0
+    },
+    {
+      "rx": 10.84765,
+      "rtt_ms": 45.559,
+      "deadline_margin_ms": 85.681,
+      "rms": 4e-05
+    },
+    {
+      "rx": 11.00156,
+      "rtt_ms": 66.109,
+      "deadline_margin_ms": 65.103,
+      "rms": 0.0001
+    },
+    {
+      "rx": 11.13955,
+      "rtt_ms": 70.765,
+      "deadline_margin_ms": 60.445,
+      "rms": 4e-05
+    },
+    {
+      "rx": 11.26851,
+      "rtt_ms": 68.24,
+      "deadline_margin_ms": 64.822,
+      "rms": 0.0001
+    },
+    {
+      "rx": 11.40376,
+      "rtt_ms": 68.278,
+      "deadline_margin_ms": 62.903,
+      "rms": 0.00011
+    },
+    {
+      "rx": 11.53479,
+      "rtt_ms": 65.989,
+      "deadline_margin_ms": 65.206,
+      "rms": 9e-05
+    },
+    {
+      "rx": 11.66769,
+      "rtt_ms": 65.527,
+      "deadline_margin_ms": 65.648,
+      "rms": 0.00011
+    },
+    {
+      "rx": 11.79852,
+      "rtt_ms": 64.906,
+      "deadline_margin_ms": 68.147,
+      "rms": 0.0001
+    },
+    {
+      "rx": 11.92703,
+      "rtt_ms": 58.256,
+      "deadline_margin_ms": 72.968,
+      "rms": 0.00012
+    },
+    {
+      "rx": 12.05595,
+      "rtt_ms": 54.328,
+      "deadline_margin_ms": 77.38,
+      "rms": 0.00015
+    },
+    {
+      "rx": 12.18705,
+      "rtt_ms": 51.558,
+      "deadline_margin_ms": 79.621,
+      "rms": 9e-05
+    },
+    {
+      "rx": 12.31966,
+      "rtt_ms": 51.497,
+      "deadline_margin_ms": 80.34,
+      "rms": 0.00013
+    },
+    {
+      "rx": 12.44381,
+      "rtt_ms": 41.675,
+      "deadline_margin_ms": 89.523,
+      "rms": 0.00018
+    },
+    {
+      "rx": 12.583,
+      "rtt_ms": 47.558,
+      "deadline_margin_ms": 83.667,
+      "rms": 0.00013
+    }
+  ],
+  "tokens": [
+    {
+      "frame": 57,
+      "seconds": 7.7794,
+      "text": "이"
+    },
+    {
+      "frame": 58,
+      "seconds": 7.9155,
+      "text": " 더"
+    },
+    {
+      "frame": 59,
+      "seconds": 8.0411,
+      "text": "하기"
+    },
+    {
+      "frame": 60,
+      "seconds": 8.1873,
+      "text": " 삼"
+    },
+    {
+      "frame": 61,
+      "seconds": 8.3107,
+      "text": "은"
+    },
+    {
+      "frame": 62,
+      "seconds": 8.4498,
+      "text": " 오"
+    },
+    {
+      "frame": 63,
+      "seconds": 8.5779,
+      "text": "예요"
+    },
+    {
+      "frame": 64,
+      "seconds": 8.7205,
+      "text": "."
+    },
+    {
+      "frame": 65,
+      "seconds": 8.8429,
+      "text": " "
+    }
+  ]
+}

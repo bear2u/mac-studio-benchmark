@@ -1664,6 +1664,55 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "haru-family",
+    "group": "audio",
+    "model": "Haru 4B · 122B 한국어 음성 대화 비교",
+    "detailPage": "audio/haru-family/",
+    "parameters": "4B Dense / 122B MoE (10B 활성)",
+    "parameterSource": "https://github.com/higurashi-ai/Haru",
+    "parameterNote": "4B F16, 122B IQ2_S + IQ4_XS 모델을 각각 실측했습니다.",
+    "runtime": "speech.cpp 0.16.0 · Metal · M5 Ultra",
+    "metric": "31.51 / 48.09",
+    "unit": "ms · 4B / 122B 프레임 왕복 중앙값",
+    "context": "2026.12.11 · 한국어 5문항 연속 대화 및 새 세션 덧셈 재시험 · 입력 52초",
+    "highlights": [
+      [
+        "4B 재생 기한 초과",
+        "0 / 390"
+      ],
+      [
+        "122B 재생 기한 초과",
+        "0 / 390"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/haru-family/4b-conversation.wav",
+        "label": "4B · 같은 사용자 입력과 모델의 실제 응답"
+      },
+      {
+        "path": "audio/haru-family/122b-conversation.wav",
+        "label": "122B · 같은 사용자 입력과 모델의 실제 응답"
+      }
+    ],
+    "rows": [
+      [
+        "응답 여부",
+        "다섯 질문 중 사용자 발화가 끝난 뒤 유음이 관측된 구간은 4B 2개, 122B 5개였습니다."
+      ],
+      [
+        "비교 조건",
+        "4B와 122B는 동일 입력을 사용했습니다. AmphionLive는 브라우저 재생 지연을 측정해 이 카드의 프레임 왕복 지표와 직접 비교할 수 없습니다."
+      ]
+    ],
+    "files": [
+      [
+        "질문별 답과 독립 전사, 음성, 원자료",
+        "audio/haru-family/"
+      ]
+    ]
+  },
+  {
     "id": "haru-122b",
     "group": "audio",
     "model": "Haru-122B-A10B-Preview · 한국어 실시간 음성 대화",
@@ -1720,6 +1769,10 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       [
         "실시간 전송 원자료 (JSON)",
         "audio/haru-122b/realtime.json"
+      ],
+      [
+        "12월 11일 · Haru 4B와 122B 동일 입력 재시험",
+        "audio/haru-family/"
       ]
     ]
   },
@@ -2445,6 +2498,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-11', kind: '추가', title: 'Haru 4B와 122B · 동일 한국어 입력 대화 실측', href: 'audio/haru-family/' },
   { date: '2026-12-11', kind: '추가', title: 'AmphionLive 9B · Live2D 한국어 전이중 음성 실측', href: '?section=audio#amphionlive-9b' },
   { date: '2026-12-11', kind: '추가', title: 'Dexter-1 · 등불 릴 9번째 밤 도달 및 조작 전후 화면', href: '?section=game#dexter-lantern-reels' },
   { date: '2026-12-11', kind: '추가', title: 'Dexter-1 0.8B · Codex 화면 조작 10회 실측', href: '?section=other#dexter-1-08b' },
