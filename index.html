@@ -30,6 +30,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .brand-icon { position: relative; width: 1.45rem; height: 1.05rem; border: 1.5px solid currentColor; border-radius: .22rem; }
 .brand-icon::before { content: ""; inset: .24rem; position: absolute; border: 1.5px solid currentColor; border-radius: .08rem; }
 .brand-icon::after { content: ""; position: absolute; width: .6rem; height: 1.5px; bottom: -.26rem; left: 50%; transform: translateX(-50%); background: currentColor; }
+.music-nav { margin-inline-start: auto; color: var(--focus); font-weight: 650; text-underline-offset: .2em; }
 .date { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
 .hero { color: #f8faff; background: #121c38; }
 .hero .shell { position: relative; padding: 3.4rem 0 2.9rem; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(15rem, .8fr); align-items: end; gap: 2.7rem; isolation: isolate; }
@@ -162,7 +163,8 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
 <header class="top">
   <div class="shell">
     <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
-    <time class="date" datetime="2026-12-10">2026.12.10</time>
+    <a class="music-nav" href="?section=music">음악</a>
+    <time class="date" datetime="2026-12-12">2026.12.12</time>
   </div>
 </header>
 <section class="hero" aria-labelledby="title">
@@ -186,6 +188,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
       <button type="button" data-filter="image" aria-pressed="false">이미지</button>
       <button type="button" data-filter="video" aria-pressed="false">비디오</button>
       <button type="button" data-filter="audio" aria-pressed="false">오디오</button>
+      <button type="button" data-filter="music" aria-pressed="false">음악</button>
       <button type="button" data-filter="upscale" aria-pressed="false">업스케일</button>
       <button type="button" data-filter="wemm" aria-pressed="false">상품 사진</button>
       <button type="button" data-filter="h3" aria-pressed="false">H3 패밀리</button>
@@ -201,7 +204,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
   <nav class="jumps" aria-label="섹션 바로가기">
     <span>바로가기</span>
     <a href="#group-text">텍스트</a><a href="#group-image">이미지</a>
-    <a href="#group-video">비디오</a><a href="#group-audio">오디오</a><a href="#group-upscale">업스케일</a><a href="?section=wemm">상품 사진</a><a href="?section=h3">H3 패밀리</a><a href="?section=game">게임</a><a href="#group-other">기타</a><a href="#metric-guide">측정 기준</a>
+    <a href="#group-video">비디오</a><a href="#group-audio">오디오</a><a href="#group-music">음악</a><a href="#group-upscale">업스케일</a><a href="?section=wemm">상품 사진</a><a href="?section=h3">H3 패밀리</a><a href="?section=game">게임</a><a href="#group-other">기타</a><a href="#metric-guide">측정 기준</a>
   </nav>
   <section class="updates" id="recent-updates" aria-labelledby="updates-title" hidden>
     <h2 id="updates-title">최근 업데이트</h2>
@@ -1880,8 +1883,74 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "ace-music-v1-flash",
+    "group": "music",
+    "model": "ACE Music V1 Flash",
+    "parameters": "언어 모델 2B · DiT 2B",
+    "parameterNote": "언어 모델의 기반은 Qwen3.5-2B-Base이며, 음악 토큰을 DiT와 오디오 디코더가 음원으로 변환합니다.",
+    "parameterSource": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash",
+    "runtime": "Apple MLX · 전체 곡 일괄 생성 · 48 kHz 스테레오",
+    "metric": "26.85",
+    "unit": "초 · 피아노 발라드 한 곡 생성",
+    "context": "〈밥은 먹었니〉 피아노 버전 2분 39초. 한국어 가사로 만든 시티팝과 같은 가사의 발라드 두 버전을 들어보세요.",
+    "highlights": [
+      [
+        "한 정거장 더 · 시티팝",
+        "134.20초 음원 · 생성 29.12초"
+      ],
+      [
+        "밥은 먹었니 · 발라드",
+        "158.96초 음원 · 생성 22.39초"
+      ],
+      [
+        "밥은 먹었니 · 피아노 버전",
+        "158.64초 음원 · 생성 26.85초"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "./music/ace-music-v1-flash/one-more-stop.mp3",
+        "label": "한 정거장 더 · 시티팝"
+      },
+      {
+        "path": "./music/ace-music-v1-flash/have-you-eaten.mp3",
+        "label": "밥은 먹었니 · 발라드 초판"
+      },
+      {
+        "path": "./music/ace-music-v1-flash/have-you-eaten-piano.mp3",
+        "label": "밥은 먹었니 · 낮은 독창과 피아노를 요청한 버전"
+      }
+    ],
+    "rows": [
+      [
+        "측정 방법",
+        "2026년 12월 12일, Mac Studio M5 Ultra · 통합 메모리 256 GB. 각 버전 1회. 생성 프로그램 시작 로그부터 24비트 WAV 저장 완료까지 측정했습니다. MP3 변환은 별도입니다."
+      ],
+      [
+        "시티팝",
+        "8비트 설정 · 시드 1212 · 목표 135초. 음악 토큰 생성 10.1초, DiT 합성 4.97초, 디코딩 6.80초."
+      ],
+      [
+        "발라드 초판",
+        "8비트 설정 · 시드 427 · 목표 159초. 음악 토큰 생성 11.0초, DiT 합성 3.84초, 디코딩 2.79초."
+      ],
+      [
+        "피아노 버전",
+        "16비트 설정 · 시드 5329 · 목표 159초. 음악 토큰 생성 13.6초, DiT 합성 4.41초, 디코딩 3.75초."
+      ],
+      [
+        "청음 포인트",
+        "발라드는 두 버전에 같은 가사를 사용했습니다. 후렴 “밥은 먹었니”는 초판 약 52초, 피아노 버전 약 36초에 시작합니다. 음 끝이 꺾이는 느낌과 보컬의 겹침을 비교해 보세요."
+      ],
+      [
+        "재현 조건",
+        "실행 코드 6306d04 · 모델 리비전 5d871e9 · DiT 15스텝. 곡마다 프롬프트와 시드가 달라 비트 수만의 효과를 분리해 측정할 수 없습니다."
+      ]
+    ]
+  },
+  {
     "id": "yue2",
-    "group": "audio",
+    "group": "music",
     "model": "YuE2-3B",
     "parameters": "3B 생성 모델",
     "parameterNote": "오디오 디코더 YuE2-Vae는 별도입니다.",
@@ -2533,7 +2602,8 @@ const labels = {
   text: ['텍스트 모델', '출력 토큰/초 · 막대는 기록된 디코딩 수치'],
   image: ['이미지 모델', '이미지 한 장의 생성 시간'],
   video: ['비디오 모델', '클립 생성, 모션 캡처 시간과 스트리밍 영상 이해'],
-  audio: ['오디오 모델', '음성 합성, 실시간 음성 대화, 노래 생성, 소리 분리'],
+  audio: ['오디오 모델', '음성 합성, 실시간 음성 대화, 소리 분리'],
+  music: ['음악 모델', '노래 생성 시간과 완성 음원 청음'],
   upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
   wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
   game: ['게임', '영상 기반 3D 게임과 캐릭터 모션·스프라이트 실험, AI 모델의 게임 플레이'],
@@ -2561,6 +2631,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-12', kind: '추가', title: 'ACE Music V1 Flash · 한국어 시티팝과 발라드 생성 시간 및 청음', href: '?section=music#ace-music-v1-flash' },
   { date: '2026-12-11', kind: '수정', title: 'SenseNova-Realita · 반 고흐 자화상 35초 한국어 독백 추가', href: 'video/sensenova-realita/#vangogh-ko' },
   { date: '2026-12-11', kind: '추가', title: 'SenseNova-Realita V1.0 · 사진 한 장으로 말하는 영상과 음성, 한국어 대사 실측', href: '?section=video#sensenova-realita' },
   { date: '2026-12-11', kind: '추가', title: 'Haru 4B와 122B · 동일 한국어 입력 대화 실측', href: 'audio/haru-family/' },
