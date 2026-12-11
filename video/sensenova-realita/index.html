@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SenseNova-Realita V1.0 · 사진 한 장으로 말하는 영상과 음성 생성</title><link rel="stylesheet" href="../../wemm/detail.css"><style>
+.shot img,.clip video{width:100%;height:auto;border-radius:.4rem;border:1px solid #dbe2ee;display:block;margin:.6rem 0}.metrics.small{gap:1.2rem;margin:.6rem 0}.metrics.small dd{font-size:1.1rem}
+.pair{display:flex;flex-wrap:wrap;gap:.8rem;align-items:flex-start;margin:.6rem 0}.pair figure{margin:0}.pair .ref{flex:0 1 11rem}.pair .clip{flex:1 1 16rem;max-width:22rem}.pair img{width:100%;height:auto;border-radius:.4rem;border:1px solid #dbe2ee;display:block}.pair video{width:100%;height:auto;border-radius:.4rem;border:1px solid #dbe2ee;display:block;background:#101828}.pair figcaption{font-size:.8rem;color:#56657d;margin-top:.2rem}
+table.stages{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.92rem}table.stages td,table.stages th{border-bottom:1px solid #dbe2ee;padding:.4rem .5rem;text-align:left;vertical-align:top}
+table.talk td:first-child{white-space:nowrap;color:#56657d}
+.v{font-size:.78rem;font-weight:650;padding:.1rem .45rem;border-radius:.3rem;white-space:nowrap}.v.ok{background:#e3f4e8;color:#17663a}.v.part{background:#fdf0d5;color:#8a5a00}.v.bad{background:#fbe1e1;color:#a11b1b}
+ul.feat li{margin:.35rem 0}</style></head>
+<body><header class="top"><div class="wrap"><a href="../../index.html">Mac AI 벤치마크</a><time datetime="2026-12-11">2026.12.11</time></div></header>
+<main class="wrap"><nav class="models" aria-label="이동"><a href="../../index.html?section=video">← 모델 목록</a></nav>
+<h1>SenseNova-Realita V1.0</h1><p>참조 사진 한 장으로 말하는 사람 영상을 만드는 디지털 휴먼 모델입니다. 영상과 음성을 따로 만들어 붙이지 않고 함께 생성합니다. 원본 bf16 가중치(134GB)를 PyTorch MPS로 옮겨 세 가지 모드를 한 번씩 돌렸고, 공식 예제에 없는 한국어 대사도 한 번 돌렸습니다. 4건 모두 영상이 저장됐습니다.</p>
+<dl class="metrics">
+  <div><dt>6.6초 영상 생성</dt><dd>2분 21초–2분 28초</dd></div>
+  <div><dt>영상 1초당 생성 시간</dt><dd>21.4–22.5초</dd></div>
+  <div><dt>최대 메모리 사용량</dt><dd>180GB</dd></div>
+</dl>
+<details class="conditions"><summary>실행 환경과 측정 방법</summary>
+<p>Mac Studio M5 Ultra, 통합 메모리 256GB. PyTorch 2.13.0 MPS, diffusers 0.40.0, Python 3.11. 가중치는 <code>lightx2v/SenseNova-Realita-V1.0</code> 원본 bf16 134GB입니다. 영상 트랜스포머(MiniMaxH3Transformer3DModel) 33.1B, 텍스트 인코더 33.4B, 영상 VAE 9.7GB, 음성 VAE 0.6GB로 구성됩니다. 양자화는 하지 않았습니다.</p>
+<p>공식 코드는 CUDA와 FlashAttention-3 전용이라 6개 파일을 고쳤습니다. NCCL 없이 프로세스 하나로 MPS에서 돌도록 했고(<code>sp_size=1</code>), FlashAttention-3 자리에 PyTorch SDPA를 넣되 쿼리를 2048개씩 나눠 계산합니다. MPS가 float64를 지원하지 않아 위치 인덱스는 float32로 바꿨습니다. 계산 방식은 공식 코드를 그대로 따랐습니다.</p>
+<p>입력은 공식 저장소 <code>examples/examples.json</code>의 예제 3개를 2구간(0–84, 85–169프레임)으로 줄이고, 해상도만 544×960 세로로 바꿔 썼습니다. 설정은 4 step, seed 42, video_flow_shift 5.0, audio_flow_shift 3.0입니다. 출력은 24fps, 158프레임(6.6초)이고 음성 32kHz 스테레오가 들어 있습니다. 한국어 케이스는 3번 예제에서 대사만 한국어로 바꿨습니다.</p>
+<p>생성 시간은 진행 표시줄 기준으로, 첫 구간 생성부터 마지막 구간까지입니다. 10구간을 이어 생성합니다. 모델 로딩, 참조 이미지 인코딩, mp4 저장은 빠져 있습니다. 모델 로딩은 다운로드 직후 첫 실행에서 약 11분, 파일이 메모리 캐시에 남아 있을 때 약 30초였습니다. 영어 3건은 한 프로세스에서 이어서 돌렸고 전체 8분 1초(최대 메모리 180.1GB), 한국어 1건은 따로 돌렸고 3분 5초(최대 174.1GB)였습니다. 영어 3건을 돌릴 때는 다른 모델 서버를 모두 껐습니다.</p>
+<p>음성은 mlx-whisper(whisper-large-v3-turbo)로 받아 적어 대본과 비교했습니다. 케이스마다 한 번씩만 실행했습니다.</p>
+<p><a href="https://huggingface.co/lightx2v/SenseNova-Realita-V1.0">모델 페이지</a> · <a href="https://github.com/OpenSenseNova/SenseNova-Realita">공식 코드</a></p></details>
+
+<h2>모델 특징</h2>
+<p>아래는 공식 README에 나온 설명입니다. 실시간 수치는 NVIDIA GPU 기준이라 이 Mac에서는 재지 않았습니다.</p>
+<ul class="feat">
+<li><strong>영상과 음성을 함께 생성.</strong> MiniMax-H3를 기반으로 입 모양과 목소리를 처음부터 함께 만듭니다.</li>
+<li><strong>17프레임 단위 스트리밍.</strong> 영상을 17프레임(24fps에서 약 0.71초)씩 이어 붙여 만듭니다. 그래서 생성 시간이 영상 길이에 비례합니다. 이번 측정에서도 구간마다 약 14–16초로 일정했습니다.</li>
+<li><strong>구간마다 동작 지시.</strong> 전체 프롬프트로 인물과 장면을 고정하고, 구간별 동작 프롬프트로 행동을 바꿉니다. 0.71초마다 바꿀 수 있고, 대부분 한 구간 안에 반응한다고 합니다.</li>
+<li><strong>긴 영상에서도 인물 유지.</strong> 처음에 인물을 한 번 정하면 최대 24시간 연속 생성에서도 얼굴과 장면이 유지된다고 합니다.</li>
+<li><strong>실시간 목표.</strong> 4 step으로 줄인 모델입니다. LightX2V로 RTX 5090 4장(544p)이나 8장(768p)에서 초당 24프레임을 낸다고 합니다. FP8 가중치를 쓰면 RTX 5090 한 장(32GB)에서도 돌아갑니다.</li>
+</ul>
+<table class="stages"><thead><tr><th>모드</th><th>입력</th><th>출력</th></tr></thead><tbody>
+<tr><td>Ref2VA</td><td>사진 + 대본 (목소리는 글로 묘사)</td><td>영상 + 새 음성</td></tr>
+<tr><td>RefA2V</td><td>사진 + 음성</td><td>음성에 맞춘 영상 (음성은 입력 그대로)</td></tr>
+<tr><td>RefA2VA</td><td>사진 + 대본 + 목소리 샘플</td><td>영상 + 샘플 음색의 새 음성</td></tr>
+</tbody></table>
+
+<h2>케이스별 결과</h2><nav class="questions" aria-label="바로가기"><a href="#ref2va">Ref2VA</a><a href="#refa2v">RefA2V</a><a href="#refa2va">RefA2VA</a><a href="#refa2va-ko">RefA2VA 한국어</a></nav>
+
+<article id="ref2va"><header><span>ref2va</span><strong>2분 21초</strong></header>
+<h3>Ref2VA · 사진과 대본으로 영상과 음성 생성</h3>
+<p>목소리 묘사: 밝고 통통 튀는 높은 만화 캐릭터 목소리, 뒤에 잔잔한 만화풍 배경음악. 1구간: 휴대폰을 같은 손으로 쥔 채 카메라 쪽으로 들어 올린다. 2구간: 눈과 얼굴을 화면 위쪽으로 든다.</p>
+<div class="pair"><figure class="ref"><img src="input-04_ref2va.jpg" loading="lazy" alt="Ref2VA 참조 사진: 카페 테이블에서 휴대폰을 든 여성"><figcaption>참조 사진</figcaption></figure>
+<figure class="clip"><video controls preload="none" playsinline poster="ref2va-poster.jpg" src="ref2va.mp4"></video><figcaption>생성 영상 (소리 있음)</figcaption></figure></div>
+<a class="shot" href="ref2va-sheet.jpg"><img src="ref2va-sheet.jpg" loading="lazy" width="1278" height="375" alt="Ref2VA 생성 영상의 프레임 6장"></a>
+<table class="stages talk"><tbody>
+<tr><td>대본</td><td>I can easily imagine dear M the look of large wonder / which gleams from your astonished eyes when they fall upon the date</td></tr>
+<tr><td>Whisper</td><td>I can easily imagine, dear M, the look of large wonder, / which gleams from your astonished eyes when they fall upon you. <span class="v part">마지막 단어만 다름</span></td></tr></tbody></table>
+<p>인물, 흰 티셔츠, 카페 배경, 휴대폰이 참조 사진 그대로입니다. 1구간에는 휴대폰을 카메라 쪽으로 들어 보입니다. 2구간에 눈과 얼굴을 위로 드는 동작은 약했고, 고개를 옆으로 돌리는 정도였습니다. 대사는 마지막 "the date"가 "you"로 들렸습니다.</p>
+<dl class="metrics small"><div><dt>생성 시간</dt><dd>2분 21초</dd></div><div><dt>구간당</dt><dd>14.2초</dd></div></dl>
+</article>
+
+<article id="refa2v"><header><span>refa2v</span><strong>2분 26초</strong></header>
+<h3>RefA2V · 주어진 음성에 맞춘 영상 생성</h3>
+<p>입력 음성: 공식 예제의 99.4초 영어 음성 중 앞 6.6초. 1구간: 진지한 표정으로 펼친 왼손을 옆으로 뻗어 어딘가를 가리킨다. 2구간: 쓴웃음을 지으며 고개를 좌우로 젓는다.</p>
+<div class="pair"><figure class="ref"><img src="input-02_refa2v.jpg" loading="lazy" alt="RefA2V 참조 사진: 어두운 배경에서 한쪽 빛을 받은 여성"><figcaption>참조 사진</figcaption></figure>
+<figure class="clip"><video controls preload="none" playsinline poster="refa2v-poster.jpg" src="refa2v.mp4"></video><figcaption>생성 영상 (소리는 입력 음성)</figcaption></figure></div>
+<a class="shot" href="refa2v-sheet.jpg"><img src="refa2v-sheet.jpg" loading="lazy" width="1278" height="375" alt="RefA2V 생성 영상의 프레임 6장"></a>
+<table class="stages talk"><tbody>
+<tr><td>Whisper</td><td>firmly that you will. Of course you must make it up firmly. I'm not going to think about going back to the asylum while <span class="v ok">입력 음성 그대로</span></td></tr></tbody></table>
+<p>어두운 배경과 한쪽에서 들어오는 강한 빛이 참조 사진처럼 유지됩니다. 입 모양은 입력 음성을 따라 움직입니다. 처음에는 참조 사진처럼 손을 머리 위에 얹고 있다가 내리고, 2구간에는 웃으며 고개를 움직입니다. 1구간의 손을 옆으로 뻗어 가리키는 동작은 뚜렷하지 않았습니다. 음성 트랙은 입력 음성을 6.6초에서 자른 것이라 문장 중간에 끊깁니다.</p>
+<dl class="metrics small"><div><dt>생성 시간</dt><dd>2분 26초</dd></div><div><dt>구간당</dt><dd>14.6초</dd></div></dl>
+</article>
+
+<article id="refa2va"><header><span>refa2va</span><strong>2분 24초</strong></header>
+<h3>RefA2VA · 대본과 목소리 샘플로 영상과 음성 생성</h3>
+<p>목소리 샘플: 공식 예제의 3.0초 영어 음성(음색만 참고). 1구간: 펼친 손을 어깨 높이로 들어 카메라에 흔든다. 2구간: 한 손을 위로 높이 뻗고 눈으로 따라간다.</p>
+<div class="pair"><figure class="ref"><img src="input-03_refa2va.jpg" loading="lazy" alt="RefA2VA 참조 사진: 창가 책상 옆에 앉은 여성"><figcaption>참조 사진</figcaption></figure>
+<figure class="clip"><video controls preload="none" playsinline poster="refa2va-poster.jpg" src="refa2va.mp4"></video><figcaption>생성 영상 (소리 있음)</figcaption></figure></div>
+<a class="shot" href="refa2va-sheet.jpg"><img src="refa2va-sheet.jpg" loading="lazy" width="1278" height="375" alt="RefA2VA 생성 영상의 프레임 6장"></a>
+<table class="stages talk"><tbody>
+<tr><td>대본</td><td>Which borders not only on the Eastern Sea but on the Southern / as well which we have already mentioned as being</td></tr>
+<tr><td>Whisper</td><td>which borders not only on the Eastern Sea, but on the Southern basins, as already mentioned as being... <span class="v part">2구간 일부 틀림</span></td></tr></tbody></table>
+<p>인물, 분홍 블라우스, 램프, 액자, 창밖 나무가 참조 사진 그대로입니다. 손 흔들기와 손을 위로 뻗는 동작이 대본 순서대로 나옵니다. 음성은 1구간은 맞았지만, 2구간의 "as well which we have"가 "basins, as"로 들렸습니다.</p>
+<dl class="metrics small"><div><dt>생성 시간</dt><dd>2분 24초</dd></div><div><dt>구간당</dt><dd>14.5초</dd></div></dl>
+</article>
+
+<article id="refa2va-ko"><header><span>refa2va-ko</span><strong>2분 28초</strong></header>
+<h3>RefA2VA 한국어 · 영어 목소리 샘플로 한국어 대사</h3>
+<p>위 RefA2VA 케이스와 같은 사진, 같은 영어 목소리 샘플, 같은 동작 지시에 대사만 한국어로 바꿨습니다(<code>&lt;d&gt;[Korean] …&lt;/d&gt;</code>). 공식 예제에는 영어, 중국어, 폴란드어만 있습니다.</p>
+<div class="pair"><figure class="ref"><img src="input-03_refa2va.jpg" loading="lazy" alt="RefA2VA 한국어 참조 사진: 창가 책상 옆에 앉은 여성"><figcaption>참조 사진</figcaption></figure>
+<figure class="clip"><video controls preload="none" playsinline poster="refa2va-ko-poster.jpg" src="refa2va-ko.mp4"></video><figcaption>생성 영상 (소리 있음)</figcaption></figure></div>
+<a class="shot" href="refa2va-ko-sheet.jpg"><img src="refa2va-ko-sheet.jpg" loading="lazy" width="1278" height="375" alt="RefA2VA 한국어 생성 영상의 프레임 6장"></a>
+<table class="stages talk"><tbody>
+<tr><td>대본</td><td>안녕하세요, 오늘 날씨가 정말 좋네요. / 저 위를 보세요, 하늘이 정말 맑아요.</td></tr>
+<tr><td>Whisper</td><td>0.0–2.9초 안녕하세요. 오늘 날씨가 정말 좋네요. / 3.8–6.0초 저 위를 보세요. 하늘이 정말 맑아요. <span class="v ok">대본과 일치</span></td></tr></tbody></table>
+<p>Whisper가 언어를 한국어로 판별했고, 두 문장 모두 대본과 글자 그대로 같습니다. 목소리 샘플은 영어였지만 한국어 발음이 무너지지 않았습니다. 첫 문장에서 손을 흔들고, 두 번째 문장에서 손을 위로 뻗으며 위를 봅니다. 같은 seed의 영어 케이스와 동작 흐름이 비슷합니다.</p>
+<dl class="metrics small"><div><dt>생성 시간</dt><dd>2분 28초</dd></div><div><dt>구간당</dt><dd>14.9초</dd></div><div><dt>최대 메모리</dt><dd>174GB</dd></div></dl>
+</article>
+</main></body></html>

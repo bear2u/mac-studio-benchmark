@@ -1612,6 +1612,59 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "sensenova-realita",
+    "detailPage": "video/sensenova-realita/index.html",
+    "group": "video",
+    "model": "SenseNova-Realita V1.0 · 사진 한 장으로 말하는 영상과 음성 생성",
+    "runtime": "PyTorch 2.13 · MPS · BF16 원본 · CUDA 전용 코드 포팅",
+    "parameters": "영상 33.1B + 텍스트 인코더 33.4B",
+    "parameterNote": "체크포인트 safetensors 헤더에서 직접 셌습니다. VAE(영상 9.7GB, 음성 0.6GB)는 뺐고, 전체 가중치는 134GB입니다.",
+    "parameterSource": "https://huggingface.co/lightx2v/SenseNova-Realita-V1.0",
+    "metric": "2.4",
+    "unit": "분 · 6.6초 영상 한 편 생성 (544×960)",
+    "context": "4 step · 17프레임 구간 10개 · 모델 로딩 제외 · 모드 3종 + 한국어 1건 · 케이스당 1회",
+    "rows": [
+      [
+        "영상 1초당 생성 시간",
+        "21.4–22.5초 (실시간보다 약 22배 느림)"
+      ],
+      [
+        "Ref2VA · RefA2V · RefA2VA",
+        "2분 21초 · 2분 26초 · 2분 24초"
+      ],
+      [
+        "한국어 대사 (RefA2VA)",
+        "2분 28초 · Whisper 결과가 대본과 일치"
+      ],
+      [
+        "영어 대사 Whisper 비교",
+        "Ref2VA 마지막 단어 다름 · RefA2VA 2구간 일부 틀림"
+      ],
+      [
+        "최대 메모리 사용량",
+        "180GB (3건 연속) · 174GB (1건)"
+      ],
+      [
+        "모델 로딩",
+        "첫 실행 약 11분 · 캐시에 있을 때 약 30초"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/sensenova-realita/refa2va-ko.mp4",
+        "label": "RefA2VA 한국어 · 영어 목소리 샘플로 한국어 대사",
+        "poster": "video/sensenova-realita/refa2va-ko-poster.jpg"
+      },
+      {
+        "kind": "video",
+        "path": "video/sensenova-realita/ref2va.mp4",
+        "label": "Ref2VA · 사진과 대본으로 영상과 음성 생성",
+        "poster": "video/sensenova-realita/ref2va-poster.jpg"
+      }
+    ]
+  },
+  {
     "id": "amphionlive-9b",
     "group": "audio",
     "model": "AmphionLive 9B · Live2D 한국어 전이중 대화",
@@ -2498,6 +2551,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-11', kind: '추가', title: 'SenseNova-Realita V1.0 · 사진 한 장으로 말하는 영상과 음성, 한국어 대사 실측', href: '?section=video#sensenova-realita' },
   { date: '2026-12-11', kind: '추가', title: 'Haru 4B와 122B · 동일 한국어 입력 대화 실측', href: 'audio/haru-family/' },
   { date: '2026-12-11', kind: '추가', title: 'AmphionLive 9B · Live2D 한국어 전이중 음성 실측', href: '?section=audio#amphionlive-9b' },
   { date: '2026-12-11', kind: '추가', title: 'Dexter-1 · 등불 릴 9번째 밤 도달 및 조작 전후 화면', href: '?section=game#dexter-lantern-reels' },
