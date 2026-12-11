@@ -1,0 +1,58 @@
+{
+  "model": "AmphionLive-1.0-9B-MLX-4bit",
+  "talker": "Dots / Sohee",
+  "method": "브라우저 가상 마이크 유음 종료 → 첫 응답 유음의 재생 예약",
+  "turns": [
+    {
+      "question": "안녕하세요. 제 이름은 민수예요. 제 이름을 한 번 말해 주세요.",
+      "reply": "안녕하세요, 이름은 민수예요.",
+      "first_sound_s": 1.32,
+      "transcribed": "안녕하세요. 이름은 밍수예요."
+    },
+    {
+      "question": "방금 제가 알려 드린 이름은 뭐였죠?",
+      "reply": "안녕하세요, 이름은 민수예요.",
+      "first_sound_s": 1.49,
+      "transcribed": "안녕하세요 이름은 민수예요"
+    },
+    {
+      "question": "이 더하기 삼은 얼마예요? 숫자만 말해 주세요.",
+      "reply": "이름은 민수예요.",
+      "first_sound_s": 1.504,
+      "transcribed": "이름은 밈수예요."
+    },
+    {
+      "question": "한국어로 하나부터 열까지 천천히 세어 주세요.",
+      "reply": "안녕하세요, 이름은 민수예요.",
+      "first_sound_s": 1.38,
+      "transcribed": "안녕하세요"
+    },
+    {
+      "question": "잠깐, 그만 세고 서울이라고만 말해 주세요.",
+      "reply": "안녕하세요, 이름은 민수예요.",
+      "first_sound_s": 1.394,
+      "transcribed": "안녕하세요 이름은 빙수에요"
+    }
+  ],
+  "yield_s": 0.871,
+  "duet": [
+    {
+      "voice": "sohee",
+      "text": "안녕하세요! 저는 AI 어시스턴트라서 점심 메뉴를 직접 추천해 드릴 수는 없어요. 대신 친구와 함께 메뉴를 정할 때 참고할 수 있는 팁을 알려드릴게요.",
+      "audio_s": 12.48,
+      "first_audible_packet_after_input_s": 1.168
+    },
+    {
+      "voice": "ono_anna",
+      "text": "네, 알겠습니다. 점심 메뉴를 정할게요.",
+      "audio_s": 4.64,
+      "first_audible_packet_after_input_s": 1.189
+    },
+    {
+      "voice": "sohee",
+      "text": "네, 알겠습니다. 점심 메뉴를 정해드릴게요.",
+      "audio_s": 4.64,
+      "first_audible_packet_after_input_s": 1.341
+    }
+  ]
+}

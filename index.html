@@ -1612,6 +1612,58 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "amphionlive-9b",
+    "group": "audio",
+    "model": "AmphionLive 9B · Live2D 한국어 전이중 대화",
+    "parameters": "9B Thinker · MLX 4비트",
+    "parameterNote": "번들 Dots Talker와 Sohee 음색으로 48 kHz 응답을 합성했습니다.",
+    "parameterSource": "https://huggingface.co/AmphionLive/AmphionLive-1.0-9B-MLX-4bit",
+    "runtime": "Apple M5 Ultra · MLX · Chrome / Live2D",
+    "metric": "1.39",
+    "unit": "초 · 응답 재생 지연 중앙값",
+    "context": "2026.12.11 · 한국어 합성 입력 5개 · 발화 끝에서 첫 응답 유음의 브라우저 재생 예약까지",
+    "highlights": [
+      [
+        "응답 범위",
+        "1.32~1.50초"
+      ],
+      [
+        "끼어들기 1회 · 발화권 양보",
+        "0.87초"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/amphionlive-9b/lunch.wav",
+        "label": "두 합성 음성의 점심 대화 · 실제 출력 음성을 다음 호출의 입력으로 전달한 약 30초 청취본"
+      },
+      {
+        "path": "audio/amphionlive-9b/addition.wav",
+        "label": "덧셈 질문에 이전 이름으로 답한 실제 음성"
+      }
+    ],
+    "rows": [
+      [
+        "문맥과 정확도",
+        "처음 이름과 바로 다음 회상 질문에는 민수라고 답했습니다. 덧셈, 숫자 세기, “서울이라고만 말해”에도 이름을 반복했습니다."
+      ],
+      [
+        "동시 송수신",
+        "가상 마이크 입력, WebSocket 추론, 응답 재생과 입 모양 분석을 실측했습니다. 하드웨어 마이크·스피커 지연은 제외했습니다."
+      ],
+      [
+        "발음 확인",
+        "Whisper로 다시 받아썼을 때 민수는 일부 응답에서 밍수·밈수·빙수로 인식됐습니다."
+      ]
+    ],
+    "files": [
+      [
+        "5개 질문과 응답 시각, 독립 전사, 왕복 대화 기록",
+        "audio/amphionlive-9b/result.json"
+      ]
+    ]
+  },
+  {
     "id": "haru-122b",
     "group": "audio",
     "model": "Haru-122B-A10B-Preview · 한국어 실시간 음성 대화",
@@ -2393,6 +2445,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-11', kind: '추가', title: 'AmphionLive 9B · Live2D 한국어 전이중 음성 실측', href: '?section=audio#amphionlive-9b' },
   { date: '2026-12-11', kind: '추가', title: 'Dexter-1 · 등불 릴 9번째 밤 도달 및 조작 전후 화면', href: '?section=game#dexter-lantern-reels' },
   { date: '2026-12-11', kind: '추가', title: 'Dexter-1 0.8B · Codex 화면 조작 10회 실측', href: '?section=other#dexter-1-08b' },
   { date: '2026-12-10', kind: '추가', title: 'Ideogram 4.6 dev · 생성·편집 28건과 FASHN 가상 피팅 비교', href: 'image/ideogram-46/' },
