@@ -2221,6 +2221,72 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     "detailPage": "dexter-1-08b/index.html"
   },
   {
+    "id": "aha3d-pi3x-mps",
+    "group": "other",
+    "model": "AHA-3D · 사진 한 장 3D 재구성 (Pi3X)",
+    "runtime": "PyTorch 2.7.1 · MPS · FP32 (CPU 대체 연산 1개)",
+    "parameters": "1.36B",
+    "parameterNote": "Pi3X 체크포인트(FP32 5.44GB)의 전체 텐서 수입니다. 이미지 전용 모드는 깊이·포즈 입력 가지를 빼고 로드합니다.",
+    "parameterSource": "https://huggingface.co/yyfz233/Pi3X",
+    "metric": "18.0",
+    "unit": "초 · 사진 1장 aha3d prep",
+    "context": "공식 지원은 Linux + NVIDIA · 스크립트 1개 수정 후 성공 · Blender 장면 단계는 미실행",
+    "detailPage": "aha3d/index.html",
+    "samples": [
+      {
+        "kind": "image",
+        "path": "aha3d/shots/input-photo.jpg",
+        "label": "입력: GPT 거실 사진"
+      },
+      {
+        "kind": "image",
+        "path": "aha3d/shots/walk-8.0.jpg",
+        "label": "점 구름 옆에서 본 모습"
+      },
+      {
+        "kind": "image",
+        "path": "aha3d/shots/walk-low.jpg",
+        "label": "바닥 높이 시점"
+      },
+      {
+        "kind": "video",
+        "path": "aha3d/shots/walkthrough.mp4",
+        "label": "점 구름 워크스루 36초",
+        "poster": "aha3d/shots/walkthrough-poster.jpg"
+      }
+    ],
+    "rows": [
+      [
+        "모델 로딩 · 추론",
+        "5.0초 · 10.6초 (순전파 1회)"
+      ],
+      [
+        "출력",
+        "점 230,752개 · 카메라 1개 · 신뢰도 0.5 통과 92.3%"
+      ],
+      [
+        "MPS 메모리",
+        "5.47 GiB"
+      ],
+      [
+        "입력 · 처리 해상도",
+        "1536×1024 사진 1장 → 616×406"
+      ],
+      [
+        "맥용 수정",
+        "reconstruct.py: CUDA 고정 → MPS, autocast 끔 (+12/−7줄)"
+      ],
+      [
+        "MPS 미지원 연산",
+        "aten::_upsample_bicubic2d_aa → PYTORCH_ENABLE_MPS_FALLBACK=1"
+      ],
+      [
+        "미실행",
+        "aha3d run (Codex 에이전트 · Blender) · SAM3 약관 동의 전 403"
+      ]
+    ]
+  },
+  {
     "id": "cohere-transcribe-2",
     "group": "audio",
     "model": "Cohere Transcribe 2 · 한영 혼합 음성 인식",
@@ -2607,7 +2673,7 @@ const labels = {
   upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
   wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
   game: ['게임', '영상 기반 3D 게임과 캐릭터 모션·스프라이트 실험, AI 모델의 게임 플레이'],
-  other: ['기타', '3D 장면 생성 · 컴퓨터 화면 조작'],
+  other: ['기타', '3D 장면 생성 · 사진 3D 재구성 · 컴퓨터 화면 조작'],
 };
 // Each family entry links to its measured run in the existing benchmark catalog.
 const h3Family = [
@@ -2631,6 +2697,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-13', kind: '추가', title: 'AHA-3D · 사진 한 장 3D 재구성 (Pi3X, Apple MPS) 실측', href: '?section=other#aha3d-pi3x-mps' },
   { date: '2026-12-12', kind: '추가', title: 'ACE Music V1 Flash · 한국어 시티팝과 발라드 생성 시간 및 청음', href: '?section=music#ace-music-v1-flash' },
   { date: '2026-12-11', kind: '수정', title: 'SenseNova-Realita · 반 고흐 자화상 35초 한국어 독백 추가', href: 'video/sensenova-realita/#vangogh-ko' },
   { date: '2026-12-11', kind: '추가', title: 'SenseNova-Realita V1.0 · 사진 한 장으로 말하는 영상과 음성, 한국어 대사 실측', href: '?section=video#sensenova-realita' },
