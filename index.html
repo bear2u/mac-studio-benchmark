@@ -1678,6 +1678,45 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "window-seat",
+    "group": "audio",
+    "model": "창가 자리 · Suno 리마스터 원곡과 복원곡",
+    "detailPage": "audio/window-seat/",
+    "parameters": "HoppouAI · 43M",
+    "parameterNote": "YuE2로 읽은 Suno 음원을 ACE Music V1 Flash로 복원했습니다.",
+    "parameterSource": "https://huggingface.co/HoppouAI/ACE-Music-v1-Flash-Latent-Encoder",
+    "runtime": "Mac Studio M5 Ultra · 256GB · PyTorch MPS",
+    "metric": "36.3",
+    "unit": "초 만에 3분 38.8초 전체 복원",
+    "context": "2026.12.14 · 창가 자리 (Window Seat) · 첫 번째 리마스터 · 1회 실행",
+    "highlights": [
+      [
+        "입력 변환",
+        "5.2초"
+      ],
+      [
+        "변환과 복원 합계",
+        "36.3초"
+      ]
+    ],
+    "rows": [
+      [
+        "받아쓰기 차이",
+        "원곡에서 받아쓴 737자 중 118자에 해당하는 차이(16%)가 있었습니다."
+      ],
+      [
+        "해석",
+        "두 받아쓰기를 비교한 값입니다. 음질을 평가한 점수로 볼 수는 없습니다."
+      ]
+    ],
+    "files": [
+      [
+        "Suno 원곡과 복원곡 바꿔 듣기 · 구간별 받아쓰기",
+        "audio/window-seat/"
+      ]
+    ]
+  },
+  {
     "id": "flash-encoder",
     "group": "audio",
     "model": "ACE Music v1 Flash Latent Encoder · 원곡과 복원곡 비교",
@@ -2874,6 +2913,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-14', kind: '추가', title: '창가 자리 · Suno 리마스터 3분 38.8초 전체 복원 비교', href: 'audio/window-seat/' },
   { date: '2026-12-14', kind: '추가', title: 'ACE Music Flash 인코더 · 원곡과 복원곡 바꿔 듣기', href: 'audio/flash-encoder/' },
   { date: '2026-12-14', kind: '추가', title: '우산을 접으면 · Remiqora 노래 10곡 · 연주 2곡 · 효과음 5개 듣기', href: '?section=audio#remiqora' },
   { date: '2026-12-14', kind: '추가', title: 'Qwen4-35B-A3B · Unsloth MTP와 DFlash2 비교 (BF16·8bit)', href: 'text/qwen4/unsloth/' },
