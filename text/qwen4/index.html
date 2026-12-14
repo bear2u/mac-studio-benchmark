@@ -45,7 +45,7 @@ main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-off
 <header><div class="wrap"><a href="../../?section=text#qwen4-35b">← Mac AI 벤치마크</a><time datetime="2026-12-08">2026.12.08</time></div></header>
 <div class="hero"><div class="wrap"><h1>Qwen4-35B-A3B 종합</h1><p>Apple M5 Ultra · 통합 메모리 256GB · MLX 0.32.5 · MLX-VLM 0.8.3 · 속도, 품질, 실행 설정을 한곳에 정리</p></div></div>
 <main class="wrap">
-<nav aria-label="목차"><a href="#summary">요약</a><a href="#speed">구성별 속도</a><a href="#server">서버 실측</a><a href="#mtp">MTP</a><a href="#quality">구성별 품질</a><a href="#basics">기본 능력</a><a href="#blender">Blender 모델링</a><a href="#run">실행 설정</a><a href="#method">측정 조건</a></nav>
+<nav aria-label="목차"><a href="#summary">요약</a><a href="unsloth/">Unsloth 비교 ↗</a><a href="#speed">구성별 속도</a><a href="#server">서버 실측</a><a href="#mtp">MTP</a><a href="#quality">구성별 품질</a><a href="#basics">기본 능력</a><a href="#blender">Blender 모델링</a><a href="#run">실행 설정</a><a href="#method">측정 조건</a></nav>
 
 <section id="summary"><h2>요약</h2>
 <p>35B 파라미터 중 토큰당 3B만 쓰는 MoE 모델입니다. 전문가 256개 중 8개가 활성화되고, 40층 중 4층마다 전체 어텐션을 씁니다. 모델에 MTP(다음 토큰 예측) 헤드가 들어 있어 별도 드래프트 모델 없이 추측 디코딩을 쓸 수 있습니다.</p>
@@ -57,6 +57,11 @@ main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-off
 </div>
 <p class="note">큰 숫자는 서버로 512토큰을 생성한 4종 요청(코드·에세이·목록·한국어)의 디코딩 평균입니다. 사이트 공통 기준(512·90,000토큰 입력)은 아래 표에 있습니다.</p>
 </section>
+
+<section id="unsloth"><h2>Unsloth · MTP와 DFlash2 비교</h2>
+<p>2026년 12월 14일, 짧은 코드·한국어·영어 요청을 세 번씩 실행했습니다. 8bit + DFlash2가 중앙값 <strong>82.5토큰/초</strong>로 가장 빨랐습니다. BF16 + MTP는 기존 환경에서 51.0토큰/초, Unsloth에서 64.4토큰/초를 기록했습니다.</p>
+<p class="note">입력은 38~49토큰이며 서버 통신을 제외했습니다. 아래 사이트 공통 기준과 측정 조건이 다릅니다.</p>
+<a href="unsloth/">네 구성의 속도·메모리와 응답 원문 보기 →</a></section>
 
 <section id="speed"><h2>구성별 속도 · 사이트 공통 기준</h2>
 <p>다른 텍스트 모델과 같은 한국어 소설을 512토큰과 90,000토큰으로 잘라 넣고 256토큰을 생성했습니다. MTP는 짧은 입력 디코딩을 <strong>+6%</strong>, 4-bit는 <strong>+33%</strong> 올렸습니다. 90,000토큰 입력에서는 MTP +11%, 4-bit +27%였습니다. 소설 이어쓰기는 다음 토큰을 맞히기 어려워, 코드·목록 요청(아래 서버 실측)보다 MTP 이득이 작았습니다.</p>
