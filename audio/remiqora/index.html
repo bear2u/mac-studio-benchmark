@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우산을 접으면 · 한국어 시티팝 12곡과 효과음 청취 비교 | Mac AI 벤치마크</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:14px}body{margin:0;background:#f6f5f0;color:#222526;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main,nav{max-width:1150px;margin:auto;padding:0 26px}nav,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding-block:19px;border-bottom:1px solid #c9c9c0;font-size:14px}a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none;font-weight:700}
+header{display:grid;grid-template-columns:1fr 260px;align-items:center;padding:46px 0 30px;gap:24px}
+header svg{width:100%;height:auto}h1{font-size:clamp(42px,6vw,78px);letter-spacing:-.075em;line-height:1.14;margin:16px 0 18px}h2{font-size:29px;letter-spacing:-.055em;line-height:1.3;margin:0 0 10px}h3{margin:0;font-size:19px;letter-spacing:-.03em}p{margin:8px 0 13px}
+small,.muted{font-size:14px;color:#5c625f}.k{font:bold 12px/1.45 ui-monospace,monospace;letter-spacing:.09em;color:#972851}header p{font-size:18px;max-width:630px}
+section{margin:38px 0 54px}.deck{background:#182b30;color:#fffaf4;border-radius:22px;padding:26px 28px}.deck .muted{color:#c0cecf}.deck .k{color:#ffb1be}.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0}
+button,select{font:inherit;color:inherit;border:1px solid #bcc1bb;background:transparent;padding:8px 14px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:650}button:hover{border-color:#a82c55;color:#a82c55}button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #e8a537;outline-offset:3px}
+.deck button,.deck select{border-color:#617378}.deck button:hover{color:#ffb1be;border-color:#ffb1be}.deck button[aria-pressed=true],.deck #play{background:#ffb8bd;border-color:#ffb8bd;color:#17272b}
+.slot{padding:14px;border:1px solid #4e6164;border-radius:14px;min-width:0}.slot.on{border-color:#ffb8bd;background:#243c40}.slot select{flex:1;min-width:0;max-width:100%;color:white;background:#182b30}.slot .row{flex-wrap:nowrap}.slot .pick{padding:8px 16px}
+.scope{position:relative;height:78px;margin:12px 0}.scope svg{width:100%;height:100%;display:block}.scope input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.scope:focus-within{outline:2px solid #ffc38e}.scope i{position:absolute;width:2px;inset:0 auto 0 0;background:#fff;pointer-events:none}
+.deck footer{border-top:1px solid #466066;padding-top:16px}.deck #play{min-width:90px}.mono,time,.num,td{font-variant-numeric:tabular-nums}#now{font-size:14px}#error{color:#ffbdaf}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.picknote{padding:17px 0;border-top:2px solid #98234d}.picknote p{font-size:15px}.picknote h3{margin:6px 0}
+.scroll{overflow:auto;border:1px solid #d8dad5;border-radius:14px;background:white;margin-top:15px}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;text-align:right}td,th{padding:12px 13px;border-bottom:1px solid #e5e6e1}th{background:#ebeee9}td:first-child,th:first-child{position:sticky;left:0;text-align:left;background:#fff}th:first-child{background:#ebeee9}td button{border:0;padding:2px 0;color:#882347}td strong{font-weight:700}td span{display:block;background:#c35373;height:3px;margin:3px 0 0 auto;border-radius:3px}
+article{padding:23px;background:#fff;border:1px solid #dcded8;border-radius:15px;display:flex;flex-direction:column;gap:10px;min-width:0}
+article p{font-size:15px;margin:0 0 4px}article .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}article .actions button{padding:6px 12px}article .actions button:first-child{background:#92254c;color:white;border-color:#92254c}details{font-size:14px;line-height:1.8}summary{cursor:pointer;font-weight:650}article details{border-top:1px solid #e2e2db;padding-top:10px}article details p{font-size:14px;margin-top:7px;color:#595f60}
+#cards{grid-template-columns:1fr 1fr;margin-top:18px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs [aria-pressed=true]{background:#1d3235;color:white}#method{border-top:1px solid #b6beb9;padding-top:24px}#method li{margin:10px 0}.text{white-space:pre-line}.brief{display:grid;grid-template-columns:1fr 1.5fr;gap:24px;background:#e8eae3;border-radius:16px;padding:24px;margin-top:12px}.brief p{font-size:15px}.back{padding-bottom:54px}
+@media(max-width:760px){main,nav{padding-inline:15px}header{grid-template-columns:1fr;padding:28px 0 16px}header svg{display:none}header p{font-size:16px}.grid,#cards,.brief{grid-template-columns:1fr}.deck{padding:16px}.pair{grid-template-columns:1fr;gap:9px}.slot{padding:10px}.scope{height:42px;margin:8px 0}.slot .muted{font-size:12px}section{margin:24px 0 38px}article{padding:17px}h2{font-size:24px}td,th{padding:10px 9px}.picknote{padding:10px 0 0}.picknote p{margin-bottom:3px}.deck .row{gap:7px}.deck button{padding:7px 10px}nav{font-size:13px}}
+</style>
+<nav><a href="../../?section=audio#remiqora">← Mac AI 벤치마크 · 오디오</a><span class="k">2026.12.14</span></nav>
+<main>
+<header><div><div class="k">LISTENING TEST　 /　 REMIQORA × QWEN4</div><h1>우산을 접으면</h1>
+<p>같은 가사 여덟 줄을 건넸다. 어떤 모델은 첫 20초를 색소폰에 내줬고, 어떤 모델은 후렴을 두 번 부르고도 후주를 남겼다.</p>
+<div class="muted">M5 Ultra · 256GB　 /　 보컬 10곡 · 연주 2곡 · 효과음 1개</div></div>
+<svg viewBox="0 0 250 218" aria-hidden="true"><defs><pattern id="rain" width="18" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><path d="M5 1v12" stroke="#789997" stroke-width="2"/></pattern></defs><rect x="9" y="2" width="232" height="210" rx="34" fill="url(#rain)"/><path d="M125 33V178q0 32 23 22q9-4 9-16" fill="none" stroke="#1a3339" stroke-width="7" stroke-linecap="round"/><path d="M12 138C17 13 231 13 238 138Q210 111 182 138Q153 112 125 138Q96 112 68 138Q42 111 12 138Z" fill="#a32d54"/><path d="M68 138Q68 64 125 45Q183 64 182 138Q153 112 125 138Q96 112 68 138" fill="#e77d86"/><path d="M125 45V138Q152 112 182 138Q181 66 125 45" fill="#d74b69"/></svg></header>
+<div class="deck" id="listen">
+<div class="row"><h2>두 곡 번갈아 듣기</h2><span class="k">A / B　·　LEVEL MATCHED</span></div>
+<div class="muted">곡을 고르고 A나 B를 누르면 같은 재생 시점에서 바뀝니다. ‘후렴 비교’는 각 곡의 첫 후렴을 맞춰 들려줍니다.</div>
+<div id="pair" class="pair"></div>
+<footer class="row"><div class="row"><button id="play">▶ 재생</button><button id="reset">처음부터</button><button id="hook" aria-pressed="false">후렴 비교</button></div><span id="now"></span></footer><div id="error" role="alert"></div>
+</div>
+<section class="grid" id="picks"></section>
+<section><h2>소리와 시간으로 비교하기</h2><div class="row"><div class="muted">곡명을 누르면 A에서 전체 곡이 재생됩니다. 표의 음량은 생성 원본 기준입니다.</div><select id="sort" aria-label="정렬"><option value="">모델별</option><option value="elapsed">완료 시간 짧은 순</option><option value="cer">가사 전사 오류율 낮은 순</option><option value="hook">후렴 빠른 순</option></select></div>
+<div class="scroll"><table><thead><tr><th>모델</th><th>길이</th><th>완료 시간</th><th>첫 가사</th><th>첫 후렴</th><th>전사 CER</th><th>LUFS</th><th>dBTP</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">완료 시간에는 엔진 전환과 로딩이 포함됩니다. CER은 원문과 자동 전사의 문자 편집 거리 비율입니다. 겹친 화음이나 생략된 가사도 오류율에 영향을 주므로 청취 평과 함께 보세요.</p></section>
+<section><div class="row"><h2>곡별 청취 노트</h2><div class="tabs" id="tabs"></div></div><div class="grid" id="cards"></div></section>
+<section><h2>같은 48초를 어떻게 썼나</h2>
+<div class="grid">
+<div class="picknote"><h3>전주와 가사의 자리</h3><p>YuE2는 18.7~20.0초에 노래를 시작해 첫 훅 뒤 한두 줄만 더 담았다. 반대로 두 SFT는 1.2초 안에 노래를 시작했다. 긴 색소폰 도입부가 필요하면 YuE2에 시간을 더 주고, 정해진 길이에 가사를 담아야 한다면 SFT를 먼저 들어볼 만하다.</p></div>
+<div class="picknote"><h3>XL에서 달라진 점</h3><p>Turbo는 1절을 건너뛴 반면 XL Turbo는 1절을 살려 CER이 62.2%에서 12.2%로 내려갔다. SFT는 방향이 달랐다. XL의 합창이 더 풍성했지만, ‘빈 정류장’ 주변의 겹친 발음이 전사에도 섞여 CER이 3.7%에서 8.5%로 올랐다.</p></div>
+<div class="picknote"><h3>연주와 효과음의 쓰임</h3><p>YuE2 연주는 약 38초간 리드가 드물어 내레이션과 겹치기 좋다. Stable Audio Music은 5초부터 멜로디가 두드러져 장면을 이끈다. SFX의 금속음은 같은 이야기의 도입부에 어울린다. 세 파일은 따로 들을 수 있게 섞지 않았다.</p></div>
+</div>
+<p class="muted">보컬 원본에서 가장 큰 XL SFT와 가장 작은 ACE Music의 통합 음량은 5.2 LU 차이다. YuE2 BF16의 트루 피크는 +0.43 dBTP로 0을 넘었다. 변환 시 여유를 두는 편이 좋다. 이 측정만으로 들리는 왜곡을 단정할 수는 없다.</p>
+</section>
+<section id="method"><h2>무엇을 같게 했나</h2>
+<p>제목과 반복 구절을 지정하고 외장 드라이브의 Qwen4-35B-A3B MLX BF16으로 한국어 가사와 영어 프롬프트를 만들었다. 생성된 가사 중 가로등과 빗물을 다룬 두 줄은 발음과 의미를 다듬었다. 아래는 보컬 10곡에 공통으로 들어간 최종본이다.</p>
+<div class="brief"><div><h3>우산을 접으면</h3><p id="lyrics" class="text"></p></div><div><h3>보컬 프롬프트</h3><p id="style"></p><h3>연주 프롬프트</h3><p id="inst"></p><h3>효과음 프롬프트</h3><p id="fx"></p></div></div>
+<h3 style="margin-top:24px">측정과 해석</h3>
+<ul>
+<li>2026년 12월 14일, Apple M5 Ultra 256GB에서 <a href="https://github.com/inikolax/remiqora/tree/7d99d15">Remiqora</a>로 한 번에 하나씩 실행했다. 각 설정의 첫 결과를 채택했다. 보컬·연주는 100 BPM과 48초를 요청했고 시드 값은 1214로 통일했다. 엔진마다 난수와 길이 제어 방식이 다르며 실제 템포는 따로 측정하지 않았다.</li>
+<li>YuE2는 보컬에서 악보 계획을 끄고 950~1,200 토큰으로 제한했다. 연주는 Q8과 전용 어댑터를 사용했다. ACE-Step 1.5의 Turbo 계열은 8스텝, Base와 SFT는 50스텝이다. ACE Music V1 Flash는 MLX 4비트로 스타일 고정을 켰다. Stable Audio 3의 두 공개 Base 모델은 50스텝, CFG 7을 사용했다. SFX는 5초짜리 장면음으로만 비교했다.</li>
+<li>완료 시간은 로컬 큐 제출 직전부터 저장 완료를 확인할 때까지의 경과 시간이다. 확인 간격은 약 1초다. 순서에 따라 엔진 재시작과 준비 비용이 다르며 일부 구간은 로컬 전사와 겹쳤다. 순수 추론 속도나 여러 회차의 평균으로 해석할 수 없다.</li>
+<li>청취 노트는 전체 곡을 들은 AI의 주관적 평가다. 청취용 입력은 24kHz 모노였다. 원본의 통합 음량과 트루 피크는 FFmpeg loudnorm으로 측정했다. 게시용 MP3는 256kbps이며 음악 12곡은 일정한 게인만 적용해 약 −18 LUFS에 맞췄다. 효과음은 원래 음량을 유지했다. 잘린 끝과 무음은 그대로 남겼다.</li>
+<li><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe 2 BF16</a>에 원본 믹스를 16kHz 모노로 변환해 넣었다. MLX Audio 0.6.10, 한국어, verbatim 모드로 가사 힌트 없이 전사했다. 공백·구두점·구간 태그를 빼고 원문 82자와 비교했다. CER은 삽입·삭제·대체에 필요한 최소 횟수를 82로 나눈 값이다. 같은 소리로 들릴 수 있는 ‘네가’와 ‘니가’도 다르게 센다.</li>
+<li>첫 가사와 후렴은 전사의 단어 시작 시각을 청취로 대조한 근삿값이다. 허밍은 제외했다. 연주와 효과음에는 청취 지점을 별도로 표시했다. 한 곡에서 얻은 결과라 다른 장르나 시드까지 일반화하기 어렵다.</li>
+</ul>
+<p><a href="results.json">13개 설정의 요청값·원본 측정치·단어별 전사·파일 해시 받기 (JSON)</a></p>
+</section>
+<div class="row back"><a href="../../?section=audio#remiqora">← 오디오 탭</a><a href="#listen">다시 듣기 ↑</a></div></main>
+<script src="listen.js"></script></html>
