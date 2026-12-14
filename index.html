@@ -1678,6 +1678,53 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "flash-encoder",
+    "group": "audio",
+    "model": "ACE Music v1 Flash Latent Encoder · 원곡과 복원곡 비교",
+    "detailPage": "audio/flash-encoder/",
+    "parameters": "HoppouAI · 43M",
+    "parameterNote": "YuE2가 읽은 음악을 ACE Music에서 다시 소리로 만들 수 있게 변환합니다.",
+    "parameterSource": "https://huggingface.co/HoppouAI/ACE-Music-v1-Flash-Latent-Encoder",
+    "runtime": "Mac Studio M5 Ultra · 256GB · PyTorch MPS",
+    "metric": "2/2",
+    "unit": "곡 모두 48초 전체 복원",
+    "context": "2026.12.14 · 우산을 접으면 · 모델 준비부터 저장까지 각 1회",
+    "highlights": [
+      [
+        "Flash 변환·복원",
+        "13.2초"
+      ],
+      [
+        "ACE-Step SFT 변환·복원",
+        "10.5초"
+      ]
+    ],
+    "rows": [
+      [
+        "가사 차이",
+        "Cohere Transcribe 2가 원문 82자와 다르게 받아쓴 글자 수입니다."
+      ],
+      [
+        "Flash 원곡 → 복원곡",
+        "12자 → 19자"
+      ],
+      [
+        "ACE-Step SFT 원곡 → 복원곡",
+        "3자 → 6자"
+      ],
+      [
+        "실험 범위",
+        "기존 음악 복원까지 확인했습니다. 후속 작곡은 미검증입니다."
+      ]
+    ],
+    "files": [
+      [
+        "원곡과 복원곡을 같은 위치에서 바꿔 듣기",
+        "audio/flash-encoder/"
+      ]
+    ]
+  },
+  {
     "id": "remiqora",
     "group": "audio",
     "model": "Remiqora · 우산을 접으면 — 한국어 시티팝 비교",
@@ -2827,6 +2874,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-14', kind: '추가', title: 'ACE Music Flash 인코더 · 원곡과 복원곡 바꿔 듣기', href: 'audio/flash-encoder/' },
   { date: '2026-12-14', kind: '추가', title: '우산을 접으면 · Remiqora 노래 10곡 · 연주 2곡 · 효과음 5개 듣기', href: '?section=audio#remiqora' },
   { date: '2026-12-14', kind: '추가', title: 'Qwen4-35B-A3B · Unsloth MTP와 DFlash2 비교 (BF16·8bit)', href: 'text/qwen4/unsloth/' },
   { date: '2026-12-13', kind: '추가', title: 'AHA-3D · 사진 한 장 3D 재구성 (Pi3X, Apple MPS) 실측', href: '?section=other#aha3d-pi3x-mps' },

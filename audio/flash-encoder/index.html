@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>원곡과 복원곡 비교 · ACE Music v1 Flash Latent Encoder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#203135;background:#f6f5f0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,nav{max-width:1100px;margin:auto;padding:0 22px}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding-block:18px;border-bottom:1px solid #d0d3cb;font-size:14px}
+a{color:#812245;text-underline-offset:4px}header{margin:32px 0 22px}header p{max-width:810px;margin:8px 0}header small{color:#90244a;font-weight:700}
+h1,h2{line-height:1.25;letter-spacing:-.045em;margin:10px 0}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:23px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}article{border-radius:20px;border:1px solid #dbded6;background:white;padding:22px}
+small,.hint,summary{font-size:14px;color:#505f60}.hint{margin:0 0 14px}.switch{display:flex;gap:8px;margin:16px 0 8px}
+button{color:#243537;background:white;border:1px solid #bbc7c5;flex:1;padding:10px 0;border-radius:10px;font:inherit;font-weight:650;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#89244a;border-color:#89244a}
+audio{width:100%;display:block}audio[hidden]{display:none}
+dl{background:#f5f4ef;border-radius:12px;padding:12px 15px;margin:16px 0}dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}dl div+div{margin-top:8px}
+summary{cursor:pointer;font-weight:650}details{margin:14px 0}article a{font-size:14px}section{margin:26px 0 40px}p{margin:10px 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}main,nav{padding-inline:14px}article{padding:16px}header{margin-top:20px}h2{font-size:21px}}
+</style></head><body>
+<nav><a href="../../?section=audio#flash-encoder">← 벤치마크 · 오디오</a><a href="../remiqora/">전체 17개 듣기</a></nav>
+<main><header><small>ACE Music v1 Flash Latent Encoder · HoppouAI</small>
+<h1>다시 만든 소리, 원곡과 얼마나 비슷할까?</h1>
+<p>〈우산을 접으면〉 두 버전을 AI가 읽을 수 있는 숫자로 바꾼 뒤, ACE Music으로 다시 소리를 냈습니다. <b>두 곡 모두 48초 전체가 복원됐고, AI가 다르게 받아쓴 글자는 늘었습니다.</b></p>
+<p>아래에서 <b>A 원곡</b>과 <b>B 복원곡</b>을 번갈아 누르면 같은 위치에서 이어집니다. 두 파일의 음량은 따로 맞추지 않았습니다.</p></header>
+<div class="grid">
+<article><small>입력곡을 만든 모델</small><h2>ACE Music V1 Flash</h2>
+<p class="hint">곡 길이 48초 · 변환과 복원에 13.2초</p>
+<div class="switch"><button aria-pressed="true">A 원곡</button><button aria-pressed="false">B 복원곡</button></div>
+<audio controls  preload="metadata" aria-label="ACE Music V1 Flash 원곡" src="flash-original.wav"></audio>
+<audio controls hidden preload="metadata" aria-label="ACE Music V1 Flash 복원곡" src="flash-back.wav"></audio>
+<div role="alert"></div>
+<dl><div class="row"><dt>원곡 가사 차이</dt><dd>12자 / 82자</dd></div>
+<div class="row"><dt>복원곡 가사 차이</dt><dd>19자 / 82자</dd></div></dl>
+<details><summary>두 파일의 받아쓰기 비교</summary><p><b>원곡</b><br>젖은 노면 위에 네가 서 있어 가로등 하나가 깜빡이다가 아스팔트 위에 벌쩍 마르고 나는 우산을 아직 안 접어 우산을 접으면 네가 와. 눈물이 마르듯 금세 사라져 민족 유정에 네가 앉아 또 산을 저금은 네가 와.</p><p><b>복원곡</b><br>저진 노면 위에 네가 서 있어 가로등 하나가 빵빵히다가 아스팔트 위에 걸쳐 떠들고 나는 우산을 아직 안 접어 우산을 접으면 네가 와 인물이 나를 금세 사라져 민정부장에 네가 앉아 불쌍을 잡으면 네가 와.</p></details>
+<div class="row"><a download href="flash-original.wav">원곡 WAV ↓</a><a download href="flash-back.wav">복원곡 WAV ↓</a></div></article>
+<article><small>입력곡을 만든 모델</small><h2>ACE-Step 1.5 SFT</h2>
+<p class="hint">곡 길이 48초 · 변환과 복원에 10.5초</p>
+<div class="switch"><button aria-pressed="true">A 원곡</button><button aria-pressed="false">B 복원곡</button></div>
+<audio controls  preload="metadata" aria-label="ACE-Step 1.5 SFT 원곡" src="ace-sft-original.wav"></audio>
+<audio controls hidden preload="metadata" aria-label="ACE-Step 1.5 SFT 복원곡" src="ace-sft-back.wav"></audio>
+<div role="alert"></div>
+<dl><div class="row"><dt>원곡 가사 차이</dt><dd>3자 / 82자</dd></div>
+<div class="row"><dt>복원곡 가사 차이</dt><dd>6자 / 82자</dd></div></dl>
+<details><summary>두 파일의 받아쓰기 비교</summary><p><b>원곡</b><br>젖은 노면 위에 네가 서 있어 가로등 하나가 깜빡이다가 아스팔트 위에 발자국 마르고 나는 우산을 아직 안 접어 우산을 접으면 니가 와 빗물이 마르듯 금세 사라져. 빈 정류장에 알아 앉아 우산을 접으면 네가 와.</p><p><b>복원곡</b><br>젖은 노면 위에 네가 서 있어 가로등 하나가 깜빡이다가 아스팔트 위에 발자국 마르고 나는 우산을 아직 안 접어 우산을 접으면 민비가 와 눈물이 마르듯 금세 사라져. 빈 정류장에 앉아 우산을 잡으면 네가 와.</p></details>
+<div class="row"><a download href="ace-sft-original.wav">원곡 WAV ↓</a><a download href="ace-sft-back.wav">복원곡 WAV ↓</a></div></article>
+</div><section><h2>가사 차이는 어떻게 셌나요?</h2>
+<p>Cohere Transcribe 2에 가사를 보여주지 않고 네 파일을 각각 들려줬습니다. 받아쓴 글을 원래 가사로 고치기 위해 글자를 넣거나 빼거나 바꿔야 하는 횟수를 셌습니다. 공백과 문장부호는 제외했습니다.</p>
+<p>예를 들어 ACE-Step 복원곡의 마지막 줄에서 ‘우산을 접으면’을 ‘우산을 잡으면’으로 받아썼습니다. 음성 인식 자체도 틀릴 수 있어 이 숫자만으로 음질을 판단하기는 어렵습니다.</p>
+<details><summary>기준 가사 8줄 보기</summary><p>[1절]<br>젖은 노면 위에 네가 서 있어<br>가로등 하나가 깜빡이다가<br>아스팔트 위에 발자국 마르고<br>나는 우산을 아직 안 접어<br>[후렴]<br>우산을 접으면 네가 와<br>빗물이 마르듯 금세 사라져<br>빈 정류장에 네가 앉아<br>우산을 접으면 네가 와</p></details>
+<h2>이번에 확인한 범위</h2>
+<p>기존 곡을 변환하고 다시 소리로 복원하는 단계까지 확인했습니다. 곡 뒤에 새로운 음악을 이어 만드는 기능은 테스트하지 않았습니다.</p>
+<p>ACE-Step 복원본에서는 일부 샘플이 음량 한계에 닿았습니다. 원본과 비교할 수 있게 추가 보정 없이 올렸습니다.</p>
+<details><summary>실행 환경과 측정 조건</summary>
+<p>2026년 12월 14일 · Mac Studio M5 Ultra 256GB · PyTorch MPS · 48kHz 스테레오. YuE2 VAE가 초당 25프레임으로 읽은 데이터를 HoppouAI 변환 모델이 프레임당 64개 값에서 128개 값으로 바꾸고, Flash 디코더가 1,200프레임을 음원으로 복원했습니다.</p>
+<p>시간에는 모델 로딩과 파일 저장이 포함됩니다. 각 곡을 한 번씩 실행했고 받아쓰기 시간은 제외했습니다. 비교용 WAV는 16비트입니다. 이 실험에서는 네 WAV를 새로 받아썼기 때문에 기존 음악 생성 비교 페이지의 수치와 다를 수 있습니다.</p>
+</details>
+<p class="hint">연구용 비교 · <a href="https://huggingface.co/HoppouAI/ACE-Music-v1-Flash-Latent-Encoder">HoppouAI 변환 모델</a> · <a href="https://huggingface.co/m-a-p/YuE2-Vae">YuE2 VAE</a> · <a href="https://acemusic.ai/">ACE Music</a></p></section>
+</main><script>
+const all = [...document.querySelectorAll('audio')]
+for (const audio of all) audio.addEventListener('play', () => {
+  if (!audio.paused) for (const other of all) if (other !== audio) other.pause()
+})
+for (const card of document.querySelectorAll('article')) {
+  const clips = [...card.querySelectorAll('audio')]
+  const buttons = [...card.querySelectorAll('button')]
+  const error = card.querySelector('[role=alert]')
+  let active = 0
+  buttons.forEach((btn,i) => btn.onclick = () => {
+    const from = clips[active], to = clips[i]
+    const pos = from.ended ? 0 : from.currentTime
+    error.textContent = ''
+    if (to !== from) {
+      from.pause()
+      from.hidden = true
+      to.hidden = false
+      to.currentTime = pos
+      active = i
+      buttons.forEach((button,j) => button.setAttribute('aria-pressed',String(j===i)))
+    }
+    to.play().catch(e => { if (e.name !== 'AbortError') error.textContent = '재생 버튼을 다시 눌러 주세요.' })
+  })
+}
+</script></body></html>
