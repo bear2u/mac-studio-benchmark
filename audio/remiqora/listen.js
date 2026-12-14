@@ -3,6 +3,25 @@ const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const sec=n=>n==null?'—':n.toFixed(1)+'초'
 const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
 const player=new Audio()
+const previews=[...document.querySelectorAll('audio'),player]
+for(const audio of previews)audio.addEventListener('play',()=>{
+ if(!audio.paused)for(const other of previews)if(other!==audio)other.pause()
+})
+const notes={
+ 'ace-sft':['첫 소절부터 가사가 잘 들려요','반주가 잔잔해서 첫 네 줄이 특히 또렷해요. ‘네가 앉아’는 조금 흐리지만, 마지막 ‘와’를 길게 부르고 건반 소리로 자연스럽게 끝나요.'],
+ 'ace-xl-base':['‘사라져’를 뒤에서 한 번 더 불러요','노래가 시작되면 드럼과 관악기 소리가 작아져요. 후렴에서 낮은 목소리가 겹쳐도 가사를 따라가기 쉬워요.'],
+ flash:['콧노래와 색소폰이 주고받아요','처음엔 여유롭게 부르다가 후렴에서 빨라져 ‘접으면’이 흐리게 들려요. 마지막 6초는 색소폰으로 마무리해요.'],
+ 'ace-xl-sft':['여러 목소리가 후렴을 나눠 불러요','한 목소리가 ‘우산을 접으면’을 부르면 여러 목소리가 ‘네가 와’로 답해요. ‘빈 정류장’에서는 서로 다른 가사가 겹쳐요.'],
+ 'ace-xl-turbo':['노래 사이사이에 색소폰이 들려요','처음 10초에 나온 멜로디가 후렴에서 다시 들려요. ‘접으면’은 두 번 다 ‘줘보면’처럼 들려요.'],
+ 'ace-base':['첫 부분은 또렷하지만 끝이 잘려요','처음에는 혼자 불러 발음이 잘 들려요. 후렴에서는 여러 목소리가 조금씩 어긋나고 마지막 ‘우산을 접으면’이 도중에 끊겨요.'],
+ 'ace-turbo':['1절을 건너뛰고 후렴부터 불러요','피아노와 드럼, 색소폰이 22초쯤 이어져요. 앞 네 줄은 빠졌지만 마지막 후렴은 선명해서 짧은 광고 음악처럼 들려요.'],
+ 'yue-q8':['‘네가 와’ 뒤에 색소폰이 답해요','색소폰이 같은 멜로디를 두 번 연주한 뒤 노래가 시작돼요. ‘빈 정류장에’를 부르다 끝나서 마지막 줄은 들을 수 없어요.'],
+ 'yue-q4':['낮은 색소폰 소리와 느긋한 노래','‘위에’와 ‘서 있어’ 사이를 길게 쉬어요. 후렴 직전에 반주가 작아져 높은 목소리가 도드라져요. ‘사라져’ 뒤에는 콧노래로 끝나요.'],
+ 'yue-bf16':['빠른 반주 위에 한 줄씩 쉬어 가요','색소폰이 짧은 음을 빠르게 연주해요. 노래는 ‘접으면’과 ‘네가 와’ 사이에도 한 번 쉬어요. 후렴 두 줄까지만 불러요.'],
+ 'yue-inst':['설명을 덧붙이기 좋은 잔잔한 연주','낮은 베이스와 건반 소리가 반복돼요. 38초쯤부터 색소폰 같은 소리가 앞으로 나와요.'],
+ 'sa-music':['5초부터 멜로디가 귀에 들어와요','잔잔하게 시작하다가 드럼과 색소폰 같은 소리가 커져요. 40초쯤 낮은 소리가 갑자기 사라지고 짧은 멜로디만 남아요.'],
+ 'sa-sfx':['차가 지나가고 철컥 소리가 나요','짧게 ‘딱’ 한 뒤 더 크게 ‘철컥’ 하는 소리가 들려요. 소리만 듣고 우산을 접는 장면인지 버스가 지나가는 장면인지 구분하기는 어려워요.']
+}
 player.preload='metadata'
 let list,slots,active=0,aligned=false,filter='전체',pending=null
 const item=id=>list.find(t=>t.id===id)
@@ -69,23 +88,18 @@ function rows(){
  const key=$('sort').value
  const group=t=>t.group==='보컬'?0:t.group==='연주'?1:2
  const ordered=[...list].sort((a,b)=>group(a)-group(b)||(key?(a[key]??999)-(b[key]??999):0))
- $('rows').innerHTML=ordered.map(t=>`<tr><td><button data-id="${t.id}">▶ ${esc(t.name)}</button></td><td>${sec(t.seconds)}</td><td>${sec(t.elapsed)}<span style="width:${Math.round(t.elapsed*2)}px"></span></td><td>${sec(t.voice)}</td><td>${sec(t.hook)}</td><td>${t.cer==null?'—':t.cer.toFixed(1)+'%'}</td><td>${t.lufs.toFixed(1)}</td><td>${t.peak.toFixed(2)}</td></tr>`).join('')
+ $('rows').innerHTML=ordered.map(t=>`<tr><td><button data-id="${t.id}">▶ ${esc(t.name)}</button></td><td>${sec(t.seconds)}</td><td>${sec(t.elapsed)}<span style="width:${Math.round(t.elapsed*2)}px"></span></td><td>${sec(t.voice)}</td><td>${sec(t.hook)}</td><td>${t.cer==null?'—':t.edits+'자 ('+t.cer.toFixed(1)+'%)'}</td><td>${t.lufs.toFixed(1)}</td><td>${t.peak.toFixed(2)}</td></tr>`).join('')
 }
 function cards(){
  $('tabs').innerHTML=['전체','보컬','연주','효과음'].map(g=>`<button aria-pressed="${g===filter}">${g}</button>`).join('')
- $('cards').innerHTML=list.filter(t=>filter==='전체'||filter===t.group).map(t=>`<article><div class="row"><span class="k">${esc(t.name)}</span><small>${t.group} · ${sec(t.seconds)}</small></div><h3>${esc(t.headline)}</h3><p>${esc(t.note)}</p>
- <div class="actions"><button data-id="${t.id}">▶ 처음</button><button data-id="${t.id}" data-at="${Math.max(0,t.cue-.45)}">${t.hook?'후렴':'포인트'} ${sec(t.cue)}</button><button data-slot="0" data-id="${t.id}">A 지정</button><button data-slot="1" data-id="${t.id}">B 지정</button></div>
- ${t.asr?'<details><summary>Cohere 전사 · '+t.edits+'자 차이 ('+t.cer.toFixed(1)+'%)</summary><p>'+esc(t.asr)+'</p></details>':''}</article>`).join('')
+ $('cards').innerHTML=list.filter(t=>filter==='전체'||filter===t.group).map(t=>`<article><div class="row"><span class="k">${esc(t.name)}</span><small>${t.group} · ${sec(t.seconds)}</small></div><h3>${esc(notes[t.id][0])}</h3><p>${esc(notes[t.id][1])}</p>
+ <div class="actions"><button data-id="${t.id}">▶ 처음부터 듣기</button><button data-id="${t.id}" data-at="${Math.max(0,t.cue-.45)}">${t.hook?'후렴':'주요 부분'} ${sec(t.cue)}</button><button data-slot="0" data-id="${t.id}">A에 넣기</button><button data-slot="1" data-id="${t.id}">B에 넣기</button></div>
+ ${t.asr?'<details><summary>AI가 받아쓴 가사 보기 · '+t.edits+'자 차이 ('+t.cer.toFixed(1)+'%)</summary><p>'+esc(t.asr)+'</p></details>':''}</article>`).join('')
 }
 async function init(){
  const r=await fetch('results.json');const data=await r.json()
  list=data.tracks;slots=[item('ace-sft'),item('ace-xl-base')]
- for(const [k,v] of Object.entries({lyrics:'lyrics',style:'style',inst:'instrumental',fx:'sfx'}))$(k).textContent=data.input[v]
- $('picks').innerHTML=[
- ['01　가사 전달','ACE-Step · SFT','전주 없이 바로 1절로 들어간다. 전사 오류율은 3.7%로 가장 낮았고, 마지막 길게 뻗는 음과 건반 후주까지 남았다.','ace-sft'],
- ['02　후렴의 화음','ACE-Step · XL Base','30초부터 리드와 백 보컬의 거리를 들어보자. ‘사라져’를 되받는 화음은 듣기엔 매력적이지만 전사에서는 가사 추가로 잡힌다.','ace-xl-base'],
- ['03　여유 있는 편곡','ACE Music V1 Flash','허밍과 색소폰으로 문을 열고 1절에서 속도를 늦춘다. 후렴을 촘촘히 불러 48초 안에 첫 리프가 다시 돌아온다.','flash']
- ].map(([k,n,p,id])=>`<div class="picknote"><span class="k">${k}</span><h3>${n}</h3><p>${p}</p><button data-id="${id}" data-at="${item(id).hook-.4}">▶ 후렴 듣기</button></div>`).join('')
+ for(const [k,v] of Object.entries({lyrics:'lyrics',style:'style',inst:'instrumental',fx:'sfx'}))$(k).textContent=data.input[v].replace('[verse]','[1절]').replace('[chorus]','[후렴]')
  decks();rows();cards();start(0,0,false)
  $('play').onclick=()=>player.paused?start(active,player.ended?0:pending??player.currentTime):player.pause()
  $('reset').onclick=()=>{aligned=false;start(active,0)}
