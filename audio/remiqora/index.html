@@ -30,21 +30,48 @@ section{margin:30px 0 40px}h2 small{font-weight:500;letter-spacing:0}h3{font-siz
 @media(max-width:760px){.library{grid-template-columns:minmax(0,1fr);gap:8px}article{padding:12px}h3{font-size:16px}.links a{padding:5px 10px}header{padding-top:18px}section{margin:24px 0}.brief{grid-template-columns:minmax(0,1fr)}}
 td:first-child button{white-space:normal;max-width:165px;text-align:left} .slot{overflow:hidden}
 .feature{font-size:14px;line-height:1.5;color:#535c59;margin:4px 0 0}
+
+#ace-step{border-block:1px solid #cccac1;padding:18px 0;margin:16px 0 24px}
+#ace-step>h3,#other-songs{font-size:22px;letter-spacing:-.04em}
+#songs small{font-weight:500;letter-spacing:0}
+.variant{display:grid;grid-template-columns:190px repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;align-items:stretch}
+.role{align-self:center;padding-right:6px}.role h4{font-size:17px;margin:0}.role span{font-weight:650;color:#92254c;font-size:14px}.role p{font-size:14px;line-height:1.5;margin:5px 0 0}
+.variant article{display:flex;flex-direction:column}.variant .feature{flex:1}
+.variant h3 small{font-size:13px;margin-left:5px}
+.measures{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;border-top:1px solid #e7e6df;margin-top:10px;padding-top:8px;font-size:13px;font-variant-numeric:tabular-nums;color:#555e59}
+.measures b{color:#20292b}
+@media(max-width:950px){.variant{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:22px}.role{grid-column:1/-1}.role h4{display:inline;margin-right:12px}}
+@media(max-width:680px){.variant{grid-template-columns:minmax(0,1fr);gap:8px}}
 </style>
 <nav><a href="../../?section=audio#remiqora">← Mac AI 벤치마크 · 오디오</a><span class="k">2026.12.14</span></nav>
 <main>
 
 <header id="top"><div class="k">REMIQORA　/　LOCAL AUDIO</div><h1>우산을 접으면</h1>
-<p>한 대의 Mac에서 만든 소리 17개입니다. 노래 10곡에는 같은 한국어 가사를 넣었습니다. 모델 이름순으로 듣고 비교해 보세요.</p>
-<div class="links"><a href="#songs">노래 10곡</a><a href="#music">연주 2곡</a><a href="#effects">효과음 5개</a><a href="#listen">두 곡 비교</a><a href="#method">가사와 설정</a></div></header>
-<section id="songs"><h2>한국어 노래 <small>각 48초</small></h2><div class="muted">ACE Music V1 Flash 1곡 · ACE-Step 1.5 6곡 · YuE2 3곡</div><div class="library">
+<p>한 대의 Mac에서 만든 소리 17개입니다. 노래 10곡에는 같은 한국어 가사를 넣었습니다. 모델별로 듣고 비교해 보세요.</p>
+<div class="links"><a href="#ace-step">ACE-Step 1.5</a><a href="#other-songs">ACE Music · YuE2</a><a href="#music">연주 2곡</a><a href="#effects">효과음 5개</a><a href="#listen">두 곡 비교</a><a href="#method">가사와 설정</a></div></header>
+<section id="songs"><h2>한국어 노래 <small>10곡 · 각 48초</small></h2>
+<div id="ace-step">
+<h3>ACE-Step 1.5 <small>6가지 버전</small></h3>
+<p>같은 계열에서 <b>두 가지 크기</b>와 <b>세 가지 학습 방식</b>을 조합한 모델이에요. 각 버전은 따로 학습된 모델 파일을 사용해요.</p>
+<p class="muted">음악을 만드는 모델의 크기는 일반형(2B)이 약 20억 개, XL(4B)이 약 40억 개의 매개변수로 표시돼요. XL은 크기가 두 배지만 언제나 더 좋은 소리를 내는 건 아니에요.</p>
+<p class="muted">생성 시간은 모델 준비부터 저장까지 한 번씩 쟀어요. 가사 차이는 AI가 받아쓴 가사를 원문 82자와 비교한 값이에요. 가사를 반복하거나 AI가 잘못 들어도 차이가 생겨요.</p>
+<div class="variant"><div class="role"><h4>Base · 기본형</h4><span>생성 50단계</span><p>작곡과 편집을 지원하고 기존 곡에 악기를 더할 수 있어요.</p></div>
+<article><div class="row"><h3>Base <small>일반형 · 2B</small></h3><a download href="ace-base.mp3" aria-label="ACE-Step · Base MP3 다운로드">MP3 ↓</a></div><p class="feature">작곡부터 악기 추가까지 지원하는 기본형이에요.</p><audio controls preload="metadata" aria-label="ACE-Step · Base 듣기" src="ace-base.mp3"></audio><div class="measures"><span>생성 <b>10.0초</b></span><span>가사 차이 <b>18자 (22.0%)</b></span></div></article>
+<article><div class="row"><h3>XL Base <small>대형 · 4B</small></h3><a download href="ace-xl-base.mp3" aria-label="ACE-Step · XL Base MP3 다운로드">MP3 ↓</a></div><p class="feature">기본형의 규모를 키운 대형 작곡 모델이에요.</p><audio controls preload="metadata" aria-label="ACE-Step · XL Base 듣기" src="ace-xl-base.mp3"></audio><div class="measures"><span>생성 <b>37.3초</b></span><span>가사 차이 <b>8자 (9.8%)</b></span></div></article>
+</div>
+<div class="variant"><div class="role"><h4>SFT · 추가 학습형</h4><span>생성 50단계</span><p>음악 예시를 더 학습해 곡의 완성도를 높이도록 설계했어요.</p></div>
+<article><div class="row"><h3>SFT <small>일반형 · 2B</small></h3><a download href="ace-sft.mp3" aria-label="ACE-Step · SFT MP3 다운로드">MP3 ↓</a></div><p class="feature">음악 예시를 더 학습해 기본형을 다듬었어요.</p><audio controls preload="metadata" aria-label="ACE-Step · SFT 듣기" src="ace-sft.mp3"></audio><div class="measures"><span>생성 <b>10.0초</b></span><span>가사 차이 <b>3자 (3.7%)</b></span></div></article>
+<article><div class="row"><h3>XL SFT <small>대형 · 4B</small></h3><a download href="ace-xl-sft.mp3" aria-label="ACE-Step · XL SFT MP3 다운로드">MP3 ↓</a></div><p class="feature">대형 모델에 음악 예시를 더 학습시켰어요.</p><audio controls preload="metadata" aria-label="ACE-Step · XL SFT 듣기" src="ace-xl-sft.mp3"></audio><div class="measures"><span>생성 <b>37.2초</b></span><span>가사 차이 <b>7자 (8.5%)</b></span></div></article>
+</div>
+<div class="variant"><div class="role"><h4>Turbo · 속도 최적화형</h4><span>생성 8단계</span><p>적은 단계로도 음악을 만들도록 훈련해 생성 과정을 줄였어요.</p></div>
+<article><div class="row"><h3>Turbo <small>일반형 · 2B</small></h3><a download href="ace-turbo.mp3" aria-label="ACE-Step · Turbo MP3 다운로드">MP3 ↓</a></div><p class="feature">음악을 만드는 과정을 8단계로 줄였어요.</p><audio controls preload="metadata" aria-label="ACE-Step · Turbo 듣기" src="ace-turbo.mp3"></audio><div class="measures"><span>생성 <b>25.1초</b></span><span>가사 차이 <b>51자 (62.2%)</b></span></div></article>
+<article><div class="row"><h3>XL Turbo <small>대형 · 4B</small></h3><a download href="ace-xl-turbo.mp3" aria-label="ACE-Step · XL Turbo MP3 다운로드">MP3 ↓</a></div><p class="feature">대형 모델로도 8단계 만에 곡을 만들어요.</p><audio controls preload="metadata" aria-label="ACE-Step · XL Turbo 듣기" src="ace-xl-turbo.mp3"></audio><div class="measures"><span>생성 <b>29.1초</b></span><span>가사 차이 <b>10자 (12.2%)</b></span></div></article>
+</div>
+
+<p class="muted">이번에는 일반형 Turbo가 8단계로 곡을 만들었지만 준비 시간을 포함해 25.1초가 걸렸어요. 50단계인 일반형 Base와 SFT는 각각 10초가 걸렸어요. 생성 단계만으로 전체 시간을 예측하기 어려워요. <a href="https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/Tutorial.md">공식 모델 설명</a></p>
+</div>
+<h3 id="other-songs">ACE Music V1 Flash와 YuE2 <small>4곡</small></h3><div class="library">
 <article><div class="row"><h3>ACE Music V1 Flash</h3><a download href="flash.mp3" aria-label="ACE Music V1 Flash MP3 다운로드">MP3 ↓</a></div><p class="feature">멜로디를 직접 지정하거나 AI에 맡길 수 있어요.</p><audio controls preload="metadata" aria-label="ACE Music V1 Flash 듣기" src="flash.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · Base</h3><a download href="ace-base.mp3" aria-label="ACE-Step · Base MP3 다운로드">MP3 ↓</a></div><p class="feature">작곡부터 악기 추가까지 지원하는 기본형이에요.</p><audio controls preload="metadata" aria-label="ACE-Step · Base 듣기" src="ace-base.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · SFT</h3><a download href="ace-sft.mp3" aria-label="ACE-Step · SFT MP3 다운로드">MP3 ↓</a></div><p class="feature">음악 예시를 더 학습해 기본형을 다듬었어요.</p><audio controls preload="metadata" aria-label="ACE-Step · SFT 듣기" src="ace-sft.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · Turbo</h3><a download href="ace-turbo.mp3" aria-label="ACE-Step · Turbo MP3 다운로드">MP3 ↓</a></div><p class="feature">음악을 만드는 과정을 8단계로 줄였어요.</p><audio controls preload="metadata" aria-label="ACE-Step · Turbo 듣기" src="ace-turbo.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · XL Base</h3><a download href="ace-xl-base.mp3" aria-label="ACE-Step · XL Base MP3 다운로드">MP3 ↓</a></div><p class="feature">기본형의 규모를 키운 대형 작곡 모델이에요.</p><audio controls preload="metadata" aria-label="ACE-Step · XL Base 듣기" src="ace-xl-base.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · XL SFT</h3><a download href="ace-xl-sft.mp3" aria-label="ACE-Step · XL SFT MP3 다운로드">MP3 ↓</a></div><p class="feature">대형 모델에 음악 예시를 더 학습시켰어요.</p><audio controls preload="metadata" aria-label="ACE-Step · XL SFT 듣기" src="ace-xl-sft.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · XL Turbo</h3><a download href="ace-xl-turbo.mp3" aria-label="ACE-Step · XL Turbo MP3 다운로드">MP3 ↓</a></div><p class="feature">대형 모델로도 8단계 만에 곡을 만들어요.</p><audio controls preload="metadata" aria-label="ACE-Step · XL Turbo 듣기" src="ace-xl-turbo.mp3"></audio></article>
 <article><div class="row"><h3>YuE2 · BF16</h3><a download href="yue-bf16.mp3" aria-label="YuE2 · BF16 MP3 다운로드">MP3 ↓</a></div><p class="feature">YuE2 세 버전 중 가장 정밀한 16비트 버전이에요.</p><audio controls preload="metadata" aria-label="YuE2 · BF16 듣기" src="yue-bf16.mp3"></audio></article>
 <article><div class="row"><h3>YuE2 · Q4</h3><a download href="yue-q4.mp3" aria-label="YuE2 · Q4 MP3 다운로드">MP3 ↓</a></div><p class="feature">4비트로 압축해 메모리 사용량을 줄였어요.</p><audio controls preload="metadata" aria-label="YuE2 · Q4 듣기" src="yue-q4.mp3"></audio></article>
 <article><div class="row"><h3>YuE2 · Q8</h3><a download href="yue-q8.mp3" aria-label="YuE2 · Q8 MP3 다운로드">MP3 ↓</a></div><p class="feature">8비트로 압축해 4비트보다 더 정밀해요.</p><audio controls preload="metadata" aria-label="YuE2 · Q8 듣기" src="yue-q8.mp3"></audio></article>

@@ -1701,39 +1701,39 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ],
     "samples": [
       {
-        "path": "audio/remiqora/flash.mp3",
-        "feature": "멜로디를 직접 지정하거나 AI에 맡길 수 있어요.",
-        "label": "ACE Music V1 Flash"
-      },
-      {
         "path": "audio/remiqora/ace-base.mp3",
         "feature": "작곡부터 악기 추가까지 지원하는 기본형이에요.",
-        "label": "ACE-Step · Base"
-      },
-      {
-        "path": "audio/remiqora/ace-sft.mp3",
-        "feature": "음악 예시를 더 학습해 기본형을 다듬었어요.",
-        "label": "ACE-Step · SFT"
-      },
-      {
-        "path": "audio/remiqora/ace-turbo.mp3",
-        "feature": "음악을 만드는 과정을 8단계로 줄였어요.",
-        "label": "ACE-Step · Turbo"
+        "label": "Base · 2B · 50단계"
       },
       {
         "path": "audio/remiqora/ace-xl-base.mp3",
         "feature": "기본형의 규모를 키운 대형 작곡 모델이에요.",
-        "label": "ACE-Step · XL Base"
+        "label": "XL Base · 4B · 50단계"
+      },
+      {
+        "path": "audio/remiqora/ace-sft.mp3",
+        "feature": "음악 예시를 더 학습해 기본형을 다듬었어요.",
+        "label": "SFT · 2B · 50단계"
       },
       {
         "path": "audio/remiqora/ace-xl-sft.mp3",
         "feature": "대형 모델에 음악 예시를 더 학습시켰어요.",
-        "label": "ACE-Step · XL SFT"
+        "label": "XL SFT · 4B · 50단계"
+      },
+      {
+        "path": "audio/remiqora/ace-turbo.mp3",
+        "feature": "음악을 만드는 과정을 8단계로 줄였어요.",
+        "label": "Turbo · 2B · 8단계"
       },
       {
         "path": "audio/remiqora/ace-xl-turbo.mp3",
         "feature": "대형 모델로도 8단계 만에 곡을 만들어요.",
-        "label": "ACE-Step · XL Turbo"
+        "label": "XL Turbo · 4B · 8단계"
+      },
+      {
+        "path": "audio/remiqora/flash.mp3",
+        "feature": "멜로디를 직접 지정하거나 AI에 맡길 수 있어요.",
+        "label": "ACE Music V1 Flash"
       },
       {
         "path": "audio/remiqora/yue-bf16.mp3",
@@ -1789,7 +1789,7 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     "rows": [
       [
         "노래",
-        "같은 한국어 가사로 만든 10곡을 모델 이름순으로 들을 수 있습니다."
+        "같은 가사로 만든 ACE-Step 1.5 여섯 버전과 ACE Music, YuE2를 들을 수 있습니다."
       ],
       [
         "연주와 효과음",
@@ -2963,6 +2963,25 @@ function renderCard(model, swapHostId) {
     samples.append(link);
   }
   for (const { path, label, kind, poster, feature } of model.samples ?? []) {
+    if (model.id === 'remiqora') {
+      const group = {
+        'ace-base.mp3': 'ACE-Step 1.5 · 6곡',
+        'flash.mp3': 'ACE Music과 YuE2 · 4곡',
+        'sa-music.mp3': '연주 · 2곡',
+        'sa-sfx.mp3': '효과음 · 5개'
+      }[path.split('/').pop()];
+      if (group) {
+        const heading = document.createElement('h4');
+        heading.textContent = group;
+        samples.append(heading);
+      }
+      if (path.endsWith('/ace-base.mp3')) {
+        const link = document.createElement('a');
+        link.href = model.detailPage + '#ace-step';
+        link.textContent = '일반형과 XL의 생성 시간과 가사 차이 비교';
+        samples.append(link);
+      }
+    }
     const sample = document.querySelector('#sample-template').content.cloneNode(true);
     const caption = sample.querySelector('figcaption');
     caption.textContent = label;
