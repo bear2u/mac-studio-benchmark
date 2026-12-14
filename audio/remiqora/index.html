@@ -29,6 +29,7 @@ article:has(audio:playing){border-color:#92254c}article a{color:#862146;font-siz
 section{margin:30px 0 40px}h2 small{font-weight:500;letter-spacing:0}h3{font-size:17px}summary{font-weight:bold}details{margin:12px 0}#method summary{font-size:16px}
 @media(max-width:760px){.library{grid-template-columns:minmax(0,1fr);gap:8px}article{padding:12px}h3{font-size:16px}.links a{padding:5px 10px}header{padding-top:18px}section{margin:24px 0}.brief{grid-template-columns:minmax(0,1fr)}}
 td:first-child button{white-space:normal;max-width:165px;text-align:left} .slot{overflow:hidden}
+.feature{font-size:14px;line-height:1.5;color:#535c59;margin:4px 0 0}
 </style>
 <nav><a href="../../?section=audio#remiqora">← Mac AI 벤치마크 · 오디오</a><span class="k">2026.12.14</span></nav>
 <main>
@@ -37,27 +38,27 @@ td:first-child button{white-space:normal;max-width:165px;text-align:left} .slot{
 <p>한 대의 Mac에서 만든 소리 17개입니다. 노래 10곡에는 같은 한국어 가사를 넣었습니다. 모델 이름순으로 듣고 비교해 보세요.</p>
 <div class="links"><a href="#songs">노래 10곡</a><a href="#music">연주 2곡</a><a href="#effects">효과음 5개</a><a href="#listen">두 곡 비교</a><a href="#method">가사와 설정</a></div></header>
 <section id="songs"><h2>한국어 노래 <small>각 48초</small></h2><div class="muted">ACE Music V1 Flash 1곡 · ACE-Step 1.5 6곡 · YuE2 3곡</div><div class="library">
-<article><div class="row"><h3>ACE Music V1 Flash</h3><a download href="flash.mp3" aria-label="ACE Music V1 Flash MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="ACE Music V1 Flash 듣기" src="flash.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · Base</h3><a download href="ace-base.mp3" aria-label="ACE-Step · Base MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="ACE-Step · Base 듣기" src="ace-base.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · SFT</h3><a download href="ace-sft.mp3" aria-label="ACE-Step · SFT MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="ACE-Step · SFT 듣기" src="ace-sft.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · Turbo</h3><a download href="ace-turbo.mp3" aria-label="ACE-Step · Turbo MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="ACE-Step · Turbo 듣기" src="ace-turbo.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · XL Base</h3><a download href="ace-xl-base.mp3" aria-label="ACE-Step · XL Base MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="ACE-Step · XL Base 듣기" src="ace-xl-base.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · XL SFT</h3><a download href="ace-xl-sft.mp3" aria-label="ACE-Step · XL SFT MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="ACE-Step · XL SFT 듣기" src="ace-xl-sft.mp3"></audio></article>
-<article><div class="row"><h3>ACE-Step · XL Turbo</h3><a download href="ace-xl-turbo.mp3" aria-label="ACE-Step · XL Turbo MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="ACE-Step · XL Turbo 듣기" src="ace-xl-turbo.mp3"></audio></article>
-<article><div class="row"><h3>YuE2 · BF16</h3><a download href="yue-bf16.mp3" aria-label="YuE2 · BF16 MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="YuE2 · BF16 듣기" src="yue-bf16.mp3"></audio></article>
-<article><div class="row"><h3>YuE2 · Q4</h3><a download href="yue-q4.mp3" aria-label="YuE2 · Q4 MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="YuE2 · Q4 듣기" src="yue-q4.mp3"></audio></article>
-<article><div class="row"><h3>YuE2 · Q8</h3><a download href="yue-q8.mp3" aria-label="YuE2 · Q8 MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="YuE2 · Q8 듣기" src="yue-q8.mp3"></audio></article>
+<article><div class="row"><h3>ACE Music V1 Flash</h3><a download href="flash.mp3" aria-label="ACE Music V1 Flash MP3 다운로드">MP3 ↓</a></div><p class="feature">멜로디를 직접 지정하거나 AI에 맡길 수 있어요.</p><audio controls preload="metadata" aria-label="ACE Music V1 Flash 듣기" src="flash.mp3"></audio></article>
+<article><div class="row"><h3>ACE-Step · Base</h3><a download href="ace-base.mp3" aria-label="ACE-Step · Base MP3 다운로드">MP3 ↓</a></div><p class="feature">작곡부터 악기 추가까지 지원하는 기본형이에요.</p><audio controls preload="metadata" aria-label="ACE-Step · Base 듣기" src="ace-base.mp3"></audio></article>
+<article><div class="row"><h3>ACE-Step · SFT</h3><a download href="ace-sft.mp3" aria-label="ACE-Step · SFT MP3 다운로드">MP3 ↓</a></div><p class="feature">음악 예시를 더 학습해 기본형을 다듬었어요.</p><audio controls preload="metadata" aria-label="ACE-Step · SFT 듣기" src="ace-sft.mp3"></audio></article>
+<article><div class="row"><h3>ACE-Step · Turbo</h3><a download href="ace-turbo.mp3" aria-label="ACE-Step · Turbo MP3 다운로드">MP3 ↓</a></div><p class="feature">음악을 만드는 과정을 8단계로 줄였어요.</p><audio controls preload="metadata" aria-label="ACE-Step · Turbo 듣기" src="ace-turbo.mp3"></audio></article>
+<article><div class="row"><h3>ACE-Step · XL Base</h3><a download href="ace-xl-base.mp3" aria-label="ACE-Step · XL Base MP3 다운로드">MP3 ↓</a></div><p class="feature">기본형의 규모를 키운 대형 작곡 모델이에요.</p><audio controls preload="metadata" aria-label="ACE-Step · XL Base 듣기" src="ace-xl-base.mp3"></audio></article>
+<article><div class="row"><h3>ACE-Step · XL SFT</h3><a download href="ace-xl-sft.mp3" aria-label="ACE-Step · XL SFT MP3 다운로드">MP3 ↓</a></div><p class="feature">대형 모델에 음악 예시를 더 학습시켰어요.</p><audio controls preload="metadata" aria-label="ACE-Step · XL SFT 듣기" src="ace-xl-sft.mp3"></audio></article>
+<article><div class="row"><h3>ACE-Step · XL Turbo</h3><a download href="ace-xl-turbo.mp3" aria-label="ACE-Step · XL Turbo MP3 다운로드">MP3 ↓</a></div><p class="feature">대형 모델로도 8단계 만에 곡을 만들어요.</p><audio controls preload="metadata" aria-label="ACE-Step · XL Turbo 듣기" src="ace-xl-turbo.mp3"></audio></article>
+<article><div class="row"><h3>YuE2 · BF16</h3><a download href="yue-bf16.mp3" aria-label="YuE2 · BF16 MP3 다운로드">MP3 ↓</a></div><p class="feature">YuE2 세 버전 중 가장 정밀한 16비트 버전이에요.</p><audio controls preload="metadata" aria-label="YuE2 · BF16 듣기" src="yue-bf16.mp3"></audio></article>
+<article><div class="row"><h3>YuE2 · Q4</h3><a download href="yue-q4.mp3" aria-label="YuE2 · Q4 MP3 다운로드">MP3 ↓</a></div><p class="feature">4비트로 압축해 메모리 사용량을 줄였어요.</p><audio controls preload="metadata" aria-label="YuE2 · Q4 듣기" src="yue-q4.mp3"></audio></article>
+<article><div class="row"><h3>YuE2 · Q8</h3><a download href="yue-q8.mp3" aria-label="YuE2 · Q8 MP3 다운로드">MP3 ↓</a></div><p class="feature">8비트로 압축해 4비트보다 더 정밀해요.</p><audio controls preload="metadata" aria-label="YuE2 · Q8 듣기" src="yue-q8.mp3"></audio></article>
 </div></section>
 <section id="music"><h2>연주 <small>각 48초</small></h2><div class="muted">같은 분위기로 요청한 가사 없는 음악입니다.</div><div class="library">
-<article><div class="row"><h3>Stable Audio 3 · Music Base</h3><a download href="sa-music.mp3" aria-label="Stable Audio 3 · Music Base MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="Stable Audio 3 · Music Base 듣기" src="sa-music.mp3"></audio></article>
-<article><div class="row"><h3>YuE2 · Q8 연주</h3><a download href="yue-inst.mp3" aria-label="YuE2 · Q8 연주 MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="YuE2 · Q8 연주 듣기" src="yue-inst.mp3"></audio></article>
+<article><div class="row"><h3>Stable Audio 3 · Music Base</h3><a download href="sa-music.mp3" aria-label="Stable Audio 3 · Music Base MP3 다운로드">MP3 ↓</a></div><p class="feature">악기와 분위기를 글로 받아 연주곡을 만들어요.</p><audio controls preload="metadata" aria-label="Stable Audio 3 · Music Base 듣기" src="sa-music.mp3"></audio></article>
+<article><div class="row"><h3>YuE2 · Q8 연주</h3><a download href="yue-inst.mp3" aria-label="YuE2 · Q8 연주 MP3 다운로드">MP3 ↓</a></div><p class="feature">악기 연주 전용 기능을 켠 8비트 모델이에요.</p><audio controls preload="metadata" aria-label="YuE2 · Q8 연주 듣기" src="yue-inst.mp3"></audio></article>
 </div></section>
-<section id="effects"><h2>효과음 <small>각 5초</small></h2><div class="muted">Stable Audio 3 · Small SFX Base로 만든 소리입니다. 제목은 요청한 장면이며, 파일마다 음량이 다릅니다.</div><div class="library">
-<article><div class="row"><h3>빗속에서 우산 접기</h3><a download href="sa-sfx.mp3" aria-label="빗속에서 우산 접기 MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="빗속에서 우산 접기 듣기" src="sa-sfx.mp3"></audio></article>
-<article><div class="row"><h3>우산 위로 내리는 비</h3><a download href="fx-rain.mp3" aria-label="우산 위로 내리는 비 MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="우산 위로 내리는 비 듣기" src="fx-rain.mp3"></audio></article>
-<article><div class="row"><h3>물웅덩이를 밟는 발소리</h3><a download href="fx-steps.mp3" aria-label="물웅덩이를 밟는 발소리 MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="물웅덩이를 밟는 발소리 듣기" src="fx-steps.mp3"></audio></article>
-<article><div class="row"><h3>버스 정차와 브레이크</h3><a download href="fx-bus.mp3" aria-label="버스 정차와 브레이크 MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="버스 정차와 브레이크 듣기" src="fx-bus.mp3"></audio></article>
-<article><div class="row"><h3>천둥</h3><a download href="fx-thunder.mp3" aria-label="천둥 MP3 다운로드">MP3 ↓</a></div><audio controls preload="metadata" aria-label="천둥 듣기" src="fx-thunder.mp3"></audio></article>
+<section id="effects"><h2>효과음 <small>각 5초</small></h2><div class="muted">Stable Audio 3 · Small SFX Base는 글로 묘사한 장면을 짧은 효과음으로 만듭니다. 제목은 요청한 장면이며, 파일마다 음량이 다릅니다.</div><div class="library">
+<article><div class="row"><h3>빗속에서 우산 접기</h3><a download href="sa-sfx.mp3" aria-label="빗속에서 우산 접기 MP3 다운로드">MP3 ↓</a></div><p class="feature">배경 소리와 짧은 동작음을 한 장면에 담아요.</p><audio controls preload="metadata" aria-label="빗속에서 우산 접기 듣기" src="sa-sfx.mp3"></audio></article>
+<article><div class="row"><h3>우산 위로 내리는 비</h3><a download href="fx-rain.mp3" aria-label="우산 위로 내리는 비 MP3 다운로드">MP3 ↓</a></div><p class="feature">비가 닿는 표면까지 글로 지정할 수 있어요.</p><audio controls preload="metadata" aria-label="우산 위로 내리는 비 듣기" src="fx-rain.mp3"></audio></article>
+<article><div class="row"><h3>물웅덩이를 밟는 발소리</h3><a download href="fx-steps.mp3" aria-label="물웅덩이를 밟는 발소리 MP3 다운로드">MP3 ↓</a></div><p class="feature">걸음에 맞춰 반복되는 물소리를 요청했어요.</p><audio controls preload="metadata" aria-label="물웅덩이를 밟는 발소리 듣기" src="fx-steps.mp3"></audio></article>
+<article><div class="row"><h3>버스 정차와 브레이크</h3><a download href="fx-bus.mp3" aria-label="버스 정차와 브레이크 MP3 다운로드">MP3 ↓</a></div><p class="feature">엔진 소리와 브레이크 소리를 함께 요청했어요.</p><audio controls preload="metadata" aria-label="버스 정차와 브레이크 듣기" src="fx-bus.mp3"></audio></article>
+<article><div class="row"><h3>천둥</h3><a download href="fx-thunder.mp3" aria-label="천둥 MP3 다운로드">MP3 ↓</a></div><p class="feature">첫 충격음과 뒤이은 울림을 따로 묘사했어요.</p><audio controls preload="metadata" aria-label="천둥 듣기" src="fx-thunder.mp3"></audio></article>
 </div></section>
 <div class="deck" id="listen">
 <h2>두 곡 번갈아 듣기</h2>
