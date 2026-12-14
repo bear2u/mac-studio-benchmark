@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>창가 자리 · 장르와 보컬, 악기, 후렴 편집 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#203135;background:#f6f5f0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,nav{max-width:1100px;margin:auto;padding:0 22px}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding-block:18px;border-bottom:1px solid #d0d3cb;font-size:14px}
+a{color:#812245;text-underline-offset:4px}header{margin:32px 0 22px}header p{max-width:810px;margin:8px 0}header small{color:#90244a;font-weight:700}
+h1,h2{line-height:1.25;letter-spacing:-.045em;margin:10px 0}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:23px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}article{border-radius:20px;border:1px solid #dbded6;background:white;padding:22px}
+small,.hint,summary{font-size:14px;color:#505f60}.hint{margin:0 0 14px}.switch{display:flex;gap:8px;margin:16px 0 8px}
+button{color:#243537;background:white;border:1px solid #bbc7c5;flex:1;padding:10px 0;border-radius:10px;font:inherit;font-weight:650;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#89244a;border-color:#89244a}
+audio{width:100%;display:block}audio[hidden]{display:none}
+dl{background:#f5f4ef;border-radius:12px;padding:12px 15px;margin:16px 0}dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}dl div+div{margin-top:8px}
+summary{cursor:pointer;font-weight:650}details{margin:14px 0}article a{font-size:14px}section{margin:26px 0 40px}p{margin:10px 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}main,nav{padding-inline:14px}article{padding:16px}header{margin-top:20px}h2{font-size:21px}}
+
+body{padding-bottom:168px}article{display:flex;flex-direction:column;padding:18px 20px;border-radius:15px}
+article.active{border-color:#92254c;box-shadow:inset 4px 0 #92254c}
+article p{margin:6px 0 15px;font-size:15px}h3{margin:0;font-size:19px;letter-spacing:-.03em}
+h2{margin-top:32px}.action,.shortcuts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.action{margin-top:auto}.action a{margin-left:auto}.action button,.shortcuts a{flex:none;font-size:14px;padding:6px 12px}
+.shortcuts a{border-radius:24px;border:1px solid #c4c6c0;color:inherit;text-decoration:none}
+button:hover{border-color:#92254c}.action button:first-child{background:#842447;color:white;border:0}
+.grid{gap:12px}.dock{position:fixed;inset:auto 0 0;background:#192f34;color:white;padding:14px 20px;z-index:2}
+.bar{display:flex;gap:18px;max-width:1056px;margin:auto;align-items:center}
+#now{min-width:165px}.bar button{white-space:nowrap;padding:8px 15px;background:transparent;border-color:#94aaaa;color:white;font-size:14px}.bar button:disabled{opacity:.55}.bar audio{height:44px}
+.bar small{color:#cfdbd9}.bar b{display:block}.bar .row{flex-wrap:nowrap}.bar audio{flex:1}
+@media(max-width:760px){.bar{display:grid;grid-template-columns:1fr auto;gap:10px}.bar audio{grid-column:1/-1}.dock{padding:11px 14px}.bar button{padding:5px 8px}.bar b{font-size:14px}#now{min-width:0}article{padding:14px}.action button{padding:7px 9px}.shortcuts{gap:6px}}
+</style></head><body>
+<nav><a href="../../../?section=audio#window-seat-edits">← 벤치마크 · 오디오</a><a href="../">원곡과 복원곡 비교</a></nav>
+<main><header><small>REMIQORA　/　SUNO · WINDOW SEAT</small>
+<h1>창가 자리 · 한 곡을 다르게 편집하면?</h1>
+<p>Suno 리마스터 첫 번째 곡으로 장르와 보컬을 바꾸고, 후렴과 악기를 새로 만들었습니다. 듣고 싶은 버전을 고른 뒤 아래 플레이어에서 원곡과 바꿔 들어 보세요.</p>
+<div class="shortcuts"><a href="#cover">장르와 보컬</a><a href="#arrange">후렴과 악기</a><a href="#separate">보컬과 반주 분리</a><a href="#ending">엔딩 연장</a></div></header>
+<article id="original"><div class="row"><h3>Suno 원곡</h3><small>3:38.8</small></div><p>창가 자리 (Window Seat) · 리마스터 버전입니다. 원곡은 남녀가 함께 부릅니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="51">첫 후렴</button><a href="../window-seat-remastered.mp3" download aria-label="Suno 원곡 MP3 받기">MP3 ↓</a></div></article>
+<section id="cover"><h2>장르 세 가지와 여성 보컬</h2><p class="hint">ACE Music V1 Flash가 원곡에서 추출한 악보와 가사를 따라 노래와 반주를 새로 만들었습니다. 같은 시각에도 가사와 멜로디가 조금씩 다를 수 있습니다.</p><div class="grid">
+<article id="jazz"><div class="row"><h3>재즈</h3><small>3:38.8</small></div><p>어쿠스틱 피아노와 워킹 베이스, 브러시로 치는 드럼을 넣은 스윙 재즈를 요청했습니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="51">후렴 부근</button><a href="jazz.mp3" download aria-label="재즈 MP3 받기">MP3 ↓</a></div></article>
+<article id="rock"><div class="row"><h3>록</h3><small>3:38.8</small></div><p>일렉기타의 두꺼운 코드와 힘 있는 드럼을 중심으로 록 편곡을 요청했습니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="51">후렴 부근</button><a href="rock.mp3" download aria-label="록 MP3 받기">MP3 ↓</a></div></article>
+<article id="ballad"><div class="row"><h3>발라드</h3><small>3:38.2</small></div><p>느긋한 피아노와 현악기가 점차 커지는 한국어 발라드를 요청했습니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="51">후렴 부근</button><a href="ballad.mp3" download aria-label="발라드 MP3 받기">MP3 ↓</a></div></article>
+<article id="female"><div class="row"><h3>여성 보컬</h3><small>3:38.8</small></div><p>여성 한 명이 랩과 노래를 모두 부르도록 요청했습니다. 원곡의 낮은 랩과 일부 절은 한 옥타브 높여 다시 불렀습니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="21">랩 부근</button><a href="female.mp3" download aria-label="여성 보컬 MP3 받기">MP3 ↓</a></div></article>
+</div></section><section id="arrange"><h2>원곡의 일부만 바꾸기</h2><p class="hint">첫 후렴은 ACE-Step 1.5 Turbo로 교체했습니다. 악기는 Base로 따로 만든 뒤 원곡에 더했습니다. 편집 전후 음량은 다를 수 있습니다.</p><div class="grid">
+<article id="chorus"><div class="row"><h3>첫 후렴 교체</h3><small>3:38.8</small></div><p>0:51부터 1:33까지 같은 가사로 새 후렴을 만들었습니다. 앞뒤는 원곡을 유지하고 경계만 부드럽게 연결했습니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="49">교체 2초 전</button><a href="chorus.mp3" download aria-label="첫 후렴 교체 MP3 받기">MP3 ↓</a></div></article>
+<article id="guitar"><div class="row"><h3>일렉기타 솔로 추가</h3><small>3:38.8</small></div><p>마지막 후렴에 맞춰 2:56부터 3:29까지 새 기타 선율을 원곡 위에 얹었습니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="174">솔로 2초 전</button><a href="guitar.mp3" download aria-label="일렉기타 솔로 추가 MP3 받기">MP3 ↓</a></div></article>
+<article id="rhythm"><div class="row"><h3>드럼과 베이스 추가</h3><small>3:38.8</small></div><p>기존 드럼과 베이스를 뺀 소리를 참고해 두 파트를 새로 만들고, 원곡에 겹쳐 넣었습니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="50">후렴 부근</button><a href="rhythm.mp3" download aria-label="드럼과 베이스 추가 MP3 받기">MP3 ↓</a></div></article>
+<article id="solo"><div class="row"><h3>새 기타만 듣기</h3><small>0:32.6</small></div><p>위 편집에 쓴 기타 소리만 잘라냈습니다. 원곡과 비교할 때는 2:56부터 맞춰 들려줍니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><a href="solo.mp3" download aria-label="새 기타만 듣기 MP3 받기">MP3 ↓</a></div></article>
+<article id="drums"><div class="row"><h3>새 드럼만 듣기</h3><small>3:38.8</small></div><p>원곡에 추가한 드럼입니다. 킥과 스네어가 들어오는 위치를 비교해 보세요.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="51">후렴 부근</button><a href="drums.mp3" download aria-label="새 드럼만 듣기 MP3 받기">MP3 ↓</a></div></article>
+<article id="bass"><div class="row"><h3>새 베이스만 듣기</h3><small>3:38.8</small></div><p>추가한 베이스의 낮은 음을 따로 들을 수 있습니다. 이어폰이나 헤드폰으로 비교해 보세요.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="51">후렴 부근</button><a href="bass.mp3" download aria-label="새 베이스만 듣기 MP3 받기">MP3 ↓</a></div></article>
+</div></section><section id="separate"><h2>보컬과 반주 분리</h2><p class="hint">Demucs가 원곡을 보컬, 드럼, 베이스, 나머지 악기로 나눴습니다. 분리 과정에서 다른 소리가 조금 남을 수 있습니다.</p><div class="grid">
+<article id="vocals"><div class="row"><h3>보컬만 듣기</h3><small>3:38.8</small></div><p>원곡의 노래와 랩, 화음을 분리했습니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="51">첫 후렴</button><a href="vocals.mp3" download aria-label="보컬만 듣기 MP3 받기">MP3 ↓</a></div></article>
+<article id="backing"><div class="row"><h3>반주만 듣기</h3><small>3:38.8</small></div><p>보컬을 제외한 세 파트를 다시 합쳤습니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="51">첫 후렴</button><a href="backing.mp3" download aria-label="반주만 듣기 MP3 받기">MP3 ↓</a></div></article>
+</div></section><section id="ending"><h2>엔딩에 연주 24초 더하기</h2><article id="outro"><div class="row"><h3>연주 엔딩 연장</h3><small>4:02.8</small></div><p>원곡 전체를 유지하고 3:38.8부터 ACE-Step Turbo가 만든 연주를 붙였습니다. 반주 끝부분을 참고했고 새 연주는 끝에서 서서히 작아집니다.</p><div class="action"><button data-time="0">▶ 처음부터</button><button data-time="213">연결 6초 전</button><a href="outro.mp3" download aria-label="연주 엔딩 연장 MP3 받기">MP3 ↓</a></div></article>
+</section>
+<section><h2>작업 방법과 범위</h2>
+<p>복원 과정 없이 Suno에서 받은 원본 MP3로 작업했습니다. 커버 네 곡은 새로 노래하고 연주한 결과이며, 가사와 음색이 원곡과 다를 수 있습니다. 후렴의 일부 단어도 달라질 수 있습니다.</p>
+<details><summary>모델과 실행 시간 보기</summary>
+<p>2026년 12월 14일 · Mac Studio M5 Ultra 256GB · Remiqora. SheetSage2가 추출한 악보 기준으로 분당 94박, 첫 조성은 라장조입니다. 보컬과 반주는 Demucs htdemucs로 분리했습니다.</p>
+<p>각 작업은 로컬 대기열에 넣은 시점부터 파일 저장이 확인될 때까지 측정했습니다. 모델 준비 시간은 포함되며, 마지막 믹싱과 게시용 MP3 변환은 제외됩니다. 드럼은 전곡 처리 중 엔진이 종료돼 다섯 구간으로 나눠 다시 생성하고 짧게 겹쳐 연결했습니다.</p><dl><div class="row"><dt>재즈</dt><dd>62.3초</dd></div><div class="row"><dt>록</dt><dd>40.2초</dd></div><div class="row"><dt>발라드</dt><dd>39.2초</dd></div><div class="row"><dt>여성 보컬</dt><dd>55.3초</dd></div><div class="row"><dt>후렴 교체</dt><dd>26.2초</dd></div><div class="row"><dt>기타</dt><dd>14.1초</dd></div><div class="row"><dt>드럼 · 다섯 구간 합계</dt><dd>65.5초</dd></div><div class="row"><dt>베이스</dt><dd>79.5초</dd></div><div class="row"><dt>엔딩 연장</dt><dd>7.0초</dd></div></dl></details></section></main>
+<div class="dock"><div class="bar">
+<div id="now" aria-live="polite"><small>지금 선택한 곡</small><b>Suno 원곡</b></div>
+<button disabled id="swap">원곡과 비교</button>
+<audio id="player" controls preload="metadata" src="../window-seat-remastered.mp3" aria-label="선택한 곡 재생"></audio>
+</div><div role="alert" id="error"></div></div>
+<script>
+const player=document.getElementById('player'), swap=document.getElementById('swap')
+const cards=[...document.querySelectorAll('article')]
+const original=cards[0]
+let selection=original, edit=null, pending=null
+function title(card){return card.querySelector('h3').textContent}
+function offset(card){return card.id==='solo'?176.2:0}
+function sync(){
+ const point=pending??player.currentTime
+ swap.disabled=!edit || (selection.id==='outro' && point>=218.8) || (selection===original && edit.id==='solo' && (point<176.2||point>=208.8))
+ swap.textContent=selection===original?(edit?'편집본으로 전환':'원곡과 비교'):(swap.disabled?'원곡 종료':'원곡으로 전환')
+}
+function select(card,time){
+ document.getElementById('error').textContent=''
+ if(card!==original)edit=card
+ cards.forEach(x=>x.classList.toggle('active',x===card))
+ selection=card
+ document.querySelector('#now b').textContent=title(card)
+ const url=card.querySelector('a').href
+ if(player.src!==url)player.src=url
+ pending=time
+ if(player.readyState>=1)seek()
+ sync()
+ player.play().catch(e=>{if(e.name!=='AbortError')document.getElementById('error').textContent='재생 버튼을 다시 눌러 주세요.'})
+}
+function seek(){
+ if(pending!==null){player.currentTime=Math.min(pending,player.duration-0.01);pending=null}
+}
+player.addEventListener('loadedmetadata',seek)
+player.addEventListener('timeupdate',sync)
+swap.onclick=()=>{
+ const target=selection===original?edit:original
+ const pos=(pending??player.currentTime)+offset(selection)-offset(target)
+ select(target,Math.max(0,pos))
+}
+for(const card of cards)for(const b of card.querySelectorAll('button')){
+ b.onclick=()=>{if(card===original)edit=null;select(card,Number(b.dataset.time))}
+}
+</script></body></html>

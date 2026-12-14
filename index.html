@@ -1678,6 +1678,61 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
     ]
   },
   {
+    "id": "window-seat-edits",
+    "group": "audio",
+    "model": "창가 자리 · AI 편곡과 보컬 분리",
+    "detailPage": "audio/window-seat/edits/",
+    "parameters": "ACE Music V1 Flash · ACE-Step 1.5 · Demucs",
+    "parameterNote": "Flash로 커버를 만들고 ACE-Step으로 후렴과 악기를 편집했습니다. Demucs로 노래와 반주를 분리했습니다.",
+    "parameterSource": "https://github.com/inikolax/remiqora",
+    "runtime": "Mac Studio M5 Ultra · 256GB · Remiqora",
+    "metric": "13",
+    "unit": "개 편집 결과와 Suno 원곡 비교",
+    "context": "2026.12.14 · 첫 번째 리마스터 · 원곡 3분 38.8초",
+    "highlights": [
+      [
+        "첫 후렴 교체",
+        "0:51 ~ 1:33"
+      ],
+      [
+        "연주 엔딩 추가",
+        "24초"
+      ]
+    ],
+    "rows": [
+      [
+        "장르와 보컬",
+        "재즈, 록, 발라드, 여성 솔로 커버 네 곡"
+      ],
+      [
+        "악기",
+        "일렉기타 솔로와 드럼·베이스를 더한 편집본, 새 악기 세 파트"
+      ],
+      [
+        "분리",
+        "보컬과 반주를 각각 들어볼 수 있습니다."
+      ]
+    ],
+    "files": [
+      [
+        "원곡과 편집본 바꿔 듣기",
+        "audio/window-seat/edits/"
+      ],
+      [
+        "새 기타·드럼·베이스와 편집 구간 듣기",
+        "audio/window-seat/edits/#arrange"
+      ],
+      [
+        "보컬과 반주 따로 듣기",
+        "audio/window-seat/edits/#separate"
+      ],
+      [
+        "연주가 이어지는 마지막 부분 듣기",
+        "audio/window-seat/edits/#ending"
+      ]
+    ]
+  },
+  {
     "id": "window-seat",
     "group": "audio",
     "model": "창가 자리 · Suno 리마스터 원곡과 복원곡",
@@ -2913,6 +2968,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-14', kind: '추가', title: '창가 자리 · 장르 변경부터 엔딩 연장까지 13개 편집 결과 비교', href: 'audio/window-seat/edits/' },
   { date: '2026-12-14', kind: '추가', title: '창가 자리 · Suno 리마스터 3분 38.8초 전체 복원 비교', href: 'audio/window-seat/' },
   { date: '2026-12-14', kind: '추가', title: 'ACE Music Flash 인코더 · 원곡과 복원곡 바꿔 듣기', href: 'audio/flash-encoder/' },
   { date: '2026-12-14', kind: '추가', title: '우산을 접으면 · Remiqora 노래 10곡 · 연주 2곡 · 효과음 5개 듣기', href: '?section=audio#remiqora' },
