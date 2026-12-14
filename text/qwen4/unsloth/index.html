@@ -1,9 +1,50 @@
 <!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4 로컬 성능 비교</title>
-<style>body{background:#f4f6fa;color:#14223c;font:16px/1.65 system-ui;max-width:1050px;margin:5vh auto;padding:0 18px}h1{letter-spacing:-.05em;line-height:1.2}small{color:#17645c;font-weight:700}section,details{background:white;padding:18px;border-radius:14px;margin:14px 0;overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:10px;text-align:right;border-bottom:1px solid #e9eef4}td:first-child,th:first-child{text-align:left}th{font-size:14px;color:#516079}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fa;padding:12px}b{color:#067367}p{color:#47576b}a{color:#1758a0}</style>
+<style>body{background:#f4f6fa;color:#14223c;font:16px/1.65 system-ui;max-width:1050px;margin:5vh auto;padding:0 18px}h1{letter-spacing:-.05em;line-height:1.2}small{color:#17645c;font-weight:700}section,details{background:white;padding:18px;border-radius:14px;margin:14px 0;overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:10px;text-align:right;border-bottom:1px solid #e9eef4}td:first-child,th:first-child{text-align:left}th{font-size:14px;color:#516079}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fa;padding:12px}b{color:#067367}p{color:#47576b}a{color:#1758a0}
+#recommendations{background:#12334a;color:white;padding:clamp(18px,3vw,32px);word-break:keep-all}
+#recommendations small{color:#89e5cf}
+#recommendations h2{margin:.35em 0;font-size:clamp(1.3rem,3vw,1.8rem);letter-spacing:-.035em;line-height:1.4}
+#recommendations p{color:#def0fa;margin:.4rem 0}
+.gains,.uses{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.gains{margin:20px 0 0;border-top:1px solid #ffffff42;padding-top:14px}
+.gains dt{color:#d1e3ee;font-size:.88rem}
+.gains dd{margin:0;font-size:1.4rem;font-weight:730;color:#89e5cf;font-variant-numeric:tabular-nums}
+.uses{grid-template-columns:repeat(2,minmax(0,1fr));background:transparent;padding:0}
+.uses article{background:white;border:1px solid #dde5ef;border-radius:14px;padding:18px;word-break:keep-all}
+.uses h3{font-size:1.07rem;margin:.35rem 0}.uses p{margin:0;font-size:.96rem}
+.guide{border-left:4px solid #39729b}.guide h3{margin:0}.guide p:last-child{margin-bottom:0}
+@media(max-width:660px){.uses,.gains{grid-template-columns:1fr}.gains div{display:flex;justify-content:space-between;align-items:center;gap:8px}.gains dd{font-size:1.14rem}.gains{gap:5px}}
+</style>
 <nav><a href="../../../">Mac AI 벤치마크</a>　/　<a href="../">Qwen4 종합</a></nav><br>
 <small>2026.12.14　 /　 APPLE M5 ULTRA　 /　 256 GiB</small><h1>Qwen4-35B-A3B 로컬 추론 비교</h1>
 <p>Unsloth Studio v0.1.934-beta · MLX 0.32.5 · 외장 4T 모델</p>
-<section><b>속도와 메모리를 우선하면 D, BF16을 유지한다면 B가 유리했다.</b><p>C 측정 중 시스템 전체 스왑 사용량은 약 18GiB였다. C의 영어 첫 회는 제안 2개 중 채택 0개였다. 다른 앱의 부하와 자동 초안 조절이 섞인 결과여서 DFlash2 자체의 효과로 단정하기 어렵다.</p></section><section><table><tr><th>구성</th><th>생성 tok/s</th><th>최소–최대</th><th>A 대비</th><th>첫 토큰 ms</th><th>MLX 최대 GB</th><th>Python</th></tr><tr><td>A　기존 BF16 · MTP Q4</td><td><b>50.98</b></td><td>38.8–55.4</td><td>+0.0%</td><td>106</td><td>73.42</td><td>6/12</td></tr><tr><td>B　Unsloth BF16 · MTP Q4</td><td><b>64.39</b></td><td>54.5–69.0</td><td>+26.3%</td><td>98</td><td>113.02</td><td>6/12</td></tr><tr><td>C　Unsloth BF16 · DFlash2</td><td><b>45.15</b></td><td>24.7–57.4</td><td>-11.4%</td><td>107</td><td>113.51</td><td>6/12</td></tr><tr><td>D　Unsloth 8bit · DFlash2</td><td><b>82.53</b></td><td>48.5–112.7</td><td>+61.9%</td><td>69</td><td>61.48</td><td>7/12</td></tr></table></section><h2>작업별 생성 속도</h2><section><table><tr><th>구성</th><th>코드</th><th>한국어</th><th>영어</th></tr><tr><td>A</td><td>50.98</td><td>55.02</td><td>48.78</td></tr><tr><td>B</td><td>64.39</td><td>61.95</td><td>64.77</td></tr><tr><td>C</td><td>41.69</td><td>45.15</td><td>56.84</td></tr><tr><td>D</td><td>91.66</td><td>82.53</td><td>81.02</td></tr></table></section><p>각 프로세스를 32토큰으로 예열한 뒤 3종 × 3회, 회당 최대 256토큰을 생성했다. 표시값은 중앙값이다. 첫 토큰 이후의 생성 속도와 요청 시작부터 첫 토큰까지의 시간을 측정했다. 모델 로딩과 HTTP 시간은 제외했다. 메모리는 프로세스별 MLX 최대 할당량이다.</p>
+<section id="recommendations" aria-labelledby="decision">
+<small>결론 · 기존 BF16 + MTP Q4 대비</small>
+<h2 id="decision">일반 채팅과 코드 초안에는 D, BF16을 유지하려면 B</h2>
+<p>이번 짧은 요청 테스트에서는 D(Unsloth 8bit + DFlash2)가 초당 82.53토큰으로 가장 빨랐다. 첫 토큰이 나올 때까지 걸린 시간과 MLX 최대 메모리도 네 구성 중 가장 작았다.</p>
+<dl class="gains">
+<div><dt>생성 속도</dt><dd>61.9% 향상</dd></div>
+<div><dt>첫 토큰 대기 시간</dt><dd>약 35% 단축</dd></div>
+<div><dt>MLX 최대 할당량</dt><dd>약 12GB 감소</dd></div>
+</dl>
+</section>
+<h2 id="situations">상황별 추천 구성</h2>
+<section class="uses" aria-labelledby="situations">
+<article><b>D · 8bit + DFlash2</b><h3>일반 채팅과 짧은 질문</h3>
+<p>답변을 빨리 받으려면 D를 먼저 써볼 만하다. 첫 토큰 대기 시간은 A의 106ms에서 69ms로 줄었다. 한국어 설명문은 초당 82.53토큰, 영어 글은 81.02토큰을 생성했다.</p></article>
+<article><b>D · 8bit + DFlash2</b><h3>코드 초안과 반복 수정</h3>
+<p>코드 생성은 초당 91.66토큰으로 A의 50.98토큰보다 빨랐다. Python 출력 예측은 D가 7/12, 나머지는 6/12였다. 한 문제 차이로 코드 정확도의 우열을 가리기 어려우므로 실제 프로젝트의 테스트로 검증하는 편이 좋다.</p></article>
+<article><b>B · BF16 + MTP Q4</b><h3>BF16으로 코드 검토나 문서 작업을 할 때</h3>
+<p>기본 모델을 BF16으로 유지하는 세 구성 중 B가 초당 64.39토큰으로 가장 빨랐다. A보다 26.3% 빨랐지만 MLX 최대 할당량은 113.02GB로 약 40GB 더 컸다.</p></article>
+<article><b>D 또는 A · 메모리 여유에 따라 선택</b><h3>IDE와 다른 모델을 함께 쓸 때</h3>
+<p>메모리 여유가 적다면 최대 61.48GB를 쓴 D부터 시도할 만하다. BF16이 필요하고 B의 메모리 사용량이 부담스럽다면 기존 A가 73.42GB로 더 가볍다. 다른 앱과 동시 실행할 때의 속도는 따로 측정하지 않았다.</p></article>
+</section>
+<section class="guide"><h3>긴 대화와 대규모 코드 분석은 별도 확인이 필요하다</h3>
+<p>이번 속도 비교는 입력 38~49토큰, 출력 256토큰 기준이다. 긴 대화나 저장소 전체를 읽는 작업에는 <a href="../#speed">90,000토큰 입력 실측</a>도 참고하되, 그 표와 이번 비교는 구성과 측정 방식이 다르다.</p>
+<p><strong>C를 기본값으로 권하지 않는 이유</strong>는 이번 측정에서 BF16 + DFlash2가 초당 45.15토큰으로 A보다 11.4% 느렸기 때문이다. C 측정 중 시스템 전체 스왑은 약 18GiB였고, 첫 영어 요청에서는 초안 토큰 두 개가 모두 거절됐다. 배경 부하와 자동 초안 조절의 영향은 분리하지 못했다.</p>
+<p>일부 최적화 연산은 버전 차이로 기본 구현을 사용했다. <a href="https://github.com/unslothai/unsloth/releases/tag/v0.1.934-beta">공식 릴리스의 최대 72% 향상</a>은 M3 Max에서 측정했다. 여기서는 M5 Ultra에서 이미 MTP를 쓰는 A와 비교했고, D는 모델 정밀도도 바뀌어 향상률을 직접 비교하기 어렵다.</p>
+</section>
+<h2 id="results">네 구성의 실측 결과</h2>
+<section><table><tr><th>구성</th><th>생성 tok/s</th><th>최소–최대</th><th>A 대비</th><th>첫 토큰 ms</th><th>MLX 최대 GB</th><th>Python</th></tr><tr><td>A　기존 BF16 · MTP Q4</td><td><b>50.98</b></td><td>38.8–55.4</td><td>+0.0%</td><td>106</td><td>73.42</td><td>6/12</td></tr><tr><td>B　Unsloth BF16 · MTP Q4</td><td><b>64.39</b></td><td>54.5–69.0</td><td>+26.3%</td><td>98</td><td>113.02</td><td>6/12</td></tr><tr><td>C　Unsloth BF16 · DFlash2</td><td><b>45.15</b></td><td>24.7–57.4</td><td>-11.4%</td><td>107</td><td>113.51</td><td>6/12</td></tr><tr><td>D　Unsloth 8bit · DFlash2</td><td><b>82.53</b></td><td>48.5–112.7</td><td>+61.9%</td><td>69</td><td>61.48</td><td>7/12</td></tr></table></section><h2>작업별 생성 속도</h2><section><table><tr><th>구성</th><th>코드</th><th>한국어</th><th>영어</th></tr><tr><td>A</td><td>50.98</td><td>55.02</td><td>48.78</td></tr><tr><td>B</td><td>64.39</td><td>61.95</td><td>64.77</td></tr><tr><td>C</td><td>41.69</td><td>45.15</td><td>56.84</td></tr><tr><td>D</td><td>91.66</td><td>82.53</td><td>81.02</td></tr></table></section><p>각 프로세스를 32토큰으로 예열한 뒤 3종 × 3회, 회당 최대 256토큰을 생성했다. 표시값은 중앙값이다. 첫 토큰 이후의 생성 속도와 요청 시작부터 첫 토큰까지의 시간을 측정했다. 모델 로딩과 HTTP 시간은 제외했다. 메모리는 프로세스별 MLX 최대 할당량이다.</p>
 <p>A는 기존 mlx-vlm 0.8.3, B–D는 0.8.4, Unsloth Zoo 2026.12.6과 Studio의 Qwen4 가속 모듈을 사용했다. MTP 블록은 2, DFlash2는 8로 요청했고 Zoo가 초안 길이를 동적으로 선택했다. 일부 연산은 버전 차이로 기본 구현을 사용했다. 온도 0, 시드 42, 사고 모드 꺼짐. Python 점수는 출력 예측 12건에서 코드 블록 표시, 공백과 따옴표 차이를 무시했다. 코드 작성·실행 능력 전반을 대표하지 않는다. 속도용 코드 응답은 256토큰에서 잘려 채점하지 않았다. 기존 서버는 그대로 두고 A → D → B → C 순으로 성공한 실행을 집계했다. 순차 측정이므로 배경 부하가 달라질 수 있다.</p>
 <p>모델은 Qwen4-35B-A3B-MLX-BF16과 MLX-8bit, 보조 모델은 로컬 mtp-q4 및 <a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2">RadixArk DFlash2</a>를 사용했다. <a href="https://github.com/unslothai/unsloth/releases/tag/v0.1.934-beta">Unsloth 릴리스</a>와 동일한 벤치마크를 재현한 수치는 아니다. Zoo 표기는 채택된 초안 토큰 수 / 제안 수다.</p><h2>요청별 원문과 결과</h2><details><summary>01　code0</summary><pre>[Trial 1]
 Write a complete Python implementation of a thread-safe TTL LRU cache with detailed comments, a decorator and unit tests. Return code only.</pre><h3>A　38.81 tok/s　256 ms　256 tokens</h3><small>Speculative decoding: 1.78 accepted tokens/round (0.78 accepted drafts/round, 77.8% of drafted, avg draft 1.00) over 144 rounds</small><pre>```python
