@@ -6,20 +6,29 @@
 <meta name="description" content="Dust 9B와 2B로 마녀, 드래곤, 성을 만들었습니다. 텍스트와 이미지로 만든 3D 모델을 직접 돌려 보고 원본 GLB와 코드를 내려받으세요.">
 <link rel="stylesheet" href="base.css">
 <style>
-.starlink,.starlink a:first-child{display:flex;align-items:center;gap:16px}
+.starlink,.starlink > a:first-child{display:flex;align-items:center;gap:16px}
 .starlink{justify-content:space-between;background:white;border:1px solid #cedbe9;border-radius:12px;margin:0 0 18px;padding:8px 19px 8px 10px;font-size:.95rem;font-weight:650}
 .starlink img{width:83px;height:83px;object-fit:contain}
-.starlink a:first-child{text-decoration:none;color:#172d52;font-size:1.08rem}
+.starlink > a:first-child{text-decoration:none;color:#172d52;font-size:1.08rem}
 .starlink strong{display:block;font-size:.9rem;color:var(--blue)}
+.workflow-links{display:grid;gap:6px}
+.workflow-list{margin:18px 0 0}
+.workflow-list div{display:grid;grid-template-columns:24% 1fr;gap:16px;border-top:1px solid var(--line);padding:15px 0}
+.workflow-list div:last-child{padding-bottom:0}
+.workflow-list dt{font-weight:700}
+.workflow-list dd{display:grid;grid-template-columns:32% 1fr;gap:16px}
+.workflow-list strong{color:var(--blue)}
+.workflow-list span{font-size:.94rem;color:#425271}
+@media(max-width:880px){.workflow-list div,.workflow-list dd{grid-template-columns:1fr;gap:4px}}
 .advantages{line-height:1.68;font-size:.95rem}.advantages p{margin:6px 0 14px}
-@media(max-width:740px){.grid.advantages{grid-template-columns:1fr}.starlink{display:block;padding:9px 12px}.starlink a:first-child{font-size:1rem;gap:9px}.starlink img{width:65px;height:65px}.starlink a:last-child{display:block;margin:6px 0 0;font-size:.88rem}}
+@media(max-width:740px){.grid.advantages{grid-template-columns:1fr}.starlink{display:block;padding:9px 12px}.starlink > a:first-child{font-size:1rem;gap:9px}.starlink img{width:65px;height:65px}.workflow-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;font-size:.86rem}}
 </style>
 <header><div><a href="../?section=other#sandflow-dust">← Mac AI 벤치마크</a><time datetime="2026-12-16">2026.12.16</time></div></header>
 <main>
 <p class="eyebrow">SANDFLOW DUST &nbsp; / &nbsp; M5 ULTRA</p>
 <h1>글과 그림으로 만든 판타지 3D</h1>
 <p class="lede" id="intro"></p>
-<div class="starlink"><a href="observatory/"><img src="observatory/final-a.webp" alt="금테 등판 위에 망원경과 천문대를 얹은 거북"><span>Dust + Codex · 거북 등 위의 천문대 <strong>수정 전후 비교 →</strong></span></a><a href="#strengths">Dust의 장점과 한계 ↓</a></div>
+<div class="starlink"><a href="observatory/"><img src="observatory/final-a.webp" alt="금테 등판 위에 망원경과 천문대를 얹은 거북"><span>Dust + Codex · 거북 등 위의 천문대 <strong>수정 전후 비교 →</strong></span></a><div class="workflow-links"><a href="#recommendations">작업별 추천 제작 방식 ↓</a><a href="#strengths">Dust의 장점과 한계 ↓</a></div></div>
 <div class="row">
 <nav id="sizes" aria-label="추론 방식"><button data-value="mlx-9b">9B · MLX</button><button data-value="mlx-2b">2B · MLX</button><button data-value="2b">2B · ComfyUI</button></nav>
 <div class="angle" id="views" aria-label="렌더 시점"><button data-value="a">사선</button><button data-value="d">정면</button><button data-value="b">측면</button><button data-value="c">후면</button></div>
@@ -35,6 +44,16 @@
 <div><h3>로컬 실행과 재질 편집</h3><p>M5 Ultra에서 Dust 추론과 GLB 변환을 로컬로 실행했습니다. 9B 텍스트 성에는 재질 10개가 있습니다. 생성 코드에서 탑의 벽, 지붕, 금속 장식의 색과 표면을 각각 지정할 수 있습니다.</p></div>
 </div>
 <p class="sub">건물과 소품의 변형을 만들 때 활용할 만합니다. 얼굴과 관절 표현, 리깅, 실제 게임 엔진 성능은 별도 검증이 필요합니다. <a href="https://huggingface.co/Sandflow/dust-research-v1-comfyui">Dust 가중치의 라이선스는 CC BY-NC 4.0입니다.</a></p>
+</section>
+<section id="recommendations" aria-labelledby="recommendations-title">
+<h2 id="recommendations-title">작업별 추천 제작 방식</h2>
+<p>이번 <a href="observatory/">거북 천문대 실험</a>에서는 Dust의 초안을 Codex로 수정했습니다. Codex 단독 제작과 직접 비교하지 않았으므로 아래 내용은 작업 특성을 고려한 제안입니다.</p>
+<dl class="workflow-list">
+<div><dt>고퀄리티 단일 에셋</dt><dd><strong>Codex + Blender Python</strong><span>실루엣과 부품의 비율을 처음부터 설계하고 렌더를 보며 세밀하게 조정합니다.</span></dd></div>
+<div><dt>대량의 게임 소품 생성</dt><dd><strong>Dust + Codex</strong><span>Dust로 소품 초안을 여러 개 만든 뒤 Codex로 크기와 재질을 통일하고 부품 연결을 점검합니다.</span></dd></div>
+<div><dt>절차적 건물·도시 생성</dt><dd><strong>Codex 단독</strong><span>층수, 창문 간격, 도로 배치 같은 규칙을 코드로 정의하고 매개변수를 바꿔 다양한 건물과 거리를 만듭니다.</span></dd></div>
+<div><dt>이미지 기반 초기 구조 추출</dt><dd><strong>Dust + Codex</strong><span>Dust로 참조 이미지의 큰 형태를 잡고 Codex로 측면과 후면을 렌더해 가려진 부품의 위치와 연결을 보완합니다.</span></dd></div>
+</dl>
 </section>
 
 <section>
