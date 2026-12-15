@@ -1,0 +1,100 @@
+{
+  "low_median_seconds": 5.403634374495596,
+  "model": "AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K",
+  "context": 8192,
+  "load_seconds": 73.54682783399767,
+  "median_tps": 50.81660541187396,
+  "median_first_text_ms": 300.9097090107389,
+  "peak_sampled_process_rss_gib": 138.762,
+  "final_process_rss_gib": 138.762,
+  "min_system_unused_gib": 87,
+  "max_swap_mib": 338.94,
+  "off": "5/12",
+  "low": "12/12",
+  "system_low": "12/12",
+  "long": {
+    "usage": {
+      "prompt_tokens": 7680,
+      "completion_tokens": 2,
+      "total_tokens": 7682,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "ttft": 14.305499833993963,
+    "total": 14.43057145900093,
+    "correct": true,
+    "rows": 954
+  },
+  "date": "2026-12-16",
+  "device": "Mac Studio M5 Ultra 256 GiB",
+  "runtime": "MLX-Serve 26.12.2 / llama",
+  "speed_trials": [
+    {
+      "topic": "캐시 지역성",
+      "input_tokens": 64,
+      "output_tokens": 256,
+      "first_text_ms": 503,
+      "tokens_per_second": 50.79
+    },
+    {
+      "topic": "로그 분석",
+      "input_tokens": 63,
+      "output_tokens": 256,
+      "first_text_ms": 285,
+      "tokens_per_second": 50.82
+    },
+    {
+      "topic": "DB 인덱스",
+      "input_tokens": 69,
+      "output_tokens": 256,
+      "first_text_ms": 301,
+      "tokens_per_second": 50.89
+    }
+  ],
+  "accuracy_by_case": {
+    "off": {
+      "lookup1": true,
+      "lookup2": true,
+      "lookup3": true,
+      "korean1": false,
+      "korean2": true,
+      "korean3": true,
+      "logic1": false,
+      "logic2": false,
+      "logic3": false,
+      "code1": false,
+      "code2": false,
+      "code3": false
+    },
+    "low": {
+      "lookup1": true,
+      "lookup2": true,
+      "lookup3": true,
+      "korean1": true,
+      "korean2": true,
+      "korean3": true,
+      "logic1": true,
+      "logic2": true,
+      "logic3": true,
+      "code1": true,
+      "code2": true,
+      "code3": true
+    },
+    "low_system": {
+      "lookup1": true,
+      "lookup2": true,
+      "lookup3": true,
+      "korean1": true,
+      "korean2": true,
+      "korean3": true,
+      "logic1": true,
+      "logic2": true,
+      "logic3": true,
+      "code1": true,
+      "code2": true,
+      "code3": true
+    }
+  },
+  "disk_gib": 207.57
+}

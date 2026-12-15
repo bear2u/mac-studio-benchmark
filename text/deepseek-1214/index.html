@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSeek V4.1 Flash 1214 · AtomicChat 실측 | Mac AI 벤치마크</title>
+<meta name="description" content="Mac Studio M5 Ultra에서 DeepSeek V4.1 Flash 1214의 메모리와 한국어 생성 속도, 추론 설정에 따른 12문항 정답 수를 비교했습니다.">
+<style>
+:root {color-scheme:light;--ink:#19233a;--dim:#53617a;--blue:#264bbb;--line:#dbe2ee;--good:#1f7a4d;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}
+* {box-sizing:border-box}
+body {margin:0;background:#f3f5fa;color:var(--ink);line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.wrap {max-width:1040px;width:calc(100% - 2.5rem);margin:auto}
+header {background:white;border-bottom:1px solid var(--line)}
+header .wrap {display:flex;align-items:center;justify-content:space-between;padding:.9rem 0;gap:1rem}
+a {color:var(--blue);text-underline-offset:.2em}
+header a {font-weight:700;text-decoration:none}
+header time, .note {color:var(--dim);font-size:.9rem}
+.hero {background:#121c38;color:white;padding:2.6rem 0}
+h1 {font-size:clamp(1.8rem,4vw,2.9rem);letter-spacing:-.045em;line-height:1.2;margin:0 0 .65rem}
+.hero p {margin:0;color:#d3ddf3}
+nav {display:flex;gap:1.1rem;flex-wrap:wrap;margin:1.25rem 0}
+section {background:white;border:1px solid var(--line);border-radius:.7rem;margin:1rem 0;padding:clamp(1rem,3vw,2rem);scroll-margin-top:1rem}
+h2,h3 {line-height:1.35;letter-spacing:-.035em}
+h2 {margin:0 0 .5rem} h3 {font-size:1.1rem;margin:1.5rem 0 .4rem} p {margin:.6rem 0 1rem}
+.scroll {overflow-x:auto;margin:.6rem 0 1rem}
+table {width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td {padding:.48rem .7rem;text-align:right;border-bottom:1px solid var(--line)}
+thead th {background:#eff3fb;color:#324361} th:first-child {text-align:left}
+tbody th {font-weight:550} small {color:var(--dim);font-weight:400}
+.cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;margin:1rem 0}
+.card {border:1px solid var(--line);border-radius:.6rem;padding:1rem}
+.card.pick {border-color:var(--good);box-shadow:inset 0 3px 0 var(--good)}
+.card b {display:block;font-size:1.05rem} .card .big {font-size:1.7rem;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.card p {margin:.3rem 0 0;font-size:.92rem;color:var(--dim)}
+pre {background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:.5rem;overflow-x:auto;font-size:.85rem;line-height:1.5}
+details {border-top:1px solid var(--line);padding-top:.8rem;margin-top:1rem}
+summary {cursor:pointer;color:var(--blue);font-weight:650} li+li {margin-top:.35rem}
+figure {margin:1rem 0} figure img {display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.5rem}
+figcaption {color:var(--dim);font-size:.9rem;margin-top:.4rem}
+.shots {display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem;margin:1rem 0} .shots figure {margin:0}
+main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-offset:2px}
+
+.chart{margin:1.5rem 0 1rem 3rem;position:relative;color:var(--dim);font-size:.84rem}.chart svg{display:block;width:100%;height:175px;border-bottom:1px solid var(--line)}.axis{position:absolute;right:calc(100% + .5rem);transform:translateY(-50%);white-space:nowrap}.ticks{display:flex;justify-content:space-between;margin-top:.35rem}.chip{font-size:.82rem;letter-spacing:.08em;color:#a6d9ff;font-weight:bold;margin-bottom:.65rem}
+@media(max-width:600px){.ticks span:nth-child(even){display:none}.ticks{font-size:.75rem} small{word-break:break-all}.wrap{width:calc(100% - 1.5rem)} th,td{padding:.55rem .25rem;font-size:.8rem;white-space:normal} .cards{grid-template-columns:1fr}.hero{padding:1.8rem 0}}
+</style></head><body>
+<header><div class="wrap"><a href="../../?section=text#deepseek-1214">← Mac AI 벤치마크</a><time datetime="2026-12-16">2026.12.16</time></div></header>
+<div class="hero"><div class="wrap"><div class="chip">ATOMICCHAT · IQ2_XXS / ENGRAM Q3_K</div><h1>DeepSeek V4.1 Flash 1214</h1><p>Mac Studio M5 Ultra · 통합 메모리 256GiB · 외장 SSD · MLX-Serve 26.12.2</p></div></div>
+<main class="wrap"><nav aria-label="목차"><a href="#memory">메모리 추이</a><a href="#compare">DS4 Q2 비교</a><a href="#accuracy">문항별 결과</a><a href="#speed">응답 속도</a></nav>
+<section id="memory"><h2>단독 구동 시 메모리 사용량</h2>
+<p>AtomicChat의 GGUF 파일 7개는 디스크에서 207.57GiB를 차지했습니다. 컨텍스트를 8,192토큰으로 설정하고 DSpark를 끈 상태에서 모델을 불러오는 데 73.5초 걸렸습니다.</p>
+<div class="cards">
+<div class="card pick"><b>최대 관측 RSS</b><span class="big">138.8</span> GiB<p>서버 프로세스의 상주 메모리</p></div>
+<div class="card"><b>한국어 생성 속도</b><span class="big">50.8</span> 토큰/초<p>안내문 3종의 중앙값</p></div>
+<div class="card"><b>추론 low 정답 수</b><span class="big">12 / 12</span><p>응답 완료 중앙값 5.4초</p></div></div>
+<h3>로딩 중부터 긴 입력 시험 종료까지 · GiB</h3>
+<div class="chart"><span class="axis" style="top:0">160</span><span class="axis" style="top:87px">80</span><span class="axis" style="top:175px">0</span>
+<svg role="img" aria-label="첫 관측 36.2GiB에서 로딩 직후 약 129GiB, 마지막에 138.8GiB로 증가" viewBox="0 0 800 160" preserveAspectRatio="none"><path d="M0 1H800 M0 80H800" stroke="#dbe2ee" stroke-dasharray="5 4"/><polygon points="0,160 0.0,123.8 3.1,121.8 6.1,119.8 9.2,117.8 12.2,115.9 15.3,114.0 18.3,112.0 21.4,110.1 24.4,108.3 27.5,106.8 30.5,104.9 33.6,103.0 36.6,100.9 39.7,99.0 42.7,97.2 45.8,96.2 48.9,94.4 51.9,92.9 55.0,91.1 58.0,89.1 61.1,87.0 64.1,85.1 67.2,83.6 70.2,81.9 73.3,80.1 76.3,78.1 79.4,76.1 82.4,74.1 85.5,72.2 88.5,70.3 91.6,68.4 94.7,67.5 97.7,65.5 100.8,63.5 103.8,61.5 106.9,59.5 109.9,57.5 113.0,55.6 116.0,53.5 119.1,51.5 122.1,49.3 125.2,47.3 128.2,45.1 131.3,42.9 134.4,40.9 137.4,39.0 140.5,37.0 143.5,36.0 146.6,33.9 149.6,32.9 152.7,31.5 155.7,31.4 158.8,31.4 161.8,31.4 164.9,31.4 167.9,31.3 171.0,31.3 174.0,31.3 177.1,31.2 180.2,31.2 183.2,31.2 186.3,31.1 189.3,31.1 192.4,31.1 195.4,31.1 198.5,31.0 201.5,31.0 204.6,31.0 207.6,30.2 210.7,29.9 213.7,29.6 216.8,29.4 219.8,29.1 222.9,28.8 226.0,28.7 229.0,28.2 232.1,27.9 235.1,27.7 238.2,27.6 241.2,27.5 244.3,27.4 247.3,27.4 250.4,27.4 253.4,27.3 256.5,27.3 259.5,27.2 262.6,27.2 265.6,27.1 268.7,27.1 271.8,27.0 274.8,27.0 277.9,27.0 280.9,27.0 284.0,27.0 287.0,27.0 290.1,27.0 293.1,27.0 296.2,27.0 299.2,27.0 302.3,27.0 305.3,26.9 308.4,26.9 311.5,26.9 314.5,26.9 317.6,26.9 320.6,26.9 323.7,26.9 326.7,26.9 329.8,26.9 332.8,26.9 335.9,26.9 338.9,26.8 342.0,26.8 345.0,26.8 348.1,26.8 351.1,26.8 354.2,26.8 357.3,26.8 360.3,26.7 363.4,26.7 366.4,26.7 369.5,26.7 372.5,26.6 375.6,26.6 378.6,26.6 381.7,26.6 384.7,26.6 387.8,26.5 390.8,26.5 393.9,26.5 396.9,26.5 400.0,26.4 403.1,26.4 406.1,26.4 409.2,26.3 412.2,26.3 415.3,26.3 418.3,26.3 421.4,26.2 424.4,26.2 427.5,26.2 430.5,26.2 433.6,26.2 436.6,26.1 439.7,26.1 442.7,26.1 445.8,26.1 448.9,26.0 451.9,26.0 455.0,26.0 458.0,26.0 461.1,25.9 464.1,25.9 467.2,25.9 470.2,25.9 473.3,25.9 476.3,25.9 479.4,25.8 482.4,25.8 485.5,25.8 488.5,25.8 491.6,25.8 494.7,25.8 497.7,25.7 500.8,25.7 503.8,25.7 506.9,25.7 509.9,25.7 513.0,25.7 516.0,25.7 519.1,25.7 522.1,25.7 525.2,25.7 528.2,25.7 531.3,25.7 534.4,25.7 537.4,25.7 540.5,25.7 543.5,25.7 546.6,25.6 549.6,25.6 552.7,25.6 555.7,25.6 558.8,25.6 561.8,25.6 564.9,25.6 567.9,25.6 571.0,25.6 574.0,25.6 577.1,25.5 580.2,25.5 583.2,25.5 586.3,25.5 589.3,25.5 592.4,25.5 595.4,25.5 598.5,25.5 601.5,25.4 604.6,25.4 607.6,25.4 610.7,25.4 613.7,25.4 616.8,25.3 619.8,25.3 622.9,25.3 626.0,25.3 629.0,25.3 632.1,25.2 635.1,25.2 638.2,25.2 641.2,25.2 644.3,25.2 647.3,25.2 650.4,25.2 653.4,25.1 656.5,25.1 659.5,25.1 662.6,25.1 665.6,25.1 668.7,25.0 671.8,25.0 674.8,25.0 677.9,25.0 680.9,25.0 684.0,25.0 687.0,25.0 690.1,25.0 693.1,25.0 696.2,25.0 699.2,25.0 702.3,25.0 705.3,24.9 708.4,24.9 711.5,24.9 714.5,24.9 717.6,24.9 720.6,24.9 723.7,24.9 726.7,24.9 729.8,24.9 732.8,24.9 735.9,24.9 738.9,24.9 742.0,24.7 745.0,24.4 748.1,24.2 751.1,24.0 754.2,23.8 757.3,23.5 760.3,23.3 763.4,23.0 766.4,22.7 769.5,22.5 772.5,22.2 775.6,22.0 778.6,21.7 781.7,21.5 784.7,21.2 787.8,21.2 790.8,21.2 793.9,21.2 796.9,21.2 800.0,21.2 800,160" fill="#e4edff"/><polyline points="0.0,123.8 3.1,121.8 6.1,119.8 9.2,117.8 12.2,115.9 15.3,114.0 18.3,112.0 21.4,110.1 24.4,108.3 27.5,106.8 30.5,104.9 33.6,103.0 36.6,100.9 39.7,99.0 42.7,97.2 45.8,96.2 48.9,94.4 51.9,92.9 55.0,91.1 58.0,89.1 61.1,87.0 64.1,85.1 67.2,83.6 70.2,81.9 73.3,80.1 76.3,78.1 79.4,76.1 82.4,74.1 85.5,72.2 88.5,70.3 91.6,68.4 94.7,67.5 97.7,65.5 100.8,63.5 103.8,61.5 106.9,59.5 109.9,57.5 113.0,55.6 116.0,53.5 119.1,51.5 122.1,49.3 125.2,47.3 128.2,45.1 131.3,42.9 134.4,40.9 137.4,39.0 140.5,37.0 143.5,36.0 146.6,33.9 149.6,32.9 152.7,31.5 155.7,31.4 158.8,31.4 161.8,31.4 164.9,31.4 167.9,31.3 171.0,31.3 174.0,31.3 177.1,31.2 180.2,31.2 183.2,31.2 186.3,31.1 189.3,31.1 192.4,31.1 195.4,31.1 198.5,31.0 201.5,31.0 204.6,31.0 207.6,30.2 210.7,29.9 213.7,29.6 216.8,29.4 219.8,29.1 222.9,28.8 226.0,28.7 229.0,28.2 232.1,27.9 235.1,27.7 238.2,27.6 241.2,27.5 244.3,27.4 247.3,27.4 250.4,27.4 253.4,27.3 256.5,27.3 259.5,27.2 262.6,27.2 265.6,27.1 268.7,27.1 271.8,27.0 274.8,27.0 277.9,27.0 280.9,27.0 284.0,27.0 287.0,27.0 290.1,27.0 293.1,27.0 296.2,27.0 299.2,27.0 302.3,27.0 305.3,26.9 308.4,26.9 311.5,26.9 314.5,26.9 317.6,26.9 320.6,26.9 323.7,26.9 326.7,26.9 329.8,26.9 332.8,26.9 335.9,26.9 338.9,26.8 342.0,26.8 345.0,26.8 348.1,26.8 351.1,26.8 354.2,26.8 357.3,26.8 360.3,26.7 363.4,26.7 366.4,26.7 369.5,26.7 372.5,26.6 375.6,26.6 378.6,26.6 381.7,26.6 384.7,26.6 387.8,26.5 390.8,26.5 393.9,26.5 396.9,26.5 400.0,26.4 403.1,26.4 406.1,26.4 409.2,26.3 412.2,26.3 415.3,26.3 418.3,26.3 421.4,26.2 424.4,26.2 427.5,26.2 430.5,26.2 433.6,26.2 436.6,26.1 439.7,26.1 442.7,26.1 445.8,26.1 448.9,26.0 451.9,26.0 455.0,26.0 458.0,26.0 461.1,25.9 464.1,25.9 467.2,25.9 470.2,25.9 473.3,25.9 476.3,25.9 479.4,25.8 482.4,25.8 485.5,25.8 488.5,25.8 491.6,25.8 494.7,25.8 497.7,25.7 500.8,25.7 503.8,25.7 506.9,25.7 509.9,25.7 513.0,25.7 516.0,25.7 519.1,25.7 522.1,25.7 525.2,25.7 528.2,25.7 531.3,25.7 534.4,25.7 537.4,25.7 540.5,25.7 543.5,25.7 546.6,25.6 549.6,25.6 552.7,25.6 555.7,25.6 558.8,25.6 561.8,25.6 564.9,25.6 567.9,25.6 571.0,25.6 574.0,25.6 577.1,25.5 580.2,25.5 583.2,25.5 586.3,25.5 589.3,25.5 592.4,25.5 595.4,25.5 598.5,25.5 601.5,25.4 604.6,25.4 607.6,25.4 610.7,25.4 613.7,25.4 616.8,25.3 619.8,25.3 622.9,25.3 626.0,25.3 629.0,25.3 632.1,25.2 635.1,25.2 638.2,25.2 641.2,25.2 644.3,25.2 647.3,25.2 650.4,25.2 653.4,25.1 656.5,25.1 659.5,25.1 662.6,25.1 665.6,25.1 668.7,25.0 671.8,25.0 674.8,25.0 677.9,25.0 680.9,25.0 684.0,25.0 687.0,25.0 690.1,25.0 693.1,25.0 696.2,25.0 699.2,25.0 702.3,25.0 705.3,24.9 708.4,24.9 711.5,24.9 714.5,24.9 717.6,24.9 720.6,24.9 723.7,24.9 726.7,24.9 729.8,24.9 732.8,24.9 735.9,24.9 738.9,24.9 742.0,24.7 745.0,24.4 748.1,24.2 751.1,24.0 754.2,23.8 757.3,23.5 760.3,23.3 763.4,23.0 766.4,22.7 769.5,22.5 772.5,22.2 775.6,22.0 778.6,21.7 781.7,21.5 784.7,21.2 787.8,21.2 790.8,21.2 793.9,21.2 796.9,21.2 800.0,21.2" stroke="#264bbb" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/></svg>
+<div class="ticks"><span>관측 시작</span><span>1분 06초</span><span>2분 11초</span><span>3분 17초</span><span>4분 22초</span></div></div>
+<p>시스템 미사용 메모리는 가장 적을 때 약 87GiB였고 스왑 사용량은 338.94MiB로 유지됐습니다. 첫 번째 분할 파일 크기만 표시한 서버 수치 대신 macOS에서 약 0.5초 간격으로 RSS를 측정했습니다.</p>
+<p class="note">RSS에는 메모리에 올라온 파일 매핑이 포함됩니다. 로딩 도중부터 관측했고 표본 사이에 더 높은 순간값이 있었을 수 있습니다. 그래프는 매초 마지막 표본을 사용했습니다.</p></section>
+<section id="compare"><h2>같은 1214 모델의 두 가지 구성</h2>
+<div class="scroll"><table><thead><tr><th>측정 항목</th><th>AtomicChat<br>12월 16일</th><th>DS4 Q2<br>12월 15일</th></tr></thead>
+<tbody><tr><th>엔진</th><td>llama</td><td>mlx-gguf</td></tr><tr><th>컨텍스트 설정</th><td>8,192</td><td>131,072</td></tr>
+<tr><th>생성 속도</th><td>50.8토큰/초</td><td>60.4토큰/초</td></tr><tr><th>첫 텍스트</th><td>301ms</td><td>285ms</td></tr>
+<tr><th>추론 끔</th><td>5/12</td><td>3/12</td></tr><tr><th>추론 low</th><td><strong>12/12</strong></td><td>8/12</td></tr><tr><th>low + 시스템 지시</th><td>12/12</td><td>12/12</td></tr></tbody></table></div>
+<p>DS4 Q2가 한국어 안내문을 더 빠르게 생성했습니다. 별도 시스템 지시 없이 low로 답했을 때는 AtomicChat이 네 문제를 더 맞혔습니다. DS4 Q2에서 최종 답변이 비었던 네 문항은 시스템 지시를 추가하자 모두 정답이 나왔습니다.</p>
+<p class="note">엔진과 컨텍스트 설정도 달라 양자화만의 효과를 분리하기 어렵습니다. DS4 Q2의 152.4GiB는 서버 보고값이므로 macOS에서 측정한 RSS와 직접 비교하지 않았습니다.</p></section>
+<section id="accuracy"><h2>추론 설정에 따른 정답 수</h2><p>이번 AtomicChat 시험에서는 논리와 코드 실행 결과를 묻는 문제에서 차이가 가장 컸습니다.</p>
+<table><thead><tr><th>유형</th><th>추론 끔</th><th>low</th><th>low + 지시</th></tr></thead><tbody>
+<tr><th>자료 검색</th><td>3/3</td><td>3/3</td><td>3/3</td></tr><tr><th>한국어 지시</th><td>2/3</td><td>3/3</td><td>3/3</td></tr><tr><th>논리</th><td>0/3</td><td>3/3</td><td>3/3</td></tr><tr><th>코드 실행 결과 예측</th><td>0/3</td><td>3/3</td><td>3/3</td></tr></tbody></table>
+<p>추론을 끄면 출력 한도는 문항별 32~128토큰, low에서는 최대 2,048토큰이었습니다. 시간과 출력 길이에 여유가 있는 논리·코드 질문에는 low를 권합니다.</p>
+<details><summary>채점 방식과 시스템 지시 보기</summary><p>온도는 0으로 고정했습니다. 문자열은 앞뒤 공백을 제외하고 일치해야 하며 JSON은 파싱한 값을 비교했습니다. 최종 답변이 없거나 잘린 경우는 오답으로 처리했습니다.</p>
+<p>마지막 열은 비스트리밍 요청에 다음 문장을 추가했습니다. “요청한 형식을 지켜 최종 답변을 반드시 작성하세요. 설명이 필요하지 않으면 정답만 출력하세요.”</p><p>이 지시는 앞선 시험 문항을 보고 조정했습니다. 12문항의 결과를 일반적인 정확도로 해석하기는 어렵습니다.</p></details></section>
+<section id="speed"><h2>한국어 응답 속도</h2><p>예열 후 추론을 끄고 안내문 세 편을 각각 256토큰까지 생성했습니다. 첫 텍스트부터 마지막 텍스트까지 걸린 시간으로 디코딩 속도를 계산했습니다.</p>
+<table><thead><tr><th>안내문 주제</th><th>입력 토큰</th><th>첫 텍스트</th><th>토큰/초</th></tr></thead><tbody><tr><th>캐시 지역성</th><td>64</td><td>503ms</td><td>50.79</td></tr><tr><th>로그 분석</th><td>63</td><td>285ms</td><td>50.82</td></tr><tr><th>DB 인덱스</th><td>69</td><td>301ms</td><td>50.89</td></tr></tbody></table>
+<h3>긴 입력에서 보관함 번호 찾기</h3><p>별도 시험에서 954행의 합성 도서 목록을 입력했습니다. 7,680토큰을 처리한 뒤 지정한 도서의 보관함 번호를 정확히 답했습니다. 첫 텍스트까지 14.31초가 걸렸습니다.</p>
+<p class="note">이전 <a href="../../?section=text#deepseek">DeepSeek 9만 토큰 시험</a>과는 입력 길이와 시험 과제가 다릅니다.</p>
+<h3>측정 자료</h3><p><a download href="measurements.json">측정값과 문항별 판정 (JSON)</a> · <a download href="rss.csv">초별 RSS (CSV)</a> · <a href="https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF">AtomicChat 배포본</a></p>
+<small>AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K</small></section></main></body></html>

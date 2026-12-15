@@ -581,6 +581,57 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     }
   },
   {
+    "id": "deepseek-1214",
+    "group": "text",
+    "model": "DeepSeek V4.1 Flash 1214 · AtomicChat",
+    "parameters": "IQ2_XXS · Engram Q3_K",
+    "parameterNote": "Uncensored GSQ-RCO · GGUF 7개 합계 207.57GiB",
+    "parameterSource": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF",
+    "detailPage": "text/deepseek-1214/",
+    "runtime": "MLX-Serve 26.12.2 · llama · DSpark 꺼짐",
+    "metric": "50.8",
+    "unit": "토큰/초 · 디코딩 중앙값",
+    "context": "한국어 안내문 3종 · 각 256토큰 생성 · 컨텍스트 8,192",
+    "highlights": [
+      [
+        "최대 관측 RSS",
+        "138.8GiB · 스왑 증가 없음"
+      ],
+      [
+        "추론 끔 → low",
+        "5/12 → 12/12 정답"
+      ]
+    ],
+    "rows": [
+      [
+        "로드 시간",
+        "73.5초"
+      ],
+      [
+        "첫 텍스트 중앙값",
+        "301ms"
+      ],
+      [
+        "추론 low 응답 완료 중앙값",
+        "5.4초 · 12문항"
+      ],
+      [
+        "긴 입력 조회",
+        "7,680토큰 · 정답 · 첫 텍스트 14.31초"
+      ],
+      [
+        "DS4 Q2 비교",
+        "60.4토큰/초 · low 8/12 · 실행 환경 차이 있음"
+      ]
+    ],
+    "files": [
+      [
+        "메모리 추이와 12문항 비교 보기",
+        "text/deepseek-1214/"
+      ]
+    ]
+  },
+  {
     "id": "deepseek",
     "parameters": "552B 백본 · 활성 8B / 16B",
     "parameterNote": "입력 처리 시 8B, 출력 생성 시 16B 활성. Engram 196B 별도.",
@@ -3105,6 +3156,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-16', kind: '추가', title: 'DeepSeek V4.1 Flash 1214 · AtomicChat 메모리 실측과 DS4 Q2 추론 비교', href: 'text/deepseek-1214/' },
   { date: '2026-12-16', kind: '추가', title: 'Dust + Codex · 거북 등 위의 천문대 모델 수정 전후와 야간 배색', href: 'dust/observatory/' },
   { date: '2026-12-16', kind: '추가', title: 'Dust 9B·2B · 마녀, 드래곤, 성의 텍스트·이미지 3D 생성 비교', href: 'dust/' },
   { date: '2026-12-15', kind: '수정', title: 'Fish Audio Realtime1-Mini · 한국어 질문 음성을 Sohee로 교체하고 라이브 대화 3회 재측정', href: '?section=audio#fish-realtime1-mini' },
