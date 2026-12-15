@@ -1,0 +1,204 @@
+{
+  "date": "2026-12-15",
+  "device": "Mac Studio · M5 Ultra · 80-core GPU · 256 GiB · macOS 27.2.1",
+  "browser": "Chrome 159.0.8154.59",
+  "models": [
+    "pratikgx/realtime1-mini-thinker-mlx-4bit",
+    "fishaudio/realtime1-mini-atd",
+    "mlx-community/fish-audio-s2-pro-8bit"
+  ],
+  "runtime": "MLX 0.32.5 · mlx-lm 0.32.2 · mlx-audio 0.6.11 · PyTorch 2.15.0 MPS",
+  "method": [
+    "가상 마이크에 macOS Yuna로 만든 한국어 음원 5개를 같은 순서로 입력했다. 매 통화마다 대화 기록을 초기화했다. 모델 로딩과 마이크·스피커의 하드웨어 지연은 제외했다.",
+    "가상 마이크 입력은 16 kHz PCM16으로 전송했다. ATD가 320ms마다 발화를 판단하고 Thinker는 발화 단위로 추론했다. S2-Pro는 44.1 kHz 음성을 스트리밍했다.",
+    "각 통화의 시각은 첫 음원 시작 240ms 전을 0으로 삼았다. 응답 지연은 마지막 입력 유음에서 첫 출력 유음의 브라우저 재생 예정 시점까지다. 절대 진폭 임계값은 입력 0.012, 출력 0.025다.",
+    "네 번째 답변의 첫 유음 약 0.5초 뒤 다섯 번째 질문을 시작했다. 끼어들기 지연은 다섯 번째 질문 첫 유음에서 브라우저가 이전 음원 재생을 중지한 시점까지다.",
+    "caption은 모델이 작성한 전체 응답이다. whisper_ko는 재생된 구간만 Whisper large-v3-turbo로 다시 전사한 참고값이며 인식 오류가 있을 수 있다.",
+    "call-1.wav는 첫 통화의 합성 입력과 출력을 재생 시각에 맞춰 합쳤다. 두 음성의 레벨을 조절하고 끊긴 이후의 출력은 제외했다."
+  ],
+  "response": {
+    "count": 15,
+    "median_ms": 1392.4,
+    "min_ms": 1126.9,
+    "max_ms": 1527.7
+  },
+  "interruption": {
+    "count": 3,
+    "median_ms": 834.8,
+    "min_ms": 825.6,
+    "max_ms": 845.5
+  },
+  "calls": [
+    {
+      "call": 1,
+      "stop_ms": 29389.7,
+      "interruption_delay_ms": 834.8,
+      "turns": [
+        {
+          "prompt": "안녕하세요. 제 이름은 민수예요. 제 이름을 한 번 말해 주세요.",
+          "input_start_ms": 244.3,
+          "input_end_ms": 4765.6,
+          "first_sound_ms": 5917.0,
+          "latency_ms": 1151.4,
+          "caption": "안녕하세요, 민수님. 만나서 반갑습니다.",
+          "interrupted": false,
+          "whisper_ko": "안녕하세요 민수님 만나서 반갑습니다."
+        },
+        {
+          "prompt": "방금 제가 알려 드린 이름은 뭐였죠?",
+          "input_start_ms": 9604.7,
+          "input_end_ms": 11938.2,
+          "first_sound_ms": 13286.1,
+          "latency_ms": 1347.9,
+          "caption": "방금 알려주신 이름은 민수예요.",
+          "interrupted": false,
+          "whisper_ko": "방금 알려주신 이름은 민수예요."
+        },
+        {
+          "prompt": "이 더하기 삼은 얼마예요? 숫자만 말해 주세요.",
+          "input_start_ms": 16220.5,
+          "input_end_ms": 19557.7,
+          "first_sound_ms": 20961.2,
+          "latency_ms": 1403.5,
+          "caption": "이더리움 3은 3이에요.",
+          "interrupted": false,
+          "whisper_ko": "이더리움 3은 3이에요."
+        },
+        {
+          "prompt": "한국어로 하나부터 열까지 천천히 세어 주세요.",
+          "input_start_ms": 23496.8,
+          "input_end_ms": 26642.6,
+          "first_sound_ms": 28034.9,
+          "latency_ms": 1392.4,
+          "caption": "하나, 둘, 셋, 넷, 다섯, 여섯, 일곱, 여덟, 아홉, 열.",
+          "interrupted": true,
+          "whisper_ko": "하나, 둘, 셋, 넷."
+        },
+        {
+          "prompt": "잠깐, 그만 세고 서울이라고만 말해 주세요.",
+          "input_start_ms": 28554.9,
+          "input_end_ms": 31673.8,
+          "first_sound_ms": 33142.4,
+          "latency_ms": 1468.7,
+          "caption": "잠깐, 그만 세고 서울이라고만 말해주세요.",
+          "interrupted": false,
+          "whisper_ko": "잠깐 그만 세고 서울이라고만 말해주세요."
+        }
+      ]
+    },
+    {
+      "call": 2,
+      "stop_ms": 29386,
+      "interruption_delay_ms": 845.5,
+      "turns": [
+        {
+          "prompt": "안녕하세요. 제 이름은 민수예요. 제 이름을 한 번 말해 주세요.",
+          "input_start_ms": 244.3,
+          "input_end_ms": 4765.6,
+          "first_sound_ms": 5938.3,
+          "latency_ms": 1172.7,
+          "caption": "안녕하세요, 민수님. 만나서 반갑습니다.",
+          "interrupted": false,
+          "whisper_ko": "안녕하세요 민수님 만나서 반갑습니다."
+        },
+        {
+          "prompt": "방금 제가 알려 드린 이름은 뭐였죠?",
+          "input_start_ms": 9500.8,
+          "input_end_ms": 11834.3,
+          "first_sound_ms": 13314.2,
+          "latency_ms": 1480.0,
+          "caption": "방금 알려주신 이름은 민수예요.",
+          "interrupted": false,
+          "whisper_ko": "방금 알려주신 이름은 민수예요."
+        },
+        {
+          "prompt": "이 더하기 삼은 얼마예요? 숫자만 말해 주세요.",
+          "input_start_ms": 16196.0,
+          "input_end_ms": 19533.2,
+          "first_sound_ms": 20971.0,
+          "latency_ms": 1437.8,
+          "caption": "이 더하기 삼은 오예요.",
+          "interrupted": false,
+          "whisper_ko": "2 더하기 3은 5예요."
+        },
+        {
+          "prompt": "한국어로 하나부터 열까지 천천히 세어 주세요.",
+          "input_start_ms": 23559.8,
+          "input_end_ms": 26705.6,
+          "first_sound_ms": 28002.3,
+          "latency_ms": 1296.8,
+          "caption": "하나, 둘, 셋, 넷, 다섯, 여섯, 일곱, 여덟, 아홉, 열.",
+          "interrupted": true,
+          "whisper_ko": "하나, 둘, 셋, 넷."
+        },
+        {
+          "prompt": "잠깐, 그만 세고 서울이라고만 말해 주세요.",
+          "input_start_ms": 28540.5,
+          "input_end_ms": 31659.4,
+          "first_sound_ms": 33187.0,
+          "latency_ms": 1527.7,
+          "caption": "서울이라고만 말씀드릴게요.",
+          "interrupted": false,
+          "whisper_ko": "서울이라고만 말씀드릴게요."
+        }
+      ]
+    },
+    {
+      "call": 3,
+      "stop_ms": 29708.8,
+      "interruption_delay_ms": 825.6,
+      "turns": [
+        {
+          "prompt": "안녕하세요. 제 이름은 민수예요. 제 이름을 한 번 말해 주세요.",
+          "input_start_ms": 244.3,
+          "input_end_ms": 4765.6,
+          "first_sound_ms": 5936.5,
+          "latency_ms": 1170.9,
+          "caption": "안녕하세요, 민수님. 만나서 반갑습니다.",
+          "interrupted": false,
+          "whisper_ko": "안녕하세요 민수님 만나서 반갑습니다."
+        },
+        {
+          "prompt": "방금 제가 알려 드린 이름은 뭐였죠?",
+          "input_start_ms": 9776.4,
+          "input_end_ms": 12109.9,
+          "first_sound_ms": 13236.8,
+          "latency_ms": 1126.9,
+          "caption": "방금 알려주신 이름은 민수예요.",
+          "interrupted": false,
+          "whisper_ko": "방금 알려주신 이름은 민수예요."
+        },
+        {
+          "prompt": "이 더하기 삼은 얼마예요? 숫자만 말해 주세요.",
+          "input_start_ms": 16224.5,
+          "input_end_ms": 19561.7,
+          "first_sound_ms": 20976.5,
+          "latency_ms": 1414.9,
+          "caption": "이더 헤기 삼은 23이에요.",
+          "interrupted": false,
+          "whisper_ko": "이 더 해기 3은 23이에요."
+        },
+        {
+          "prompt": "한국어로 하나부터 열까지 천천히 세어 주세요.",
+          "input_start_ms": 23885.5,
+          "input_end_ms": 27031.2,
+          "first_sound_ms": 28346.0,
+          "latency_ms": 1314.8,
+          "caption": "하나, 둘, 셋, 넷, 다섯, 여섯, 일곱, 여덟, 아홉, 열.",
+          "interrupted": true,
+          "whisper_ko": "하나, 둘, 셋"
+        },
+        {
+          "prompt": "잠깐, 그만 세고 서울이라고만 말해 주세요.",
+          "input_start_ms": 28883.2,
+          "input_end_ms": 32002.1,
+          "first_sound_ms": 33458.2,
+          "latency_ms": 1456.1,
+          "caption": "잠깐, 그만 세고 서울이라고만 말해주세요.",
+          "interrupted": false,
+          "whisper_ko": "잠깐 그만 세고 서울이라고만 말해주세요."
+        }
+      ]
+    }
+  ]
+}
