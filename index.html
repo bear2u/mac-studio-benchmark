@@ -1684,25 +1684,26 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     "model": "Fish Audio Realtime1-Mini · 한국어 라이브 대화",
     "runtime": "M5 Ultra · MLX / PyTorch MPS · Chrome",
     "parameters": "35B · 토큰당 3B 활성화",
-    "parameterNote": "Thinker MLX 4비트로 음성을 이해하고, ATD로 발화 전환을 감지했습니다. S2-Pro MLX 8비트로 답변을 합성했습니다.",
+    "parameterNote": "질문자 음성을 Yuna에서 Sohee로 바꾸고 다시 측정했습니다. 답변은 기존과 같은 Thinker MLX 4비트, ATD, S2-Pro MLX 8비트로 생성했습니다.",
     "parameterSource": "https://huggingface.co/pratikgx/realtime1-mini-thinker-mlx-4bit",
-    "metric": "1.39",
+    "metric": "1.41",
     "unit": "초 · 첫 음성 응답 지연 중앙값",
     "context": "한국어 질문 5개를 3회 반복했습니다. 질문이 끝난 시점과 브라우저가 예약한 첫 응답 음성의 재생 시각을 비교했습니다.",
     "highlights": [
       [
         "응답 15건 범위",
-        "1.13~1.53초"
+        "1.16~1.56초"
       ],
       [
         "끼어든 뒤 재생 중지까지 · 중앙값",
-        "835ms"
+        "1139ms"
       ]
     ],
     "samples": [
       {
-        "path": "audio/fish-realtime1-mini/call-1.wav",
-        "label": "첫 통화 듣기 · 이름 기억, 덧셈, 28초에 끼어들기"
+        "path": "audio/fish-realtime1-mini/call-1.wav?v=sohee",
+        "label": "첫 통화 듣기 · 이름 기억, 덧셈, 30초에 끼어들기",
+        "feature": "질문은 Qwen3-TTS의 Sohee, 답변은 Fish Audio S2-Pro 음성입니다."
       }
     ],
     "rows": [
@@ -1712,15 +1713,19 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
       ],
       [
         "2 + 3 계산",
-        "3회 중 1회 정답 · 3, 5, 23"
+        "3회 중 2회 정답 · 1회는 되물음"
+      ],
+      [
+        "숫자만 답하기",
+        "0회 · 정답도 문장으로 답함"
       ],
       [
         "끼어들기",
-        "3회 모두 재생 중지"
+        "3회 모두 숫자 세기 중지"
       ],
       [
         "“서울”만 답하기",
-        "0회 성공 · 요청 반복 2회"
+        "3회 중 1회 성공 · 2회는 문장으로 답함"
       ],
       [
         "측정 조건",
@@ -1730,7 +1735,7 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     "files": [
       [
         "전체 질문·응답과 지연 시간, 음성 전사 (JSON)",
-        "audio/fish-realtime1-mini/result.json"
+        "audio/fish-realtime1-mini/result.json?v=sohee"
       ]
     ]
   },
@@ -3025,7 +3030,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
-  { date: '2026-12-15', kind: '추가', title: 'Fish Audio Realtime1-Mini · 한국어 라이브 대화 3회, 응답 지연과 끼어들기 실측', href: '?section=audio#fish-realtime1-mini' },
+  { date: '2026-12-15', kind: '수정', title: 'Fish Audio Realtime1-Mini · 한국어 질문 음성을 Sohee로 교체하고 라이브 대화 3회 재측정', href: '?section=audio#fish-realtime1-mini' },
   { date: '2026-12-14', kind: '추가', title: '창가 자리 · 장르 변경부터 엔딩 연장까지 13개 편집 결과 비교', href: 'audio/window-seat/edits/' },
   { date: '2026-12-14', kind: '추가', title: '창가 자리 · Suno 리마스터 3분 38.8초 전체 복원 비교', href: 'audio/window-seat/' },
   { date: '2026-12-14', kind: '추가', title: 'ACE Music Flash 인코더 · 원곡과 복원곡 바꿔 듣기', href: 'audio/flash-encoder/' },
