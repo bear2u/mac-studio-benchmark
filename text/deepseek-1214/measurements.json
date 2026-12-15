@@ -96,5 +96,148 @@
       "code3": true
     }
   },
-  "disk_gib": 207.57
+  "disk_gib": 207.57,
+  "distribution": "AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF",
+  "revision": "e2e4eec844c4bf7bbc13df532b7a037b7fdb020e",
+  "shards": [
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00001-of-00007.gguf",
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00002-of-00007.gguf",
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00003-of-00007.gguf",
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00004-of-00007.gguf",
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00005-of-00007.gguf",
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00006-of-00007.gguf",
+    "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00007-of-00007.gguf"
+  ],
+  "context_128k": {
+    "model": "AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K",
+    "context": 131072,
+    "kv": "F16",
+    "sequences": 4,
+    "mtp": false,
+    "peak_sampled_process_rss_gib": 199.316,
+    "swap_mib": 322.94,
+    "swap_change_mib": 0,
+    "speed_trial": {
+      "topic": "캐시 지역성",
+      "usage": {
+        "prompt_tokens": 64,
+        "completion_tokens": 256,
+        "total_tokens": 320,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "tokens_per_second": 52.066579986038526,
+      "first_text_seconds": 0.2845850830053678
+    },
+    "long": {
+      "label": "long128",
+      "output": "640907, 954509, 159849",
+      "reasoning_chars": 0,
+      "usage": {
+        "prompt_tokens": 130537,
+        "completion_tokens": 10,
+        "total_tokens": 130547,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish": "stop",
+      "ttft": 265.6484521670063,
+      "total": 266.00114041700726,
+      "rate": 28.317054493757766,
+      "correct": true,
+      "expected": [
+        "640907",
+        "954509",
+        "159849"
+      ],
+      "rows": 16308,
+      "count": 130533
+    },
+    "opencode": {
+      "version": "1.19.6",
+      "task": "상품 2010개에서 지정한 단가 3개를 찾아 prices.json 생성",
+      "request_input_tokens": [
+        16353,
+        16462,
+        16588
+      ],
+      "elapsed_seconds": 34.6,
+      "expected": {
+        "P0103": 404076,
+        "P1080": 145074,
+        "P1970": 926000
+      },
+      "actual": {
+        "P0103": 404076,
+        "P1080": 145074,
+        "P1970": 926000
+      },
+      "correct": 3,
+      "total": 3
+    }
+  },
+  "opencode_8k": {
+    "version": "1.19.6",
+    "project": "FOLIO",
+    "poster_count": 8,
+    "tests_passed": 4,
+    "tests_total": 4,
+    "real_payments": false
+  },
+  "comparison": [
+    {
+      "model": "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+      "engine": "mlx-gguf",
+      "context": 131072,
+      "median_tps": 60.41323720364317,
+      "median_first_text_ms": 284.72145900013857,
+      "server_reported_gib": 152.4184269309044,
+      "off": 3,
+      "low": 8,
+      "total": 12,
+      "system_low": 12,
+      "source": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "file": "DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K.gguf"
+    },
+    {
+      "model": "AtomicChat-DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-IQ2_XS",
+      "engine": "mlx-gguf",
+      "context": 131072,
+      "median_tps": 71.49048312812629,
+      "median_first_text_ms": 232.6091249997262,
+      "server_reported_gib": 145.28244441747665,
+      "off": 5,
+      "low": 12,
+      "total": 12
+    },
+    {
+      "model": "DeepSeek-V4.1-Flash-1017-iQ-MLX-3.0bpw",
+      "trial": {
+        "run": "90000-tokens",
+        "input_tokens": 90000,
+        "output_tokens": 256,
+        "cached_tokens": 0,
+        "time_to_first_token_s": 23.572,
+        "server_prompt_s": 23.516,
+        "prompt_tps": 3827.13,
+        "server_decode_s": 3.908,
+        "decode_tps": 65.51,
+        "total_s": 27.48,
+        "output_tps_including_prefill": 9.32,
+        "finish_reason": "length",
+        "api_timings": {
+          "prompt_n": 90000,
+          "cached_n": 0,
+          "prompt_ms": 23516.296,
+          "prompt_per_second": 3827.133,
+          "predicted_n": 256,
+          "predicted_ms": 3907.76,
+          "predicted_per_second": 65.511,
+          "tokenize_ms": 45.5
+        }
+      }
+    }
+  ]
 }

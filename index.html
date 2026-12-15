@@ -585,39 +585,47 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     "group": "text",
     "model": "DeepSeek V4.1 Flash 1214 · AtomicChat",
     "parameters": "IQ2_XXS · Engram Q3_K",
-    "parameterNote": "Uncensored GSQ-RCO · GGUF 7개 합계 207.57GiB",
+    "parameterNote": "실행 ID · AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K · Uncensored GSQ-RCO · 7개 GGUF 합계 207.57GiB",
     "parameterSource": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF",
     "detailPage": "text/deepseek-1214/",
     "runtime": "MLX-Serve 26.12.2 · llama · DSpark 꺼짐",
     "metric": "50.8",
-    "unit": "토큰/초 · 디코딩 중앙값",
-    "context": "한국어 안내문 3종 · 각 256토큰 생성 · 컨텍스트 8,192",
+    "unit": "토큰/초 · 8K 중앙값",
+    "context": "8K 한국어 안내문 3종 · 각 256토큰 생성. 128K에서 같은 주제 한 편은 52.1토큰/초.",
     "highlights": [
       [
-        "최대 관측 RSS",
-        "138.8GiB · 스왑 증가 없음"
+        "128K 조회",
+        "130,537토큰 · 3/3 정답"
       ],
       [
-        "추론 끔 → low",
-        "5/12 → 12/12 정답"
+        "최대 관측 RSS",
+        "8K 138.8 · 128K 199.3GiB"
       ]
     ],
     "rows": [
       [
-        "로드 시간",
+        "128K 첫 텍스트",
+        "265.65초 · 도서 목록 16,308행"
+      ],
+      [
+        "OpenCode · 128K",
+        "상품 2,010개 중 단가 3개 모두 정답 · 34.6초"
+      ],
+      [
+        "8K 로드 시간",
         "73.5초"
       ],
       [
-        "첫 텍스트 중앙값",
+        "8K 첫 텍스트 중앙값",
         "301ms"
       ],
       [
-        "추론 low 응답 완료 중앙값",
-        "5.4초 · 12문항"
+        "8K 추론 끔 → low",
+        "5/12 → 12/12 · low 완료 중앙값 5.4초"
       ],
       [
-        "긴 입력 조회",
-        "7,680토큰 · 정답 · 첫 텍스트 14.31초"
+        "8K 도서 조회",
+        "7,680토큰 · 1/1 정답 · 첫 텍스트 14.31초"
       ],
       [
         "DS4 Q2 비교",
@@ -626,18 +634,28 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ],
     "files": [
       [
-        "메모리 추이와 12문항 비교 보기",
+        "8K·128K 실측과 모델 4종 전체 이름",
         "text/deepseek-1214/"
+      ],
+      [
+        "OpenCode 쇼핑몰·가격 조회 결과",
+        "text/deepseek-1214/#opencode"
       ]
+    ],
+    "modelIds": [
+      "AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K",
+      "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+      "AtomicChat-DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-IQ2_XS",
+      "AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF"
     ]
   },
   {
     "id": "deepseek",
     "parameters": "552B 백본 · 활성 8B / 16B",
-    "parameterNote": "입력 처리 시 8B, 출력 생성 시 16B 활성. Engram 196B 별도.",
+    "parameterNote": "9만 토큰 시험 ID · DeepSeek-V4.1-Flash-1017-iQ-MLX-3.0bpw · 입력 처리 시 8B, 출력 생성 시 16B 활성. Engram 196B 별도.",
     "parameterSource": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
     "group": "text",
-    "model": "DeepSeek V4.1 Flash",
+    "model": "DeepSeek V4.1 Flash 1017 · iQ MLX",
     "runtime": "MLX-Serve · iQ 3.0 bpw",
     "metric": "65.51",
     "unit": "토큰/초 · 디코딩",
@@ -692,7 +710,16 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
       "longDecode": 65.51,
       "longFirst": 23.572,
       "longTotal": 27.48
-    }
+    },
+    "modelIds": [
+      "DeepSeek-V4.1-Flash-1017-iQ-MLX-3.0bpw"
+    ],
+    "files": [
+      [
+        "DeepSeek V4.1 Flash 1017·1214 모델 구분",
+        "text/deepseek-1214/#models"
+      ]
+    ]
   },
   {
     "id": "inkling",
@@ -3156,7 +3183,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
-  { date: '2026-12-16', kind: '추가', title: 'DeepSeek V4.1 Flash 1214 · AtomicChat 메모리 실측과 DS4 Q2 추론 비교', href: 'text/deepseek-1214/' },
+  { date: '2026-12-16', kind: '수정', title: 'DeepSeek V4.1 Flash 1214 · 8K와 128K 메모리, 13만 토큰 조회와 OpenCode 실측', href: 'text/deepseek-1214/' },
   { date: '2026-12-16', kind: '추가', title: 'Dust + Codex · 거북 등 위의 천문대 모델 수정 전후와 야간 배색', href: 'dust/observatory/' },
   { date: '2026-12-16', kind: '추가', title: 'Dust 9B·2B · 마녀, 드래곤, 성의 텍스트·이미지 3D 생성 비교', href: 'dust/' },
   { date: '2026-12-15', kind: '수정', title: 'Fish Audio Realtime1-Mini · 한국어 질문 음성을 Sohee로 교체하고 라이브 대화 3회 재측정', href: '?section=audio#fish-realtime1-mini' },
@@ -3514,7 +3541,7 @@ function render() {
   }
   const visible = models.filter(model => {
     const matchesCategory = category === 'all' || model.group === category;
-    const fields = [model.model, model.runtime, model.parameters, model.context, labels[model.group][0]];
+    const fields = [model.model, model.runtime, model.parameters, model.context, labels[model.group][0], ...(model.modelIds ?? [])];
     return matchesCategory && fields.some(value => value.toLocaleLowerCase().includes(query));
   });
   container.replaceChildren();
