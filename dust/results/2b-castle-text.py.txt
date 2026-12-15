@@ -1,0 +1,82 @@
+import sand3d as s3d
+import random
+import numpy as np
+
+def fantasy_castle(seed=0):
+    s3d.facets(10, smooth=True)
+    ground = stone_ground(seed=seed + 1)
+    base = s3d.at(plinth(seed=seed + 2), y=15, z=45)
+    front = s3d.at(front_tower(seed=seed + 3), x=-215, y=-165, z=85)
+    front_image = s3d.transform(s3d.copy(front), mirror='x')
+    right = s3d.at(right_tower(seed=seed + 4), x=215, y=-165, z=85)
+    rear = s3d.at(rear_tower(seed=seed + 5), x=-215, y=185, z=85)
+    rear_image = s3d.transform(s3d.copy(rear), mirror='x')
+    keep = s3d.at(central_keep(seed=seed + 6), y=15, z=85)
+    gate = s3d.at(arched_gate(seed=seed + 7), y=-155, z=65)
+    wall = s3d.at(side_wall(seed=seed + 8), x=185, y=15, z=85)
+    return s3d.assembly('fantasy_castle', ground, base, front, front_image, right, rear, rear_image, keep, gate, wall)
+
+def stone_ground(seed=1, w=660, d=560, h=45):
+    base = s3d.extrude('broad_stone_plinth', s3d.rect(w, d, chamfer=25), h)
+    s3d.material(base, 'rock', color='#bba980')
+    return base
+
+def plinth(seed=2, w=420, d=300, h=115):
+    foot = s3d.extrude('cream_foot', s3d.rect(w, d, chamfer=18), 25)
+    s3d.material(foot, 'ceramic', color='#f4df91')
+    body = s3d.at(s3d.extrude('cream_keep', s3d.rect(w - 55, d - 55, chamfer=18), h - 25), z=25)
+    s3d.material(body, 'ceramic', color='#f5e8a5')
+    cap = s3d.at(s3d.extrude('gold_cap', s3d.rect(w - 35, d - 35, chamfer=15), 12), z=h - 12)
+    s3d.material(cap, 'brass', color='#c99a35')
+    blocks = s3d.at(s3d.box('stone_block', 48, 48, 65), on=s3d.grid(4, 1, 95), y=-d / 2 + 25, z=25)
+    s3d.material(blocks, 'ceramic', color='#e8dca0')
+    return s3d.group('plinth', foot, body, cap, blocks)
+
+def front_tower(seed=3, d=115, h=410):
+    body = s3d.cylinder('blue_column', d, h - 65)
+    s3d.material(body, 'ceramic', color='#286bb8')
+    cap = s3d.at(s3d.cone('blue_roof', d + 45, 145, d2=18), z=h - 145)
+    s3d.material(cap, 'ceramic', color='#246ecf')
+    finial = s3d.at(s3d.cone('gold_finial', 32, 65, d2=8), z=h - 25)
+    s3d.material(finial, 'brass', color='#eaa52c')
+    return s3d.group('front_tower', body, cap, finial)
+
+def right_tower(seed=4, d=115, h=410):
+    return front_tower(seed=seed, d=d, h=h)
+
+def rear_tower(seed=5, d=115, h=410):
+    return front_tower(seed=seed, d=d, h=h)
+
+def central_keep(seed=6, w=155, d=155, h=355):
+    body = s3d.extrude('cream_keep', s3d.rect(w, d, chamfer=12), h - 65)
+    s3d.material(body, 'ceramic', color='#f5e6a0')
+    roof = s3d.at(s3d.cone('blue_roof', 205, 125, d2=18), z=h - 125)
+    s3d.material(roof, 'ceramic', color='#266ebd')
+    trim = s3d.at(s3d.box('gold_cornice', 175, 175, 18), z=h - 65)
+    s3d.material(trim, 'brass', color='#eab03c')
+    flag = s3d.at(s3d.extrude('red_pennant', s3d.poly([(-25, 0), (25, 0), (12, 85), (-12, 65)]), 5), y=-88, z=h - 45, rx=90)
+    s3d.material(flag, 'fabric', color='#c92e38')
+    return s3d.group('central_keep', body, roof, trim, flag)
+
+def arched_gate(seed=7, w=165, d=65, h=225):
+    outline = s3d.poly([(-w / 2, 0), (w / 2, 0), (w / 2, h * 0.7), (w * 0.28, h * 0.88), (0, h), (-w * 0.28, h * 0.88), (-w / 2, h * 0.7)])
+    frame = s3d.at(s3d.extrude('cream_arch', outline, d), y=d / 2, rx=90)
+    s3d.material(frame, 'ceramic', color='#e8dca5')
+    panel = s3d.at(s3d.extrude('blue_door', s3d.rect(w * 0.65, h * 0.65, chamfer=15), 8), y=-d / 2 - 2, z=h * 0.2, rx=90)
+    s3d.material(panel, 'ceramic', color='#266bb0')
+    bars = s3d.at(s3d.box('door_jamb', 18, 18, h * 0.7), on=s3d.grid(2, 1, w * 0.65), y=-d / 2 - 8, z=10)
+    s3d.material(bars, 'brass', color='#eab035')
+    steps = s3d.at(s3d.box('stone_step', 65, 85, 22), on=s3d.grid(2, 1, 85), y=-48, z=-15)
+    s3d.material(steps, 'ceramic', color='#e8dca5')
+    return s3d.group('arched_gate', frame, panel, bars, steps)
+
+def side_wall(seed=8, w=65, d=260, h=260):
+    body = s3d.extrude('cream_wall', s3d.rect(w, d, chamfer=12), h - 35)
+    s3d.material(body, 'ceramic', color='#f5e6a0')
+    coping = s3d.at(s3d.extrude('gold_coping', s3d.rect(w + 18, d + 18, chamfer=12), 22), z=h - 22)
+    s3d.material(coping, 'brass', color='#eab035')
+    blocks = s3d.at(s3d.box('merlon', 28, 32, 38), on=s3d.grid(1, 5, 0, 48), x=w / 2, z=h - 12)
+    s3d.material(blocks, 'ceramic', color='#e8dca0')
+    windows = s3d.at(s3d.box('recessed_blue_window', 6, 65, 65), on=s3d.grid(1, 2, 0, 115), x=w / 2 + 2, z=85)
+    s3d.material(windows, 'ceramic', color='#266bb0')
+    return s3d.group('side_wall', body, coping, blocks, windows)

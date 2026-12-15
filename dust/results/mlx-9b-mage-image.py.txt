@@ -1,0 +1,195 @@
+import sand3d as s3d
+
+
+def witch():
+    r = s3d.at(robe(), x=-12, y=12, z=290)
+    h = s3d.at(head(), x=-12, y=12, z=1050)
+    a = s3d.at(arm(), x=225, y=-100, z=790)
+    ai = s3d.transform(s3d.copy(a), mirror="x", x=-24)
+    b = s3d.at(leg(), x=92, y=18, z=10)
+    bi = s3d.transform(s3d.copy(b), mirror="x", x=-24)
+    c = s3d.at(collar(), x=-12, y=12, z=990)
+    w = s3d.at(wand(), x=-15, y=-365, z=720)
+    return s3d.assembly("witch", r, h, a, ai, b, bi, c, w)
+
+
+def robe(w=490, d=450, h=820, t=8):
+    solid = s3d.loft(
+        "robe",
+        s3d.station(z=0, w=w, d=d, n=2.5),
+        s3d.station(z=120, w=390, d=390, n=2.3),
+        s3d.station(z=320, w=330, d=340, n=2.1),
+        s3d.station(z=570, w=390, d=390, n=2.1),
+        s3d.station(z=h, w=290, d=300, n=2.1),
+    )
+    solid = s3d.shell(solid, t=t, open="start end")
+    s3d.material(solid, "fabric", color="#e7c9a5")
+    panel = s3d.loft(
+        "front_cloth",
+        s3d.station(z=20, w=440, d=100, y=-210, n=2),
+        s3d.station(z=120, w=360, d=90, y=-195, n=2),
+        s3d.station(z=320, w=320, d=60, y=-180, n=2),
+        s3d.station(z=570, w=420, d=70, y=-190, n=2),
+        s3d.station(z=740, w=330, d=50, y=-180, n=2),
+    )
+    s3d.material(panel, "fabric", color="#e7c9a5")
+    return s3d.group("robe_group", solid, panel)
+
+
+def head(w=235, d=240, h=290):
+    solid = s3d.loft(
+        "head",
+        s3d.station(z=0, w=150, d=160),
+        s3d.station(z=70, w=205, d=210),
+        s3d.station(z=150, w=w, d=d),
+        s3d.station(z=220, w=210, d=220),
+        s3d.station(z=h, w=110, d=130),
+    )
+    s3d.material(solid, "fabric", color="#e7c9a5")
+    face = s3d.at(s3d.sphere("nose", d=65), y=-d / 2, z=130)
+    s3d.material(face, "fabric", color="#e7c9a5")
+    mouth = s3d.wire(
+        "mouth",
+        path=s3d.spline([(-65, -105, 100), (-40, -125, 75), (40, -125, 75), (65, -105, 100)]),
+        d=12,
+    )
+    s3d.material(mouth, "fabric", color="#8c3020")
+    hat_placed = s3d.at(hat(), z=250)
+    return s3d.group("head_group", solid, face, mouth, hat_placed)
+
+
+def hat(w=680, d=650, h=310, t=12):
+    brim = s3d.revolve(
+        "brim",
+        s3d.poly(
+            [
+                (125, 0),
+                (190, 25),
+                (w / 2, 35),
+                (w / 2, 50),
+                (190, 40),
+                (125, 12),
+                (120, 20),
+                (120, 0),
+            ]
+        ),
+    )
+    s3d.material(brim, "fabric", color="#8c308c")
+    crown = s3d.loft(
+        "crown",
+        s3d.station(z=0, w=280, d=290, n=2.5),
+        s3d.station(z=120, w=230, d=240, n=2.5),
+        s3d.station(z=220, w=180, d=185, x=-20, y=10, n=2.5),
+        s3d.station(z=h, w=35, d=40, x=-30, y=30, n=2),
+    )
+    s3d.material(crown, "fabric", color="#8c308c")
+    band = s3d.at(s3d.tube("band", d=250, d_in=220, h=45), z=20)
+    s3d.material(band, "leather", color="#9b693e")
+    return s3d.group("hat_group", brim, crown, band)
+
+
+def arm(w=150, d=170, h=300):
+    sleeve = s3d.loft(
+        "sleeve",
+        s3d.station(z=25, w=110, d=120, x=30, y=-60),
+        s3d.station(z=120, w=120, d=130, x=-10, y=-30),
+        s3d.station(z=220, w=110, d=120, x=-35, y=20),
+        s3d.station(z=h, w=90, d=100, x=-60, y=40),
+    )
+    s3d.material(sleeve, "fabric", color="#e7c9a5")
+    hand = s3d.wire(
+        "hand",
+        path=s3d.spline([(25, -60, 30), (40, -90, -20), (20, -120, -65), (-20, -130, -80)]),
+        d=24,
+    )
+    s3d.material(hand, "fabric", color="#e7c9a5")
+    return s3d.group("arm_group", sleeve, hand)
+
+
+def leg(w=155, d=160, h=350):
+    solid = s3d.loft(
+        "leg",
+        s3d.station(z=0, w=125, d=130),
+        s3d.station(z=100, w=130, d=135),
+        s3d.station(z=220, w=125, d=130),
+        s3d.station(z=h, w=w, d=d),
+    )
+    s3d.material(solid, "leather", color="#6c4c4c")
+    foot_placed = s3d.at(foot(), y=-33, z=-10)
+    return s3d.group("leg_group", solid, foot_placed)
+
+
+def foot(w=145, d=220, h=130):
+    solid = s3d.loft(
+        "foot",
+        s3d.station(z=0, w=110, d=170, n=3),
+        s3d.station(z=35, w=w, d=d, n=2.5),
+        s3d.station(z=75, w=130, d=180, y=20),
+        s3d.station(z=h, w=115, d=110, y=35),
+    )
+    s3d.material(solid, "leather", color="#6c4c4c")
+    band = s3d.at(s3d.tube("ankle_band", d=150, d_in=110, h=60), y=30, z=100)
+    s3d.material(band, "leather", color="#8c3020")
+    return s3d.group("foot_group", solid, band)
+
+
+def collar(w=390, d=360, h=160):
+    solid = s3d.loft(
+        "collar",
+        s3d.station(z=0, w=w, d=d, n=2.5),
+        s3d.station(z=65, w=320, d=310, n=2.5),
+        s3d.station(z=h, w=220, d=230, n=2.5),
+    )
+    s3d.material(solid, "fabric", color="#1d6d6c")
+    rim = s3d.at(s3d.tube("rim", d=290, d_in=215, h=22), z=125)
+    s3d.material(rim, "leather", color="#9b693e")
+    return s3d.group("collar_group", solid, rim)
+
+
+def wand(w=100, d=390, h=520):
+    shaft = s3d.wire("shaft", path=s3d.spline([(0, 150, 230), (0, 60, 330), (0, -130, 450)]), d=32)
+    s3d.material(shaft, "brass", color="#9b693e")
+    grip = s3d.at(s3d.sphere("grip", d=65), y=-120, z=425)
+    s3d.material(grip, "leather", color="#8c3020")
+    curl = s3d.wire(
+        "tip",
+        path=s3d.spline(
+            [(0, -120, 450), (0, -160, 490), (0, -195, 480), (0, -195, 440), (0, -165, 420)]
+        ),
+        d=22,
+    )
+    s3d.material(curl, "brass", color="#9b693e")
+    strand = s3d.wire("strand", path=s3d.spline([(0, 130, 220), (0, 10, 130), (0, -100, 50)]), d=12)
+    s3d.material(strand, "brass", color="#9b693e")
+    lantern_placed = s3d.at(lantern(), x=-3, y=-115, z=-220)
+    return s3d.group("wand_group", shaft, grip, curl, strand, lantern_placed)
+
+
+def lantern(w=190, d=190, h=300):
+    base = s3d.revolve(
+        "base",
+        s3d.poly(
+            [
+                (0, 0),
+                (72, 0),
+                (85, 15),
+                (85, 35),
+                (65, 55),
+                (60, 100),
+                (72, 115),
+                (72, 130),
+                (0, 130),
+            ]
+        ),
+    )
+    s3d.material(base, "brass", color="#9b693e")
+    glass = s3d.at(s3d.extrude("panels", s3d.polygon(n=6, d=125), h=150), z=125)
+    s3d.material(glass, "glass", color="#e7c26c")
+    cap = s3d.at(s3d.cone("cap", d=150, h=60, d2=65), z=265)
+    s3d.material(cap, "brass", color="#9b693e")
+    loop = s3d.at(s3d.torus("loop", d=65, d_wire=12), z=h - 30, rx=90)
+    s3d.material(loop, "brass", color="#9b693e")
+    post = s3d.wire("upright", path=[(72, 0, 125), (72, 0, 265)], d=12)
+    s3d.material(post, "brass", color="#9b693e")
+    posts = s3d.at(post, on=s3d.ring(n=4, r=0))
+    return s3d.group("lantern_group", base, glass, cap, loop, posts)

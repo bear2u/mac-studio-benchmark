@@ -1,0 +1,114 @@
+import sand3d as s3d
+import random
+
+def cosy_jungle_witch(seed=0):
+    s3d.facets(16, smooth=True)
+    ground = bare_ground(seed=seed + 1)
+    legs = s3d.at(block_boots(seed=seed + 2), y=100, z=65)
+    tunic = s3d.at(layered_tunic(seed=seed + 3), y=100, z=490)
+    belt = s3d.at(gold_belt(seed=seed + 4), y=95, z=790)
+    hat = s3d.at(pointed_violet_hat(seed=seed + 5), y=110, z=1080)
+    cape = s3d.at(teal_cape(seed=seed + 6), y=100, z=650)
+    satchel = s3d.at(brown_satchel(seed=seed + 7), x=-330, y=-100, z=510)
+    arm = s3d.at(raised_sleeve(seed=seed + 8), x=325, y=100, z=900)
+    hand = s3d.at(gripping_hand(seed=seed + 9), x=430, y=-100, z=910)
+    lamp = s3d.at(brass_lantern(seed=seed + 10), x=620, y=-120, z=1000)
+    return s3d.assembly('cosy_jungle_witch', ground, legs, tunic, belt, hat, cape, satchel, arm, hand, lamp)
+
+def bare_ground(seed=1, w=1580, d=1280, h=60):
+    ob = s3d.extrude('bounded_earth', s3d.rect(w, d, r=140), h)
+    s3d.material(ob, 'soil', color='#8d7059', roughness=0.95)
+    return ob
+
+def block_boots(seed=2, pitch=390, w=235, d=490, h=490):
+    with s3d.facets(16, smooth=True):
+        sole = s3d.extrude('block_sole', s3d.rect(w, d, r=55), 110)
+        s3d.material(sole, 'leather', color='#79503c')
+        foot = s3d.loft('rounded_boot', s3d.station(90, w, d, n=4), s3d.station(210, w, d - 30, y=-15, n=4), s3d.station(h, w - 30, 330, y=65, n=3))
+        s3d.material(foot, 'leather', color='#9c6c4e')
+        one = s3d.at(s3d.group('boot', sole, foot), x=-pitch / 2)
+        twin = s3d.transform(s3d.copy(one), mirror='x')
+    return s3d.group('block_boots', one, twin)
+
+def layered_tunic(seed=3, w=650, d=470, h=650):
+    with s3d.facets(16, smooth=True):
+        body = s3d.loft('cream_tunic', s3d.station(0, w, d, n=3), s3d.station(h * 0.45, w * 0.85, d * 0.9, n=3), s3d.station(h, w * 0.65, d * 0.7, n=2))
+        s3d.material(body, 'fabric', color='#e1d3ad')
+        layers = []
+        for z, scale in [(100, 1), (230, 0.94), (365, 0.83)]:
+            layer = s3d.loft('tunic_layer', s3d.station(0, w * scale, d * 0.95, n=3), s3d.station(150, w * scale * 0.9, d, n=3), s3d.station(210, w * scale * 0.78, d * 0.8, n=2))
+            s3d.material(layer, 'fabric', color='#f0e3bc')
+            layers.append(s3d.at(layer, z=z))
+    return s3d.group('layered_tunic', body, *layers)
+
+def gold_belt(seed=4, w=710, d=530, h=110):
+    with s3d.facets(16, smooth=True):
+        band = s3d.loft('gold_belt', s3d.station(0, w - 30, d - 20, n=3), s3d.station(h, w, d, n=3))
+        s3d.material(band, 'brass', color='#c99a3d', roughness=0.4)
+        buckle = s3d.extrude('belt_buckle', s3d.rect(190, 150, r=18), 22)
+        s3d.pocket(buckle, s3d.rect(135, 90, r=10), depth=22)
+        s3d.material(buckle, 'brass', color='#efc96c')
+        buckle = s3d.at(buckle, y=-d / 2, z=h / 2, rx=90)
+    return s3d.group('gold_belt', band, buckle)
+
+def pointed_violet_hat(seed=5, w=850, d=650, h=520):
+    with s3d.facets(16, smooth=True):
+        brim = s3d.loft('flared_brim', s3d.station(0, w, d, n=3), s3d.station(65, w * 0.88, d * 0.85, n=3))
+        s3d.material(brim, 'fabric', color='#79509e')
+        crown = s3d.loft('pointed_crown', s3d.station(35, 620, 470, n=3), s3d.station(260, 490, 360, n=3), s3d.station(390, 260, 220, x=-30, n=3), s3d.station(h, 110, 100, x=-120, y=-100, n=3))
+        s3d.material(crown, 'fabric', color='#9c68c2')
+        tip = s3d.wire('bent_hat_tip', [(-120, -100, h - 10), (-210, -130, h + 110), (-290, -150, h + 150)], d=90)
+        s3d.material(tip, 'fabric', color='#8255a0')
+    return s3d.group('pointed_violet_hat', brim, crown, tip)
+
+def teal_cape(seed=6, w=710, d=510, h=590):
+    with s3d.facets(16, smooth=True):
+        cape = s3d.loft('teal_cape', s3d.station(0, w, d, n=3), s3d.station(h * 0.65, w * 0.65, d * 0.7, n=3), s3d.station(h, w * 0.55, d * 0.6, n=2))
+        s3d.material(cape, 'fabric', color='#398f91')
+        collar = s3d.at(s3d.tube('cape_collar', 430, 320, 100), z=h - 100)
+        s3d.material(collar, 'fabric', color='#286d72')
+    return s3d.group('teal_cape', cape, collar)
+
+def brown_satchel(seed=7, w=230, d=150, h=720):
+    with s3d.facets(12, smooth=True):
+        body = s3d.loft('hanging_satchel', s3d.station(0, w * 0.65, d, x=-30, n=3), s3d.station(h * 0.2, w, d, x=-40, n=3), s3d.station(h * 0.8, w * 0.8, d, x=20, n=3), s3d.station(h, w * 0.6, d, x=60, n=3))
+        s3d.material(body, 'leather', color='#8c5c3e')
+        strap = s3d.wire('satchel_strap', [(-110, -90, 100), (-140, -110, 350), (-60, -100, 620), (100, -70, h)], d=32)
+        s3d.material(strap, 'leather', color='#b18a5c')
+        cross = s3d.wire('cross_strap', [(-110, -100, 120), (-10, -130, 350), (150, -110, 600), (220, -60, 690)], d=28)
+        s3d.material(cross, 'leather', color='#9c704c')
+    return s3d.group('brown_satchel', body, strap, cross)
+
+def raised_sleeve(seed=8, h=490):
+    with s3d.facets(12, smooth=True):
+        sleeve = s3d.loft('raised_sleeve', s3d.station(0, 150, 210, x=-60, n=3), s3d.station(h * 0.6, 160, 220, x=30, n=3), s3d.station(h, 120, 180, x=65, n=3))
+        s3d.material(sleeve, 'fabric', color='#9c68a4')
+    return sleeve
+
+def gripping_hand(seed=9, w=190, d=210, h=390):
+    with s3d.facets(12, smooth=True):
+        palm = s3d.loft('brown_hand', s3d.station(0, 130, 170, n=3), s3d.station(h * 0.65, w, d, n=3), s3d.station(h, 120, 160, x=-30, n=3))
+        s3d.material(palm, 'leather', color='#a17150')
+        fingers = []
+        for i in range(4):
+            x = (i - 1.5) * 62
+            finger = s3d.wire('curled_finger', [(x, -65, h * 0.8), (x, -110, h + 110), (x - 15, -90, h + 190)], d=43)
+            s3d.material(finger, 'leather', color='#b1825c')
+            fingers.append(finger)
+        thumb = s3d.wire('curled_thumb', [(70, -60, 170), (150, -110, 260), (130, -110, 350)], d=50)
+        s3d.material(thumb, 'leather', color='#b1825c')
+    return s3d.group('gripping_hand', palm, *fingers, thumb)
+
+def brass_lantern(seed=10, w=260, d=230, h=590):
+    with s3d.facets(12, smooth=True):
+        base = s3d.extrude('lantern_base', s3d.rect(w, d, r=35), 45)
+        s3d.material(base, 'brass', color='#c99a3d')
+        glass = s3d.at(s3d.extrude('amber_glazing', s3d.rect(w * 0.72, d * 0.72, r=30), 300), z=45)
+        s3d.material(glass, 'glass', color='#ffca5c', roughness=0.3)
+        posts = s3d.at(s3d.cylinder('lantern_post', 24, 310), on=s3d.grid(2, 2, w * 0.8, d * 0.8), z=40)
+        s3d.material(posts, 'brass', color='#e2b95c')
+        cap = s3d.at(s3d.cone('lantern_roof', w + 30, 100, d2=90), z=345)
+        s3d.material(cap, 'brass', color='#d9a53e')
+        loop = s3d.wire('lantern_loop', [(-110, 0, 360), (-120, 0, 520), (0, 0, h), (120, 0, 520), (110, 0, 360)], d=25, fillet=45)
+        s3d.material(loop, 'brass', color='#e2b95c')
+    return s3d.group('brass_lantern', base, glass, posts, cap, loop)

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dust 3D · 마녀, 드래곤, 성 | Mac AI 벤치마크</title>
+<meta name="description" content="Dust 9B와 2B로 마녀, 드래곤, 성을 만들었습니다. 텍스트와 이미지로 만든 3D 모델을 직접 돌려 보고 원본 GLB와 코드를 내려받으세요.">
+<link rel="stylesheet" href="base.css">
+<header><div><a href="../?section=other#sandflow-dust">← Mac AI 벤치마크</a><time datetime="2026-12-16">2026.12.16</time></div></header>
+<main>
+<p class="eyebrow">SANDFLOW DUST &nbsp; / &nbsp; M5 ULTRA</p>
+<h1>글과 그림으로 만든 판타지 3D</h1>
+<p class="lede" id="intro"></p>
+<div class="row">
+<nav id="sizes" aria-label="추론 방식"><button data-value="mlx-9b">9B · MLX</button><button data-value="mlx-2b">2B · MLX</button><button data-value="2b">2B · ComfyUI</button></nav>
+<div class="angle" id="views" aria-label="렌더 시점"><button data-value="a">사선</button><button data-value="d">정면</button><button data-value="b">측면</button><button data-value="c">후면</button></div>
+</div>
+<div class="row quick"><div class="links" id="jump"></div><a class="bundle" href="dust.zip" download>전체 GLB 14개와 재현 자료 ↓</a></div>
+<div id="gallery"></div>
+<section>
+<h2>측정 기록</h2>
+<p class="sub" id="explain"></p>
+<div class="scroll"><table><thead><tr><th>대상과 입력</th><th>생성 시간</th><th>GLB 변환</th><th>출력 토큰</th><th>삼각형</th><th>재질</th><th>GLB 용량</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p class="sub">생성 시간은 모델 로딩과 GLB 변환을 제외합니다. 일부 작업을 동시에 실행했고 9B와 2B의 배치 크기도 달라 속도 순위로 해석할 수 없습니다. 삼각형 수는 장면의 인스턴스를 포함합니다.</p>
+<details open><summary>비교 방법과 한계</summary>
+<p>같은 영어 묘사를 두 경로에 사용했습니다. Text-to-3D에는 묘사만 넣고, Image-to-3D에는 그 묘사와 공통 촬영 조건으로 ChatGPT 이미지 생성 도구에서 만든 사진풍 그림 한 장만 넣었습니다. 그림은 Dust Views에서 흰 배경에 512 × 512로 처리했습니다. 기준 그림은 텍스트 결과의 정답으로 쓰지 않았습니다.</p>
+<p>대상별로 실루엣, 부품의 수와 위치, 서로 연결되는 부분을 네 방향에서 살폈습니다. 주관적인 관찰이며 조건별 한 번의 결과입니다. 형상과 재질에 손대지 않고 Blender Cycles로 렌더했습니다. 모서리와 앞뒤 방향은 모델이 만든 좌표에 따르며 브라우저 뷰어에서는 조명이 다를 수 있습니다.</p>
+<p>Dust는 Sand3D 파이썬 코드를 생성합니다. 저장소의 실행기가 이 코드를 검사하고 별도 프로세스에서 재질을 포함한 GLB로 변환했습니다. 모델이 만든 코드를 일반 Python에서 바로 실행하지 마세요.</p>
+</details>
+<details><summary>실행 환경과 다운로드</summary>
+<p>Mac Studio M5 Ultra · 256 GB · Python 3.13.18 · Dust Research v1 BF16 · parts · joints off · temperature 0 · 최대 32,768 토큰 · strict booleans · Sand3D 1.7.0 · Blender 5.2.5.</p>
+<p>MLX 비교는 comfyui-dust의 프롬프트, 뷰 전처리, ComfyUI의 이미지 패치 처리와 Sand3D 실행기를 사용합니다. 추론은 같은 Dust 가중치를 MLX-VLM 0.8.4에서 실행했습니다. ComfyUI 탭에서는 별도로 ComfyUI 0.49.0의 CLIP 로더와 Dust Generate 엔진을 PyTorch 2.15.0 MPS로 직접 호출했습니다. 실행 환경에 따라 같은 입력도 다른 코드가 나옵니다.</p>
+<p class="links"><a href="inputs/prompts.json">입력 프롬프트</a><a href="data.json">전체 측정 JSON</a><a href="dust.zip" download>모델과 재현 자료 ZIP</a><a href="https://github.com/Sandflow-ai/comfyui-dust/tree/7f1299c365f0c254a5660881c7387cf643571c93">comfyui-dust</a><a href="https://huggingface.co/Sandflow/dust-research-v1-comfyui">Sandflow 가중치 · CC BY-NC 4.0</a><a href="viewer-license.txt">model-viewer 라이선스</a></p>
+</details>
+</section>
+<footer><a href="../">Mac AI 벤치마크</a><a href="#">맨 위로 ↑</a></footer>
+</main>
+<dialog aria-labelledby="title"><div class="row"><h3 id="title"></h3><button id="close">닫기 ×</button></div><div id="stage"></div><div class="row"><span id="hint" class="sub"></span><a id="file" download>다운로드</a></div></dialog>
+<script src="data.js"></script>
+<script src="gallery.js"></script>
+</html>

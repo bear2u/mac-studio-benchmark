@@ -165,7 +165,7 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
   <div class="shell">
     <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
     <a class="music-nav" href="?section=music">음악</a>
-    <time class="date" datetime="2026-12-15">2026.12.15</time>
+    <time class="date" datetime="2026-12-16">2026.12.16</time>
   </div>
 </header>
 <section class="hero" aria-labelledby="title">
@@ -2554,6 +2554,65 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     "detailPage": "dexter-1-08b/index.html"
   },
   {
+    "id": "sandflow-dust",
+    "group": "other",
+    "model": "Sandflow Dust · 텍스트와 이미지로 만든 판타지 3D",
+    "runtime": "MLX-VLM · ComfyUI MPS · Sand3D",
+    "parameters": "9B · 2B",
+    "parameterNote": "Dust Research v1의 BF16 가중치 두 종류를 사용했습니다.",
+    "parameterSource": "https://huggingface.co/Sandflow/dust-research-v1-comfyui",
+    "metric": "14/14",
+    "unit": "GLB 변환 성공 · 3종 × 2개 입력 × 2개 모델 + ComfyUI 성 2건",
+    "context": "9B 텍스트 성은 네 탑과 성문을 살렸습니다. 마녀의 얼굴과 드래곤 날개의 연결은 두 모델 모두 불안정했습니다.",
+    "detailPage": "dust/",
+    "samples": [
+      {
+        "kind": "image",
+        "path": "dust/renders/mlx-9b-castle-text-a.webp",
+        "label": "9B 텍스트 · 성"
+      },
+      {
+        "kind": "image",
+        "path": "dust/renders/mlx-9b-castle-image-a.webp",
+        "label": "9B 이미지 · 성"
+      },
+      {
+        "kind": "image",
+        "path": "dust/renders/mlx-9b-mage-image-a.webp",
+        "label": "9B 이미지 · 마녀"
+      },
+      {
+        "kind": "image",
+        "path": "dust/renders/mlx-9b-dragon-image-a.webp",
+        "label": "9B 이미지 · 드래곤"
+      }
+    ],
+    "files": [
+      [
+        "네 방향 비교와 3D 회전 뷰어",
+        "dust/"
+      ],
+      [
+        "원본 GLB 14개와 재현 자료 ZIP",
+        "dust/dust.zip"
+      ]
+    ],
+    "rows": [
+      [
+        "MLX 비교",
+        "9B 6건 배치 · 2B 6건 개별 실행"
+      ],
+      [
+        "ComfyUI 2B · 성",
+        "텍스트 156.5초 · 이미지 185.3초 (코드 생성)"
+      ],
+      [
+        "평가 방법",
+        "조건별 1회 · 원본 형상과 재질 유지 · 4개 시점 확인"
+      ]
+    ]
+  },
+  {
     "id": "aha3d-pi3x-mps",
     "group": "other",
     "model": "AHA-3D · 사진 한 장 3D 재구성 (Pi3X)",
@@ -3030,6 +3089,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-16', kind: '추가', title: 'Dust 9B·2B · 마녀, 드래곤, 성의 텍스트·이미지 3D 생성 비교', href: 'dust/' },
   { date: '2026-12-15', kind: '수정', title: 'Fish Audio Realtime1-Mini · 한국어 질문 음성을 Sohee로 교체하고 라이브 대화 3회 재측정', href: '?section=audio#fish-realtime1-mini' },
   { date: '2026-12-14', kind: '추가', title: '창가 자리 · 장르 변경부터 엔딩 연장까지 13개 편집 결과 비교', href: 'audio/window-seat/edits/' },
   { date: '2026-12-14', kind: '추가', title: '창가 자리 · Suno 리마스터 3분 38.8초 전체 복원 비교', href: 'audio/window-seat/' },

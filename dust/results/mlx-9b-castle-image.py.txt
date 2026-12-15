@@ -1,0 +1,197 @@
+import sand3d as s3d
+
+
+def castle():
+    base = s3d.at(foundation(), x=10, y=-10, z=-1)
+    walls = s3d.at(enclosure(), x=10, y=-10, z=300)
+    tower = s3d.at(corner_tower(), x=2110, y=-1990, z=350)
+    twin = s3d.transform(s3d.copy(tower), mirror="x")
+    rear = s3d.at(rear_tower(), x=2110, y=1970, z=350)
+    rear_twin = s3d.transform(s3d.copy(rear), mirror="x")
+    keep = s3d.at(central_keep(), x=10, y=-10, z=350)
+    return s3d.assembly("castle", base, walls, tower, twin, rear, rear_twin, keep)
+
+
+def foundation(w=6000, d=5100, h=450, r=180):
+    base = s3d.extrude("plinth", s3d.rect(w=w, d=d, r=r), h=h)
+    s3d.material(base, "concrete", color="#99958c")
+    return s3d.group("foundation", base)
+
+
+def enclosure(w=4500, d=3600, h=1900, t=400, tooth=380, pitch=720):
+    parts = []
+    for y in (-d / 2 + t / 2, d / 2 - t / 2):
+        wall = s3d.at(s3d.box("curtain", w=w, d=t, h=h - 200), y=y)
+        teeth = s3d.at(
+            s3d.box("merlon", w=tooth, d=t, h=220),
+            on=s3d.grid(nx=6, px=pitch),
+            y=y,
+            z=h - 220,
+        )
+        parts.extend([wall, teeth])
+        for x in (-1230, 1230):
+            frame = s3d.Frame(origin=(x, y - t / 2, 950), normal=(0, -1, 0))
+            s3d.pocket(wall, s3d.rect(w=280, d=600), depth=120, on=frame)
+    for x in (-w / 2 + t / 2, w / 2 - t / 2):
+        wall = s3d.at(s3d.box("curtain", w=t, d=d, h=h - 200), x=x)
+        teeth = s3d.at(
+            s3d.box("merlon", w=t, d=tooth, h=220),
+            on=s3d.grid(nx=1, ny=5, py=pitch),
+            x=x,
+            z=h - 220,
+        )
+        parts.extend([wall, teeth])
+        for y in (-1000, 1000):
+            frame = s3d.Frame(origin=(x + t / 2, y, 950), normal=(1, 0, 0))
+            s3d.pocket(wall, s3d.rect(w=280, d=600), depth=120, on=frame)
+    for z in (200, 1100):
+        for y in (-1950, 1950):
+            beam = s3d.at(s3d.box("crossbeam", w=5700, d=400, h=280), y=y, z=z)
+            parts.append(beam)
+    for ob in parts:
+        s3d.material(ob, "concrete", color="#d4bd8c")
+    return s3d.group("enclosure", *parts)
+
+
+def corner_tower(d=1200, shaft=920, h=3900, foot=350, roof=1230, window=420):
+    body = s3d.cylinder("shaft", d=shaft, h=2850)
+    base = s3d.cone("foot", d=d, d2=shaft, h=foot)
+    collar = s3d.at(s3d.cylinder("collar", d=d, h=240), z=2370)
+    cap = s3d.at(s3d.cone("roof", d=roof, d2=180, h=900), z=2600)
+    tip = s3d.at(s3d.cylinder("finial", d=130, h=220), z=3420)
+    point = s3d.at(s3d.cone("point", d=220, d2=35, h=300), z=3550)
+    s3d.material(body, "concrete", color="#d4bd8c")
+    for ob in (base, collar):
+        s3d.material(ob, "concrete", color="#e0c99a")
+    for ob in (cap, tip, point):
+        s3d.material(ob, "brass", color="#e6b73e")
+    windows = []
+    for z in (900, 1900):
+        frame = s3d.Frame(origin=(shaft / 2, 0, z), normal=(1, 0, 0))
+        s3d.pocket(body, s3d.rect(w=window, d=window * 1.4), depth=100, on=frame)
+        glass = s3d.at(
+            s3d.extrude("window", s3d.rect(w=window * 0.8, d=window * 1.2), h=15),
+            on=frame.offset(-90),
+        )
+        s3d.material(glass, "glass", color="#495c60")
+        windows.append(glass)
+    return s3d.group("corner_tower", body, base, collar, cap, tip, point, *windows)
+
+
+def rear_tower(d=1200, shaft=920, h=3900):
+    tower = corner_tower(d=d, shaft=shaft, h=h)
+    return s3d.group("rear_tower", tower)
+
+
+def central_keep(w=2200, d=2200, h=3900, t=370):
+    solid = s3d.box("walls", w=w, d=d, h=3350)
+    parapet = s3d.at(s3d.box("parapet", w=w, d=d, h=400), z=3300)
+    s3d.pocket(parapet, s3d.rect(w=w - 2 * t, d=d - 2 * t), depth=390, on=parapet.face("top"))
+    teeth = s3d.at(s3d.box("merlon", w=t, d=t, h=220), on=s3d.grid(nx=3, ny=2, px=710, py=1830), z=3690)
+    side = s3d.at(s3d.box("merlon", w=t, d=t, h=220), on=s3d.grid(nx=2, ny=3, px=1830, py=710), z=3690)
+    for ob in (solid, parapet, teeth, side):
+        s3d.material(ob, "concrete", color="#d4bd8c")
+    entrance_placed = s3d.at(entrance(), y=-1490, z=-10)
+    crown_placed = s3d.at(crown(), z=3300)
+    flagpole_placed = s3d.at(flagpole(), x=20, y=20, z=3799)
+    return s3d.group(
+        "central_keep", solid, parapet, teeth, side, entrance_placed, crown_placed, flagpole_placed
+    )
+
+
+def entrance(w=1700, d=500, h=1900, t=230):
+    outline = s3d.poly(
+        [
+            (-w / 2, 0),
+            (-w / 2, h * 0.65),
+            s3d.spline([(-w / 2, h * 0.65), (0, h), (w / 2, h * 0.65)]),
+            (w / 2, 0),
+        ]
+    )
+    arch = s3d.extrude("arch", outline, h=d)
+    s3d.pocket(
+        arch,
+        s3d.poly(
+            [
+                (-w / 2 + t, 0),
+                (-w / 2 + t, h * 0.62),
+                (0, h - t),
+                (w / 2 - t, h * 0.62),
+                (w / 2 - t, 0),
+            ]
+        ),
+        on=arch.face("top"),
+    )
+    arch = s3d.at(arch, rx=90, y=d / 2)
+    s3d.material(arch, "concrete", color="#e0c99a")
+    door = s3d.at(s3d.box("door", w=850, d=80, h=1350), y=100)
+    s3d.material(door, "oak", color="#80502c")
+    parts = [arch, door]
+    for x in (-650, 650):
+        pier = s3d.at(s3d.box("pilaster", w=t, d=d + 100, h=900), x=x)
+        s3d.material(pier, "concrete", color="#e0c99a")
+        parts.append(pier)
+    for z in (150, 820):
+        rail = s3d.at(s3d.box("rail", w=1500, d=180, h=130), y=-d / 2, z=z)
+        s3d.material(rail, "steel", color="#555b59")
+        parts.append(rail)
+        for x in (-480, 0, 480):
+            post = s3d.at(s3d.box("iron", w=65, d=100, h=700), x=x, y=-d / 2, z=z)
+            s3d.material(post, "steel", color="#555b59")
+            parts.append(post)
+            for dx in (-160, 160):
+                ring = s3d.at(s3d.torus("ring", d=150, d_wire=25), x=x + dx, y=-d / 2, z=z + 330, rx=90)
+                s3d.material(ring, "brass", color="#e6b73e")
+                parts.append(ring)
+    return s3d.group("entrance", *parts)
+
+
+def crown(w=2200, d=2200, h=1100, t=180):
+    roof = s3d.loft(
+        "blue_roof", s3d.station(z=250, w=w, d=d, n=40), s3d.station(z=h, w=220, d=220, n=40)
+    )
+    s3d.material(roof, "painted_metal", color="#164b83")
+    parts = [roof]
+    for z in (300, 520, 740):
+        size = w - (w - 260) * (z - 250) / 850
+        row = s3d.at(s3d.box("scale", w=240, d=180, h=90), on=s3d.grid(nx=5, px=260), y=size / 2, z=z)
+        for ob in row:
+            s3d.material(ob, "painted_metal", color="#28619c")
+            parts.append(ob)
+            for angle in (90, 180, 270):
+                parts.append(s3d.transform(s3d.copy(ob), rz=angle))
+    for x in (-1, 1):
+        for y in (-1, 1):
+            rib = s3d.wire(
+                "rib", path=[(x * w / 2, y * d / 2, 230), (x * 110, y * 110, h + 20)], d=85
+            )
+            s3d.material(rib, "brass", color="#e6b73e")
+            parts.append(rib)
+    return s3d.group("crown", *parts)
+
+
+def flagpole(w=100, d=1300, h=1112):
+    pole = s3d.cylinder("pole", d=w, h=h - 180)
+    finial = s3d.at(s3d.sphere("finial", d=180), z=h - 220)
+    s3d.material(pole, "brass", color="#e6b73e")
+    s3d.material(finial, "brass", color="#e6b73e")
+    flag = s3d.extrude(
+        "flag",
+        s3d.poly(
+            [
+                (0, 700),
+                (d * 0.3, 760),
+                (d * 0.55, 650),
+                (d * 0.8, 570),
+                (d, 450),
+                (d * 0.85, 330),
+                (d * 0.5, 390),
+                (d * 0.25, 500),
+                (0, 520),
+            ]
+        ),
+        h=35,
+    )
+    flag = s3d.at(flag, rx=90, rz=90, x=-17.5)
+    s3d.material(flag, "fabric", color="#c32e28")
+    return s3d.group("flagpole", pole, finial, flag)

@@ -1,0 +1,40 @@
+{
+  "header": {
+    "task": "generate",
+    "lang": "sand3d",
+    "version": "1.x.x",
+    "form": "parts",
+    "joints": false
+  },
+  "prompt_sha256": "8028523180b645b7563c62e3ab40f5d228839d212131aff9a7d60ea27cb476d8",
+  "input_tokens": 146,
+  "output_tokens": 2128,
+  "temperature": 0.0,
+  "seed": null,
+  "finish": "stop",
+  "latency_s": 156.5332186250016,
+  "prefill_s": 0.25673987500340445,
+  "decode_tok_s": 13.610493511327753,
+  "stop_reason": 248046,
+  "status": "OK",
+  "error": null,
+  "execute_s": 0.6504187079990515,
+  "details": {
+    "usage": {
+      "cpu_s": 1.36
+    },
+    "form": "parts",
+    "glb_unit": "m",
+    "color_bounds": [
+      0,
+      1
+    ],
+    "scene_materials": 15,
+    "program_materials": 15,
+    "unassigned_primitives": 0,
+    "exporter": "materials",
+    "latency_s": 0.5202182919965708
+  },
+  "glb_bytes": 46148,
+  "glb_sha256": "9a967ed6a8d4c199a0873c6fdf54205c9465f43bfaaa10f06cc9487d838a0a58"
+}

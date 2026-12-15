@@ -1,0 +1,105 @@
+import sand3d as s3d
+import math
+
+
+def castle():
+    base = s3d.at(foundation(), x=10, y=-10, z=-10)
+    hall = s3d.at(central_hall(), x=10, y=15, z=150)
+    tower = s3d.at(entrance_tower(), x=650, y=-650, z=150)
+    twin = s3d.transform(s3d.copy(tower), mirror="x")
+    rear = s3d.at(rear_tower(), x=650, y=650, z=150)
+    rear_twin = s3d.transform(s3d.copy(rear), mirror="x")
+    return s3d.assembly("castle", base, hall, tower, twin, rear, rear_twin)
+
+
+def foundation(w=2200, d=2200, h=260, foot_w=360, foot_d=330):
+    base = s3d.extrude("stone_platform", s3d.rect(w=w, d=d, chamfer=65), h=h)
+    s3d.material(base, "concrete", color="#bba995")
+    feet = s3d.at(
+        s3d.box("stone_feet", w=foot_w, d=foot_d, h=h),
+        on=s3d.grid(nx=2, ny=2, px=1300, py=1300),
+        z=h - 25,
+    )
+    s3d.material(feet, "concrete", color="#e8cda6")
+    steps = []
+    for i in range(5):
+        step = s3d.at(s3d.box("stone_step", w=650, d=260, h=65), y=-850 + i * 80, z=h)
+        s3d.material(step, "concrete", color="#e8cda6")
+        steps.append(step)
+    return s3d.group("foundation", base, feet, steps)
+
+
+def central_hall(w=1050, d=1050, h=1320, wall=180, opening=460):
+    solid = s3d.box("hall", w=w, d=d, h=h)
+    tool = s3d.at(s3d.box("passage", w=opening, d=d + 100, h=850), z=-30)
+    solid = s3d.cut(solid, tool)
+    s3d.material(solid, "concrete", color="#e8cda6")
+    details = []
+    for side in (-1, 1):
+        panel = s3d.at(s3d.box("blue_inset", w=360, d=12, h=650), y=side * 530, z=260)
+        s3d.material(panel, "painted_metal", color="#2663a8")
+        details.append(panel)
+        for x in (-260, 260):
+            post = s3d.at(s3d.box("window_post", w=45, d=65, h=650), x=x, y=side * 525, z=260)
+            s3d.material(post, "concrete", color="#e8cda6")
+            details.append(post)
+            pane = s3d.at(
+                s3d.box("window", w=100, d=16, h=260), x=x, y=side * 550, z=650, rx=-12
+            )
+            s3d.material(pane, "glass", color="#66736b")
+            details.append(pane)
+        for z in (820, 1160):
+            rail = s3d.at(s3d.box("window_rail", w=420, d=65, h=35), y=side * 525, z=z)
+            s3d.material(rail, "concrete", color="#e8cda6")
+            details.append(rail)
+    arch = s3d.at(
+        s3d.extrude("arch", s3d.poly([(-260, 0), (260, 0), (160, 360), (-160, 360)]), h=65),
+        y=-525,
+        z=260,
+        rx=90,
+    )
+    s3d.material(arch, "concrete", color="#bba58a")
+    details.append(arch)
+    door = s3d.at(s3d.box("door", w=260, d=35, h=650), y=-550, z=0)
+    s3d.material(door, "oak", color="#654522")
+    details.append(door)
+    crown = s3d.at(crown_tower(), y=-285, z=1280)
+    return s3d.group("central_hall", solid, details, crown)
+
+
+def crown_tower(w=650, d=650, h=1000, body_h=650, roof_d=650, tip_h=260):
+    body = s3d.box("upper_tower", w=w, d=d, h=body_h)
+    s3d.material(body, "concrete", color="#e8cda6")
+    roof = s3d.at(s3d.extrude("blue_roof", s3d.polygon(n=8, d=roof_d), h=260, taper=38), z=body_h)
+    s3d.material(roof, "painted_metal", color="#164caa")
+    finial = s3d.at(s3d.cylinder("finial", d=25, h=100), z=body_h + 250)
+    s3d.material(finial, "brass", color="#eab22a")
+    spike = s3d.at(s3d.cone("spike", d=65, h=tip_h, d2=5), z=body_h + 340)
+    s3d.material(spike, "brass", color="#eab22a")
+    flag = s3d.at(s3d.box("red_flag", w=500, d=12, h=100), x=220, z=760, ry=-15)
+    s3d.material(flag, "fabric", color="#b52420")
+    return s3d.group("crown_tower", body, roof, finial, spike, flag)
+
+
+def entrance_tower(w=420, d=420, h=1450, shaft_h=850, roof_d=510, tip_h=260):
+    shaft = s3d.extrude("shaft", s3d.polygon(n=12, d=w), h=shaft_h)
+    s3d.material(shaft, "concrete", color="#e8cda6")
+    roof = s3d.at(s3d.extrude("blue_roof", s3d.polygon(n=12, d=roof_d), h=300, taper=25), z=shaft_h)
+    s3d.material(roof, "painted_metal", color="#164caa")
+    cap = s3d.at(s3d.cone("gold_cap", d=85, h=100, d2=15), z=shaft_h + 300)
+    s3d.material(cap, "brass", color="#eab22a")
+    spike = s3d.at(s3d.cone("spike", d=45, h=tip_h, d2=5), z=shaft_h + 400)
+    s3d.material(spike, "brass", color="#eab22a")
+    return s3d.group("entrance_tower", shaft, roof, cap, spike)
+
+
+def rear_tower(w=420, d=420, h=1450, shaft_h=850, roof_d=510, tip_h=260):
+    shaft = s3d.extrude("shaft", s3d.polygon(n=12, d=w), h=shaft_h)
+    s3d.material(shaft, "concrete", color="#e8cda6")
+    roof = s3d.at(s3d.extrude("blue_roof", s3d.polygon(n=12, d=roof_d), h=300, taper=25), z=shaft_h)
+    s3d.material(roof, "painted_metal", color="#164caa")
+    cap = s3d.at(s3d.cone("gold_cap", d=85, h=100, d2=15), z=shaft_h + 300)
+    s3d.material(cap, "brass", color="#eab22a")
+    spike = s3d.at(s3d.cone("spike", d=45, h=tip_h, d2=5), z=shaft_h + 400)
+    s3d.material(spike, "brass", color="#eab22a")
+    return s3d.group("rear_tower", shaft, roof, cap, spike)

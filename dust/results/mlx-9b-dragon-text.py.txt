@@ -1,0 +1,107 @@
+import sand3d as s3d
+import random
+
+def spring_jungle_emerald_dragon(seed=0):
+    s3d.facets(20, smooth=True)
+    ground = concealed_ground(seed=seed + 1)
+    body = s3d.at(curved_body(seed=seed + 2), x=-20, y=15, z=155)
+    neck = s3d.at(rising_neck(seed=seed + 3), x=-155, y=10, z=520)
+    head = s3d.at(snarling_head(seed=seed + 4), x=-330, y=5, z=910)
+    wing = s3d.at(raised_bat_wing(seed=seed + 5), x=10, y=135, z=790)
+    twin = s3d.transform(s3d.copy(wing), mirror='y')
+    leg = s3d.at(front_leg(seed=seed + 6), x=-220, y=-135, z=40)
+    leg2 = s3d.transform(s3d.copy(leg), mirror='x', x=-40)
+    rear = s3d.at(rear_leg(seed=seed + 7), x=-190, y=165, z=40)
+    rear2 = s3d.transform(s3d.copy(rear), mirror='x', x=-30)
+    tail = s3d.at(curling_tail(seed=seed + 8), x=170, y=155, z=130)
+    return s3d.assembly('spring_jungle_emerald_dragon', ground, body, neck, head, wing, twin, leg, leg2, rear, rear2, tail)
+
+def concealed_ground(seed=1, width=1120, depth=820, height=32):
+    base = s3d.extrude('hidden_ground', s3d.ellipse(width, depth), height)
+    s3d.material(base, 'moss', color='#3c7150')
+    sites = s3d.scatter(230, base, seed=seed + 1)
+    sites = s3d.Frames([f for f in sites if f.normal.z > 0.5])
+    moss = s3d.tufts('short_spring_moss', sites, height=18, width=9, blades=3, lean=45, seed=seed + 2)
+    s3d.material(moss, 'moss', color='#8dbd65')
+    return s3d.group('concealed_ground', base, moss)
+
+def curved_body(seed=2, height=650, width=235, depth=210):
+    with s3d.facets(20, smooth=True):
+        body = s3d.loft('curved_emerald_trunk', s3d.station(0, 190, 180), s3d.station(120, width, depth, x=-20), s3d.station(300, 210, 190, x=-45), s3d.station(490, 220, 195, x=-10), s3d.station(height, 180, 170, x=10))
+        s3d.material(body, 'plastic', color='#128d69', roughness=0.34)
+        bands = []
+        for z in (110, 190, 270, 350, 430):
+            band = s3d.at(s3d.tube('cream_segment', 225, 193, 24), x=-20 + z / height * 30, z=z)
+            s3d.material(band, 'plastic', color='#f0df9e', roughness=0.38)
+            bands.append(band)
+    return s3d.group('curved_body', body, *bands)
+
+def rising_neck(seed=3, height=510, width=150):
+    with s3d.facets(16, smooth=True):
+        path = s3d.spline([(20, 0, 0), (-10, 0, 150), (-35, 0, 310), (-10, 0, 430), (-65, 0, height)])
+        neck = s3d.wire('rising_neck', path, d=(width, 155))
+        s3d.material(neck, 'plastic', color='#158f70')
+        collar = s3d.at(s3d.tube('neck_collar', 170, 135, 22), x=-10, z=390)
+        s3d.material(collar, 'plastic', color='#f1df9c')
+    return s3d.group('rising_neck', neck, collar)
+
+def snarling_head(seed=4, width=280, depth=190, height=220):
+    with s3d.facets(16, smooth=True):
+        skull = s3d.loft('snarling_skull', s3d.station(0, 170, 150, x=30), s3d.station(90, width, depth, x=-10), s3d.station(170, 230, 160, x=-20), s3d.station(height, 110, 110, x=-30))
+        s3d.material(skull, 'plastic', color='#1c9e7c')
+        jaw = s3d.wire('lower_jaw', s3d.spline([(-110, -35, 110), (-145, -40, 65), (-110, -45, 20), (-40, -50, 15)]), d=(65, 55))
+        s3d.material(jaw, 'plastic', color='#f0df9e')
+        eye = s3d.at(s3d.sphere('amber_eye', 62), x=-70, y=-83, z=120)
+        s3d.material(eye, 'glossy_plastic', color='#ffbd27')
+        other = s3d.transform(s3d.copy(eye), mirror='y')
+        horn = s3d.wire('swept_horn', s3d.spline([(-55, 65, 170), (-10, 110, 260), (110, 130, 290), (210, 110, 265)]), d=[(0, 65), (0.45, 45), (1, 12)])
+        s3d.material(horn, 'plastic', color='#f1e9c5')
+        horn2 = s3d.transform(s3d.copy(horn), mirror='y')
+        tooth = s3d.cone('upper_tooth', 22, 55)
+        s3d.material(tooth, 'ceramic', color='#fff0c9')
+        teeth = s3d.at(tooth, on=s3d.grid(4, 1, 43).move(x=-65, y=-65, z=65))
+    return s3d.group('snarling_head', skull, jaw, eye, other, horn, horn2, teeth)
+
+def raised_bat_wing(seed=5, span=440, rise=290, thickness=32):
+    with s3d.facets(12, smooth=True):
+        outline = s3d.spline([(0, 0), (120, 130), (290, rise), (span, 235), (390, 120), (220, 100), (100, 30)], closed=True)
+        membrane = s3d.extrude('orange_bat_membrane', outline, thickness, both=True)
+        s3d.material(membrane, 'plastic', color='#ff8c2c', roughness=0.4)
+        ribs = []
+        for x, z in ((110, 130), (220, 220), (330, 270)):
+            rib = s3d.wire('dark_wing_rib', s3d.spline([(20, 10, 18), (x * 0.6, z * 0.65, 22), (x, z, 18)]), d=19)
+            s3d.material(rib, 'plastic', color='#126c59')
+            ribs.append(rib)
+        wing = s3d.group('raised_bat_wing', membrane, *ribs)
+        return s3d.at(wing, rx=90)
+
+def front_leg(seed=6, height=440, width=135):
+    with s3d.facets(16, smooth=True):
+        leg = s3d.loft('stout_front_leg', s3d.station(25, 125, 120, x=-15), s3d.station(150, 150, 135, x=-20), s3d.station(310, width, 140, x=10), s3d.station(height, 170, 150, x=20))
+        s3d.material(leg, 'plastic', color='#249c7c')
+        foot = s3d.at(s3d.loft('cream_foot', s3d.station(0, 150, 130), s3d.station(45, 140, 120), s3d.station(90, 100, 95)), x=-15)
+        s3d.material(foot, 'plastic', color='#f3df9e')
+        claw = s3d.wire('front_claw', s3d.spline([(-50, -45, 55), (-90, -65, 20), (-115, -70, 8)]), d=25)
+        s3d.material(claw, 'ceramic', color='#fff1c9')
+        twin = s3d.transform(s3d.copy(claw), mirror='x', x=-30)
+    return s3d.group('front_leg', leg, foot, claw, twin)
+
+def rear_leg(seed=7, height=430, width=130):
+    with s3d.facets(16, smooth=True):
+        leg = s3d.loft('stout_rear_leg', s3d.station(25, 120, 110, x=-10), s3d.station(150, 140, 125, x=-15), s3d.station(300, width, 130, x=10), s3d.station(height, 160, 140, x=20))
+        s3d.material(leg, 'plastic', color='#2c9e80')
+        foot = s3d.at(s3d.loft('rear_foot', s3d.station(0, 150, 125), s3d.station(45, 135, 110), s3d.station(90, 100, 90)), x=-10)
+        s3d.material(foot, 'plastic', color='#f3df9e')
+        claw = s3d.wire('rear_claw', s3d.spline([(-45, 40, 55), (-85, 60, 15), (-110, 65, 8)]), d=25)
+        s3d.material(claw, 'ceramic', color='#fff1c9')
+        twin = s3d.transform(s3d.copy(claw), mirror='x', x=-20)
+    return s3d.group('rear_leg', leg, foot, claw, twin)
+
+def curling_tail(seed=8, diameter=100):
+    with s3d.facets(16, smooth=True):
+        path = s3d.spline([(-100, -10, 520), (100, 20, 470), (230, 30, 330), (220, 30, 150), (110, 20, 65), (-110, 0, 60), (-220, -20, 120), (-210, -20, 260), (-120, -15, 310)])
+        tail = s3d.wire('thick_curling_tail', path, d=[(0, diameter), (0.55, 70), (1, 28)])
+        s3d.material(tail, 'plastic', color='#259d7c')
+        spikes = s3d.at(s3d.cone('dorsal_spike', 32, 65), on=s3d.along(path, count=9, span=(0.12, 0.82)).turn(ry=-25))
+        s3d.material(spikes, 'plastic', color='#3c9e80')
+    return s3d.group('curling_tail', tail, spikes)

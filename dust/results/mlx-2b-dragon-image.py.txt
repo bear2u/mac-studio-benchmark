@@ -1,0 +1,112 @@
+import sand3d as s3d
+import numpy as np
+import random
+
+def dragon_relic(seed=0):
+    s3d.facets(16, smooth=True)
+    ground = rippled_sand_patch(seed=seed + 1)
+    body = s3d.at(torso(seed=seed + 2), y=65, z=105)
+    neck = s3d.at(curved_neck(seed=seed + 3), y=105, z=215)
+    head = s3d.at(jagged_head(seed=seed + 4), y=265, z=315)
+    wing = s3d.at(broad_wing(seed=seed + 5), x=155, y=65, z=185)
+    twin = s3d.transform(s3d.copy(wing), mirror='x')
+    leg = s3d.at(front_leg(seed=seed + 6), x=85, y=145, z=18)
+    other = s3d.transform(s3d.copy(leg), mirror='x')
+    rear = s3d.at(rear_leg(seed=seed + 7), x=85, y=-45, z=20)
+    rear2 = s3d.transform(s3d.copy(rear), mirror='x')
+    tail = s3d.at(tail_fin(seed=seed + 8), y=-185, z=35)
+    spikes = s3d.at(back_spikes(seed=seed + 9), y=35, z=225)
+    return s3d.assembly('dragon_relic', ground, body, neck, head, wing, twin, leg, other, rear, rear2, tail, spikes)
+
+def rippled_sand_patch(seed=1, w=660, d=650, h=22):
+    with s3d.facets(16):
+        ground = s3d.extrude('rippled_sand', s3d.superellipse(w, d, n=3), h)
+    s3d.displace(ground, 1.5, 65, faces='top', direction='+Z', seed=seed, step=22)
+    s3d.material(ground, 'sand', color='#e8c57a')
+    return ground
+
+def torso(seed=2, w=180, d=300, h=220):
+    body = s3d.loft('cream_body', s3d.station(0, 85, 160, y=25, n=3), s3d.station(h * 0.25, w, d, y=0, n=3), s3d.station(h * 0.7, 135, 225, y=15, n=3), s3d.station(h, 85, 115, y=65, n=2))
+    s3d.material(body, 'plastic', color='#f4df85')
+    plates = []
+    for i in range(13):
+        y = -105 + i * 22
+        plate = s3d.loft('chest_scale', s3d.station(0, 28, 48, n=3), s3d.station(38, 38, 58, x=18, n=3), s3d.station(65, 18, 28, x=25, n=2))
+        s3d.material(plate, 'plastic', color='#cbb54c')
+        plates.append(s3d.at(plate, x=65, y=y, z=45 + i * 12, rx=25, rz=18))
+    twin = s3d.transform(s3d.copy(plates), mirror='x')
+    return s3d.group('torso', body, plates, twin)
+
+def curved_neck(seed=3, w=88, d=180, h=330):
+    neck = s3d.loft('green_neck', s3d.station(0, 95, 105, y=-65), s3d.station(h * 0.25, 82, 85, y=-25), s3d.station(h * 0.65, 78, 85, y=25), s3d.station(h, 65, 75, y=45))
+    s3d.material(neck, 'plastic', color='#28852a')
+    path = s3d.spline([(0, -65, 65), (0, -45, 155), (0, 25, 245), (0, 65, 285)])
+    frames = s3d.along(path, count=13, spin=137, span=(0.05, 0.95)).turn(ry=65)
+    tooth = s3d.cone('spine', 28, 48, d2=2)
+    s3d.material(tooth, 'plastic', color='#e8df65')
+    teeth = s3d.at(tooth, on=frames)
+    return s3d.group('curved_neck', neck, teeth)
+
+def jagged_head(seed=4, w=115, d=160, h=160):
+    skull = s3d.loft('amber_skull', s3d.station(0, 45, 65, y=-25), s3d.station(h * 0.4, w, d, y=0), s3d.station(h, 65, 65, y=25))
+    s3d.material(skull, 'plastic', color='#e8a516')
+    jaw = s3d.loft('lower_jaw', s3d.station(0, 65, 85, y=25), s3d.station(45, 85, 65, y=45), s3d.station(80, 45, 35, y=65))
+    s3d.material(jaw, 'plastic', color='#f5dca0')
+    fang = s3d.cone('fang', 18, 65)
+    s3d.material(fang, 'ceramic', color='#f8e8a0')
+    fangs = s3d.at(fang, on=s3d.grid(3, 1, 28), y=65, z=65, rx=-18)
+    eye = s3d.at(s3d.sphere('amber_eye', 28), x=38, y=48, z=95, rz=18)
+    s3d.material(eye, 'glossy_plastic', color='#ffb916')
+    eye2 = s3d.transform(s3d.copy(eye), mirror='x')
+    return s3d.group('jagged_head', skull, jaw, fangs, eye, eye2)
+
+def broad_wing(seed=5, span=350, rise=365, root_x=-105, root_z=65):
+    path = s3d.spline([(root_x, 25, root_z), (0, 45, 115), (115, 25, 210), (155, -25, 300), (155, -65, 390), (125, -65, 425)])
+    profile = s3d.poly([(-18, 0), (18, 0), (6, 65), (0, 85), (-6, 65)])
+    membrane = s3d.sweep('orange_membrane', profile, path, scale=0.12)
+    s3d.material(membrane, 'plastic', color='#f26b12')
+    rib = s3d.wire('green_rib', path, 12)
+    s3d.material(rib, 'plastic', color='#39952a')
+    frames = s3d.along(path, count=11, spin=137, span=(0.05, 0.95)).turn(ry=65)
+    tooth = s3d.cone('wing_hook', 22, 65)
+    s3d.material(tooth, 'plastic', color='#e8c54a')
+    teeth = s3d.at(tooth, on=frames)
+    return s3d.group('broad_wing', membrane, rib, teeth)
+
+def front_leg(seed=6, h=210, foot_x=45, knee_x=-25):
+    path = s3d.spline([(foot_x, 35, 25), (25, 25, 85), (knee_x, 15, 155), (knee_x, 0, h)])
+    limb = s3d.wire('green_leg', path, 38)
+    s3d.material(limb, 'plastic', color='#28852a')
+    foot = s3d.at(s3d.cone('toe', 28, 65, d2=5), x=foot_x, y=45, z=15, rx=180)
+    s3d.material(foot, 'plastic', color='#e8dca0')
+    claw = s3d.cone('claw', 18, 65)
+    s3d.material(claw, 'plastic', color='#f5e6a0')
+    claws = s3d.at(claw, on=s3d.grid(3, 1, 25), x=foot_x, y=65, z=12, rx=160)
+    return s3d.group('front_leg', limb, foot, claws)
+
+def rear_leg(seed=7, h=205, foot_x=45, knee_x=-35):
+    path = s3d.spline([(foot_x, -45, 25), (25, -25, 95), (knee_x, 0, 160), (knee_x, 25, h)])
+    limb = s3d.wire('rear_green_leg', path, 42)
+    s3d.material(limb, 'plastic', color='#26852a')
+    foot = s3d.at(s3d.cone('rear_toe', 28, 65, d2=5), x=foot_x, y=-55, z=15, rx=160)
+    s3d.material(foot, 'plastic', color='#e8dca0')
+    claw = s3d.cone('rear_claw', 18, 55)
+    s3d.material(claw, 'plastic', color='#f5e6a0')
+    claws = s3d.at(claw, on=s3d.grid(3, 1, 25), x=foot_x, y=-65, z=12, rx=160)
+    return s3d.group('rear_leg', limb, foot, claws)
+
+def tail_fin(seed=8, length=360, d=48):
+    path = s3d.spline([(0, 160, 115), (0, 45, 65), (0, -85, 35), (0, -165, 18), (0, -195, 25)])
+    tail = s3d.wire('tail', path, 28)
+    s3d.material(tail, 'plastic', color='#6bb32c')
+    frames = s3d.along(path, count=23, spin=137, span=(0.05, 0.95)).turn(ry=65)
+    tooth = s3d.cone('tail_scallop', 22, 28)
+    s3d.material(tooth, 'plastic', color='#e8df65')
+    teeth = s3d.at(tooth, on=frames)
+    return s3d.group('tail_fin', tail, teeth)
+
+def back_spikes(seed=9, count=11, pitch=38):
+    spike = s3d.cone('back_spike', 32, 65)
+    s3d.material(spike, 'plastic', color='#e8df65')
+    spikes = s3d.at(spike, on=s3d.grid(1, count, 0, pitch), y=15, z=65, rx=35)
+    return s3d.group('back_spikes', spikes)

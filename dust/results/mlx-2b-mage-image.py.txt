@@ -1,0 +1,185 @@
+import sand3d as s3d
+import math
+
+
+def witch_walker():
+    body = s3d.at(torso(), y=8, z=1080)
+    head = s3d.at(domed_head(), y=8, z=1660)
+    hat = s3d.at(wizard_hat(), y=15, z=1680)
+    leg = s3d.at(trouser_leg(), x=135, y=15, z=100)
+    twin = s3d.transform(s3d.copy(leg), mirror="x")
+    arm = s3d.at(raised_arm(), x=365, y=15, z=825)
+    other = s3d.transform(s3d.copy(arm), mirror="x")
+    bag = s3d.at(suspension_bag(), x=15, y=-225, z=625)
+    return s3d.assembly("witch_walker", body, head, hat, leg, twin, arm, other, bag)
+
+
+def torso(w=510, d=360, h=650, hem=60):
+    solid = s3d.loft(
+        "red_body",
+        s3d.station(z=0, w=w, d=d, n=2.5),
+        s3d.station(z=h * 0.2, w=360, d=260, y=25, n=2.5),
+        s3d.station(z=h * 0.65, w=390, d=280, y=15, n=2.5),
+        s3d.station(z=h, w=420, d=300, n=2.5),
+    )
+    s3d.material(solid, "fabric", color="#e8dcb0")
+    apron = s3d.loft(
+        "hanging_apron",
+        s3d.station(z=0, w=650, d=25, y=-160, n=4),
+        s3d.station(z=220, w=480, d=30, y=-155, n=4),
+        s3d.station(z=360, w=430, d=30, y=-145, n=4),
+    )
+    s3d.material(apron, "fabric", color="#e8dcb0")
+    panel = s3d.loft(
+        "front_panel",
+        s3d.station(z=hem, w=260, d=25, y=-175, n=4),
+        s3d.station(z=260, w=280, d=25, y=-185, n=4),
+        s3d.station(z=480, w=220, d=25, y=-150, n=4),
+    )
+    s3d.material(panel, "fabric", color="#e8dcb0")
+    collar = s3d.at(s3d.tube("collar", d=365, d_in=285, h=35), z=490)
+    s3d.material(collar, "leather", color="#80502c")
+    return s3d.group("torso", solid, apron, panel, collar)
+
+
+def domed_head(w=225, d=225, h=260):
+    solid = s3d.loft(
+        "red_head",
+        s3d.station(z=0, w=160, d=160),
+        s3d.station(z=80, w=w, d=d),
+        s3d.station(z=150, w=200, d=205, y=15),
+        s3d.station(z=210, w=110, d=120, y=10),
+        s3d.station(z=h, w=25, d=25),
+    )
+    s3d.material(solid, "fabric", color="#c94a38")
+    gem = s3d.at(s3d.sphere("blue_gem", d=85), y=-115, z=65)
+    s3d.material(gem, "glass", color="#266b80")
+    ring = s3d.at(s3d.torus("gold_ring", d=95, d_wire=18), y=-125, z=95, rx=90)
+    s3d.material(ring, "brass", color="#cda64a")
+    cross = s3d.at(s3d.box("cross", w=22, d=12, h=95), y=-125, z=25)
+    s3d.material(cross, "brass", color="#cda64a")
+    return s3d.group("domed_head", solid, gem, ring, cross)
+
+
+def wizard_hat(w=790, d=650, h=420, t=18):
+    brim = s3d.revolve(
+        "brim",
+        s3d.poly(
+            [
+                (w / 2, 35),
+                (w / 2, 55),
+                (260, 65),
+                (150, 85),
+                (100, 115),
+                (85, 85),
+                (140, 60),
+                (250, 40),
+            ]
+        ),
+    )
+    s3d.material(brim, "fabric", color="#652c8c")
+    profile = s3d.poly(
+        [
+            (100, 80),
+            (125, 160),
+            (85, 260),
+            (15, 360),
+            (0, 380),
+            (0, 365),
+            (12, 360),
+            (70, 250),
+            (108, 155),
+            (88, 80),
+        ]
+    )
+    top = s3d.at(s3d.revolve("purple_peak", profile), y=25)
+    s3d.material(top, "fabric", color="#652c8c")
+    band = s3d.at(s3d.tube("band", d=215, d_in=185, h=45), z=105)
+    s3d.material(band, "brass", color="#cda64a")
+    loop = s3d.at(s3d.torus("rear_loop", d=65, d_wire=12), y=285, z=165, rx=90)
+    s3d.material(loop, "brass", color="#cda64a")
+    strand = s3d.wire("strand", path=s3d.spline([(100, 0, 85), (180, 0, 110), (320, 0, 65)]), d=5)
+    s3d.material(strand, "brass", color="#cda64a")
+    twin = s3d.transform(s3d.copy(strand), mirror="x")
+    return s3d.group("wizard_hat", brim, top, band, loop, strand, twin)
+
+
+def trouser_leg(w=190, d=210, h=1160):
+    solid = s3d.loft(
+        "trouser",
+        s3d.station(z=0, w=125, d=145, x=15),
+        s3d.station(z=360, w=145, d=160, x=10),
+        s3d.station(z=650, w=160, d=180, x=-15),
+        s3d.station(z=820, w=155, d=175, x=-25),
+        s3d.station(z=1000, w=180, d=200, x=-35),
+    )
+    s3d.material(solid, "fabric", color="#51353c")
+    shaft = s3d.at(s3d.cylinder("stocking", d=105, h=460), x=15, z=0)
+    s3d.material(shaft, "leather", color="#654038")
+    plate = s3d.at(s3d.box("breech_plate", w=150, d=45, h=100), x=15, y=-85, z=420)
+    s3d.material(plate, "brass", color="#cda64a")
+    band = s3d.at(s3d.tube("ankle_band", d=135, d_in=115, h=28), x=15, z=80)
+    s3d.material(band, "brass", color="#cda64a")
+    loop = s3d.at(s3d.torus("breech_loop", d=65, d_wire=12), x=65, y=-105, z=480, rx=90)
+    s3d.material(loop, "brass", color="#cda64a")
+    cord = s3d.wire("cord", path=s3d.spline([(65, -105, 480), (60, -110, 650), (25, -105, 820)]), d=6)
+    s3d.material(cord, "fabric", color="#cda64a")
+    cord2 = s3d.transform(s3d.copy(cord), mirror="x")
+    boot = s3d.at(boot_end(), x=15, y=-15, z=-100)
+    return s3d.group("trouser_leg", solid, shaft, plate, band, loop, cord, cord2, boot)
+
+
+def boot_end(w=155, d=165, h=460):
+    solid = s3d.loft(
+        "boot",
+        s3d.station(z=0, w=145, d=155, y=-20),
+        s3d.station(z=65, w=135, d=145, y=-15),
+        s3d.station(z=180, w=105, d=115, y=10),
+        s3d.station(z=280, w=125, d=135, y=15),
+        s3d.station(z=h, w=145, d=150, y=20),
+    )
+    s3d.material(solid, "leather", color="#654038")
+    sole = s3d.extrude("sole", s3d.ellipse(w=155, d=170), h=25)
+    s3d.material(sole, "brass", color="#cda64a")
+    return s3d.group("boot_end", solid, sole)
+
+
+def raised_arm(w=260, d=210, h=650):
+    solid = s3d.loft(
+        "sleeve",
+        s3d.station(z=80, w=65, d=85, x=45),
+        s3d.station(z=260, w=85, d=105, x=25),
+        s3d.station(z=420, w=85, d=115, x=-25),
+        s3d.station(z=560, w=85, d=100, x=-65),
+    )
+    s3d.material(solid, "fabric", color="#e8dcb0")
+    hand = s3d.at(s3d.sphere("hand", d=65), x=65, z=160)
+    s3d.material(hand, "leather", color="#654038")
+    rod = s3d.wire("arm_rod", path=[(65, 0, 180), (10, 0, 420), (-85, 0, 600)], d=22)
+    s3d.material(rod, "brass", color="#cda64a")
+    curl = s3d.wire(
+        "curled_thumb",
+        path=s3d.spline([(65, 0, 200), (115, 35, 245), (100, 65, 280), (65, 65, 260)]),
+        d=28,
+    )
+    s3d.material(curl, "brass", color="#cda64a")
+    return s3d.group("raised_arm", solid, hand, rod, curl)
+
+
+def suspension_bag(w=220, d=110, h=420):
+    solid = s3d.loft(
+        "bag",
+        s3d.station(z=0, w=w * 0.8, d=45, y=-25, n=4),
+        s3d.station(z=100, w=w, d=d, y=-25, n=4),
+        s3d.station(z=260, w=w * 0.85, d=85, y=-20, n=4),
+        s3d.station(z=360, w=150, d=45, y=-10, n=4),
+    )
+    s3d.material(solid, "leather", color="#804526")
+    strap = s3d.at(s3d.box("strap", w=28, d=18, h=430), x=65, y=-25, z=30)
+    s3d.material(strap, "leather", color="#65402c")
+    twin = s3d.transform(s3d.copy(strap), mirror="x")
+    buckle = s3d.at(s3d.torus("buckle", d=65, d_wire=12), y=-55, z=280, rx=90)
+    s3d.material(buckle, "brass", color="#cda64a")
+    chain = s3d.wire("chain", path=[(0, -25, 360), (0, -25, 560), (0, 60, 650)], d=10)
+    s3d.material(chain, "brass", color="#cda64a")
+    return s3d.group("suspension_bag", solid, strap, twin, buckle, chain)

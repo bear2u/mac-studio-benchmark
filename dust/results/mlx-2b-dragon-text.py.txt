@@ -1,0 +1,86 @@
+import sand3d as s3d
+import numpy as np
+import random
+
+def emerald_dragon(seed=0):
+    s3d.facets(10, smooth=True)
+    ground = rippled_sand_patch(seed=seed + 1)
+    neck = s3d.at(curved_neck(seed=seed + 2), x=15, y=25, z=25)
+    head = s3d.at(broad_head(seed=seed + 3), x=18, y=-48, z=166)
+    horn = s3d.at(swept_horn(seed=seed + 4), x=-24, y=-65, z=190)
+    twin = s3d.transform(s3d.copy(horn), mirror='x', x=36)
+    leg = s3d.at(front_leg(seed=seed + 5), x=-28, y=-28, z=1)
+    leg2 = s3d.transform(s3d.copy(leg), mirror='x', x=30)
+    rear = s3d.at(rear_leg(seed=seed + 6), x=-28, y=48, z=1)
+    rear2 = s3d.transform(s3d.copy(rear), mirror='x', x=28)
+    tail = s3d.at(curling_tail(seed=seed + 7), x=12, y=86, z=28)
+    return s3d.assembly('emerald_dragon', ground, neck, head, horn, twin, leg, leg2, rear, rear2, tail)
+
+def rippled_sand_patch(seed=1, w=260, d=280, h=10, ripple=2.8, pitch=23):
+    outline = s3d.poly([(-w * 0.48, -d * 0.1), (-w * 0.4, -d * 0.48), (w * 0.1, -d * 0.5), (w * 0.48, -d * 0.28), (w * 0.48, d * 0.2), (w * 0.05, d * 0.5), (-w * 0.2, d * 0.48), (-w * 0.49, d * 0.1)])
+    sand = s3d.extrude('warm_sand', outline, h)
+    s3d.displace(sand, 0.8, 65, faces='top', direction='+Z', seed=seed, step=12)
+    s3d.material(sand, 'sand', color='#e8cda0')
+    wave = s3d.waves(pitch, direction=18, sharpness=0.55, spread=8, seed=seed + 1)
+
+    def ripples(x, y, z):
+        return wave(x + 10 * np.sin(y / 45), y + 8 * np.sin(x / 55), z)
+    s3d.displace(sand, ripple, pitch, noise=ripples, faces='top', direction='+Z', step=4)
+    return sand
+
+def curved_neck(seed=2, w=48, d=115, h=166):
+    path = s3d.spline([(0, 48, 18), (0, 40, 65), (0, 12, 105), (0, -25, 125), (0, -55, 145)])
+    core = s3d.wire('cream_neck', path, [(0, 28), (0.6, 36), (1, 25)])
+    s3d.material(core, 'ceramic', color='#e8df9e')
+    pieces = [core]
+    for i, f in enumerate(s3d.along(path, count=11, span=(0.05, 0.95))):
+        scale = s3d.at(s3d.sphere('swollen_scale', 34), on=f, z=-12, scale=(1, 1.15, 0.8))
+        s3d.material(scale, 'ceramic', color='#f4e9a5')
+        pieces.append(scale)
+    return s3d.group('curved_neck', pieces)
+
+def broad_head(seed=3, w=66, d=88, h=76):
+    core = s3d.loft('green_head', s3d.station(0, 28, 48, y=8), s3d.station(h * 0.25, w, d, y=-5), s3d.station(h * 0.7, w * 0.85, d * 0.8, y=-12), s3d.station(h, 24, 30, y=-20))
+    s3d.material(core, 'ceramic', color='#24854a')
+    brow = s3d.at(s3d.sphere('amber_brow', 28), x=-22, y=-35, z=42, scale=(1, 0.8, 0.65))
+    s3d.material(brow, 'glossy_plastic', color='#eaa516')
+    other = s3d.transform(s3d.copy(brow), mirror='x')
+    eye = s3d.at(s3d.sphere('glossy_eye', 18), x=-26, y=-43, z=48, scale=(1, 0.6, 1))
+    s3d.material(eye, 'glossy_plastic', color='#f4c52a')
+    eye2 = s3d.transform(s3d.copy(eye), mirror='x')
+    tooth = s3d.cone('tooth', 6, 18, d2=1)
+    s3d.material(tooth, 'ceramic', color='#f4e8a0')
+    teeth = s3d.at(tooth, on=s3d.grid(5, 1, 12), y=-48, z=12)
+    return s3d.group('broad_head', core, brow, other, eye, eye2, teeth)
+
+def swept_horn(seed=4, h=108, reach=65):
+    path = s3d.spline([(0, 25, 0), (-12, 12, 25), (-22, -18, 58), (-18, -35, 86), (0, -28, h), (24, -8, 91), (38, 12, 65)])
+    horn = s3d.wire('ivory_horn', path, [(0, 22), (0.4, 18), (1, 2)])
+    s3d.material(horn, 'ceramic', color='#f4e9b0')
+    rib = s3d.wire('horn_rib', s3d.spline([(-22, -18, 58), (-18, -35, 86), (0, -28, h), (24, -8, 91), (38, 12, 65)]), 3)
+    s3d.material(rib, 'ceramic', color='#658c38')
+    return s3d.group('swept_horn', horn, rib)
+
+def front_leg(seed=5, h=108, w=28):
+    limb = s3d.loft('cream_leg', s3d.station(0, 24, 28, x=-8), s3d.station(35, 26, 28, x=-6), s3d.station(65, 36, 36, x=12), s3d.station(h, 30, 30, x=18, y=8))
+    s3d.material(limb, 'ceramic', color='#e8df9e')
+    claw = s3d.wire('ivory_claw', [(0, -12, 0), (0, -28, 8), (0, -31, 22)], 5)
+    s3d.material(claw, 'ceramic', color='#f5e9b0')
+    claws = s3d.at(claw, on=s3d.grid(2, 1, 15), x=-8)
+    return s3d.group('front_leg', limb, claws)
+
+def rear_leg(seed=6, h=108, w=30):
+    limb = s3d.loft('cream_leg', s3d.station(0, 24, 25, x=-8), s3d.station(35, 26, 26, x=-6), s3d.station(65, 38, 38, x=12), s3d.station(h, 28, 28, x=18, y=-8))
+    s3d.material(limb, 'ceramic', color='#e8df9e')
+    claw = s3d.wire('ivory_claw', [(0, -12, 0), (0, -28, 8), (0, -31, 22)], 5)
+    s3d.material(claw, 'ceramic', color='#f5e9b0')
+    claws = s3d.at(claw, on=s3d.grid(2, 1, 16), x=-8)
+    return s3d.group('rear_leg', limb, claws)
+
+def curling_tail(seed=7, w=28, d=130, h=166):
+    path = s3d.spline([(0, -55, 65), (0, -15, 65), (0, 25, 85), (0, 48, 115), (0, 48, 145), (0, 25, 158), (0, 0, 150), (0, -12, 125), (0, -22, 90), (0, -35, 82)])
+    tail = s3d.wire('ivory_curl', path, [(0, 22), (0.6, 18), (1, 8)])
+    s3d.material(tail, 'ceramic', color='#e8df9e')
+    ridge = s3d.wire('tail_ridge', s3d.spline([(0, -48, 65), (0, 0, 78), (0, 48, 115), (0, 48, 145), (0, 25, 158), (0, 0, 150), (0, -12, 125), (0, -22, 90)]), 5)
+    s3d.material(ridge, 'ceramic', color='#658c38')
+    return s3d.group('curling_tail', tail, ridge)

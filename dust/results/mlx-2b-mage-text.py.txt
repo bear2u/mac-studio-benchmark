@@ -1,0 +1,182 @@
+import sand3d as s3d
+
+
+def courier():
+    body = s3d.at(torso(), y=10, z=100)
+    head = s3d.at(head_and_neck(), y=12, z=260)
+    hat = s3d.at(swept_hat(), y=-18, z=288)
+    arm = s3d.at(sleeve(), x=82, y=12, z=148)
+    twin = s3d.transform(s3d.copy(arm), mirror="x")
+    belt = s3d.at(waist_band(), y=10, z=88)
+    boot = s3d.at(boot_leg(), x=48, y=-36)
+    other = s3d.transform(s3d.copy(boot), mirror="x")
+    cross = s3d.at(satchel(), x=-82, y=-18, z=40)
+    hand = s3d.at(glove(), x=65, y=-28, z=180)
+    return s3d.assembly(
+        "courier", body, head, hat, arm, twin, belt, boot, other, cross, hand
+    )
+
+
+def torso(w=146, d=88, h=180):
+    solid = s3d.loft(
+        "tunic",
+        s3d.station(z=0, w=100, d=65, y=-8, n=2.5),
+        s3d.station(z=35, w=126, d=80, y=-5, n=2.5),
+        s3d.station(z=85, w=w, d=d, y=0, n=2.5),
+        s3d.station(z=125, w=126, d=86, y=8, n=2.5),
+        s3d.station(z=h, w=82, d=65, y=8, n=2.5),
+    )
+    s3d.material(solid, "fabric", color="#e8e1b8")
+    panel = s3d.loft(
+        "front_plate",
+        s3d.station(z=12, w=65, d=12, y=-36, n=3),
+        s3d.station(z=65, w=100, d=18, y=-42, n=3),
+        s3d.station(z=125, w=86, d=18, y=-38, n=3),
+    )
+    s3d.material(panel, "fabric", color="#cbb98c")
+    return s3d.group("torso", solid, panel)
+
+
+def head_and_neck(w=86, d=80, h=130):
+    solid = s3d.loft(
+        "head",
+        s3d.station(z=0, w=85, d=65, y=8),
+        s3d.station(z=42, w=w, d=d, y=8),
+        s3d.station(z=80, w=82, d=76, y=0),
+        s3d.station(z=108, w=80, d=68, y=0),
+        s3d.station(z=120, w=65, d=58, y=3),
+    )
+    s3d.material(solid, "fabric", color="#cbb98c")
+    hair = s3d.at(s3d.scale(s3d.sphere("hair", d=82), s=(1, 0.85, 1.15)), y=12, z=65)
+    s3d.material(hair, "fabric", color="#8c5025")
+    eye = s3d.at(s3d.sphere("eye", d=36), x=25, y=-36, z=62)
+    s3d.material(eye, "glossy_plastic", color="#171b19")
+    eye2 = s3d.transform(s3d.copy(eye), mirror="x")
+    nose = s3d.at(s3d.cone("nose", d=22, h=32, d2=5), y=-40, z=52, rx=180)
+    s3d.material(nose, "ceramic", color="#cbb98c")
+    curl = s3d.wire(
+        "curl",
+        path=s3d.spline([(28, -25, 108), (42, -28, 116), (48, -22, 126), (43, -18, 120)]),
+        d=8,
+    )
+    s3d.material(curl, "fabric", color="#8c5025")
+    curl2 = s3d.transform(s3d.copy(curl), mirror="x")
+    return s3d.group("head_and_neck", solid, hair, eye, eye2, nose, curl, curl2)
+
+
+def swept_hat(w=184, d=150, h=112):
+    brim = s3d.loft(
+        "brim",
+        s3d.station(z=18, w=160, d=115, y=8),
+        s3d.station(z=28, w=w, d=d, y=8),
+        s3d.station(z=36, w=166, d=132, y=12),
+    )
+    s3d.material(brim, "fabric", color="#6543a8")
+    crown = s3d.loft(
+        "crown",
+        s3d.station(z=28, w=125, d=105, y=12),
+        s3d.station(z=58, w=105, d=85, y=18),
+        s3d.station(z=82, w=82, d=65, y=22),
+        s3d.station(z=96, w=48, d=42, y=26),
+    )
+    s3d.material(crown, "fabric", color="#cbb98c")
+    tip = s3d.loft(
+        "tip",
+        s3d.station(z=82, w=28, d=28, x=38, y=-22),
+        s3d.station(z=100, w=22, d=22, x=48, y=-32),
+        s3d.station(z=h, w=12, d=12, x=52, y=-42),
+    )
+    s3d.material(tip, "fabric", color="#8c5025")
+    band = s3d.at(s3d.tube("band", d=100, d_in=86, h=18), y=12, z=22)
+    s3d.material(band, "leather", color="#b88a25")
+    return s3d.group("swept_hat", brim, crown, tip, band)
+
+
+def sleeve(w=62, d=66, h=146):
+    solid = s3d.loft(
+        "sleeve",
+        s3d.station(z=0, w=30, d=38, x=8, y=8),
+        s3d.station(z=35, w=48, d=55, x=8, y=8),
+        s3d.station(z=85, w=52, d=60, x=0, y=0),
+        s3d.station(z=115, w=48, d=55, x=-8, y=-8),
+        s3d.station(z=h, w=24, d=28, x=-18, y=-12),
+    )
+    s3d.material(solid, "fabric", color="#cbb98c")
+    hand = s3d.at(s3d.sphere("hand", d=28), x=-22, y=-18, z=108)
+    s3d.material(hand, "leather", color="#b88a25")
+    finger = s3d.wire("finger", path=[(0, 0, 0), (12, 0, 8), (22, 0, 12)], d=6)
+    fingers = s3d.at(finger, on=s3d.grid(nx=1, ny=4, py=10), x=-22, y=-18, z=116)
+    s3d.material(fingers, "leather", color="#b88a25")
+    return s3d.group("sleeve", solid, hand, fingers)
+
+
+def waist_band(w=132, d=86, h=30):
+    solid = s3d.loft(
+        "belt",
+        s3d.station(z=0, w=112, d=76, n=3),
+        s3d.station(z=h / 2, w=w, d=d, n=3),
+        s3d.station(z=h, w=116, d=80, n=3),
+    )
+    s3d.material(solid, "leather", color="#b88a25")
+    buckle = s3d.at(s3d.tube("buckle", d=38, d_in=24, h=8), x=62, y=-12, z=18, rx=90)
+    s3d.material(buckle, "brass", color="#cbb04c")
+    return s3d.group("waist_band", solid, buckle)
+
+
+def boot_leg(w=58, d=86, h=146):
+    sole = s3d.loft(
+        "sole",
+        s3d.station(z=0, w=48, d=65, y=-8, n=3),
+        s3d.station(z=12, w=54, d=76, y=-10, n=3),
+        s3d.station(z=22, w=48, d=65, y=-8, n=3),
+    )
+    s3d.material(sole, "leather", color="#b88a25")
+    upper = s3d.loft(
+        "upper",
+        s3d.station(z=18, w=42, d=60, y=-8, n=3),
+        s3d.station(z=48, w=50, d=66, y=-8, n=3),
+        s3d.station(z=85, w=48, d=58, y=8, n=3),
+        s3d.station(z=112, w=42, d=48, y=16, n=3),
+    )
+    s3d.material(upper, "leather", color="#8c5025")
+    shaft = s3d.at(s3d.extrude("shaft", s3d.rect(w=34, d=30, r=6), h=h - 105), y=16, z=105)
+    s3d.material(shaft, "leather", color="#8c5025")
+    toe = s3d.at(s3d.sphere("toe", d=28), y=-25, z=2)
+    s3d.material(toe, "leather", color="#b88a25")
+    finger = s3d.wire("finger", path=[(0, -28, 18), (0, -42, 12), (0, -48, 4)], d=6)
+    fingers = s3d.at(finger, on=s3d.grid(nx=3, px=14))
+    s3d.material(fingers, "leather", color="#b88a25")
+    return s3d.group("boot_leg", sole, upper, shaft, toe, fingers)
+
+
+def satchel(w=86, d=48, h=110):
+    solid = s3d.loft(
+        "satchel",
+        s3d.station(z=0, w=25, d=25, x=-18, y=-8, n=3),
+        s3d.station(z=25, w=65, d=38, x=-12, y=-8, n=3),
+        s3d.station(z=65, w=w, d=d, x=0, y=-8, n=3),
+        s3d.station(z=95, w=65, d=42, x=12, y=-6, n=3),
+        s3d.station(z=h, w=25, d=25, x=25, y=0, n=3),
+    )
+    s3d.material(solid, "leather", color="#8c5025")
+    strap = s3d.wire(
+        "strap",
+        path=s3d.spline([(-48, -18, 15), (-48, -18, 65), (-25, -18, 100), (25, 0, 110)]),
+        d=6,
+    )
+    s3d.material(strap, "leather", color="#b88a25")
+    return s3d.group("satchel", solid, strap)
+
+
+def glove(w=58, d=66, h=66):
+    solid = s3d.loft(
+        "glove",
+        s3d.station(z=0, w=24, d=28, x=-18, y=12),
+        s3d.station(z=20, w=48, d=55, x=-8, y=8),
+        s3d.station(z=42, w=48, d=52, x=0, y=-8),
+        s3d.station(z=56, w=26, d=28, x=8, y=-18),
+    )
+    s3d.material(solid, "leather", color="#b88a25")
+    thumb = s3d.wire("thumb", path=[(-22, 18, 24), (-38, 12, 12), (-42, 0, 8)], d=12)
+    s3d.material(thumb, "leather", color="#b88a25")
+    return s3d.group("glove", solid, thumb)

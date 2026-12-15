@@ -1,0 +1,96 @@
+import sand3d as s3d
+import random
+
+def cosy_fantasy_castle(seed=0):
+    s3d.facets(10, smooth=False)
+    base = stone_plinth(seed=seed + 1)
+    towers = s3d.at(corner_towers(seed=seed + 2), z=24)
+    walls = s3d.at(crenellated_walls(seed=seed + 3), z=25)
+    keep = s3d.at(central_keep(seed=seed + 4), y=12, z=24)
+    gate = s3d.at(recessed_arched_gate(seed=seed + 5), y=-43, z=24)
+    stairs = s3d.at(stone_stair(seed=seed + 6), x=32, y=-49, z=24)
+    return s3d.assembly('cosy_fantasy_castle', base, towers, walls, keep, gate, stairs)
+
+def stone_plinth(seed=1, w=180, d=160, h=24, bevel=5):
+    base = s3d.extrude('raised_stone_plinth', s3d.rect(w, d, chamfer=bevel), h)
+    s3d.material(base, 'rock', color='#c9c1a9')
+    band = s3d.at(s3d.extrude('ochre_plinth_band', s3d.rect(w - 8, d - 8, chamfer=bevel), 5), z=12)
+    s3d.material(band, 'ceramic', color='#e1c99a')
+    return s3d.group('stone_plinth', base, band)
+
+def corner_towers(seed=2, pitch_x=112, pitch_y=88, d=38, h=112):
+    tower = s3d.cylinder('cream_tower', d, h - 22)
+    s3d.material(tower, 'ceramic', color='#e5d5a8')
+    roof = s3d.at(s3d.cone('blue_tower_roof', d + 12, 34, d2=7), z=h - 34)
+    s3d.material(roof, 'painted_metal', color='#285c9e')
+    cap = s3d.at(s3d.cylinder('gold_finial', 9, 12), z=h - 12)
+    s3d.material(cap, 'brass', color='#e4bc4c')
+    tip = s3d.at(s3d.cone('finial_tip', 12, 9, d2=4), z=h - 3)
+    s3d.material(tip, 'brass', color='#e4bc4c')
+    unit = s3d.group('tower', tower, roof, cap, tip)
+    units = s3d.at(unit, on=s3d.grid(2, 2, pitch_x, pitch_y))
+    return s3d.group('corner_towers', units)
+
+def crenellated_walls(seed=3, span_x=104, span_y=80, h=62, t=12):
+    rear = s3d.at(s3d.box('rear_wall', span_x, t, h - 10), y=span_y / 2)
+    left = s3d.at(s3d.box('left_wall', t, span_y, h - 10), x=-span_x / 2)
+    right = s3d.transform(s3d.copy(left), mirror='x')
+    s3d.material([rear, left, right], 'ceramic', color='#f0dfad')
+    block = s3d.box('wall_merlon', 13, t + 3, 12)
+    s3d.material(block, 'ceramic', color='#f0dfad')
+    back = s3d.at(s3d.copy(block), on=s3d.grid(5, 1, 20), y=span_y / 2, z=h - 12)
+    sides = s3d.at(s3d.copy(block), on=s3d.grid(1, 3, py=22), x=-span_x / 2, z=h - 12)
+    other = s3d.transform(s3d.copy(sides), mirror='x')
+    s3d.delete(block)
+    return s3d.group('crenellated_walls', rear, left, right, back, sides, other)
+
+def central_keep(seed=4, w=62, d=58, h=112):
+    body = s3d.extrude('central_ivory_keep', s3d.rect(w, d, chamfer=5), h - 28)
+    s3d.material(body, 'ceramic', color='#f0dfad')
+    roof = s3d.at(s3d.loft('blue_pyramid_roof', s3d.station(0, w + 16, d + 12, n=20), s3d.station(32, 5, 5, n=20)), z=h - 32)
+    s3d.material(roof, 'painted_metal', color='#316c9e')
+    trim = s3d.at(s3d.box('gold_roof_ridge', 5, d + 14, 4), z=h - 30)
+    s3d.material(trim, 'brass', color='#e4bc4c')
+    window = s3d.at(gold_window(seed=seed + 1), x=-19, y=-d / 2 - 1, z=49)
+    twin = s3d.transform(s3d.copy(window), mirror='x')
+    banner = s3d.at(red_pennant(seed=seed + 2), x=-12, y=-d / 2 - 2, z=83)
+    return s3d.group('central_keep', body, roof, trim, window, twin, banner)
+
+def gold_window(seed=5, w=15, h=25, t=3):
+    frame = s3d.extrude('gold_window_frame', s3d.rect(w, h, chamfer=2), t)
+    frame = s3d.pocket(frame, s3d.rect(w - 5, h - 6), depth=t - 1, on=frame.face('top'))
+    s3d.material(frame, 'brass', color='#e4bc4c')
+    pane = s3d.at(s3d.box('recessed_window', w - 6, h - 7, 1), z=0.5)
+    s3d.material(pane, 'painted_metal', color='#3c729c')
+    bar = s3d.at(s3d.box('window_crossbar', 2, h - 5, 2), z=2)
+    s3d.material(bar, 'brass', color='#e4bc4c')
+    window = s3d.group('gold_window', frame, pane, bar)
+    return s3d.at(window, rx=90, z=h / 2)
+
+def red_pennant(seed=6, w=23, h=22):
+    flag = s3d.extrude('red_roof_pennant', s3d.poly([(-w / 2, 0), (w / 2, 0), (w / 2, -h), (0, -h * 0.62), (-w / 2, -h * 0.9)]), 2)
+    s3d.material(flag, 'fabric', color='#c34c59')
+    flag = s3d.at(flag, rx=90)
+    return s3d.group('red_pennant', flag)
+
+def recessed_arched_gate(seed=5, w=62, h=62, t=10):
+    outline = s3d.poly([(-w / 2, 0), (w / 2, 0), (w / 2, h * 0.62), (w * 0.29, h * 0.86), (0, h), (-w * 0.29, h * 0.86), (-w / 2, h * 0.62)])
+    arch = s3d.extrude('arched_gate_surround', outline, t)
+    arch = s3d.pocket(arch, s3d.poly([(-19, 5), (19, 5), (19, 35), (11, 49), (0, 56), (-11, 49), (-19, 35)]), on=arch.face('top'))
+    s3d.material(arch, 'ceramic', color='#f0dfad')
+    arch = s3d.at(arch, rx=90)
+    door = s3d.extrude('recessed_wood_door', s3d.poly([(-18, 4), (18, 4), (18, 32), (11, 45), (0, 51), (-11, 45), (-18, 32)]), 3)
+    s3d.material(door, 'walnut', color='#79503c')
+    door = s3d.at(door, y=-t, rx=90)
+    strap = s3d.box('door_gold_strap', 24, 3, 4)
+    s3d.material(strap, 'brass', color='#e4bc4c')
+    straps = s3d.at(strap, on=s3d.grid(1, 2, py=22), y=-t - 3, z=19)
+    return s3d.group('recessed_arched_gate', arch, door, straps)
+
+def stone_stair(seed=6, w=39, d=38, h=36):
+    steps = []
+    for i in range(4):
+        step = s3d.at(s3d.box('stair_tread', w, d / 4, h * (i + 1) / 4), y=-d / 2 + d / 4 * (i + 0.5))
+        s3d.material(step, 'rock', color='#c9c1a9')
+        steps.append(step)
+    return s3d.group('stone_stair', steps)

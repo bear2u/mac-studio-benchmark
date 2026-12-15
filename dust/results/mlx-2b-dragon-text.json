@@ -1,0 +1,42 @@
+{
+  "model": "2b",
+  "engine": "mlx-vlm 0.8.4",
+  "header": {
+    "task": "generate",
+    "lang": "sand3d",
+    "version": "1.x.x",
+    "form": "parts",
+    "joints": false
+  },
+  "input_tokens": 139,
+  "output_tokens": 2615,
+  "temperature": 0.0,
+  "seed": null,
+  "finish": "stop",
+  "latency_s": 18.661145165999187,
+  "prefill_s": 0.030207832998712547,
+  "decode_tok_s": 140.30426667636806,
+  "stop_reason": 248046,
+  "prompt_sha256": "2fd1768fc7daab1e26b58e85e6ac6cc54798d97318e0a345e1d8e9b7350bc5f0",
+  "status": "OK",
+  "error": null,
+  "execute_s": 0.8478042499991716,
+  "details": {
+    "usage": {
+      "cpu_s": 1.73
+    },
+    "form": "parts",
+    "glb_unit": "m",
+    "color_bounds": [
+      0,
+      1
+    ],
+    "scene_materials": 10,
+    "program_materials": 10,
+    "unassigned_primitives": 0,
+    "exporter": "materials",
+    "latency_s": 0.6642246659976081
+  },
+  "glb_bytes": 297008,
+  "glb_sha256": "5540f7cef5fd6609003bb10a80d1effbfe3fbb1026ff0163e16b998c35d0c2eb"
+}
