@@ -1,0 +1,25 @@
+{
+  "stage": "repair",
+  "source_sha256": "8a8d09369f52749519642aa9bdb20afd1507f7b3c8a2e09d5517b111686c4fb2",
+  "status": "OK",
+  "error": null,
+  "execute_s": 0.6373749589984072,
+  "details": {
+    "usage": {
+      "cpu_s": 2.13
+    },
+    "form": "parts",
+    "glb_unit": "m",
+    "color_bounds": [
+      0,
+      1
+    ],
+    "scene_materials": 12,
+    "program_materials": 12,
+    "unassigned_primitives": 0,
+    "exporter": "materials",
+    "latency_s": 0.5620374170030118
+  },
+  "glb_bytes": 156612,
+  "glb_sha256": "2923a84669f07ba900c069bfa6eef15f43da840a642047101656c8e6d19d94df"
+}

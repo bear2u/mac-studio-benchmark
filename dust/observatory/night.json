@@ -1,0 +1,25 @@
+{
+  "stage": "night",
+  "source_sha256": "9eeeeb57b6770ab8beddb110021b8ce0cf06c31d430c4a74e367ee034d169436",
+  "status": "OK",
+  "error": null,
+  "execute_s": 1.4827455000049667,
+  "details": {
+    "usage": {
+      "cpu_s": 12.71
+    },
+    "form": "parts",
+    "glb_unit": "m",
+    "color_bounds": [
+      0,
+      1
+    ],
+    "scene_materials": 31,
+    "program_materials": 31,
+    "unassigned_primitives": 0,
+    "exporter": "materials",
+    "latency_s": 1.2673889170037
+  },
+  "glb_bytes": 1496504,
+  "glb_sha256": "2e8f90993f78dde2d17fe2ef6c03b45969af8c6d80fa9d1126733cd5081e237e"
+}

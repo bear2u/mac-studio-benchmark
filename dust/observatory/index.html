@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dust + Codex · 거북 등 위의 천문대 | Mac AI 벤치마크</title>
+<meta name="description" content="Dust 9B의 Sand3D 초안을 Codex로 고쳤습니다. 거대 거북과 천문대 성이 어떻게 바뀌었는지 네 방향과 3D 뷰어로 비교하세요.">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="star.css">
+<header><div><a href="../">← Dust 3D 벤치마크</a><time datetime="2026-12-16">2026.12.16</time></div></header>
+<main>
+<p class="eyebrow">DUST 9B + CODEX &nbsp; / &nbsp; TEXT TO 3D</p>
+<h1>거북 등 위의 천문대</h1>
+<p class="lede">Dust가 쓴 코드를 고치면 어디까지 나아질까요? 거북과 건물의 뼈대는 살리고, 떠 있던 발톱과 초승달을 붙였습니다. 얼굴과 등껍질을 다시 만들고 첨탑 네 곳에 등불을 달았습니다.</p>
+<div class="row" id="controls">
+<nav id="steps" aria-label="오른쪽 모델 선택"><button data-step="repair">1차 연결</button><button data-step="detail">2차 세부 묘사</button><button data-step="final">최종</button><button data-step="night">야간 배색</button></nav>
+<div class="angle" aria-label="렌더 시점"><button data-angle="a">사선</button><button data-angle="d">정면</button><button data-angle="b">측면</button><button data-angle="c">후면</button></div>
+</div>
+<div id="pair" aria-live="polite"></div>
+<div class="row quick"><span class="sub">두 모델은 같은 카메라 각도와 조명으로 렌더하고 각자 화면에 맞췄습니다.</span><a href="observatory.zip" download>GLB 5개 · 코드 · 검증 자료 ZIP ↓</a></div>
+<section>
+<h2>렌더링하면서 발견한 문제</h2>
+<div class="timeline">
+<div><b>01</b><h3>Dust 원본</h3><p>두 발에만 발톱이 두 개씩 생겼고, 네 발톱 모두 다리와 떨어져 있었습니다. 초승달은 공중에 떠 있고 탑은 돔 위로 튀어나왔습니다.</p></div>
+<div><b>02</b><h3>연결과 비율 수정</h3><p>코드의 1 × 2 격자에 놓인 발톱을 부채꼴 세 개로 바꾸고 네 다리 위치에 복제했습니다. 돔을 위로 옮기고 초승달 아래에 지지대를 세웠습니다.</p></div>
+<div><b>03</b><h3>형태와 장식 추가</h3><p>눈동자와 부리, 꼬리, 금테가 있는 등판 18개와 아치형 창을 만들었습니다. 측면에서 랜턴이 등껍질에 묻혔고, 입선과 볼 무늬 두 개는 표면 교차가 검출되지 않았습니다.</p></div>
+<div><b>04</b><h3>최종 검수</h3><p>랜턴을 네 첨탑 밖으로 옮기고 얼굴의 장식을 조정했습니다. 새로 단 별도 달과 떨어져 있어 고리를 곡선으로 바꿨습니다. 최종 GLB를 다시 열어 네 방향을 확인했습니다.</p></div>
+</div>
+<details><summary>첫 번째 수정에서 바꾼 코드 보기</summary>
+<p>원본에서는 이름이 <code>three_claws</code>인 그룹에 두 개가 들어갔습니다. 그룹 이름만 보고 판단하면 놓치기 쉬운 문제입니다.</p>
+<pre><code>pair = s3d.at(claw, on=s3d.grid(1, 2, py=140))
+cluster = s3d.group('three_claws', pair)</code></pre>
+<p>수정본에서는 한 발 안에서 각도를 달리한 세 개를 만든 다음 앞발과 뒷발 각 쌍에 배치합니다. 아래는 해당 부분의 발췌입니다.</p>
+<pre><code>digits = [s3d.at(s3d.copy(claw), x=k*110, y=-168+abs(k)*20, rz=k*12)
+          for k in [-1,0,1]]
+cluster = s3d.group('three_claws', digits)
+copies = [s3d.at(s3d.copy(cluster), x=sign*spread, y=y, rz=sign*angle)
+          for sign in [-1,1] for y,angle in [(fore,16),(rear,32)]]</code></pre>
+<p class="links"><a href="dust.py.txt">원본 전체</a><a href="repair.py.txt">1차 수정 전체</a><a href="changes.diff.txt">원본과 최종 코드 차이</a></p>
+</details>
+</section>
+<section>
+<h2>수정하면서 늘어난 비용</h2>
+<p>최종본은 삼각형이 약 7.5배, 파일 크기가 약 9.4배 늘었습니다. 원본 코드를 바탕으로 얼굴과 등판을 크게 다시 설계하고 창문, 난간, 랜턴 생성 코드를 추가했습니다. 이 결과는 Codex가 여러 번 수정한 정적 모델입니다.</p>
+<div class="scroll"><table><thead><tr><th>단계</th><th>교차 그룹</th><th>메시 오브젝트</th><th>삼각형</th><th>재질</th><th>GLB 크기</th><th>GLB 변환</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p class="sub">표의 단계 이름을 누르면 해당 GLB의 검사 기록이 열립니다. 변환 시간은 Sand3D 실행과 내보내기만 포함합니다. 코드 작성과 렌더링 시간은 포함하지 않습니다.</p>
+<details open><summary>교차 그룹이 4 → 1 → 4 → 1로 바뀐 이유</summary>
+<p>Blender에 GLB를 다시 불러와 서로 다른 메시 오브젝트의 삼각형 표면이 교차하면 같은 그룹으로 묶었습니다. 다른 부품을 통해 간접적으로 이어진 경우도 포함합니다. 처음에는 본체, 발톱 두 쌍, 초승달이 나뉘었습니다. 2차에는 얼굴 장식 세 개가 따로 검출됐습니다.</p>
+<p>오차 허용값은 0.001 mm입니다. 완전히 안에 들어간 물체는 떨어진 것처럼 집계될 수 있고, 지나치게 파고든 부품도 한 그룹으로 잡힙니다. 최종 1그룹은 모든 표면이 용접됐거나 3D 프린팅에 적합하다는 보장이 아닙니다. 리깅과 게임 엔진 최적화는 하지 않았습니다.</p>
+</details>
+</section>
+<section id="variant">
+<h2>코드로 색만 바꾸면 형상도 바뀔까?</h2>
+<div class="palette"><button data-palette="final"><img src="final-a.webp" alt="옥빛과 금색 천문대">옥빛 · 금색</button><button data-palette="night"><img src="night-a.webp" alt="남색과 구릿빛 천문대">남색 · 구릿빛</button>
+<div><p>최종 코드의 색상 17개를 바꿔 야간 배색을 만들었습니다. 모델 추론을 다시 할 필요가 없었고, GLB 변환에 1.48초가 걸렸습니다.</p>
+<p>두 GLB의 이진 데이터 구간은 SHA-256 해시가 같았습니다. 533개 메시의 위치별 경계 상자도 일치했습니다. 창문과 지붕 색을 바꿔도 조형은 그대로 유지됐습니다.</p><p class="links"><a href="palette.diff.txt">배색 변경 내역</a><a href="night.glb" download>야간 GLB ↓</a></p></div></div>
+</section>
+<section>
+<h2>실험 조건과 원본 자료</h2>
+<p>Mac Studio M5 Ultra 256 GB에서 Dust Research v1 9B BF16을 MLX-VLM 0.8.4로 한 번 실행했습니다. 참조 이미지 없이 영어 텍스트만 사용했습니다. 원본은 3,751토큰, 생성 91.6초, GLB 변환 0.64초였습니다.</p>
+<p>comfyui-dust의 프롬프트와 Sand3D 실행기를 사용했습니다. 생성 조건은 parts, joints off, temperature 0, 최대 32,768토큰입니다. 수정본도 같은 실행기로 변환하고 Blender 5.2.5 Cycles에서 렌더했습니다. 한 사례로 일반적인 개선 폭을 예측할 수는 없습니다.</p>
+<details><summary>영어 입력 전문</summary><p lang="en" id="prompt">A highly detailed fantasy miniature of an ancient giant tortoise carrying a celestial observatory castle on its shell.
+
+Walking Star Observatory
+
+A sturdy jade green tortoise with four thick legs planted on the ground, three ivory claws per foot, a forward reaching neck, a friendly head with two amber eyes and beak, a short tail, and an oval dark teal domed shell with gold edged hexagonal plates. A circular ivory stone platform with brass supports rests on top of the shell. A tall cylindrical observatory tower rises from the platform, with rows of arched blue windows, a balustraded balcony and a ribbed turquoise hemispherical dome. A long brass telescope with a blue glass lens projects upwards through the front of the dome. Four smaller round turrets with pointed teal roofs and gold finials surround it. Delicate brass railings, hanging lanterns and a crescent moon ornament.
+
+A colorful handcrafted game diorama with crisp architectural details and rounded organic forms. Rich jade, deep blue, ivory stone and warm gold materials. No base or scenery.
+</p></details>
+<p class="links"><a href="observatory.zip" download>전체 자료 ZIP ↓</a><a href="metrics.json">측정 JSON</a><a href="dust.json">Dust 실행 기록</a><a href="../#strengths">Dust의 장점</a><a href="https://huggingface.co/Sandflow/dust-research-v1-comfyui">가중치 · CC BY-NC 4.0</a></p>
+</section>
+<footer><a href="../">마녀 · 드래곤 · 성 비교</a><a href="#">맨 위로 ↑</a></footer>
+</main>
+<dialog aria-labelledby="title"><div class="row"><h3 id="title"></h3><button id="close">닫기 ×</button></div><div id="stage"></div><div class="row"><span class="sub" id="hint"></span><a id="file" download>GLB 다운로드</a></div></dialog>
+<script src="metrics.js"></script><script src="star.js"></script>
+</html>

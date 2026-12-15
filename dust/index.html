@@ -5,17 +5,38 @@
 <title>Dust 3D · 마녀, 드래곤, 성 | Mac AI 벤치마크</title>
 <meta name="description" content="Dust 9B와 2B로 마녀, 드래곤, 성을 만들었습니다. 텍스트와 이미지로 만든 3D 모델을 직접 돌려 보고 원본 GLB와 코드를 내려받으세요.">
 <link rel="stylesheet" href="base.css">
+<style>
+.starlink,.starlink a:first-child{display:flex;align-items:center;gap:16px}
+.starlink{justify-content:space-between;background:white;border:1px solid #cedbe9;border-radius:12px;margin:0 0 18px;padding:8px 19px 8px 10px;font-size:.95rem;font-weight:650}
+.starlink img{width:83px;height:83px;object-fit:contain}
+.starlink a:first-child{text-decoration:none;color:#172d52;font-size:1.08rem}
+.starlink strong{display:block;font-size:.9rem;color:var(--blue)}
+.advantages{line-height:1.68;font-size:.95rem}.advantages p{margin:6px 0 14px}
+@media(max-width:740px){.grid.advantages{grid-template-columns:1fr}.starlink{display:block;padding:9px 12px}.starlink a:first-child{font-size:1rem;gap:9px}.starlink img{width:65px;height:65px}.starlink a:last-child{display:block;margin:6px 0 0;font-size:.88rem}}
+</style>
 <header><div><a href="../?section=other#sandflow-dust">← Mac AI 벤치마크</a><time datetime="2026-12-16">2026.12.16</time></div></header>
 <main>
 <p class="eyebrow">SANDFLOW DUST &nbsp; / &nbsp; M5 ULTRA</p>
 <h1>글과 그림으로 만든 판타지 3D</h1>
 <p class="lede" id="intro"></p>
+<div class="starlink"><a href="observatory/"><img src="observatory/final-a.webp" alt="금테 등판 위에 망원경과 천문대를 얹은 거북"><span>Dust + Codex · 거북 등 위의 천문대 <strong>수정 전후 비교 →</strong></span></a><a href="#strengths">Dust의 장점과 한계 ↓</a></div>
 <div class="row">
 <nav id="sizes" aria-label="추론 방식"><button data-value="mlx-9b">9B · MLX</button><button data-value="mlx-2b">2B · MLX</button><button data-value="2b">2B · ComfyUI</button></nav>
 <div class="angle" id="views" aria-label="렌더 시점"><button data-value="a">사선</button><button data-value="d">정면</button><button data-value="b">측면</button><button data-value="c">후면</button></div>
 </div>
 <div class="row quick"><div class="links" id="jump"></div><a class="bundle" href="dust.zip" download>전체 GLB 14개와 재현 자료 ↓</a></div>
 <div id="gallery"></div>
+<section id="strengths">
+<h2>Dust가 유용한 작업</h2>
+<p>건물의 크기나 부품 배치를 여러 번 바꿔야 한다면, Dust가 써 준 코드를 출발점으로 쓸 수 있습니다. 아래는 이번 실험에서 확인한 예입니다.</p>
+<div class="grid advantages">
+<div><h3>부분 수정과 반복 배치</h3><p><a href="results/mlx-9b-castle-text.py.txt">9B 성의 코드</a>에서 <code>corner_towers</code>는 탑의 지름과 높이, 앞뒤와 좌우 간격을 매개변수로 받습니다. 탑 한 개를 설계하고 2 × 2 격자에 놓기 때문에 네 탑을 함께 바꾸기 쉽습니다.</p></div>
+<div><h3>가벼운 건축물 초안</h3><p>텍스트로 만든 9B 성은 삼각형 1,212개, 42.8 KiB입니다. 장면의 배치와 실루엣을 먼저 확인하기에 적합합니다. 이미지로 만든 같은 주제의 성은 69,460개여서 모든 결과가 가볍지는 않습니다.</p></div>
+<div><h3>로컬 실행과 재질 편집</h3><p>M5 Ultra에서 Dust 추론과 GLB 변환을 로컬로 실행했습니다. 9B 텍스트 성에는 재질 10개가 있습니다. 생성 코드에서 탑의 벽, 지붕, 금속 장식의 색과 표면을 각각 지정할 수 있습니다.</p></div>
+</div>
+<p class="sub">건물과 소품의 변형을 만들 때 활용할 만합니다. 얼굴과 관절 표현, 리깅, 실제 게임 엔진 성능은 별도 검증이 필요합니다. <a href="https://huggingface.co/Sandflow/dust-research-v1-comfyui">Dust 가중치의 라이선스는 CC BY-NC 4.0입니다.</a></p>
+</section>
+
 <section>
 <h2>측정 기록</h2>
 <p class="sub" id="explain"></p>

@@ -1,0 +1,32 @@
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:15px 0 0}
+#pair figure{border-radius:16px;background:white;border:1px solid var(--line);overflow:hidden}
+#pair .frame{border:none;border-radius:0;aspect-ratio:1.25}
+#pair figcaption{padding:0 20px 15px}
+#pair .frame img{transition:transform .25s ease}
+#pair .frame:hover img{transform:scale(1.04)}
+#pair h3{font-size:1.18rem}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:20px}
+.timeline b{display:block;color:var(--blue);font:700 .85rem ui-monospace,monospace;border-top:2px solid var(--line);padding:13px 0 5px}
+.timeline p,.palette p{font-size:.95rem;margin:8px 0}
+.timeline h3{letter-spacing:-.03em}
+.scroll{margin:14px 0}
+pre{font-size:.89rem;overflow:auto;border-radius:8px;padding:14px;background:#eff3fa}
+#prompt{white-space:pre-line}
+.palette{display:grid;grid-template-columns:1fr 1fr 2fr;align-items:center;gap:22px;margin-top:18px}
+.palette img{display:block;width:100%}
+.palette button{font-size:.94rem;font-weight:650;border:1px solid var(--line);padding:8px;color:var(--blue);border-radius:10px}
+.palette button:hover{border-color:var(--blue)}
+#steps button{padding:7px 14px}
+@media(max-width:770px){
+ .timeline{grid-template-columns:1fr 1fr;gap:12px}
+ #pair{gap:8px}
+ #pair .frame{aspect-ratio:.89}
+ #pair .frame span{bottom:4px}
+ #pair figcaption{padding:0 10px 9px}
+ #pair h3{font-size:.95rem}
+ .palette{grid-template-columns:1fr 1fr;gap:10px}
+ .palette div{grid-column:1/-1}
+ #steps button{padding:7px 8px;font-size:.84rem}
+ .timeline p{font-size:.88rem}
+}
+@media(max-width:380px){#steps button{font-size:.78rem;padding:6px 5px}}

@@ -1,0 +1,370 @@
+--- dust.py.txt
++++ final.py.txt
+@@ -2 +2,14 @@
+-import random
++import math
++from math import sin,cos,pi
++gold="#E5AC52"
++honey="#FFDF88"
++bronze="#925030"
++sea="#087C86"
++deep="#11374C"
++navy="#10273B"
++jade="#4AA38D"
++mint="#97D6A7"
++ivory="#F7E3B3"
++window="#14527A"
++amber="#FFAD3D"
++
+@@ -5,18 +18,18 @@
+-    ground = sandy_ground(seed=seed + 1)
+-    body = s3d.at(tortoise_body(seed=seed + 2), y=100, z=420)
+-    legs = s3d.at(thick_legs(seed=seed + 3), y=100, z=100)
+-    claws = s3d.at(curved_claws(seed=seed + 4), y=100, z=100)
+-    neck = s3d.at(reaching_neck(seed=seed + 5), y=-1050, z=650)
+-    head = s3d.at(friendly_head(seed=seed + 6), y=-1610, z=1000)
+-    shell = s3d.at(oval_shell(seed=seed + 7), y=180, z=1000)
+-    platform = s3d.at(stone_platform(seed=seed + 8), y=220, z=1510)
+-    tower = s3d.at(observation_tower(seed=seed + 9), y=220, z=1610)
+-    dome = s3d.at(ribbed_dome(seed=seed + 10), y=220, z=2110)
+-    turrets = s3d.at(satellite_turrets(seed=seed + 11), y=220, z=1600)
+-    moon = s3d.at(crescent_moon(seed=seed + 12), x=-1250, y=1450, z=2390)
+-    return s3d.assembly('spring_jungle_observation_tortoise', ground, body, legs, claws, neck, head, shell, platform, tower, dome, turrets, moon)
+-
+-def sandy_ground(seed=1, w=3500, d=3100, h=120):
+-    with s3d.facets(48, smooth=True):
+-        ob = s3d.extrude('bounded_sandy_ground', s3d.rect(w, d, r=380), h)
+-        s3d.material(ob, 'sand', color='#c9b98c', roughness=0.9)
++    body = s3d.at(tortoise_body(seed=seed + 2), y=100, z=318)
++    legs = s3d.at(thick_legs(seed=seed + 3), y=100, z=0)
++    claws = s3d.at(curved_claws(seed=seed + 4), y=100, z=0)
++    neck = s3d.at(reaching_neck(seed=seed + 5), y=-1050, z=540)
++    head = s3d.at(friendly_head(seed=seed + 6), y=-1770, z=884)
++    shell = s3d.at(oval_shell(seed=seed + 7), y=150, z=755)
++    platform = s3d.at(stone_platform(seed=seed + 8), y=150, z=1460)
++    tower = s3d.at(observation_tower(seed=seed + 9), y=150, z=1570)
++    dome = s3d.at(ribbed_dome(seed=seed + 10), y=150, z=2480)
++    turrets = s3d.at(satellite_turrets(seed=seed + 11), y=150, z=1570)
++    moon = s3d.at(crescent_moon(seed=seed + 12), x=0, y=150, z=3120)
++    details = gilding()
++    return s3d.assembly('spring_jungle_observation_tortoise', body, legs, claws, neck, head, shell, platform, tower, dome, turrets, moon, details)
++
++def tortoise_body(seed=2, w=1740, d=2180, h=650):
++    with s3d.facets(24, smooth=True):
++        ob = s3d.loft('plump_jade_body', s3d.station(0, w * 0.8, d * 0.85), s3d.station(h * 0.35, w, d), s3d.station(h * 0.8, w * 0.85, d * 0.88), s3d.station(h, w * 0.65, d * 0.68))
++        s3d.material(ob, 'plastic', color='#317C70', roughness=0.65)
+@@ -25,6 +37,0 @@
+-def tortoise_body(seed=2, w=1740, d=2180, h=650):
+-    with s3d.facets(24, smooth=True):
+-        ob = s3d.loft('plump_jade_body', s3d.station(0, w * 0.8, d * 0.85), s3d.station(h * 0.35, w, d), s3d.station(h * 0.8, w * 0.85, d * 0.88), s3d.station(h, w * 0.65, d * 0.68))
+-        s3d.material(ob, 'plastic', color='#3e9d83', roughness=0.65)
+-    return ob
+-
+@@ -32,3 +39,3 @@
+-    with s3d.facets(16, smooth=True):
+-        leg = s3d.loft('stout_leg', s3d.station(0, 430, 460), s3d.station(h * 0.65, 490, 510), s3d.station(h, 390, 420))
+-        s3d.material(leg, 'plastic', color='#4c9e80')
++    with s3d.facets(24, smooth=True):
++        leg = s3d.loft('stout_leg', s3d.station(0, 444, 466), s3d.station(72, 490, 494), s3d.station(246, 424, 442), s3d.station(427, 482, 501), s3d.station(h, 400, 435))
++        s3d.material(leg, 'plastic', color='#499D84')
+@@ -38,4 +45,4 @@
+-def curved_claws(seed=4, spread=1030, fore=-790, rear=850):
+-    with s3d.facets(10, smooth=True):
+-        path = s3d.spline([(0, 0, 330), (180, 0, 220), (330, 0, 130), (430, 0, 110)])
+-        claw = s3d.wire('curved_ivory_claw', path, [(0, 150), (0.6, 110), (1, 35)])
++def curved_claws(seed=4, spread=660, fore=-695, rear=695):
++    with s3d.facets(18, smooth=True):
++        path = s3d.spline([(0, 0, 125), (0,-82,95), (0,-155,59), (0,-203,27)])
++        claw = s3d.wire('curved_ivory_claw', path, [(0, 112), (0.6, 88), (1, 22)])
+@@ -43,11 +50,12 @@
+-        pair = s3d.at(claw, on=s3d.grid(1, 2, py=140))
+-        cluster = s3d.group('three_claws', pair)
+-        front = s3d.at(cluster, x=spread, y=fore)
+-        back = s3d.transform(s3d.copy(front), mirror='x')
+-        back = s3d.transform(back, y=rear - fore)
+-    return s3d.group('curved_claws', front, back)
+-
+-def reaching_neck(seed=5, h=1000, reach=650):
+-    with s3d.facets(16, smooth=True):
+-        ob = s3d.loft('curved_neck', s3d.station(0, 470, 480, y=220), s3d.station(h * 0.4, 390, 420, y=50), s3d.station(h * 0.8, 330, 360, y=-220), s3d.station(h, 350, 350, y=-reach * 0.65))
+-        s3d.material(ob, 'plastic', color='#4c9e80')
++        digits = [s3d.at(s3d.copy(claw),x=k*110, y=-180+abs(k)*19,rz=k*12) for k in [-1,0,1]]
++        s3d.delete(claw)
++        cluster = s3d.group('three_claws',digits)
++        copies = [s3d.at(s3d.copy(cluster), x=sign*spread, y=y,rz=sign*angle)
++                  for sign in [-1,1] for y,angle in [(fore,16),(rear,32)]]
++        s3d.delete(cluster)
++    return s3d.group('curved_claws',copies)
++
++def reaching_neck(seed=5, h=658, reach=900):
++    with s3d.facets(24, smooth=True):
++        ob = s3d.loft('curved_neck', s3d.station(-100, 270, 340, y=328),s3d.station(32, 490, 504, y=211), s3d.station(h * 0.4, 480, 480, y=-35), s3d.station(h * 0.8, 396, 420, y=-370), s3d.station(h, 350, 350, y=-reach * 0.65))
++        s3d.material(ob, 'plastic', color='#499D84')
+@@ -56,26 +64,47 @@
+-def friendly_head(seed=6, w=510, d=620, h=440):
+-    with s3d.facets(16, smooth=True):
+-        skull = s3d.loft('rounded_head', s3d.station(0, w * 0.65, d * 0.7), s3d.station(h * 0.45, w, d), s3d.station(h, w * 0.65, d * 0.65, y=100))
+-        s3d.material(skull, 'plastic', color='#e1d9b0')
+-        muzzle = s3d.at(s3d.scale(s3d.sphere('pink_muzzle', 280), (1, 0.8, 0.65)), y=-190, z=30)
+-        s3d.material(muzzle, 'plastic', color='#efb9b5')
+-        eye = s3d.at(s3d.scale(s3d.sphere('amber_eye', 150), (0.7, 1, 1.25)), x=155, y=-120, z=260)
+-        s3d.material(eye, 'glossy_plastic', color='#e9a32c')
+-        twin = s3d.transform(s3d.copy(eye), mirror='x')
+-        ear = s3d.at(s3d.cone('small_ear', 150, 170, d2=40), x=190, y=80, z=330)
+-        s3d.material(ear, 'plastic', color='#4c9e80')
+-        other = s3d.transform(s3d.copy(ear), mirror='x')
+-    return s3d.group('friendly_head', skull, muzzle, eye, twin, ear, other)
+-
+-def oval_shell(seed=7, w=1510, d=2050, h=600):
+-    with s3d.facets(20, smooth=True):
+-        ob = s3d.loft('raised_oval_shell', s3d.station(0, w * 0.85, d * 0.9), s3d.station(h * 0.45, w, d), s3d.station(h, w * 0.65, d * 0.72))
+-        s3d.material(ob, 'plastic', color='#286f79')
+-        plate = s3d.extrude('gold_hexagonal_plate', s3d.polygon(6, 420), 32)
+-        s3d.material(plate, 'brass', color='#e4bc4c')
+-        sites = s3d.ring(10, 620, start=12).move(z=390).jitter(z=45, rz=12, seed=seed + 1)
+-        plates = s3d.at(plate, on=sites)
+-        plates = s3d.scale(s3d.merge(*plates), (1, 1.22, 1))
+-    return s3d.group('oval_shell', ob, plates)
+-
+-def stone_platform(seed=8, d=1550, h=130):
++def friendly_head(seed=6, w=690, d=755, h=528):
++    with s3d.facets(24, smooth=True):
++        skull=s3d.loft('rounded_head',s3d.station(0,w*.49,d*.56),s3d.station(90,w*.84,d*.93),
++                       s3d.station(256,w,d),s3d.station(435,w*.91,d*.81,y=18),
++                       s3d.station(527,w*.5,d*.48,y=30),s3d.station(555,45,48,y=28))
++        paint(skull,jade)
++        face=[skull,ball('chin',0,-147,121,528,516,232,ivory),ball('beak',0,-243,216,460,405,203,'#F0CB86')]
++        for sign in [-1,1]:
++            def sides(name,x,y,z,w,d,h,color):
++                face.append(ball(name,sign*x,y,z,w,d,h,color))
++            sides('socket',229,-202,327,235,211,252,'#24685F')
++            sides('amber_eye',244,-222,326,212,194,224,amber)
++            sides('pupil',261,-240,327,182,184,196,'#102035')
++            sides('eye_catchlight',276,-313,377,53,53,51,'#FFFFF4')
++            sides('spark',309,-308,310,19,18,19,'#D9F6FF')
++            sides('nostril',71,-426,244,34,26,20,bronze)
++            for i in range(3):
++                sides('speckle',327+i*4,-109+i*56,238+26*sin(i*2),55,48,49,honey)
++            sides('brow',219,-199,443,194,106,55,mint)
++        face.append(line('smile',[(-193,-307,183),(-127,-392,164),(0,-423,147),(127,-392,164),(193,-307,183)],22,'#613934'))
++        for x,y,z,wid in [(0,-156,479,128),(-116,-81,504,90),(116,-81,504,90),(0,25,546,145)]:
++            face.append(ball('crown_scale',x,y,z,wid,wid*1.3,44,mint))
++    return s3d.group('friendly_head', face)
++
++def oval_shell(seed=7,w=2280,d=2650,h=690):
++    with s3d.facets(40,smooth=True):
++        ob=s3d.loft('raised_oval_shell',s3d.station(0,w*.80,d*.80),s3d.station(105,w*.993,d*.993),
++                    s3d.station(222,w,d),s3d.station(455,w*.916,d*.916),s3d.station(h,w*.61,d*.63))
++        paint(ob,deep)
++        plates=[ob]
++        for z,r,t,color in [(69,.94,88,bronze),(94,.978,74,gold),(124,.981,39,honey),(501,.874,40,gold)]:
++            plates.append(paint(s3d.at(s3d.torus('shell_edge',w*r,t),z=z,scale=(1,d/w,1)),color))
++    with s3d.facets(12,smooth=True):
++        for i in range(18):
++            a=i*pi/9
++            k=math.sqrt((w*cos(a))**2+(d*sin(a))**2)
++            x,y=.477*w*sin(a),-.477*d*cos(a)
++            az=math.degrees(math.atan2(d*sin(a),w*cos(a)))
++            stack=[]
++            for fraction,t,offset,col in [(1,126,-44,gold),(.94,36,78,sea if i%2 else '#126474'),(.72,25,110,deep),(.63,23,128,'#147C78' if i%2 else '#0D596A')]:
++                tile=s3d.extrude('scute',s3d.polygon(6,474*fraction),t)
++                stack.append(paint(s3d.at(tile,z=offset,rz=90,scale=(1,k/2500*.945,1)),col))
++            stack.append(ball('shield_stud',0,0,152,94,94,52,honey))
++            plates.append(s3d.at(s3d.group('shell_plate',stack),x=x,y=y,z=324,rx=69,rz=az))
++    return s3d.group('oval_shell',plates)
++
++def stone_platform(seed=8, d=2000, h=130):
+@@ -84 +113 @@
+-        s3d.material(base, 'ceramic', color='#f0e8c9')
++        s3d.material(base, 'ceramic', color='#F6E3BF')
+@@ -86 +115 @@
+-        s3d.material(rim, 'brass', color='#e4bc4c')
++        s3d.material(rim, 'brass', color='#E5AC52')
+@@ -88 +117 @@
+-        s3d.material(post, 'brass', color='#e4bc4c')
++        s3d.material(post, 'brass', color='#E5AC52')
+@@ -92,2 +121,2 @@
+-def observation_tower(seed=9, d=650, h=1000):
+-    with s3d.facets(16, smooth=True):
++def observation_tower(seed=9, d=720, h=880):
++    with s3d.facets(24, smooth=True):
+@@ -95 +124 @@
+-        s3d.material(shaft, 'ceramic', color='#f0e8c9')
++        s3d.material(shaft, 'ceramic', color='#F6E3BF')
+@@ -97 +126 @@
+-        s3d.material(band, 'brass', color='#e4bc4c')
++        s3d.material(band, 'brass', color='#E5AC52')
+@@ -99 +128 @@
+-        s3d.material(rail, 'brass', color='#e4bc4c')
++        s3d.material(rail, 'brass', color='#E5AC52')
+@@ -101 +130 @@
+-        s3d.material(post, 'brass', color='#e4bc4c')
++        s3d.material(post, 'brass', color='#E5AC52')
+@@ -103,2 +132 @@
+-        window = s3d.at(s3d.box('blue_window', 170, 65, 260), y=-d / 2, z=560)
+-        s3d.material(window, 'glossy_plastic', color='#2c8cbe')
++        window = arches(d)
+@@ -106 +134 @@
+-        s3d.material(cap, 'ceramic', color='#f0e8c9')
++        s3d.material(cap, 'ceramic', color='#F6E3BF')
+@@ -110 +138 @@
+-    with s3d.facets(20, smooth=True):
++    with s3d.facets(32, smooth=True):
+@@ -112 +140 @@
+-        s3d.material(dome, 'plastic', color='#3fc9c0')
++        s3d.material(dome, 'plastic', color='#0B8994')
+@@ -114 +142 @@
+-        s3d.material(rib, 'plastic', color='#69d9d0')
++        s3d.material(rib, 'brass', color=gold)
+@@ -117,2 +145,2 @@
+-        s3d.material(ring, 'brass', color='#e4bc4c')
+-    telescope_placed = s3d.at(telescope(seed=seed + 1), x=-120, y=-420, z=170)
++        s3d.material(ring, 'brass', color='#E5AC52')
++    telescope_placed = s3d.at(telescope(seed=seed + 1), x=-100, y=-382, z=167)
+@@ -122 +150 @@
+-    with s3d.facets(12, smooth=True):
++    with s3d.facets(18, smooth=True):
+@@ -124 +152 @@
+-        s3d.material(tube, 'brass', color='#e4bc4c')
++        s3d.material(tube, 'brass', color='#E5AC52')
+@@ -128,3 +156,7 @@
+-        s3d.material(collar, 'plastic', color='#3fc9c0')
+-        ob = s3d.group('telescope', tube, lens, collar)
+-        ob = s3d.at(ob, rx=62, ry=-12)
++        s3d.material(collar, 'plastic', color='#0B8994')
++        trims=[cyl('focus_band',d+22,32,z,bronze) for z in (120,430,780)]
++        trims += [cyl('enamel',d+9,220,475,deep),cyl('brass_hood',d+63,142,length-138,gold),
++                  cyl('rim_shadow',d+25,20,length+1,navy),cyl('sapphire',d*.73,12,length+17,'#2399cb'),
++                  ball('glint',-32,30,length+30,48,20,7,'#c2f8fc')]
++        ob = s3d.group('telescope', tube, lens, collar, trims)
++        ob = s3d.at(ob, rx=65, rz=-22)
+@@ -133,2 +165,2 @@
+-def satellite_turrets(seed=11, r=920):
+-    with s3d.facets(12, smooth=True):
++def satellite_turrets(seed=11, r=780):
++    with s3d.facets(18, smooth=True):
+@@ -136,5 +168,5 @@
+-        s3d.material(base, 'plastic', color='#4c9e80')
+-        cap = s3d.at(s3d.cone('turret_cone', 390, 260, d2=120), z=320)
+-        s3d.material(cap, 'plastic', color='#3fc9c0')
+-        finial = s3d.at(s3d.cylinder('gold_finial', 90, 150), z=570)
+-        s3d.material(finial, 'brass', color='#e4bc4c')
++        s3d.material(base, 'plastic', color='#499D84')
++        cap = s3d.at(s3d.cone('turret_cone', 413, 331, d2=25), z=320)
++        s3d.material(cap, 'plastic', color='#0B8994')
++        finial = s3d.at(s3d.cylinder('gold_finial', 43, 121), z=633)
++        s3d.material(finial, 'brass', color='#E5AC52')
+@@ -142 +174 @@
+-        copies = s3d.at(turret, on=s3d.ring(4, r, start=15))
++        copies = s3d.at(turret, on=s3d.ring(4, r, start=45))
+@@ -145,2 +177,2 @@
+-def crescent_moon(seed=12, d=520):
+-    with s3d.facets(16, smooth=True):
++def crescent_moon(seed=12, d=340):
++    with s3d.facets(24, smooth=True):
+@@ -148 +180 @@
+-        tool = s3d.at(s3d.cylinder('moon_notch', d * 0.65, 90), x=d * 0.36, z=-15)
++        tool = s3d.at(s3d.cylinder('moon_notch', d * 0.84, 90), x=d * 0.27, z=-15)
+@@ -150,3 +182,99 @@
+-        s3d.material(moon, 'ceramic', color='#f0e8c9')
+-        moon = s3d.at(moon, rx=75, z=d / 2)
+-    return s3d.group('crescent_moon', moon)
++        s3d.material(moon, 'brass', color=honey)
++        moon = s3d.at(moon, rx=90, rz=27, z=d / 2)
++        rays = [(cos(i*pi/4)*(68 if i%2==0 else 24),sin(i*pi/4)*(79 if i%2==0 else 24)) for i in range(8)]
++        star = paint(s3d.at(s3d.extrude('evening_star',s3d.poly(rays),28),x=119,y=32,z=172,rx=90,rz=27),honey)
++        drop = line('drop',[(119,20,218),(119,20,290),(87,8,317),(47,-7,321)],14,gold)
++        mast = s3d.at(s3d.cylinder('lunar_mast',48,235),z=-165)
++        s3d.material(mast,'brass',color='#E5AC52')
++    return s3d.group('crescent_moon', moon, mast, star, drop)
++
++
++def paint(o,c):
++    return s3d.material(o,'brass' if c in (gold,honey,bronze) else 'ceramic',color=c,
++                        metallic=.62 if c in (gold,honey,bronze) else .02,roughness=.35 if c in (gold,honey,bronze) else .55)
++
++def cyl(name,d,h,z,c,x=0,y=0):
++    return paint(s3d.at(s3d.cylinder(name,d,h),x=x,y=y,z=z),c)
++
++def ball(name,x,y,z,w,d,h,c):
++    return paint(s3d.at(s3d.sphere(name,w),x=x,y=y,z=z-h/2,scale=(1,d/w,h/w)),c)
++
++def line(name,pts,d,c):
++    return paint(s3d.wire(name,s3d.spline(pts),d),c)
++
++def arch(w,h,depth,c):
++    pts=[(-w/2,0),(w/2,0)]+[(w/2*cos(i*pi/12),h-w/2+w/2*sin(i*pi/12)) for i in range(13)]
++    return paint(s3d.at(s3d.extrude('lancet',s3d.poly(pts),depth),rx=90),c)
++
++def arches(d):
++    a=[]
++    with s3d.facets(12,smooth=True):
++        for z,h in [(45,293),(520,253)]:
++            slot=[arch(163,h,42,gold),s3d.at(arch(129,h-30,22,window),y=-35,z=11)]
++            slot+=[paint(s3d.at(s3d.box('mullion',11,17,h-41),y=-57,z=13),honey),
++                   paint(s3d.at(s3d.box('transom',129,17,12),y=-57,z=h-90),honey)]
++            frame=s3d.at(s3d.group('arched_window',slot),y=-d/2+23,z=z)
++            for i in range(10):
++                a.append(s3d.transform(s3d.copy(frame),rz=36*i))
++            s3d.delete(frame)
++    return s3d.group('windows',a)
++
++def gilding():
++    trim=[]
++    with s3d.facets(16,smooth=True):
++        tail=s3d.wire('tapered_tail',s3d.spline([(0,880,535),(0,1310,484),(63,1540,340),(182,1710,289)]),[(0,384),(.55,224),(1,21)])
++        trim.append(paint(tail,jade))
++        for x in (-660,660):
++            for y in (-595,795):
++                trim.append(cyl('anklet',474,78,207,deep,x,y))
++                for z in (198,272):
++                    trim.append(cyl('cuff',496,26,z,gold,x,y))
++                for a in range(8):
++                    t=a*pi/4
++                    trim.append(ball('scale',x+233*cos(t),y+244*sin(t),390,94,94,113,mint))
++        for i in range(4):
++            a=pi/4+i*pi/2
++            x,y=780*cos(a),150+780*sin(a)
++            for z,d,h,c in [(1585,374,48,bronze),(1621,364,25,gold),(1855,393,58,ivory),(1905,439,33,gold),(2074,239,22,gold)]:
++                trim.append(cyl('turret_trim',d,h,z,c,x,y))
++            trim.append(ball('ornament',x,y,2328,82,82,94,honey))
++            for j in range(6):
++                slot=s3d.group('turret_window',arch(95,158,32,gold),s3d.at(arch(70,137,20,deep),z=9,y=-25))
++                slot=s3d.at(slot,y=-154,z=1670)
++                trim.append(s3d.transform(slot,x=x,y=y,rz=j*60))
++        for i in range(4):
++            a=pi/2*i
++            group=[line('bracket',[(0,-861,1813),(0,-1010,1854),(0,-1268,1866),(0,-1330,1788)],34,bronze),
++                   line('brace',[(0,-912,1705),(0,-1063,1770),(0,-1131,1867)],24,gold),
++                   cyl('chain',19,100,1690,gold,0,-1330),
++                   ball('hinge',0,-1330,1786,62,62,62,honey),
++                   paint(s3d.at(s3d.cone('lantern_cap',190,76,47),y=-1330,z=1630),gold),
++                   cyl('lantern_rim',186,19,1619,bronze,0,-1330),
++                   s3d.material(s3d.at(s3d.cylinder('lantern_glass',134,180),y=-1330,z=1458),'ceramic',color='#FFB132',emission=1.4),
++                   cyl('lantern_foot',165,34,1443,bronze,0,-1330),
++                   ball('pendant',0,-1330,1423,77,77,89,gold)]
++            for k in range(6):
++                group.append(cyl('lamp_bar',13,180,1452,bronze,70*cos(k*pi/3),-1330+70*sin(k*pi/3)))
++            trim.append(s3d.transform(s3d.group('lantern',group),rz=i*90+45,y=150))
++    with s3d.facets(36,smooth=True):
++        for dia,h,z,c in [(2012,51,1463,bronze),(2018,22,1510,gold),(815,45,1610,bronze),(775,47,1940,deep),
++                          (763,40,2360,gold),(925,85,2430,deep),(1060,35,2478,gold),(185,45,2980,gold)]:
++            trim.append(cyl('cornice',dia,h,z,c,0,150))
++        trim.append(ball('moon_setting',0,150,3060,123,123,140,gold))
++        trim.append(paint(s3d.at(s3d.torus('parapet',1780,31),y=150,z=1740),gold))
++    with s3d.facets(8,smooth=True):
++        for i in range(40):
++            if i%10 in (4,5,6):continue
++            t=i*pi/20
++            trim.append(cyl('baluster',36,188,1577,bronze,890*cos(t),150+890*sin(t)))
++    with s3d.facets(12,smooth=True):
++        for angle in (0,90,180,270):
++            panel=[]
++            for sign in [-1,1]:
++                panel += [cyl('pillar',75,261,1587,ivory,sign*210,-807),cyl('capital',94,50,1811,gold,sign*210,-807),
++                          ball('opal',sign*210,-807,1870,78,78,99,sea)]
++            trim.append(s3d.transform(s3d.group('balcony',panel),rz=angle,y=150))
++        for i in range(10):
++            t=i*pi/5
++            trim.append(ball('balcony_gem',451*sin(t),150-451*cos(t),2006,57,57,59,honey))
++    return s3d.group('architectural_details',trim)

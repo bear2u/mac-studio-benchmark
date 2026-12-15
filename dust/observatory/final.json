@@ -1,0 +1,25 @@
+{
+  "stage": "final",
+  "source_sha256": "5d57da49016b19e82b55757729218e8d043a5e904c36f4b63eaf45e6d27dc9ff",
+  "status": "OK",
+  "error": null,
+  "execute_s": 1.4825922500021989,
+  "details": {
+    "usage": {
+      "cpu_s": 12.95
+    },
+    "form": "parts",
+    "glb_unit": "m",
+    "color_bounds": [
+      0,
+      1
+    ],
+    "scene_materials": 31,
+    "program_materials": 31,
+    "unassigned_primitives": 0,
+    "exporter": "materials",
+    "latency_s": 1.2415709999986575
+  },
+  "glb_bytes": 1496544,
+  "glb_sha256": "56c50c03bf728cbc4d87c843bd92bcc053bfb84a91459ff55cc6a39032681197"
+}
