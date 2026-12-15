@@ -1,24 +1,149 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vidu S3 Mini · 영상 편집과 말하는 아바타</title><link rel="stylesheet" href="../../wemm/detail.css"><style>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vidu S3 Mini와 Pro · 한국어 아바타 비교와 영상 편집</title><link rel="stylesheet" href="../../wemm/detail.css"><style>
 .shot img,.clip video{width:100%;height:auto;border-radius:.4rem;border:1px solid #dbe2ee;display:block;margin:.6rem 0}.clip.tall video{max-width:24rem}.metrics.small{gap:1.2rem;margin:.6rem 0}.metrics.small dd{font-size:1.1rem}
 .inputs{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}.inputs figure{margin:0}.inputs img{height:11rem;width:auto;border-radius:.4rem;border:1px solid #dbe2ee;display:block}.inputs figcaption{font-size:.8rem;color:#56657d}
 table.stages{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.92rem}table.stages td,table.stages th{border-bottom:1px solid #dbe2ee;padding:.4rem .5rem;text-align:left;vertical-align:top}table.stages td:last-child,table.stages th:last-child{text-align:right;white-space:nowrap}table.shots td:last-child{text-align:left;white-space:normal}
-details.prompt pre{white-space:pre-wrap;font-size:.82rem;background:#f4f6fa;padding:.8rem;border-radius:.4rem}</style></head>
-<body><header class="top"><div class="wrap"><a href="../../index.html">Mac AI 벤치마크</a><time datetime="2026-12-08">2026.12.08</time></div></header>
+details.prompt pre{white-space:pre-wrap;font-size:.82rem;background:#f4f6fa;padding:.8rem;border-radius:.4rem}
+#avatar-pro h2{font-size:clamp(1.3rem,3.3vw,1.85rem);letter-spacing:-.04em;line-height:1.35;margin:.5rem 0}
+#avatar-pro{word-break:keep-all;overflow-wrap:anywhere}
+.comparison{display:grid;grid-template-columns:1.13fr 1fr;gap:clamp(1.25rem,3vw,2rem);align-items:start}
+.comparison>*{min-width:0}
+.viewer{aspect-ratio:24/23;background:#121719;border-radius:.45rem;overflow:hidden}
+.viewer video{width:100%;height:100%;object-fit:contain}
+.comparison button{font:inherit;font-size:.91rem;min-height:2.65rem;cursor:pointer;color:#2449a4;border:0;background:none;border-radius:.35rem;padding:.35rem .25rem}
+.comparison button:hover{background:#e1e8f6}
+.comparison button:focus-visible{outline:3px solid #3157c8;outline-offset:2px}
+.toggle,.moments{display:grid;gap:.25rem}
+.toggle{grid-template-columns:1fr 1fr;margin-top:.65rem;background:#f0f3f9;padding:.2rem;border-radius:.5rem}
+.toggle [aria-pressed="true"]{background:#223660;color:white;font-weight:650}
+.moments{grid-template-columns:repeat(4,1fr);margin:.5rem 0}
+.moments button{border:1px solid #ced8e9;font-size:.86rem}
+.measure h3{margin:0 0 .75rem;font-size:1.1rem}
+.measure p,.compare-note,.files{font-size:.93rem}
+.measure p:last-child{margin-bottom:0}
+.runtime{display:grid;grid-template-columns:auto auto;align-items:baseline;row-gap:.2rem;margin:.55rem 0;font-variant-numeric:tabular-nums;font-weight:650}
+.runtime b{text-align:right;color:#274594;font-size:1.1rem}
+.runtime.pro b{color:#08695d}
+.bar{grid-column:1/-1;background:#edf1f8;border-radius:.2rem}
+.bar i{display:block;background:#4763b6;height:.66rem;border-radius:inherit}
+.pro .bar i{background:#0c8272}
+.measure table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.91rem;margin:.8rem 0}
+.measure th,.measure td{padding:.42rem .45rem;border-bottom:1px solid #dde4ef;text-align:right}
+.measure thead{background:#f0f3f9}
+.measure th:first-child{text-align:left}
+.measure tbody th{font-weight:500;color:#465771}
+.measure thead th:last-child{color:#08695d}
+.compare-note{margin:1.2rem 0 1rem;padding-top:1rem;border-top:1px solid #dbe2ee}
+.files{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin:1rem 0 0}
+@media(max-width:800px){
+  .comparison{grid-template-columns:1fr}
+  .viewer{max-height:75vh}
+  .viewer.portrait{aspect-ratio:3/4}
+  .comparison figure{width:100%;max-width:34rem;justify-self:center}
+  .measure th,.measure td{padding:.4rem .15rem}
+}
+@media(max-width:480px){
+  .moments{grid-template-columns:1fr 1fr}
+  .measure table{font-size:.84rem}
+  .comparison button{min-height:2.75rem}
+  #avatar-pro .conditions{padding:.7rem}
+  #avatar-pro table.stages{font-size:.85rem}
+}
+</style></head>
+<body><header class="top"><div class="wrap"><a href="../../index.html">Mac AI 벤치마크</a><time datetime="2026-12-15">2026.12.15</time></div></header>
 <main class="wrap"><nav class="models" aria-label="이동"><a href="../../index.html?section=video">← 모델 목록</a></nav>
-<h1>Vidu S3 Mini</h1><p>Vidu S3는 영상 편집(Editing)과 말하는 아바타(Avatar) 두 가지 모델로 이루어져 있습니다. 공개 코드는 NVIDIA GPU 4~8장이 필요해서, Mini 백본과 리파이너를 Apple Silicon GPU 한 개에서 돌도록 포팅한 뒤 저장소에 들어 있는 공식 예제 두 개를 30초 길이로 한 번씩 생성했습니다.</p>
+<h1>Vidu S3 Mini와 Pro</h1>
+<p style="word-break:keep-all">Mac Studio M5 Ultra에서 Avatar Mini와 Pro로 한국어 영상을 만들고, 표정과 손짓, 생성 시간을 비교했습니다.</p>
+<nav class="questions" aria-label="바로가기"><a href="#avatar-pro">Mini와 Pro 비교</a><a href="#editing-mini">Editing Mini</a><a href="#avatar-mini">Avatar Mini</a><a href="#avatar-korean">Avatar Mini · 한국어</a><a href="#realtime">실시간 여부</a></nav>
+
+<article id="avatar-pro" aria-labelledby="compare-title">
+  <header><span>Avatar · 한국어 30초</span><strong>Mini vs Pro</strong></header>
+  <h2 id="compare-title">Pro는 Mini보다 1분 7초 더 걸렸습니다</h2>
+  <p>같은 인물 사진과 한국어 음성으로 만든 두 영상입니다. 왼쪽은 Mini, 오른쪽은 Pro입니다. <strong>19초</strong>에 두 모델 모두 손으로 하트를 만들지만, Mini는 카메라를 보고 Pro는 손을 내려다봅니다.</p>
+  <div class="comparison">
+    <figure>
+      <div class="viewer">
+        <video id="pair" aria-label="왼쪽 Avatar Mini와 오른쪽 Avatar Pro 한국어 비교 영상" controls playsinline preload="metadata" width="960" height="920" poster="avatar-mini-vs-pro.jpg" src="avatar-mini-vs-pro.mp4">
+          <track kind="captions" label="한국어" srclang="ko" src="avatar-pro-ko.vtt">
+        </video>
+        <video id="pro-only" aria-label="Avatar Pro 한국어 단독 영상" controls playsinline preload="none" width="576" height="1032" poster="avatar-pro-korean.jpg" src="avatar-pro-korean.mp4" hidden>
+          <track kind="captions" label="한국어" srclang="ko" src="avatar-pro-ko.vtt">
+        </video>
+      </div>
+      <div id="clip-tools" hidden>
+        <div class="toggle" role="group" aria-label="영상 선택">
+          <button type="button" aria-controls="pair" aria-pressed="true">Mini와 Pro 나란히</button>
+          <button type="button" aria-controls="pro-only" aria-pressed="false">Pro만 보기</button>
+        </div>
+        <div class="moments" role="group" aria-label="선택한 장면에서 일시 정지">
+          <button type="button" data-time="10">10초 V 사인</button>
+          <button type="button" data-time="16">16초 검지</button>
+          <button type="button" data-time="19">19초 하트</button>
+          <button type="button" data-time="29">29초 인사</button>
+        </div>
+      </div>
+      <figcaption>시간 버튼을 누르면 해당 시점에서 멈춥니다. 한국어 자막을 켤 수 있습니다.</figcaption>
+    </figure>
+    <section class="measure" aria-labelledby="time-title">
+      <h3 id="time-title">30초 영상 생성 시간</h3>
+      <div class="runtime"><span>Mini</span><b>8분 02초</b><span class="bar" aria-hidden="true"><i style="width:87.83%"></i></span></div>
+      <div class="runtime pro"><span>Pro</span><b>9분 09초</b><span class="bar" aria-hidden="true"><i></i></span></div>
+      <p>Mini는 482초, Pro는 548.77초로 Pro가 <strong>13.9%</strong> 더 걸렸습니다. 이 Mac에서는 두 모델 모두 실시간 대화 속도를 따라가지 못했습니다.</p>
+      <table aria-label="Avatar Mini와 Pro의 백본과 실행 환경 비교">
+        <thead><tr><th scope="col">항목</th><th scope="col">Mini</th><th scope="col">Pro</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">백본 구조</th><td>Dense</td><td>MoE</td></tr>
+          <tr><th scope="row">전체 매개변수</th><td>19.2B</td><td>132.8B</td></tr>
+          <tr><th scope="row">활성 매개변수</th><td>19.2B</td><td>23.6B</td></tr>
+          <tr><th scope="row">배포 가중치</th><td>INT8</td><td>W4A8</td></tr>
+          <tr><th scope="row">백본 파일 크기</th><td>26.3 GB</td><td>88.9 GB</td></tr>
+          <tr><th scope="row">Mac 실행 방식</th><td>MPS</td><td>MLX + MPS</td></tr>
+          <tr><th scope="row">영상 길이 대비</th><td>16.1배</td><td>18.3배</td></tr>
+        </tbody>
+      </table>
+      <p>Mini는 매번 백본 전체를 사용합니다. Pro는 입력에 따라 일부 전문가만 선택하므로 전체 1,328억 개 중 토큰당 236억 개를 사용합니다. 두 모델은 같은 12.9B 리파이너로 해상도를 높입니다.</p>
+    </section>
+  </div>
+  <p class="compare-note">두 실행 모두 동작 지시 10개, 시드 42, 해상도 프리셋 512를 사용하고 프롬프트 임베딩을 재사용했습니다. 출력은 768×1376, 24fps, 721프레임입니다. 모델별로 한 번씩 측정했습니다. 코드 버전과 실행 방식도 달라 모델 크기만으로 시간 차이를 설명하기는 어렵습니다. 입 모양과 발음의 일치도는 따로 측정하지 않았습니다.</p>
+  <details class="conditions">
+    <summary>Pro 실행 환경과 단계별 시간 · 최대 메모리 156.2 GiB</summary>
+    <p>2026년 12월 15일, Mac Studio M5 Ultra 256GB에서 Vidu S3 <a href="https://github.com/shengshu-ai/Vidu-S3/tree/c03189aacaf4aed85d3cb26ef35ddae150c3086f">c03189a</a>를 바탕으로 실행했습니다. MLX 0.32.5로 백본과 리파이너를, PyTorch 2.15.0의 MPS로 업스케일러와 영상 인코더·디코더를 실행했습니다.</p>
+    <p>공개 W4A8 가중치 중 전문가 가중치는 그룹별 배율을 반영한 8비트 값으로, 나머지 밀집 가중치와 INT8 리파이너는 BF16으로 풀었습니다. CUDA의 활성값 INT8 양자화는 적용하지 않았습니다. 메모리 압축을 줄이기 위해 백본 프로세스의 MLX 메모리 고정 한도를 156 GiB로 설정했습니다.</p>
+    <table class="stages" aria-label="Avatar Pro 단계별 측정 시간">
+      <thead><tr><th scope="col">실행 단계</th><th scope="col">시간</th></tr></thead>
+      <tbody>
+        <tr><td>한국어 음성 인코딩</td><td>12.09초</td></tr>
+        <tr><td>사진 인코딩과 복원 확인</td><td>1.85초</td></tr>
+        <tr><td>백본 로딩과 추론</td><td>294.82초</td></tr>
+        <tr><td>고해상도 보정, 디코딩, MP4 저장</td><td>240.01초</td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row">전체</th><td>548.77초</td></tr></tfoot>
+    </table>
+    <p>각 단계를 별도 프로세스로 순차 실행하고 <code>/usr/bin/time -l</code>의 경과 시간을 합산했습니다. 최대 메모리는 네 프로세스 중 가장 큰 값입니다. 한국어 Mini 실행 기록에는 최대 메모리 수치가 없습니다. 아래 Mini의 51.2 GB는 영어 예제 수치입니다.</p>
+    <p>다운로드, 음성 합성, 프롬프트 캐시 생성, 사후 음성 정렬, 비교본 제작과 웹용 재압축 시간은 제외했습니다. Pro의 순수 백본 추론은 229.72초였습니다. 처음 10개 구간을 제외한 50개 구간에서 영상 0.5초를 생성하고 보정해 출력하는 데 평균 7.60초가 걸렸습니다.</p>
+    <p><a href="https://github.com/shengshu-ai/Vidu-S3#model-specifications">공식 모델 사양</a> · <a href="https://huggingface.co/GensPI/Vidu-S3#checkpoints">배포 가중치</a></p>
+  </details>
+  <nav class="files" aria-label="한국어 영상 파일">
+    <a href="avatar-mini-vs-pro.mp4" download>비교 영상 다운로드</a>
+    <a href="avatar-pro-korean.mp4" download>Pro 단독 영상 다운로드</a>
+    <a href="#avatar-korean">Mini 영상과 한국어 대본</a>
+  </nav>
+</article>
+
+<h2>Mini 공식 예제와 한국어 테스트</h2>
+<p>Vidu S3는 영상 편집(Editing)과 말하는 아바타(Avatar) 두 가지 모델로 이루어져 있습니다. 공개 코드는 NVIDIA GPU 4~8장이 필요해서, Mini 백본과 리파이너를 Apple Silicon GPU 한 개에서 돌도록 포팅한 뒤 저장소에 들어 있는 공식 예제 두 개를 30초 길이로 한 번씩 생성했습니다.</p>
 <dl class="metrics">
   <div><dt>Editing Mini · 30초 영상</dt><dd>9분 09초</dd></div>
   <div><dt>Avatar Mini · 30초 영상</dt><dd>8분 37초</dd></div>
   <div><dt>실시간 대비</dt><dd>18배 / 17배 느림</dd></div>
 </dl>
-<details class="conditions"><summary>실행 환경과 측정 방법</summary>
+<details class="conditions"><summary>Mini 실행 환경과 측정 방법 · 2026.12.08</summary>
 <p>Mac Studio M5 Ultra, 통합 메모리 256GB. PyTorch 2.15.0, MPS, 프로세스 한 개. Vidu-S3 저장소 8bbc0e7(2026-12-07)에 Mac용 수정을 더했습니다. 가중치는 GensPI/Vidu-S3의 INT8 양자화본(Editing Mini 백본 18.0GB, Avatar Mini 백본 26.3GB, Editing 리파이너 8.5GB, Avatar 리파이너 16.7GB)이고, 텍스트 인코더는 T5Gemma 9B-9B, VAE는 Wan2.2와 LightVAE 디코더입니다.</p>
 <p>포팅에서 바꾼 점: CUDA/Triton 커널(INT8 GEMM, RoPE, 리파이너 연산)과 FlashAttention·SageAttention을 PyTorch 연산으로 대체했습니다. INT8 가중치는 로딩할 때 BF16으로 풀어서 씁니다(W8A16). 원본은 GPU 여러 장에서 백본과 리파이너가 동시에 스트리밍하지만, 여기서는 텍스트 인코더 → VAE 인코드 → 백본 전체 → 리파이너와 디코드 순서로 한 모델씩 올렸다 내립니다. 따라서 원본과 수치가 완전히 같지 않을 수 있습니다.</p>
 <p>해상도 프리셋 512(출력은 2배), 시드 42, 24fps. 각 예제를 텍스트 임베딩 캐시가 없는 상태에서 1회 실행했고, 다른 생성 작업은 동시에 돌리지 않았습니다. 전체 시간은 <code>/usr/bin/time</code>으로 잰 프로세스 시작부터 종료까지이며 모델 로딩과 MP4 저장을 포함합니다. 최대 메모리는 같은 도구가 보고한 peak memory footprint입니다. 가중치는 이미 디스크에 있는 상태였습니다.</p>
-<p>Pro 백본(MoE, 125~133B)과 실시간 스트리밍(S3-Studio)은 포팅하지 않았습니다.</p>
+<p>Editing Pro와 실시간 스트리밍(S3-Studio)은 시험하지 않았습니다. <a href="#avatar-pro">Avatar Pro</a>는 12월 15일에 따로 측정했습니다.</p>
 <p><a href="https://huggingface.co/GensPI/Vidu-S3">모델 페이지</a> · <a href="https://github.com/shengshu-ai/Vidu-S3">코드 저장소</a></p></details>
-<h2>예제별 결과</h2><nav class="questions" aria-label="바로가기"><a href="#editing-mini">Editing Mini</a><a href="#avatar-mini">Avatar Mini</a><a href="#avatar-korean">Avatar Mini · 한국어</a><a href="#realtime">실시간 여부</a></nav>
+
 
 <article id="editing-mini"><header><span>editing-mini</span><strong>9분 09초</strong></header>
 <h3>Editing Mini · 인물과 배경 교체</h3><p>원본 영상의 움직임은 그대로 두고 글과 참고 이미지로 지시한 내용을 바꾸는 모델입니다. 입력은 정원에서 말하는 남성의 30초 영상, 참고 이미지 두 장(바꿀 인물, 바꿀 배경), 편집 프롬프트 3,325자입니다.</p>
@@ -89,6 +214,47 @@ Preserve existing screen overlays outside the declared edit scope.</pre></detail
 </article>
 
 <article id="realtime"><header><span>realtime</span><strong>불가</strong></header>
-<h3>이 Mac에서 실시간이 되는가</h3><p>이 포팅으로는 되지 않습니다. 30초 영상에 Editing Mini는 549초, Avatar Mini는 517초가 걸려 각각 실시간의 약 18배, 17배입니다. Avatar는 0.5초 분량 한 청크에 백본 2.70초와 리파이너·디코드 4.07초가 듭니다.</p>
-<p>원본은 NVIDIA GPU 8장(백본 4장, 리파이너 4장)에 INT8 커널과 CUDA 그래프를 써서 1080p 실시간 스트리밍을 하도록 만들어졌습니다. 여기서는 GPU 한 개에서 일반 PyTorch 연산으로 순서대로 실행했습니다. 더 낮은 해상도 프리셋이나 다른 런타임은 시험하지 않았습니다.</p></article>
-</main></body></html>
+<h3>이 Mac에서 실시간이 되는가</h3><p>이 포팅으로는 되지 않습니다. 30초 영상에 Editing Mini는 549초, Avatar Mini는 517초가 걸려 각각 실시간의 약 18배, 17배입니다. 영어 예제의 Avatar Mini는 0.5초 분량 한 청크에 백본 2.70초와 리파이너·디코드 4.07초가 듭니다.</p>
+<p>원본은 NVIDIA GPU 8장(백본 4장, 리파이너 4장)에 INT8 커널과 CUDA 그래프를 써서 1080p 실시간 스트리밍을 하도록 만들어졌습니다. 이 Mac에서는 GPU 한 개로 백본과 리파이너를 순서대로 실행했습니다. <a href="#avatar-pro">한국어 30초 비교</a>에서 Mini는 영상 길이의 16.1배, Pro는 18.3배가 걸렸습니다. Pro는 모델 로딩을 제외해도 0.5초 분량을 처리하는 데 평균 7.60초가 걸렸습니다(마지막 50개 구간).</p></article>
+</main>
+<script>
+(() => {
+  const tools = document.getElementById('clip-tools');
+  const viewer = document.querySelector('#avatar-pro .viewer');
+  let current = document.getElementById('pair');
+  const choices = tools.querySelectorAll('[aria-controls]');
+  tools.hidden = false;
+
+  function seek(clip, seconds) {
+    if (clip.readyState === 0) clip.preload = 'auto';
+    clip.currentTime = seconds;
+  }
+
+  choices.forEach(button => button.addEventListener('click', () => {
+    const next = document.getElementById(button.getAttribute('aria-controls'));
+    if (next === current) return;
+    const playing = !current.paused;
+    const time = current.currentTime;
+    current.pause();
+    next.volume = current.volume;
+    next.muted = current.muted;
+    next.playbackRate = current.playbackRate;
+    if (current.textTracks.length && next.textTracks.length) {
+      next.textTracks[0].mode = current.textTracks[0].mode;
+    }
+    current.hidden = true;
+    current = next;
+    current.hidden = false;
+    viewer.classList.toggle('portrait', current.id === 'pro-only');
+    choices.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    if (time || current.readyState) seek(current, time);
+    if (playing) current.play().catch(() => {});
+  }));
+
+  tools.querySelectorAll('[data-time]').forEach(button => button.addEventListener('click', () => {
+    current.pause();
+    seek(current, Number(button.dataset.time));
+  }));
+})();
+</script>
+</body></html>
