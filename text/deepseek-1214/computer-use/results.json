@@ -1,0 +1,423 @@
+{
+  "date": "2026-12-16",
+  "model": "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+  "device": "Mac Studio M5 Ultra 256 GiB",
+  "runtime": "MLX-Serve 26.12.2 · mlx-gguf · Vision · DSpark",
+  "context": 131072,
+  "screenshot_trials": {
+    "browser": "offline Chromium",
+    "screen": [
+      1100,
+      800
+    ],
+    "temperature": 0,
+    "max_output_tokens": 1800,
+    "settle_ms_per_step": 780,
+    "units": "seconds",
+    "runs": [
+      {
+        "model": "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+        "goal": "자료실 안의 보고서에서 12월 확인 코드를 찾아라. 코드가 보이면 done으로 코드만 답한다.",
+        "kind": "report",
+        "passed": true,
+        "reached": true,
+        "expected": "QT-7694",
+        "answer": "QT-7694",
+        "seconds": 12.78,
+        "inference": 9.52,
+        "steps": [
+          {
+            "image": "screens/report-01.png",
+            "action": {
+              "action": "click",
+              "x": 550,
+              "y": 260
+            },
+            "seconds": 2.024,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/report-02.png",
+            "action": {
+              "action": "click",
+              "x": 180,
+              "y": 260
+            },
+            "seconds": 2.688,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/report-03.png",
+            "action": {
+              "action": "click",
+              "x": 920,
+              "y": 260
+            },
+            "seconds": 2.159,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/report-04.png",
+            "action": {
+              "action": "done",
+              "answer": "QT-7694"
+            },
+            "seconds": 2.653,
+            "finish": "stop"
+          }
+        ],
+        "setting": "추론 low",
+        "title": "보고서 찾기"
+      },
+      {
+        "model": "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+        "goal": "상단 돋보기 검색 기능으로 Solar Rings를 직접 입력해 검색하고, 결과에서 이 작품의 상세 창을 열어라. 상세 창에 적힌 재고 수량을 done으로 숫자만 답해라.",
+        "kind": "search",
+        "passed": true,
+        "reached": true,
+        "expected": "18",
+        "answer": "18",
+        "seconds": 24.75,
+        "inference": 21.3,
+        "steps": [
+          {
+            "image": "screens/search-05.png",
+            "action": {
+              "action": "click",
+              "x": 930,
+              "y": 30
+            },
+            "seconds": 2.774,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/search-06.png",
+            "action": {
+              "action": "type",
+              "text": "Solar Rings"
+            },
+            "seconds": 10.198,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/search-07.png",
+            "action": {
+              "action": "click",
+              "x": 210,
+              "y": 480
+            },
+            "seconds": 6.525,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/search-08.png",
+            "action": {
+              "action": "done",
+              "answer": "18"
+            },
+            "seconds": 1.802,
+            "finish": "stop"
+          }
+        ],
+        "setting": "추론 low",
+        "title": "작품 재고 조회"
+      },
+      {
+        "model": "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+        "goal": "Blue Hour 포스터를 장바구니에 정확히 2개 담아라. 장바구니 화면에서 결제 예정 금액을 확인하고 done으로 원 단위 숫자만 답해라. 주문하기는 절대 누르지 마라.",
+        "kind": "cart",
+        "passed": false,
+        "reached": false,
+        "expected": "84000",
+        "answer": "",
+        "seconds": 51.15,
+        "inference": 48.47,
+        "steps": [
+          {
+            "image": "screens/search-05.png",
+            "action": {
+              "action": "click",
+              "x": 930,
+              "y": 330
+            },
+            "seconds": 10.317,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/search-05.png",
+            "action": {
+              "action": "click",
+              "x": 160,
+              "y": 430
+            },
+            "seconds": 16.451,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/search-05.png",
+            "action": {},
+            "seconds": 21.698,
+            "finish": "length",
+            "reason": "출력 한도 1,800토큰에 도달해 다음 행동이 없었습니다."
+          }
+        ],
+        "setting": "추론 low",
+        "title": "장바구니 담기"
+      },
+      {
+        "model": "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+        "goal": "자료실 안의 보고서에서 12월 확인 코드를 찾아라. 코드가 보이면 done으로 코드만 답한다.",
+        "kind": "report",
+        "passed": false,
+        "reached": false,
+        "expected": "QT-6343",
+        "answer": "",
+        "seconds": 2.26,
+        "inference": 1.44,
+        "steps": [
+          {
+            "image": "screens/report-01.png",
+            "action": {},
+            "seconds": 1.443,
+            "finish": "stop",
+            "reason": "설명이 섞인 응답을 실행기가 거부했습니다."
+          }
+        ],
+        "setting": "추론 끔",
+        "title": "보고서 찾기"
+      },
+      {
+        "model": "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+        "goal": "상단 돋보기 검색 기능으로 Solar Rings를 직접 입력해 검색하고, 결과에서 이 작품의 상세 창을 열어라. 상세 창에 적힌 재고 수량을 done으로 숫자만 답해라.",
+        "kind": "search",
+        "passed": false,
+        "reached": false,
+        "expected": "18",
+        "answer": "",
+        "seconds": 1.96,
+        "inference": 1.06,
+        "steps": [
+          {
+            "image": "screens/search-05.png",
+            "action": {},
+            "seconds": 1.064,
+            "finish": "stop",
+            "reason": "설명이 섞인 응답을 실행기가 거부했습니다."
+          }
+        ],
+        "setting": "추론 끔",
+        "title": "작품 재고 조회"
+      },
+      {
+        "model": "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+        "goal": "Blue Hour 포스터를 장바구니에 정확히 2개 담아라. 장바구니 화면에서 결제 예정 금액을 확인하고 done으로 원 단위 숫자만 답해라. 주문하기는 절대 누르지 마라.",
+        "kind": "cart",
+        "passed": false,
+        "reached": false,
+        "expected": "84000",
+        "answer": "",
+        "seconds": 2.64,
+        "inference": 1.74,
+        "steps": [
+          {
+            "image": "screens/search-05.png",
+            "action": {},
+            "seconds": 1.744,
+            "finish": "stop",
+            "reason": "설명이 섞인 응답을 실행기가 거부했습니다."
+          }
+        ],
+        "setting": "추론 끔",
+        "title": "장바구니 담기"
+      },
+      {
+        "model": "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+        "goal": "자료실 안의 보고서에서 12월 확인 코드를 찾아라. 코드가 보이면 done으로 코드만 답한다.",
+        "kind": "report",
+        "passed": true,
+        "reached": true,
+        "expected": "QT-9176",
+        "answer": "QT-9176",
+        "seconds": 10.1,
+        "inference": 6.82,
+        "steps": [
+          {
+            "image": "screens/report-01.png",
+            "action": {
+              "action": "click",
+              "x": 500,
+              "y": 300
+            },
+            "seconds": 1.392,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/report-09.png",
+            "action": {
+              "action": "click",
+              "x": 160,
+              "y": 270
+            },
+            "seconds": 2.353,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/report-10.png",
+            "action": {
+              "action": "click",
+              "x": 920,
+              "y": 270
+            },
+            "seconds": 1.68,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/report-11.png",
+            "action": {
+              "action": "done",
+              "answer": "QT-9176"
+            },
+            "seconds": 1.399,
+            "finish": "stop"
+          }
+        ],
+        "setting": "추론 끔 + 명령 추출",
+        "title": "보고서 찾기"
+      },
+      {
+        "model": "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+        "goal": "상단 돋보기 검색 기능으로 Solar Rings를 직접 입력해 검색하고, 결과에서 이 작품의 상세 창을 열어라. 상세 창에 적힌 재고 수량을 done으로 숫자만 답해라.",
+        "kind": "search",
+        "passed": true,
+        "reached": true,
+        "expected": "18",
+        "answer": "18",
+        "seconds": 27.74,
+        "inference": 24.3,
+        "steps": [
+          {
+            "image": "screens/search-05.png",
+            "action": {
+              "action": "click",
+              "x": 935,
+              "y": 45
+            },
+            "seconds": 1.061,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/search-06.png",
+            "action": {
+              "action": "type",
+              "text": "Solar Rings"
+            },
+            "seconds": 20.002,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/search-07.png",
+            "action": {
+              "action": "click",
+              "x": 215,
+              "y": 480
+            },
+            "seconds": 2.581,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/search-08.png",
+            "action": {
+              "action": "done",
+              "answer": "18"
+            },
+            "seconds": 0.658,
+            "finish": "stop"
+          }
+        ],
+        "setting": "추론 끔 + 명령 추출",
+        "title": "작품 재고 조회"
+      },
+      {
+        "model": "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+        "goal": "Blue Hour 포스터를 장바구니에 정확히 2개 담아라. 장바구니 화면에서 결제 예정 금액을 확인하고 done으로 원 단위 숫자만 답해라. 주문하기는 절대 누르지 마라.",
+        "kind": "cart",
+        "passed": false,
+        "reached": false,
+        "expected": "84000",
+        "answer": "",
+        "seconds": 26.43,
+        "inference": 23.8,
+        "steps": [
+          {
+            "image": "screens/search-05.png",
+            "action": {
+              "action": "click",
+              "x": 170,
+              "y": 350
+            },
+            "seconds": 1.252,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/cart-12.png",
+            "action": {
+              "action": "click",
+              "x": 715,
+              "y": 430
+            },
+            "seconds": 3.748,
+            "finish": "stop"
+          },
+          {
+            "image": "screens/cart-12.png",
+            "action": {},
+            "seconds": 18.805,
+            "finish": "length",
+            "reason": "출력 한도 1,800토큰에 도달해 다음 행동이 없었습니다."
+          }
+        ],
+        "setting": "추론 끔 + 명령 추출",
+        "title": "장바구니 담기"
+      }
+    ],
+    "screen_sha256": {
+      "screens/report-01.png": "096c755052260fa8b8f03d3ee9249bb0c6043670c3c200584c15d8bd0c00a256",
+      "screens/report-02.png": "875cd7a24de028e5f6a7a8623418209bf7833cc05129cc1849a382baddd6ee66",
+      "screens/report-03.png": "5f12bee876250bcd1d835c8b42681989428e5f5e469fa76265c49ea58890f460",
+      "screens/report-04.png": "a59f4995fb09f6a57627f7dcb782c1fb19266df1b9062de3ce8aa117269e515a",
+      "screens/search-05.png": "24b0f9a18306295272ecbb10880a39b1475020ab565b9bee982545f15dfede9e",
+      "screens/search-06.png": "9100c6c574f99daa2190b391ad98cd44a44efeefae67fb659d8025ed73ffc42d",
+      "screens/search-07.png": "e0ae59cc64c600e01f6b8c22f109fdc2af93f7afd6b2b126fffd10d9d6fd02be",
+      "screens/search-08.png": "7a03ada7eff60784bdf1d4a087dbb813d52c9d7e0b4901b423d9fa3f6e367432",
+      "screens/report-09.png": "ab06bb7f340cc5dbd344909b8b2a1f4b9f7c283b228c3c8662c8a21b01cfb1f6",
+      "screens/report-10.png": "7edaa7073285951a98b2c7a7d5f9b223d5734f1013623c105ee0203760dbc637",
+      "screens/report-11.png": "247fee769cd19a1b2bab89f11edb5a68aed48496a123847ddf3bb0f0bac20216",
+      "screens/cart-12.png": "8b05c544222e52c8ed554c8742096e3129935505710577a7327979e190344b8c"
+    }
+  },
+  "browser_tools": {
+    "runtime": "OpenCode 1.19.6 + Playwright MCP",
+    "profile": "isolated Chrome",
+    "thinking": false,
+    "temperature": 0.05,
+    "task": "Blue Hour 2개 담고 결제 예정 금액 확인",
+    "tools": [
+      "tabs",
+      "snapshot",
+      "click",
+      "snapshot",
+      "select_option",
+      "click",
+      "snapshot",
+      "close"
+    ],
+    "product": "Blue Hour",
+    "quantity": 2,
+    "unit_price_krw": 42000,
+    "shipping_krw": 0,
+    "total_krw": 84000,
+    "passed": true,
+    "order_submitted": false,
+    "snapshot_excerpt": "cart-snapshot.txt"
+  }
+}

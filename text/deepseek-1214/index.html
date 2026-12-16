@@ -50,7 +50,7 @@ main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-off
 </style></head><body>
 <header><div class="wrap"><a href="../../?section=text#deepseek-1214">← Mac AI 벤치마크</a><time datetime="2026-12-16">2026.12.16</time></div></header>
 <div class="hero"><div class="wrap"><div class="chip">ATOMICCHAT · IQ2_XXS / ENGRAM Q3_K</div><h1>DeepSeek V4.1 Flash 1214 · 8K와 128K</h1><p>Mac Studio M5 Ultra · 통합 메모리 256GiB · 외장 SSD · MLX-Serve 26.12.2</p><code class="identity">AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K</code></div></div>
-<main class="wrap"><nav aria-label="목차"><a href="#context">8K와 128K</a><a href="#opencode">OpenCode</a><a href="#models">모델 전체 이름</a><a href="#memory">8K 메모리</a><a href="#compare">DS4 Q2 비교</a><a href="#accuracy">문항별 결과</a><a href="#speed">응답 속도</a></nav>
+<main class="wrap"><nav aria-label="목차"><a href="#context">8K와 128K</a><a href="#opencode">OpenCode</a><a href="computer-use/">DS4 Q2 컴퓨터 유즈 ↗</a><a href="#models">모델 전체 이름</a><a href="#memory">8K 메모리</a><a href="#compare">DS4 Q2 비교</a><a href="#accuracy">문항별 결과</a><a href="#speed">응답 속도</a></nav>
 <section id="context"><h2>128K에서 13만 토큰을 읽고 세 값을 모두 찾았습니다</h2>
 <p>AtomicChat 1214에 도서 목록 16,308행을 한 번에 입력했습니다. 모델이 목록의 앞·중간·끝에서 보관함 번호 세 개를 순서대로 찾았습니다. 첫 답변까지 <strong>4분 26초</strong>가 걸렸습니다.</p>
 <div class="cards">
@@ -83,12 +83,15 @@ main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-off
 <p class="note">도구 호출 전후의 요청별 입력은 16,353 → 16,462 → 16,588토큰이었습니다. 위의 130,537토큰 조회는 MLX-Serve API로 별도 실행했습니다.</p>
 <h3>8K 설정 · FOLIO 쇼핑몰 개발</h3><p>OpenCode와 DeepSeek가 포스터 8종, 프론트엔드, Node.js 서버, SQLite 주문 처리와 테스트를 작성하고 수정했습니다. Codex가 작업을 나눠 지시하고 설정과 검증을 맡았습니다.</p>
 <p>상품 목록, 잘못된 주문 거부, 재고 부족 시 롤백, 금액·배송비·영수증과 재고 차감 검증을 포함한 자동 테스트 <strong>4개가 모두 통과</strong>했습니다. 데모 주문으로 확인했으며 실제 결제와 배송은 제외했습니다.</p></section>
+<section id="computer-use"><h2>DS4 Q2 · 컴퓨터 유즈</h2>
+<p>비전 인코더를 연결한 1214 DS4 Q2는 추론 low에서 화면만 보고 보고서의 코드와 상품 재고를 찾았습니다. 장바구니 수량 변경은 화면 좌표만으로 완료하지 못했습니다. OpenCode에서 브라우저 도구를 사용하자 두 개를 담고 결제 예정 금액 84,000원을 확인했습니다.</p>
+<a href="computer-use/"><strong>화면 조작 9회와 장바구니 성공 기록 보기 →</strong></a></section>
 <section id="models"><h2>DeepSeek V4.1 Flash 모델 4종 전체 이름</h2>
 <p>각 시험의 실행 ID를 서버 기록과 벤치마크 스크립트에서 확인했습니다. 1017과 1214는 서로 다른 체크포인트입니다.</p>
 <ul><li><strong>1214 · AtomicChat · 8K 및 128K</strong><code class="identity">AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K</code>
 <p>배포 저장소 <a class="identity" href="https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/tree/e2e4eec844c4bf7bbc13df532b7a037b7fdb020e">AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF</a></p>
 <p>GGUF 7개 · IQ2_XXS · Engram Q3_K · llama 엔진</p><details><summary>실측한 분할 파일 7개</summary><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00001-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00002-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00003-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00004-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00005-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00006-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00007-of-00007.gguf</code></details></li>
-<li><strong>1214 · DS4 Q2 · 128K 설정</strong><code class="identity">DeepSeek-V4.1-Flash-1214-DS4-Q2</code><p>공식 가중치를 변환한 파일 <code class="identity">DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K.gguf</code>mlx-gguf 엔진으로 측정했습니다. 이 구성에서 13만 토큰 조회는 실행하지 않았습니다.</p></li>
+<li><strong>1214 · DS4 Q2 · 128K 설정</strong><code class="identity">DeepSeek-V4.1-Flash-1214-DS4-Q2</code><p>공식 가중치를 변환한 파일 <code class="identity">DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K.gguf</code>mlx-gguf 엔진으로 측정했습니다. 이 구성에서 13만 토큰 조회는 실행하지 않았습니다. <a href="computer-use/">비전 인코더를 연결한 화면 조작 시험</a>도 진행했습니다.</p></li>
 <li><strong>1017 · AtomicChat · 128K 설정</strong><code class="identity">AtomicChat-DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-IQ2_XS</code><p>mlx-gguf 엔진에서 같은 안내문 세 편을 생성한 중앙값은 71.5토큰/초, 첫 텍스트는 233ms였습니다. 추론을 끄면 5/12, low에서는 12/12를 맞혔습니다.</p></li>
 <li><strong>1017 · iQ MLX · 9만 토큰 시험</strong><code class="identity">DeepSeek-V4.1-Flash-1017-iQ-MLX-3.0bpw</code><p>90,000토큰 입력과 256토큰 출력에서 첫 토큰까지 23.57초, 생성 속도는 65.51토큰/초였습니다. <a href="../../?section=text#deepseek">기존 9만 토큰 결과</a></p></li></ul>
 <p class="note">입력 내용과 길이, 엔진, 양자화 방식, 측정 방법이 달라 네 구성의 수치를 단일 순위로 비교하기 어렵습니다.</p></section>

@@ -1,0 +1,11 @@
+- heading "장바구니" [level=2] [ref=e421]
+      - generic [ref=e422]:
+        - generic [ref=e423]: Blue Hour
+        - generic [ref=e424]: ₩42,000
+        - button "-" [ref=e425] [cursor=pointer]
+        - generic [ref=e426]: "2"
+        - button "+" [ref=e427] [cursor=pointer]
+        - button "삭제" [ref=e428] [cursor=pointer]
+      - paragraph [ref=e429]: 상품 합계 ₩84,000 · 배송비 ₩0 · 결제 예정 ₩84,000
+      - paragraph [ref=e430]: 50,000원 이상 무료배송
+      - button "주문하기" [ref=e431] [cursor=pointer]

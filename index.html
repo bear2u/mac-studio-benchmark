@@ -581,6 +581,61 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     }
   },
   {
+    "id": "deepseek-1214-computer-use",
+    "group": "text",
+    "model": "DeepSeek V4.1 Flash 1214 · DS4 Q2",
+    "parameters": "IQ2_XXS · Q2_K · 비전 인코더",
+    "parameterNote": "실행 ID · DeepSeek-V4.1-Flash-1214-DS4-Q2 · 컨텍스트 131,072토큰",
+    "parameterSource": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "detailPage": "text/deepseek-1214/computer-use/",
+    "runtime": "MLX-Serve 26.12.2 · mlx-gguf · DSpark",
+    "metric": "2/3",
+    "unit": "화면 조작 성공 · 추론 low",
+    "context": "컴퓨터 유즈 · 화면만 보고 보고서와 상품 재고를 찾았습니다. 장바구니는 별도 OpenCode 시험에서 브라우저 도구로 완료했습니다.",
+    "highlights": [
+      [
+        "보고서 확인 코드",
+        "12.78초 · 일치"
+      ],
+      [
+        "Solar Rings 재고",
+        "24.75초 · 18점"
+      ]
+    ],
+    "rows": [
+      [
+        "화면 좌표로 장바구니 담기",
+        "수량 변경 전 중단 · 51.15초"
+      ],
+      [
+        "OpenCode + Playwright",
+        "Blue Hour 2점 · 84,000원 확인"
+      ],
+      [
+        "시험 범위",
+        "오프라인 9회와 브라우저 도구 1회 · 실제 주문 없음"
+      ]
+    ],
+    "files": [
+      [
+        "화면 25단계와 클릭 좌표 보기",
+        "text/deepseek-1214/computer-use/#steps"
+      ],
+      [
+        "장바구니 성공 기록",
+        "text/deepseek-1214/computer-use/#browser"
+      ]
+    ],
+    "modelIds": [
+      "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+      "Computer Use",
+      "OpenCode",
+      "Playwright",
+      "OSWorld",
+      "컴퓨터 사용"
+    ]
+  },
+  {
     "id": "deepseek-1214",
     "group": "text",
     "model": "DeepSeek V4.1 Flash 1214 · AtomicChat",
@@ -3183,6 +3238,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-16', kind: '추가', title: 'DeepSeek 1214 DS4 Q2 · 컴퓨터 유즈 9회와 OpenCode 장바구니 테스트', href: 'text/deepseek-1214/computer-use/' },
   { date: '2026-12-16', kind: '수정', title: 'DeepSeek V4.1 Flash 1214 · 8K와 128K 메모리, 13만 토큰 조회와 OpenCode 실측', href: 'text/deepseek-1214/' },
   { date: '2026-12-16', kind: '추가', title: 'Dust + Codex · 거북 등 위의 천문대 모델 수정 전후와 야간 배색', href: 'dust/observatory/' },
   { date: '2026-12-16', kind: '추가', title: 'Dust 9B·2B · 마녀, 드래곤, 성의 텍스트·이미지 3D 생성 비교', href: 'dust/' },
