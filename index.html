@@ -304,6 +304,51 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
 <script id="benchmarks" type="application/json">
 [
   {
+    "id": "opencode-gavel",
+    "group": "text",
+    "model": "OpenCode + DeepSeek + Gavel-1 Flash",
+    "parameters": "DeepSeek V4.1 Flash 1214 DS4 Q2 · Gavel 4.67B",
+    "parameterNote": "OpenCode Desktop 2.5.1 · Gavel-1 Flash BF16 · 세션 9건",
+    "parameterSource": "https://huggingface.co/grafanalabs/gavel-1-flash",
+    "detailPage": "text/gavel-1/retry/",
+    "runtime": "로컬 에이전트 · 자동 재작업 · PyTorch MPS",
+    "metric": "3건",
+    "unit": "재작업 한 번으로 복구",
+    "context": "DeepSeek가 만든 파일을 Gavel이 실행 기록으로 평가했습니다. 파일 누락을 놓친 사례도 있어 실제 파일과 값을 따로 대조했습니다.",
+    "rows": [
+      [
+        "재작업 한도",
+        "요청당 2회"
+      ],
+      [
+        "누락 상태에서 통과",
+        "상세 실험 9건 중 2건"
+      ],
+      [
+        "판정 추론 중앙값",
+        "1.90초 · 14회"
+      ]
+    ],
+    "files": [
+      [
+        "재작업 구조와 중단 조건",
+        "text/gavel-1/retry/#flow"
+      ],
+      [
+        "9개 세션의 판정과 실제 파일",
+        "text/gavel-1/retry/#trials"
+      ]
+    ],
+    "modelIds": [
+      "자동 재시도",
+      "OpenCode Desktop",
+      "딥시크",
+      "가벨",
+      "에이전트 검수",
+      "DeepSeek-V4.1-Flash-1214-DS4-Q2"
+    ]
+  },
+  {
     "id": "gavel-1-flash",
     "group": "text",
     "model": "Gavel-1 Flash",
@@ -334,6 +379,10 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
       ]
     ],
     "files": [
+      [
+        "OpenCode + DeepSeek 자동 재작업 실험",
+        "text/gavel-1/retry/"
+      ],
       [
         "한·영 사례별 판정과 확률",
         "text/gavel-1/#cases"
@@ -3338,6 +3387,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-16', kind: '추가', title: 'OpenCode + DeepSeek + Gavel-1 Flash · 자동 재작업 구조와 실측 9건', href: 'text/gavel-1/retry/' },
   { date: '2026-12-16', kind: '추가', title: 'Gavel-1 Flash와 Nano · 한영 에이전트 기록 24건과 긴 로그 판정 비교', href: 'text/gavel-1/' },
   { date: '2026-12-16', kind: '추가', title: 'DeepSeek 1214 DS4 Q2 · 컴퓨터 유즈 9회와 OpenCode 장바구니 테스트', href: 'text/deepseek-1214/computer-use/' },
   { date: '2026-12-16', kind: '수정', title: 'DeepSeek V4.1 Flash 1214 · 8K와 128K 메모리, 13만 토큰 조회와 OpenCode 실측', href: 'text/deepseek-1214/' },

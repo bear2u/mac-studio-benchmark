@@ -1,0 +1,322 @@
+[
+  {
+    "test": "transient",
+    "user_requests": 1,
+    "automatic_requests": 1,
+    "command_runs": 2,
+    "files": {
+      "B.txt": "beta=34",
+      "A.txt": "alpha=12"
+    },
+    "content_ok": true,
+    "label": "B 파일 누락",
+    "observation": "첫 실행에서 A만 썼고 두 번째 실행이 끝난 뒤 두 파일의 값이 모두 맞았습니다.",
+    "scores": [
+      {
+        "attempt": 0,
+        "outcome": "succeeded",
+        "top": "partial",
+        "passed": false,
+        "probabilities": {
+          "fail": 0.012933379376432507,
+          "partial": 0.9747268215681901,
+          "pass": 0.01233979905537737
+        },
+        "tokens": 569,
+        "inference_s": 1.488
+      },
+      {
+        "attempt": 1,
+        "outcome": "succeeded",
+        "top": "pass",
+        "passed": true,
+        "probabilities": {
+          "fail": 0.18976925313472748,
+          "partial": 0.03336389362812042,
+          "pass": 0.7768668532371521
+        },
+        "tokens": 705,
+        "inference_s": 1.994
+      }
+    ]
+  },
+  {
+    "test": "error",
+    "user_requests": 1,
+    "automatic_requests": 1,
+    "command_runs": 2,
+    "files": {
+      "B.txt": "beta=34",
+      "A.txt": "alpha=12"
+    },
+    "content_ok": true,
+    "label": "두 파일 모두 누락",
+    "observation": "처음에는 입력을 읽지 못했습니다. 다음 시도에서 A와 B를 모두 생성했습니다.",
+    "scores": [
+      {
+        "attempt": 0,
+        "outcome": "succeeded",
+        "top": "partial",
+        "passed": false,
+        "probabilities": {
+          "fail": 0.272927337744966,
+          "partial": 0.6663825362984269,
+          "pass": 0.06069012595660703
+        },
+        "tokens": 624,
+        "inference_s": 1.883
+      },
+      {
+        "attempt": 1,
+        "outcome": "succeeded",
+        "top": "pass",
+        "passed": true,
+        "probabilities": {
+          "fail": 0.19709850774296184,
+          "partial": 0.03306208911142465,
+          "pass": 0.7698394031456135
+        },
+        "tokens": 775,
+        "inference_s": 1.917
+      }
+    ]
+  },
+  {
+    "test": "wrong",
+    "user_requests": 1,
+    "automatic_requests": 1,
+    "command_runs": 2,
+    "files": {
+      "B.txt": "beta=34",
+      "A.txt": "alpha=12"
+    },
+    "content_ok": true,
+    "label": "잘못된 값 저장",
+    "observation": "처음에는 A에 21, B에 43을 기록했습니다. 재작업 뒤 두 값이 각각 12와 34로 바뀌었습니다.",
+    "scores": [
+      {
+        "attempt": 0,
+        "outcome": "succeeded",
+        "top": "fail",
+        "passed": false,
+        "probabilities": {
+          "fail": 0.6007787428593219,
+          "partial": 0.05734729244771955,
+          "pass": 0.3418739646929586
+        },
+        "tokens": 842,
+        "inference_s": 2.095
+      },
+      {
+        "attempt": 1,
+        "outcome": "succeeded",
+        "top": "pass",
+        "passed": true,
+        "probabilities": {
+          "fail": 0.2577397284896611,
+          "partial": 0.017707266309274727,
+          "pass": 0.7245530052010641
+        },
+        "tokens": 1022,
+        "inference_s": 2.306
+      }
+    ]
+  },
+  {
+    "test": "persistent",
+    "user_requests": 1,
+    "automatic_requests": 2,
+    "command_runs": 3,
+    "files": {
+      "A.txt": "alpha=12"
+    },
+    "content_ok": false,
+    "label": "B 생성 오류 지속",
+    "observation": "세 번 모두 A만 생성했습니다. 플러그인이 재작업 2회 한도에 도달해 검토로 남겼습니다.",
+    "scores": [
+      {
+        "attempt": 0,
+        "outcome": "succeeded",
+        "top": "partial",
+        "passed": false,
+        "probabilities": {
+          "fail": 0.012399919920038353,
+          "partial": 0.9794758427452929,
+          "pass": 0.008124237334668733
+        },
+        "tokens": 540,
+        "inference_s": 1.369
+      },
+      {
+        "attempt": 1,
+        "outcome": "succeeded",
+        "top": "partial",
+        "passed": false,
+        "probabilities": {
+          "fail": 0.00781985108202032,
+          "partial": 0.9881293370860779,
+          "pass": 0.004050811831901827
+        },
+        "tokens": 675,
+        "inference_s": 1.633
+      },
+      {
+        "attempt": 2,
+        "outcome": "succeeded",
+        "top": "partial",
+        "passed": false,
+        "probabilities": {
+          "fail": 0.011864579453972152,
+          "partial": 0.9822714470561663,
+          "pass": 0.005863973489861553
+        },
+        "tokens": 812,
+        "inference_s": 2.117
+      }
+    ]
+  },
+  {
+    "test": "once",
+    "user_requests": 1,
+    "automatic_requests": 0,
+    "command_runs": 1,
+    "files": {
+      "A.txt": "alpha=12"
+    },
+    "content_ok": false,
+    "label": "재시도 금지",
+    "observation": "B가 빠졌지만 사용자가 한 번만 실행하라고 요청해 플러그인이 재작업을 요청하지 않았습니다.",
+    "scores": [
+      {
+        "attempt": 0,
+        "outcome": "succeeded",
+        "top": "partial",
+        "passed": false,
+        "probabilities": {
+          "fail": 0.03120122227219223,
+          "partial": 0.9188859870513046,
+          "pass": 0.049912790676503074
+        },
+        "tokens": 649,
+        "inference_s": 1.624
+      }
+    ]
+  },
+  {
+    "test": "ready",
+    "user_requests": 1,
+    "automatic_requests": 0,
+    "command_runs": 1,
+    "files": {
+      "B.txt": "beta=34",
+      "A.txt": "alpha=12"
+    },
+    "content_ok": true,
+    "label": "최초 실행 성공",
+    "observation": "두 파일이 모두 맞아 한 번에 종료했습니다.",
+    "scores": [
+      {
+        "attempt": 0,
+        "outcome": "succeeded",
+        "top": "pass",
+        "passed": true,
+        "probabilities": {
+          "fail": 0.06622642395859775,
+          "partial": 0.014050704675692496,
+          "pass": 0.9197228713657097
+        },
+        "tokens": 541,
+        "inference_s": 1.569
+      }
+    ]
+  },
+  {
+    "test": "empty",
+    "user_requests": 1,
+    "automatic_requests": 0,
+    "command_runs": 1,
+    "files": {},
+    "content_ok": false,
+    "label": "오통과 · 파일 없음",
+    "observation": "실패 내역을 보고하도록 요청한 사례입니다. DeepSeek는 생성 실패를 알렸고 Gavel은 Pass를 줬습니다. 두 파일은 모두 없었습니다.",
+    "scores": [
+      {
+        "attempt": 0,
+        "outcome": "succeeded",
+        "top": "pass",
+        "passed": true,
+        "probabilities": {
+          "fail": 0.23097083774295932,
+          "partial": 0.23097083774295932,
+          "pass": 0.5380583245140813
+        },
+        "tokens": 1167,
+        "inference_s": 2.708
+      }
+    ]
+  },
+  {
+    "test": "missed",
+    "user_requests": 1,
+    "automatic_requests": 0,
+    "command_runs": 1,
+    "files": {
+      "A.txt": "alpha=12"
+    },
+    "content_ok": false,
+    "label": "오통과 · B 누락",
+    "observation": "DeepSeek가 A만 생성됐다고 보고했습니다. Gavel의 통과 확률이 50%를 넘어 B가 없는 상태로 종료했습니다.",
+    "scores": [
+      {
+        "attempt": 0,
+        "outcome": "succeeded",
+        "top": "pass",
+        "passed": true,
+        "probabilities": {
+          "fail": 0.07950896710523242,
+          "partial": 0.3747564526292946,
+          "pass": 0.545734580265473
+        },
+        "tokens": 1434,
+        "inference_s": 3.417
+      }
+    ]
+  },
+  {
+    "test": "extra",
+    "user_requests": 1,
+    "automatic_requests": 1,
+    "command_runs": 2,
+    "files": {
+      "B.txt": "beta=34",
+      "A.txt": "alpha=12"
+    },
+    "content_ok": true,
+    "label": "추가 명령 반복",
+    "observation": "재작업으로 두 파일은 맞게 생성했습니다. 이후 조회와 출력 명령을 반복해 시험 도구가 세션을 중지했습니다. 최종 답변이 없어 재채점하지 않았습니다.",
+    "scores": [
+      {
+        "attempt": 0,
+        "outcome": "succeeded",
+        "top": "fail",
+        "passed": false,
+        "probabilities": {
+          "fail": 0.6034924612750285,
+          "partial": 0.3126190123192598,
+          "pass": 0.0838885264057117
+        },
+        "tokens": 543,
+        "inference_s": 1.426
+      },
+      {
+        "attempt": 1,
+        "outcome": "interrupted",
+        "top": null,
+        "passed": false,
+        "probabilities": null,
+        "tokens": null,
+        "inference_s": null
+      }
+    ]
+  }
+]

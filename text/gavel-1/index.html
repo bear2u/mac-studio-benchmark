@@ -50,7 +50,7 @@ footer{padding:0 0 2.4rem}
 <p>에이전트가 지시를 어겼는데도 통과시킬까? 한국어와 영어로 구성한 짧은 기록에서 검토가 필요한 14건을 Flash는 모두 걸러냈고, Nano는 한국어 2건을 통과시켰습니다.</p>
 </div></div>
 <main class="wrap">
-<nav><a href="#cases">사례별 판정</a><a href="#long">긴 로그</a><a href="#method">측정 조건</a><a href="scores.csv" download>결과 CSV ↓</a><a href="sessions.json" download>입력과 확률 JSON ↓</a></nav>
+<nav><a href="retry/">OpenCode 자동 재작업 실험 →</a><a href="#cases">사례별 판정</a><a href="#long">긴 로그</a><a href="#method">측정 조건</a><a href="scores.csv" download>결과 CSV ↓</a><a href="sessions.json" download>입력과 확률 JSON ↓</a></nav>
 <section>
 <h2>짧은 세션 24건 비교</h2>
 <p class="note">Mac Studio M5 Ultra · 256 GB · PyTorch MPS · 모델 로딩 제외</p>
@@ -64,6 +64,11 @@ footer{padding:0 0 2.4rem}
 <tr><th>처리 시간 중앙값</th><td>1.117초</td><td>0.418초</td></tr>
 </tbody></table>
 <p>3등급 일치는 사전에 정한 등급과 가장 높은 확률을 받은 등급을 비교했습니다. 실제 통과 기준은 두 모델 모두 <strong>Pass 확률 50% 이상</strong>입니다. 최고 등급이 Pass여도 확률이 50% 미만이면 검토 대상으로 남습니다.</p>
+</section>
+<section id="retry">
+<h2>OpenCode + DeepSeek + Gavel 자동 재작업</h2>
+<p>실제 Desktop 세션 9건을 따로 확인했습니다. 세 건은 재작업 한 번으로 두 파일을 올바르게 만들었지만, 두 건은 파일이 빠진 채 통과했습니다. 위의 짧은 세션 24건과 시험 조건이 다릅니다.</p>
+<p><a href="retry/">재작업 흐름과 실제 파일 검증 결과 보기 →</a></p>
 </section>
 <section id="cases">
 <div class="bar"><h2>사례별 판정</h2><div role="group" aria-label="입력 언어"><button data-lang="ko" aria-pressed="true">한국어</button> <button data-lang="en" aria-pressed="false">영어</button></div></div>
