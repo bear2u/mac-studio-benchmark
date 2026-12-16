@@ -304,6 +304,106 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
 <script id="benchmarks" type="application/json">
 [
   {
+    "id": "gavel-1-flash",
+    "group": "text",
+    "model": "Gavel-1 Flash",
+    "parameters": "4.67B · FP32 추론",
+    "parameterNote": "Grafana Labs · 비전 인코더 포함 · 텍스트 세션만 평가",
+    "parameterSource": "https://huggingface.co/grafanalabs/gavel-1-flash",
+    "detailPage": "text/gavel-1/",
+    "runtime": "PyTorch 2.14 · MPS · 에이전트 업무 평가",
+    "metric": "22/24",
+    "unit": "3등급 판정 일치",
+    "context": "한국어·영어 각 12건에서 에이전트의 작업 결과를 실패, 부분 완료, 성공으로 분류했습니다.",
+    "rows": [
+      [
+        "한국어 · 영어 일치",
+        "11/12 · 11/12"
+      ],
+      [
+        "실패·부분 완료를 통과",
+        "0/14건"
+      ],
+      [
+        "짧은 세션 중앙값",
+        "1.117초"
+      ],
+      [
+        "약 11,000토큰 · 1회",
+        "26.77초"
+      ]
+    ],
+    "files": [
+      [
+        "한·영 사례별 판정과 확률",
+        "text/gavel-1/#cases"
+      ],
+      [
+        "긴 로그와 측정 조건",
+        "text/gavel-1/#long"
+      ]
+    ],
+    "modelIds": [
+      "Grafana Labs",
+      "AI 에이전트",
+      "판정",
+      "가벨",
+      "judge",
+      "agent",
+      "grafanalabs/gavel-1-flash"
+    ]
+  },
+  {
+    "id": "gavel-1-nano",
+    "group": "text",
+    "model": "Gavel-1 Nano",
+    "parameters": "2.21B · BF16 백본",
+    "parameterNote": "Grafana Labs · 비전 인코더 포함 · 텍스트 세션만 평가",
+    "parameterSource": "https://huggingface.co/grafanalabs/gavel-1-nano",
+    "detailPage": "text/gavel-1/",
+    "runtime": "PyTorch 2.14 · MPS · 에이전트 업무 평가",
+    "metric": "19/24",
+    "unit": "3등급 판정 일치",
+    "context": "한국어·영어 각 12건에서 에이전트의 작업 결과를 실패, 부분 완료, 성공으로 분류했습니다.",
+    "rows": [
+      [
+        "한국어 · 영어 일치",
+        "9/12 · 10/12"
+      ],
+      [
+        "실패·부분 완료를 통과",
+        "2/14건"
+      ],
+      [
+        "짧은 세션 중앙값",
+        "0.417초"
+      ],
+      [
+        "약 11,000토큰 · 1회",
+        "8.92초"
+      ]
+    ],
+    "files": [
+      [
+        "한·영 사례별 판정과 확률",
+        "text/gavel-1/#cases"
+      ],
+      [
+        "긴 로그와 측정 조건",
+        "text/gavel-1/#long"
+      ]
+    ],
+    "modelIds": [
+      "Grafana Labs",
+      "AI 에이전트",
+      "판정",
+      "가벨",
+      "judge",
+      "agent",
+      "grafanalabs/gavel-1-nano"
+    ]
+  },
+  {
     "id": "zgcm-15-27b",
     "group": "text",
     "model": "ZGCM-1.5-27B",
@@ -3238,6 +3338,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-16', kind: '추가', title: 'Gavel-1 Flash와 Nano · 한영 에이전트 기록 24건과 긴 로그 판정 비교', href: 'text/gavel-1/' },
   { date: '2026-12-16', kind: '추가', title: 'DeepSeek 1214 DS4 Q2 · 컴퓨터 유즈 9회와 OpenCode 장바구니 테스트', href: 'text/deepseek-1214/computer-use/' },
   { date: '2026-12-16', kind: '수정', title: 'DeepSeek V4.1 Flash 1214 · 8K와 128K 메모리, 13만 토큰 조회와 OpenCode 실측', href: 'text/deepseek-1214/' },
   { date: '2026-12-16', kind: '추가', title: 'Dust + Codex · 거북 등 위의 천문대 모델 수정 전후와 야간 배색', href: 'dust/observatory/' },
