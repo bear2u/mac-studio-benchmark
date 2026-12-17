@@ -140,6 +140,9 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
 .workflow-guide a { color: var(--accent); text-underline-offset: .17em; }
 .workflow-guide .workflow-title { font-weight: 750; }
 .workflow-guide p { margin: .16rem 0 0; color: var(--muted); font-size: .9rem; }
+.workflow-guide .topics { display: flex; flex-wrap: wrap; gap: .34rem; margin-top: .65rem; }
+.workflow-guide .topics a { font-size: .81rem; background: var(--tint); border-radius: .35rem; padding: .14rem .46rem; text-decoration: none; }
+.workflow-guide .topics a:hover { text-decoration: underline; }
 .updates { margin-top: 1.55rem; background: var(--paper); border: 1px solid var(--line); border-radius: .65rem; overflow: hidden; }
 .updates h2 { margin: 0; padding: .8rem 1.15rem; background: #f8faff; font-size: 1.08rem; letter-spacing: -.035em; }
 .updates ul { list-style: none; padding: 0; margin: 0; }
@@ -165,7 +168,7 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
   <div class="shell">
     <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
     <a class="music-nav" href="?section=music">음악</a>
-    <time class="date" datetime="2026-12-16">2026.12.16</time>
+    <time class="date" datetime="2026-12-18">2026.12.18</time>
   </div>
 </header>
 <section class="hero" aria-labelledby="title">
@@ -256,8 +259,43 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
 </template>
 <template id="h3-guides">
   <section class="group" data-group="video" aria-labelledby="h3-guides-title">
-    <div class="group-head"><h2 id="h3-guides-title">가이드 문서</h2><p>H3로 직접 만들며 정리한 작업 방법</p></div>
-    <aside class="workflow-guide" aria-label="H3 이어 만들기 문서">
+    <div class="group-head"><h2 id="h3-guides-title">가이드 문서</h2><p>H3 제작 방법과 공개 워크플로 분석</p></div>
+    <aside class="workflow-guide" aria-label="PixelAIGC 저장소 분석" data-keywords="ComfyUI-MiniMax-H3-pi-H3-Workflow ai-short-drama-pipeline ComfyUI-piFlow comfy-remote-console-skill pi h3 pih3 pih315 qimage zimage H3 패밀리 가이드 문서 숏폼 숏 드라마 영상 생성 첫 프레임 마지막 프레임 이미지 투 비디오 어댑터 프롬프트 자막 음량 정규화 faster-whisper 에이전트 자동화 API 키 시크릿 security safetensors Spark-Attn">
+      <div><a class="workflow-title" href="video/h3-pixelaigc/">pi-H3 1.5와 AI 숏드라마 제작 파이프라인 · 연동과 보안 점검</a>
+      <p>PixelAIGC의 두 저장소를 비교했습니다. 첫 프레임 설정, 15초 대사 검수, 원격 서버로 전송되는 자료와 토큰 관리 방법을 정리했습니다.</p>
+      <nav class="topics" aria-label="주제 태그">
+        <a href="video/h3-pixelaigc/#workflow">#MiniMax H3</a>
+        <a href="video/h3-pixelaigc/#workflow">#pi-H3 1.0</a>
+        <a href="video/h3-pixelaigc/#workflow">#pi-H3 1.5</a>
+        <a href="video/h3-pixelaigc/#workflow">#ComfyUI</a>
+        <a href="video/h3-pixelaigc/#workflow">#piFlow</a>
+        <a href="video/h3-pixelaigc/#workflow">#FL2VA</a>
+        <a href="video/h3-pixelaigc/#workflow">#I2V</a>
+        <a href="video/h3-pixelaigc/#workflow">#DWD</a>
+        <a href="video/h3-pixelaigc/#workflow">#LoRA</a>
+        <a href="video/h3-pixelaigc/#workflow">#Sol-Attn</a>
+        <a href="video/h3-pixelaigc/#timings">#RTX 3060</a>
+        <a href="video/h3-pixelaigc/#timings">#RTX 4070</a>
+        <a href="video/h3-pixelaigc/#timings">#M5 Ultra</a>
+        <a href="video/h3-pixelaigc/#drama">#AI 숏드라마</a>
+        <a href="video/h3-pixelaigc/#drama">#에이전트 스킬</a>
+        <a href="video/h3-pixelaigc/#drama">#C20f</a>
+        <a href="video/h3-pixelaigc/#drama">#레퍼런스</a>
+        <a href="video/h3-pixelaigc/#drama">#ASR</a>
+        <a href="video/h3-pixelaigc/#drama">#Whisper</a>
+        <a href="video/h3-pixelaigc/#drama">#FFmpeg</a>
+        <a href="video/h3-pixelaigc/#drama">#LUFS</a>
+        <a href="video/h3-pixelaigc/#integration">#원격 API</a>
+        <a href="video/h3-pixelaigc/#integration">#워크플로 연동</a>
+        <a href="video/h3-pixelaigc/#security">#보안 점검</a>
+        <a href="video/h3-pixelaigc/#security">#토큰 관리</a>
+        <a href="video/h3-pixelaigc/#security">#메타데이터</a>
+        <a href="video/h3-pixelaigc/#security">#Cloudflare Tunnel</a>
+        <a href="video/h3-pixelaigc/#sources">#PixelAIGC</a>
+        <a href="video/h3-pixelaigc/#sources">#GitHub</a>
+      </nav></div>
+    </aside>
+    <aside class="workflow-guide" aria-label="H3 이어 만들기 문서" data-keywords="H3 패밀리 가이드 문서">
       <div><a class="workflow-title" href="video/h3-continuity/index.html">H3로 끊김 없이 이어지는 긴 영상 만들기</a>
       <p>앞 구간의 마지막 22프레임과 소리를 이어받아 10초 구간 6개를 60초 롱테이크로 잇는 방법, 레퍼런스 인물 고정, 검수와 주의할 점</p></div>
     </aside>
@@ -1553,6 +1591,7 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
   },
   {
     "id": "pi-h3",
+    "files": [["pi-H3 1.0·1.5 설정과 숏드라마 제작 가이드 · 보안 점검", "video/h3-pixelaigc/"]],
     "parameters": "20.11B · Pruned 기반 DiT",
     "parameterNote": "실측에 쓴 Pruned MiniMax H3 기반 모델 기준입니다. pi-H3 2단계 어댑터는 별도입니다.",
     "parameterSource": "https://huggingface.co/multimodalart/MiniMax-H3-Pruned/blob/main/README.md",
@@ -3387,6 +3426,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-18', kind: '추가', title: 'H3 패밀리 · pi-H3 1.5와 AI 숏드라마 제작 파이프라인 연동 및 보안 점검', href: 'video/h3-pixelaigc/' },
   { date: '2026-12-16', kind: '추가', title: 'OpenCode + DeepSeek + Gavel-1 Flash · 자동 재작업 구조와 실측 9건', href: 'text/gavel-1/retry/' },
   { date: '2026-12-16', kind: '추가', title: 'Gavel-1 Flash와 Nano · 한영 에이전트 기록 24건과 긴 로그 판정 비교', href: 'text/gavel-1/' },
   { date: '2026-12-16', kind: '추가', title: 'DeepSeek 1214 DS4 Q2 · 컴퓨터 유즈 9회와 OpenCode 장바구니 테스트', href: 'text/deepseek-1214/computer-use/' },
@@ -3681,16 +3721,24 @@ function renderQwenInkling() {
     ]);
 }
 
-// H3 패밀리 탭 맨 위에 보여 주는 작업 가이드 문서. 검색어가 있으면 제목·설명에 맞을 때만 보인다.
-const h3Guides = ['H3로 끊김 없이 이어지는 긴 영상 만들기 이어 만들기 롱테이크 22프레임 레퍼런스 가이드 문서'];
-function renderH3Family(query) {
+// 문서별로 제목, 설명, 태그와 저장소 이름을 함께 검색한다.
+function appendH3Guides(query) {
+  const fragment = document.querySelector('#h3-guides').content.cloneNode(true);
+  const keywords = query.replaceAll('#', '').split(/\s+/).filter(Boolean);
   let count = 0;
+  for (const guide of fragment.querySelectorAll('.workflow-guide')) {
+    const text = (guide.textContent + ' ' + guide.dataset.keywords).toLocaleLowerCase();
+    if (keywords.every(word => text.includes(word))) count++;
+    else guide.remove();
+  }
+  if (count) container.append(fragment);
+  return count;
+}
+
+function renderH3Family(query) {
   const records = new Set();
   container.replaceChildren();
-  if (!query || h3Guides.some(text => text.toLocaleLowerCase().includes(query))) {
-    container.append(document.querySelector('#h3-guides').content.cloneNode(true));
-    count += h3Guides.length;
-  }
+  let count = appendH3Guides(query);
   for (const [title, entries] of h3Family) {
     const matches = entries.filter(([name, description]) =>
       ('H3 패밀리 ' + title + ' ' + name + ' ' + description).toLocaleLowerCase().includes(query));
@@ -3752,6 +3800,7 @@ function render() {
     return matchesCategory && fields.some(value => value.toLocaleLowerCase().includes(query));
   });
   container.replaceChildren();
+  const guideCount = category === 'all' && query ? appendH3Guides(query) : 0;
   const swapHostId = visible.some(model => model.id === 'h3-character-swap') ? 'h3-character-swap' : 'wan-animate-swap';
   for (const [group, [title, description]] of Object.entries(labels)) {
     const entries = visible.filter(model => model.group === group);
@@ -3792,8 +3841,8 @@ function render() {
     }
     container.append(section);
   }
-  document.querySelector('#empty').hidden = visible.length !== 0;
-  document.querySelector('#results').textContent = visible.length + '개 모델';
+  document.querySelector('#empty').hidden = visible.length + guideCount > 0;
+  document.querySelector('#results').textContent = visible.length + '개 모델' + (guideCount ? ', 가이드 ' + guideCount + '개' : '');
 }
 function selectCategory(value) {
   category = value;
