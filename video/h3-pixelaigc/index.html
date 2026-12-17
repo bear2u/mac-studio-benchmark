@@ -72,10 +72,10 @@ header nav{gap:.55rem 1rem}
 <body>
 <nav class="top wrap" aria-label="상위 메뉴"><a href="../../?section=h3">← H3 패밀리</a><time datetime="2026-12-18">2026.12.18</time></nav>
 <header><div class="wrap">
-<div class="kicker">PIXELAIGC · 공개 소스 분석</div>
+<div class="kicker">PIXELAIGC · 공개 소스 분석과 M5 ULTRA 실측</div>
 <h1>pi-H3 1.5로 숏드라마 만들기<br>워크플로 연동과 보안 점검</h1>
 <p>첫 장면은 ComfyUI에서 로컬로 생성할 수 있습니다. 여러 장면을 자동으로 만들려면 원격 콘솔에 pi-H3 1.5를 등록하고, 대본과 인물 사진을 어디에 보낼지 먼저 정해야 합니다.</p>
-<nav aria-label="목차"><a href="#workflow">버전 비교</a><a href="#test">첫 테스트</a><a href="#timings">생성 시간</a><a href="#drama">장면 제작</a><a href="#integration">서버 연동</a><a href="#security">보안 점검</a><a href="#sources">출처와 태그</a></nav>
+<nav aria-label="목차"><a href="#workflow">버전 비교</a><a href="#test">첫 테스트</a><a href="#timings">생성 시간</a><a href="#rain">한국어 대사 실측</a><a href="#drama">장면 제작</a><a href="#integration">서버 연동</a><a href="#security">보안 점검</a><a href="#sources">출처와 태그</a></nav>
 </div></header>
 <main class="wrap">
 <section id="workflow">
@@ -107,7 +107,20 @@ header nav{gap:.55rem 1rem}
 <tr><th scope="row"><a href="https://github.com/pixelaigc/ai-short-drama-pipeline/blob/26c6f39fe3dae207e1321be97bc0b6144410d62c/README.md#L18-L30">숏드라마 작성자</a></th><td>1.5 · 540P · 15초<br>1080P 확대 포함</td><td>약 2분 30초<br>GPU 세부 사양 미기재</td></tr>
 <tr><th scope="row"><a href="../../?section=h3#pi-h3">기존 Mac 실측</a><br>M5 Ultra</th><td>pi-H3 DWD · 2스텝<br>864×480 · 5.17초</td><td>첫 실행 45.38초<br>반복 24.41 / 24.42초</td></tr>
 </tbody></table>
-<p>해상도, 길이, 로딩과 후처리 범위가 서로 다릅니다. 이번에는 공개 소스만 검토했습니다. <strong>Mac에서 pi-H3 1.5를 새로 측정한 값은 아직 없습니다.</strong></p>
+<p class="small">위 세 기록은 해상도와 길이, 로딩과 후처리 범위가 다릅니다. 아래에서는 입력과 출력 규격을 맞춰 피사체 움직임과 시간을 비교했습니다.</p>
+<h3 id="rain">M5 Ultra에서 pi-H3 1.5로 한국어 한 문장 생성하기</h3>
+<p>비가 그친 카페에서 한 사람이 창밖을 보다가 고개를 돌려 “비가 그쳤네”라고 말하는 장면입니다. ImageGen으로 만든 첫 프레임 한 장과 같은 프롬프트를 사용했습니다. 시드 A(20261218)와 B(20261219)에서 각각 4스텝, 2스텝 순으로 실행했습니다.</p>
+<table aria-label="pi-H3 1.5 네 차례의 실행 시간과 입 움직임">
+<thead><tr><th scope="col">조건</th><th scope="col">저장까지</th><th scope="col">입이 열린 시점</th></tr></thead>
+<tbody><tr><th scope="row">A · 4스텝</th><td>108.25초 (첫 실행)</td><td>3.21초</td></tr>
+<tr><th scope="row">A · 2스텝</th><td>39.05초</td><td>2.88초</td></tr>
+<tr><th scope="row">B · 4스텝</th><td>69.24초</td><td>3.21초</td></tr>
+<tr><th scope="row">B · 2스텝</th><td>37.65초</td><td>3.17초</td></tr>
+</tbody></table>
+<div class="callout"><strong>시드 B에서 2스텝이 31.58초 빨랐습니다.</strong> 두 실행 모두 입력 인코딩 결과를 재사용했습니다. 이 한 쌍에서 걸린 시간이 약 46% 줄었습니다. A의 첫 4스텝은 모델 로딩까지 포함하므로 속도 비교에서 제외했습니다.</div>
+<p>네 편 모두 대사가 “비가 그쳤네”로 들렸고 Whisper large-v3-turbo의 한국어 인식 결과도 일치했습니다. 첫 시드에서는 2스텝 쪽이 먼저 정면을 보고 마지막에 더 크게 웃었습니다. 고개를 돌린 뒤에도 단발머리와 청록색 니트, 창가의 배경은 유지됐습니다.</p>
+<p>프롬프트에는 2.3초에 말하도록 썼지만 입은 네 편 모두 그보다 늦게 열렸습니다. 자막을 넣을 때는 생성된 음성을 기준으로 시간을 다시 잡는 편이 좋습니다.</p>
+<p class="small">Mac Studio M5 Ultra 256GB · ComfyUI 0.46.0 · PyTorch 2.15.0 MPS · piFlow 1.4.3 · FL2VA INT8 · DWD INT8 · Dense SDPA. Mac에 맞춰 Sol-Attn을 끄고 API 형식으로 구성했습니다. 960×544, 24fps, 124프레임(5.17초), 스테레오 오디오입니다. 시간은 ComfyUI 실행 시작부터 MP4 저장 완료까지입니다. 입이 열린 시점은 MediaPipe로 측정한 입술 간격이 4픽셀을 넘어 0.2초 이상 이어진 첫 구간의 시작입니다. 음성 시작 시간과 립싱크 정확도는 이 수치만으로 판정할 수 없습니다.</p>
 </section>
 <section id="drama">
 <h2><span>03</span>15초짜리 장면 네 개로 1분 구성하기</h2>
@@ -153,7 +166,7 @@ header nav{gap:.55rem 1rem}
 </section>
 <section id="sources">
 <h2><span>06</span>검토한 버전과 주제 태그</h2>
-<p>2026년 12월 18일 기준 정적 분석입니다. 두 저장소의 파일을 읽고, piFlow 원본과 원격 콘솔의 공개 예제를 대조했습니다. 모델 다운로드, GPU 실행, 실제 서비스 접속 및 침투 테스트는 수행하지 않았습니다.</p>
+<p>2026년 12월 18일에 두 저장소를 piFlow 원본과 원격 콘솔 예제에 대조했습니다. 로컬 생성 실험에서는 기존 H3 기본 모델을 재사용하고 1.5 어댑터 두 개의 SHA-256을 Hugging Face 파일 정보와 대조했습니다. 원격 서비스는 실행하지 않았고, 보안 점검은 소스와 설정 검토에 한정했습니다.</p>
 <ul>
 <li><a href="https://github.com/pixelaigc/ComfyUI-MiniMax-H3-pi-H3-Workflow/tree/981f2a4de6a0fc5edd873a5124dc1759cba8c4ab">ComfyUI-MiniMax-H3-pi-H3-Workflow · 981f2a4</a></li>
 <li><a href="https://github.com/pixelaigc/ai-short-drama-pipeline/tree/26c6f39fe3dae207e1321be97bc0b6144410d62c">ai-short-drama-pipeline · 26c6f39</a></li>
