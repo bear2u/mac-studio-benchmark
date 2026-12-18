@@ -342,6 +342,60 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
 <script id="benchmarks" type="application/json">
 [
   {
+    "id": "mistral-5-nano-95b",
+    "group": "text",
+    "model": "Mistral 5 Nano 95B Preview",
+    "parameters": "95.2B · 토큰당 6.7B 활성 · MoE",
+    "parameterNote": "NemoChonk Nano 95B A7B Preview · 로컬 GGUF 54.04 GiB · 컨텍스트 설정 65,536토큰",
+    "parameterSource": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "detailPage": "text/mistral-5-nano-95b/",
+    "runtime": "llama.cpp · BF16 + MXFP4 · OpenCode · Hermes + InkOS",
+    "metric": "60.79",
+    "unit": "토큰/초 · 디코딩 중앙값",
+    "context": "한국어 8,192토큰 입력 · 256토큰 출력 · 3회. OpenCode로 식물 쇼핑몰을 만들고 InkOS로 한국어 소설 두 편을 시험했습니다.",
+    "rows": [
+      [
+        "512 / 32,768 입력",
+        "62.88 / 57.68토큰/초"
+      ],
+      [
+        "OpenCode 쇼핑몰",
+        "주문창 수정 후 3개 환경 통과"
+      ],
+      [
+        "InkOS · 3,000자 목표",
+        "초고 1,690자 → 편집 후 2,845자"
+      ]
+    ],
+    "files": [
+      [
+        "입력 길이별 속도와 9회 측정값",
+        "text/mistral-5-nano-95b/#speed"
+      ],
+      [
+        "쇼핑몰 수정 전후와 데모",
+        "text/mistral-5-nano-95b/#opencode"
+      ],
+      [
+        "한국어 집필 · Qwen4 비교",
+        "text/mistral-5-nano-95b/#inkos"
+      ]
+    ],
+    "modelIds": [
+      "Mistral5",
+      "미스트랄",
+      "미스트랄 95B",
+      "미스트랄5",
+      "NemoChonk-Nano-95B-A7B-Preview",
+      "잎새",
+      "쇼핑몰",
+      "웹소설",
+      "헤르메스",
+      "Qwen4"
+    ],
+    "bar": 60.79
+  },
+  {
     "id": "opencode-gavel",
     "group": "text",
     "model": "OpenCode + DeepSeek + Gavel-1 Flash",
@@ -3426,6 +3480,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-18', kind: '추가', title: 'Mistral 5 Nano 95B · 입력 길이별 속도, OpenCode 쇼핑몰과 InkOS 한국어 집필', href: 'text/mistral-5-nano-95b/' },
   { date: '2026-12-18', kind: '추가', title: 'H3 패밀리 · pi-H3 1.5 한국어 대사 2·4스텝 실측과 숏드라마 제작 보안 점검', href: 'video/h3-pixelaigc/' },
   { date: '2026-12-16', kind: '추가', title: 'OpenCode + DeepSeek + Gavel-1 Flash · 자동 재작업 구조와 실측 9건', href: 'text/gavel-1/retry/' },
   { date: '2026-12-16', kind: '추가', title: 'Gavel-1 Flash와 Nano · 한영 에이전트 기록 24건과 긴 로그 판정 비교', href: 'text/gavel-1/' },

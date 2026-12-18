@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mistral 5 Nano 95B 실측 · OpenCode 쇼핑몰과 InkOS 한국어 집필 | Mac AI 벤치마크</title>
+<meta name="description" content="M5 Ultra에서 Mistral 5 Nano 95B Preview의 입력 길이별 속도를 9번 측정하고 OpenCode 쇼핑몰의 주문 오류와 수정, Hermes와 InkOS의 한국어 집필 결과를 비교했습니다.">
+<meta property="og:image" content="https://bear2u.github.io/mac-studio-benchmark/text/mistral-5-nano-95b/desktop-store.jpg">
+<style>
+:root{--ink:#172743;--muted:#52647c;--line:#dae2ed;--blue:#204eaf;--teal:#06745e;--pale:#eff5ff;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font:16px/1.68 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);background:#f4f6fa;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure,ul,dl,dd{margin:0}body{word-break:keep-all;overflow-wrap:anywhere}a{color:var(--blue);text-underline-offset:4px}a:hover{color:#117760}a:focus-visible,summary:focus-visible{outline:3px solid #f98e2e;outline-offset:4px}
+.wrap{width:min(1064px,92%);margin:auto}
+header{background:white}header .wrap,footer,.links,nav .wrap,.cap{display:flex;gap:.65rem 1.25rem;align-items:center;flex-wrap:wrap}
+header .wrap,.cap{justify-content:space-between;padding:14px 0}
+header a,nav a,.btn{text-decoration:none;font-weight:700}
+time,.meta,.note,figcaption{font-size:.895rem;color:var(--muted)}
+.hero{background:#122446;color:#fff;overflow:hidden}
+.intro{display:grid;grid-template-columns:1.25fr 1fr;gap:5%;align-items:center;padding:46px 0 38px}
+.kicker,.num{font:700 .82rem/1.4 var(--mono);letter-spacing:.065em;color:#ffc48a}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.29}
+h1{font-size:clamp(2rem,4vw,3.05rem);margin:13px 0}h1 span{display:block;color:#bed5ff;font-size:.64em;margin-top:6px}
+.intro p{color:#e1eafb;font-size:1.06rem;max-width:32em;margin:0 0 20px}
+.btn{display:inline-block;color:#10223e;background:#ffbd7d;padding:10px 17px;border-radius:7px;font-size:.94rem}
+.btn:hover{background:#ffdab6;color:#192c50}
+.preview{position:relative;display:block;border-radius:12px;background:#f8f5ed;box-shadow:0 20px 45px #04132c75;overflow:hidden;aspect-ratio:1.51}
+.preview img{display:block;width:100%;height:auto}.preview span{position:absolute;bottom:12px;right:12px;padding:4px 11px;background:#132741ed;border-radius:6px;font-size:.8rem;color:white}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid #ffffff36;padding:22px 0 27px}
+.stats div+div{border-left:1px solid #ffffff36;padding-left:12%}
+.stats dt{font-size:.9rem;color:#cbd9f3}.stats dd{font-size:clamp(1.38rem,3.2vw,2rem);font-weight:740;letter-spacing:-.025em;margin-top:3px}
+.stats small{font-size:.55em;font-weight:500;color:#deebff}.stats a{color:white}
+nav{background:#fff;border-bottom:1px solid var(--line);margin-bottom:22px}nav .wrap{padding:13px 0;gap:.5em 2em;font-size:.94rem}
+section{scroll-margin-top:1rem;background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3.2vw,36px);margin:0 auto 20px}
+.num{color:var(--blue)}h2{font-size:clamp(1.4rem,2.5vw,1.83rem);margin:6px 0 12px}
+h3{font-size:1.15rem;margin:1.6rem 0 .6rem}p+p,.note{margin-top:12px}
+.lead{max-width:53em;color:#354965;font-size:1.035rem}
+.plot{margin:22px 0 16px;padding:22px;background:#f4f7fc;border-radius:10px}
+.plotrow{display:grid;grid-template-columns:68px 1fr 75px;align-items:center;gap:12px;margin-top:14px}
+.plotrow strong{text-align:right}.plotrow b{font-size:.92rem}
+.rail{background:#e0e7f2;border-radius:4px;overflow:hidden}.rail div{height:21px;background:#078871}.rail i{height:100%;display:block;background:#3767c5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.87rem;color:var(--muted)}
+.legend span:before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;background:#3767c5;border-radius:2px}.legend span+span:before{background:#078871}
+.scroll{overflow:auto;margin:16px 0 4px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.935rem}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line)}tr>:first-child{text-align:left}
+thead{color:#415578;background:#f2f5fa}td strong,.good{color:var(--teal)}
+details{margin-top:17px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:700;color:var(--blue)}.links{margin-top:16px;font-size:.94rem;font-weight:650}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}.compare figure{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:10px;padding:14px;background:#fafbfd}.compare a{width:41%;flex-shrink:0}.compare img{width:100%;display:block;border:1px solid var(--line);border-radius:7px}
+figcaption b{display:block;font-size:1rem;margin-bottom:6px}.bad{color:#a64116}
+.inset{background:#eff5ff;border-left:4px solid #3767c5;padding:15px 20px;margin:18px 0;border-radius:0 7px 7px 0}
+.inset h3{margin:0 0 6px}.inset p{font-size:.965rem}
+code{font: .89em var(--mono);color:#233c68;background:#eef2f9;padding:.16em .3em;border-radius:3px}
+ul{padding-left:1.25em}li+li{margin-top:.5em}
+.env{display:grid;grid-template-columns:8rem 1fr;gap:11px 18px;margin-top:20px}.env dt{font-weight:700;color:var(--muted)}
+footer{padding:4px 0 38px;font-size:.92rem}
+@media(max-width:820px){.intro{grid-template-columns:1fr 40%;gap:4%}.compare figure{display:block}.compare img{width:min(190px,100%);margin:0 auto 10px}.stats div+div{padding-left:7%}}
+@media(max-width:640px){:root{font-size:15px}.intro{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding:25px 0 20px}.preview{aspect-ratio:1.8}.stats{grid-template-columns:1fr 1fr;gap:15px 0;padding:17px 0}.stats div:nth-child(3){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border:0;padding:0;border-top:1px solid #ffffff30;padding-top:12px}.stats dd{font-size:1.52rem}.stats dt{font-size:.82rem}nav .wrap{gap:.5rem 1rem;font-size:.88rem}.plot{padding:14px}.plotrow{grid-template-columns:49px 1fr 57px;gap:7px;font-size:.85rem}.compare{gap:9px}.compare figure{padding:8px}.compare b{font-size:.92rem}.compare figcaption{font-size:.85rem}.env{grid-template-columns:5.2rem 1fr;gap:10px}th,td{padding:9px 8px}.scroll{font-size:14px}.inset{padding:14px}header .wrap{font-size:.9rem}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap"><a href="../../?section=text#group-text">← Mac AI 벤치마크</a><time datetime="2026-12-18">2026.12.18</time></div></header>
+<div class="hero"><div class="wrap">
+<div class="intro">
+<div><div class="kicker">M5 ULTRA · 256 GB &nbsp; / &nbsp; PREVIEW</div>
+<h1>Mistral 5 Nano 95B<span>쇼핑몰을 만들고 한국어 소설을 써 봤습니다</span></h1>
+<p>OpenCode가 만든 쇼핑몰은 주문창을 한 번 고친 뒤 세 환경에서 통과했습니다. InkOS에서는 분량이 부족한 초고를 보강했지만, 같은 행동을 되풀이하는 문장이 남았습니다.</p>
+<a class="btn" href="demo/">식물 쇼핑몰에서 모의 주문하기 ↗</a></div>
+<a href="desktop-store.jpg" class="preview"><img src="desktop-store.jpg" width="1360" height="2141" alt="OpenCode로 제작한 잎새 식물 편집숍의 PC 첫 화면"><span>전체 화면 보기 ↗</span></a>
+</div>
+<dl class="stats">
+<div><dt>8,192토큰 입력 · 출력 속도</dt><dd>60.79 <small>토큰/초</small></dd></div>
+<div><dt>주문 수정 후 브라우저 테스트</dt><dd>3 / 3 <small>환경 통과</small></dd></div>
+<div><dt>한국어 초고 · 목표 3,000자</dt><dd>1,690 → 2,845<small>자</small></dd></div>
+</dl></div></div>
+<nav aria-label="본문 목차"><div class="wrap"><a href="#speed">처리 속도</a><a href="#opencode">OpenCode</a><a href="#inkos">Hermes · InkOS</a><a href="#setup">실행 조건</a></div></nav>
+<main class="wrap">
+<section id="speed">
+<div class="num">01 / SPEED</div><h2>긴 입력에서는 첫 글자를 기다리는 시간이 늘었습니다</h2>
+<p class="lead">입력을 512토큰에서 32,768토큰으로 늘리자 첫 텍스트가 도착하기까지 걸린 시간이 0.43초에서 21.59초로 늘었습니다. 출력이 시작된 뒤의 생성 속도는 8.3% 낮아졌습니다.</p>
+<div class="plot" aria-label="입력 길이에 따른 응답 시간">
+<div class="legend"><span>첫 텍스트까지</span><span>나머지 출력과 응답 종료까지</span></div><div class="plotrow"><b>512</b><div class="rail" aria-hidden="true"><div style="width:16.132%"><i style="width:9.520%"></i></div></div><strong>4.52초</strong></div><div class="plotrow"><b>8,192</b><div class="rail" aria-hidden="true"><div style="width:32.739%"><i style="width:54.162%"></i></div></div><strong>9.17초</strong></div><div class="plotrow"><b>32,768</b><div class="rail" aria-hidden="true"><div style="width:92.900%"><i style="width:83.000%"></i></div></div><strong>26.01초</strong></div>
+</div>
+<div class="scroll" tabindex="0" aria-label="입력 길이별 중앙값"><table><thead><tr><th>입력 토큰</th><th>입력 토큰/초</th><th>출력 토큰/초</th><th>첫 텍스트</th><th>전체</th></tr></thead><tbody><tr><th scope="row">512</th><td>1,503</td><td>62.88</td><td>0.43초</td><td>4.52초</td></tr><tr><th scope="row">8,192</th><td>1,652</td><td>60.79</td><td>4.96초</td><td>9.17초</td></tr><tr><th scope="row">32,768</th><td>1,518</td><td>57.68</td><td>21.59초</td><td>26.01초</td></tr></tbody></table></div>
+<p class="note">입력 길이마다 3회씩 측정한 항목별 중앙값입니다. 같은 한국어 문단을 반복해 길이를 맞추고 매번 256토큰을 생성했습니다. 입력·출력 속도는 서버가 기록한 값이고, 시간은 클라이언트의 요청 전송부터 측정했습니다. 긴 글의 이해력은 이 시험에서 평가하지 않았습니다.</p>
+<details><summary>9회 개별 기록과 측정 방식 보기</summary>
+<div class="scroll" tabindex="0" aria-label="개별 측정 기록"><table><thead><tr><th>입력 · 회차</th><th>입력 토큰/초</th><th>출력 토큰/초</th><th>첫 텍스트</th><th>전체</th></tr></thead><tbody><tr><td>512 · 1회</td><td>1,257.0</td><td>62.40</td><td>0.430초</td><td>4.517초</td></tr><tr><td>512 · 2회</td><td>1,509.7</td><td>62.92</td><td>5.609초</td><td>9.662초</td></tr><tr><td>512 · 3회</td><td>1,503.4</td><td>62.88</td><td>0.366초</td><td>4.421초</td></tr><tr><td>8,192 · 1회</td><td>1,652.9</td><td>60.63</td><td>4.961초</td><td>9.167초</td></tr><tr><td>8,192 · 2회</td><td>1,652.4</td><td>60.86</td><td>8.568초</td><td>12.758초</td></tr><tr><td>8,192 · 3회</td><td>1,651.9</td><td>60.79</td><td>4.965초</td><td>9.159초</td></tr><tr><td>32,768 · 1회</td><td>1,519.1</td><td>57.80</td><td>21.579초</td><td>25.992초</td></tr><tr><td>32,768 · 2회</td><td>1,518.1</td><td>57.68</td><td>21.590초</td><td>26.012초</td></tr><tr><td>32,768 · 3회</td><td>1,518.2</td><td>57.66</td><td>21.591초</td><td>26.015초</td></tr></tbody></table></div>
+<p class="note">512 → 8,192 → 32,768 순서를 세 번 반복했습니다. 2회차에 512토큰의 첫 텍스트까지 5.609초가 걸렸습니다. 서버가 기록한 입력 처리 시간은 0.339초여서 두 값을 구분했고, 지연 원인을 특정할 수 없어 해당 회차를 그대로 포함했습니다.</p>
+<p class="note">llama.cpp의 /completion에 토큰 ID를 전송했습니다. 프롬프트 캐시 재사용을 끄고 온도 0, 시드 42, 종료 토큰 무시를 설정했습니다. 첫 텍스트는 비어 있지 않은 첫 스트리밍 응답 기준이며 토큰화 시간은 제외했습니다. 재현할 때는 <code>LLAMA_URL</code>에 로컬 llama.cpp 서버 주소를 지정하고 Python 3으로 throughput.py를 실행합니다. 기본 주소는 127.0.0.1의 8080 포트입니다.</p>
+</details>
+<div class="links"><a href="speed.csv" download>9회 측정값 CSV ↓</a><a href="throughput.py" download>속도 측정 코드 ↓</a></div>
+</section>
+<section id="opencode">
+<div class="num">02 / OPENCODE</div>
+<h2>쇼핑몰은 완성됐는데 주문 버튼을 누를 수 없었습니다</h2>
+<p class="lead">잎새의 상품 사진과 목록을 제공하고, 검색부터 모의 주문까지 동작하는 한국어 쇼핑몰을 HTML 한 파일로 만들어 달라고 했습니다. 모델에는 파일 읽기와 편집만 허용하고 브라우저 검증은 별도로 진행했습니다.</p>
+<div class="compare">
+<figure><a href="before.jpg"><img loading="lazy" src="before.jpg" width="390" height="844" style="height:auto" alt="첫 버전에서 모의 주문하기를 눌러도 장바구니가 주문창을 가린 모습"></a><figcaption><b class="bad">첫 버전 · 5분 9초</b>상품 8개와 필터, 장바구니는 동작했습니다. 주문창이 뒤에 열려 장바구니가 클릭을 가로챘습니다.</figcaption></figure>
+<figure><a href="mobile-order.jpg"><img loading="lazy" src="mobile-order.jpg" width="390" height="844" style="height:auto" alt="수정 후 상품 한 개의 18,000원 합계, 취소 및 모의 주문 완료 버튼이 표시된 주문창"></a><figcaption><b class="good">수정 요청 · 1분 17초</b>실패 위치를 알려 주자 주문창을 앞으로 올리고, 취소하면 장바구니로 돌아가도록 고쳤습니다.</figcaption></figure>
+</div>
+<p>처음에는 쓰기 도구 호출과 파일 읽기 위치를 한 번씩 잘못 지정했습니다. 같은 실행에서 다시 시도해 파일을 완성했습니다. 이후 주문 오류를 알려 준 요청 한 번으로 수정했습니다. 수정 기록을 순서대로 적용한 결과가 최종 HTML과 일치했습니다.</p>
+<div class="scroll" tabindex="0" aria-label="브라우저별 주문 검증"><table><thead><tr><th>브라우저 · 너비</th><th>상품 열</th><th>첫 모의 주문</th><th>수정 후 전체</th></tr></thead><tbody>
+<tr><th>Chromium · 1,360px</th><td>4열</td><td>클릭 차단</td><td><strong>통과</strong></td></tr>
+<tr><th>Chromium · 390px</th><td>2열</td><td>클릭 차단</td><td><strong>통과</strong></td></tr>
+<tr><th>WebKit · 375px</th><td>2열</td><td>클릭 차단</td><td><strong>통과</strong></td></tr>
+</tbody></table></div>
+<p class="note">Playwright로 화면 크기를 바꿔 실행했습니다. 검색 결과 없음, 카테고리와 가격 정렬, 상세 보기, 수량·삭제·합계, 새로고침 후 유지, 주문 취소·완료, 상품 8개를 모두 넣은 주문, 이미지 로딩과 스크립트 오류를 확인했습니다. 시간은 OpenCode의 첫 이벤트부터 마지막 이벤트까지이며 별도의 검증 시간은 제외했습니다.</p>
+<div class="links"><a href="demo/">잎새 데모 열기 ↗</a><a href="desktop-store.jpg">PC 전체 화면</a><a href="demo/photos.txt">Unsplash 사진 출처</a><a href="shop-check.cjs" download>검증 코드 ↓</a></div>
+<p class="note">장바구니는 이 브라우저에만 저장됩니다. 데모에는 결제나 개인정보 입력 단계가 없습니다.</p>
+<div class="inset"><h3>작은 코딩 문제도 확인했습니다</h3>
+<p>겹치거나 맞닿는 구간을 병합하는 Python 함수입니다. 첫 실행은 파일 권한 규칙 때문에 수정하지 못했습니다. 대상 파일의 접근 권한을 맞춘 뒤 두 번째 실행에서 37.6초 만에 구현하고 단위 테스트 6개를 통과했습니다. 역방향 구간의 예외 처리와 입력값 보존도 확인했습니다.</p>
+<div class="links"><a href="intervals.py" download>구현 코드 ↓</a><a href="test_intervals.py" download>단위 테스트 ↓</a></div></div>
+</section>
+<section id="inkos">
+<div class="num">03 / HERMES + INKOS</div><h2>한국어 초고의 분량과 완성도는 어떻게 달라졌을까</h2>
+<p class="lead">Hermes가 Mistral로 InkOS의 두 작품 상태를 조회하는 것을 확인했습니다. 집필은 기존 작품을 보존한 별도 환경에서 시험했습니다. 장편 첫 화는 기획부터 검토·저장까지 실행했고, 짧은 소설은 기존 집필 메모를 고정했습니다.</p>
+<h3>초고 작성과 자동 편집을 나눠 측정했습니다</h3>
+<div class="scroll" tabindex="0" aria-label="두 작품의 초고와 자동 편집"><table><thead><tr><th>실험 · 목표</th><th>초고</th><th>편집 후</th><th>달성률</th><th>추가 시간</th></tr></thead><tbody>
+<tr><th>한양 · 3,000자</th><td>1,690자</td><td><strong>2,845자</strong></td><td>94.8%</td><td>54.5초</td></tr>
+<tr><th>우체국 · 800자</th><td>665자</td><td><strong>775자</strong></td><td>96.9%</td><td>40.9초</td></tr>
+</tbody></table></div>
+<p class="note">제목과 공백을 제외했습니다. 저장해 둔 같은 초고에 장면 보강과 문맥 교정을 적용한 뒤, 반복 문장이나 갑자기 등장한 대사가 있는 문단을 다시 썼습니다. 추가 시간은 중간 응답을 재사용한 단계별 측정값의 합이며 각 작품에서 한 번씩 측정했습니다.</p>
+<div class="inset"><h3>교정 후에도 사람이 확인할 부분</h3>
+<ul><li><b>한양</b>에서 휴대전화를 끄고 넣는 문장은 한 번으로 줄었습니다. 다만 문고리를 잡거나 숨을 고르는 동작이 여러 번 나오고, 발자국을 발견한 위치가 선명하지 않았습니다.</li>
+<li><b>우체국</b>에서 원래 설정에 없던 섬 이름은 사라졌습니다. 주소를 먼저 읽는 장면이 뒤에 나오는 발견의 긴장감을 낮췄습니다.</li></ul></div>
+<p>두 편 모두 편집 후 영문·한자 혼입과 완전히 같은 문단은 발견되지 않았습니다. 한양 편은 목표 분량의 95%에 5자 모자라 편집기가 경고를 남겼습니다.</p>
+<h3>Qwen4가 더 길게 쓴 첫 화, Mistral이 먼저 끝낸 전체 작업</h3>
+<div class="scroll" tabindex="0" aria-label="집필 메모와 모델에 따른 초고 비교"><table><thead><tr><th>초고 조건</th><th>모델</th><th>분량</th><th>본문 응답</th><th>영문·한자 등</th></tr></thead><tbody>
+<tr><th>한양 · 자체 메모</th><td>Qwen4</td><td>2,693자</td><td>39.6초</td><td>17곳</td></tr>
+<tr><th>한양 · 자체 메모</th><td>Mistral</td><td>1,690자</td><td>61.3초</td><td>0곳</td></tr>
+<tr><th>한양 · Qwen4 메모</th><td>Mistral</td><td>1,386자</td><td>59.4초</td><td>3곳</td></tr>
+<tr><th>한양 · 장면 지시 추가</th><td>Mistral</td><td>1,521자</td><td>91.3초</td><td>1곳</td></tr>
+<tr><th>우체국 · 같은 메모</th><td>Qwen4</td><td>604자</td><td>21.7초</td><td>1곳</td></tr>
+<tr><th>우체국 · 같은 메모</th><td>Mistral</td><td>665자</td><td>126.5초</td><td>0곳</td></tr>
+</tbody></table></div>
+<p class="note">본문 응답은 집필 도구의 호출 시간입니다. 우체국에서 Mistral은 665자에 출력 토큰 7,310개를 사용했습니다. 글자 수만으로 대기 시간을 예측하기 어려웠습니다.</p>
+<p>한양 편의 본문 생성은 Qwen4가 더 빨랐습니다. 기획과 후속 검토, 저장까지 합치면 Mistral은 <b>5분 2초</b>, Qwen4는 <b>7분 21초</b>가 걸렸습니다. 두 모델이 작성한 메모와 글 길이가 다르고, 이 시간에는 위 자동 편집이 포함되지 않습니다.</p>
+<details><summary>비교 조건과 해석상의 한계</summary>
+<p>Qwen4-35B-A3B BF16은 12월 17일 같은 Mac의 저장 기록입니다. 당시 약 300초에 시간 초과된 첫 시도를 제외하고 제한을 600초로 늘려 성공한 기록을 썼습니다. Mistral은 12월 18일 측정했습니다. 각 조건은 한 번씩 실행했으며 모델의 일반적인 한국어 능력 순위를 매길 표본은 부족합니다.</p>
+<p>초기 편집기를 포함한 별도 전체 실행에서는 1,741자가 2,835자가 됐고 약 5분 20초가 걸렸습니다. 다른 교정 실험과 일부 시간이 겹쳤습니다. 최종 편집기는 앞서 저장한 초고로 시험했으므로 초기판의 전체 시간과 최종판의 분량을 한 실행의 결과로 합산하지 않았습니다.</p></details>
+<div class="links"><a href="drafts.csv" download>초고 6건 CSV ↓</a><a href="editing.csv" download>편집 전후 CSV ↓</a><a href="../qwen4/">Qwen4 벤치마크 →</a></div>
+</section>
+<section id="setup">
+<div class="num">04 / SETUP</div><h2>측정 환경과 재현 조건</h2>
+<dl class="env"><dt>하드웨어</dt><dd>Mac Studio · Apple M5 Ultra · 통합 메모리 256GB</dd>
+<dt>원본 모델</dt><dd><a href="https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview">Mistral 5 Nano Preview · NemoChonk 95B A7B</a><br>공식 모델 카드 기준 전체 95.2B, 토큰당 활성 6.7B입니다.</dd>
+<dt>로컬 변환</dt><dd>BF16 + MXFP4 GGUF · 파일 크기 54.04 GiB (58.02 GB). 실행 중의 메모리 사용량은 따로 측정하지 않았습니다.</dd>
+<dt>서버</dt><dd><a href="https://github.com/ggml-org/llama.cpp/commit/0e66caddc718cfabf35b7c04c4097a8cfa26eb4e">llama.cpp 0e66cad</a> · GPU 레이어 설정 99 · 단일 슬롯 · 컨텍스트 설정 65,536토큰</dd>
+<dt>대화 설정</dt><dd>추론 강도 low · 서버 기본 온도 1.0, top-p 1.0, min-p 0.005. 클라이언트가 요청별로 값을 지정할 수 있습니다. 속도 측정은 위의 고정 출력 조건을 사용했습니다.</dd>
+<dt>도구</dt><dd>OpenCode CLI 1.19.6 · Playwright · Hermes · InkOS</dd>
+</dl>
+<p class="note">공개 자료는 합성 입력으로 재현 가능한 속도 시험, 예제 코드, 쇼핑몰 데모와 집계값으로 구성했습니다. 한국어 소설 원문과 세션 로그는 제외했습니다.</p>
+</section>
+<footer><a href="../../?section=text#mistral-5-nano-95b">← 텍스트 벤치마크</a><a href="#top">맨 위로 ↑</a></footer>
+</main></body></html>
