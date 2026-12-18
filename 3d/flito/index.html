@@ -6,7 +6,7 @@
 <title>Apple FLiTo · 이미지 한 장으로 만든 3D 12개 | Mac AI 벤치마크</title>
 <meta name="description" content="Apple M5 Ultra에서 FLiTo 1단계, 4단계 DMD·MF와 LiTo 25단계를 비교했습니다. 성과 용, 마법사를 회전하고 3D 가우시안과 색상 메시를 내려받아 보세요.">
 <meta property="og:image" content="https://bear2u.github.io/mac-studio-benchmark/3d/flito/shots/1step-dragon-gs-0.jpg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=conclusion">
 </head>
 <body id="top">
 <header><div class="wrap"><a href="../../?section=other#apple-flito">← Mac AI 벤치마크</a><time datetime="2026-12-18">2026.12.18</time></div></header>
@@ -16,6 +16,26 @@
 <p>이미지 한 장으로 뒷면까지 얼마나 자연스럽게 만들 수 있을까요? 성, 드래곤, 마법사 이미지를 각각 네 모델에 넣고 생성 시간과 형태를 비교했습니다.</p></div>
 <dl aria-label="1단계, 세 이미지 평균"><div><dt>1단계 · 3D 생성</dt><dd>1.64초</dd></div><div><dt>전처리 → SPZ</dt><dd>8.10초</dd></div><div><dt>전처리 → GLB</dt><dd>13.96초</dd></div></dl></div></div>
 <main class="wrap">
+<section id="conclusion" aria-labelledby="conclusion-title">
+<div>
+<div class="bar"><h2 id="conclusion-title">결론</h2><a href="#viewer">3D로 직접 보기 ↓</a></div>
+<p class="takeaway">빠른 시안은 1단계, 속도와 품질의 균형은 4단계</p>
+<p>이미지 한 장으로 이 정도 입체감을 내는 데 3D 생성 시간은 평균 <strong>1.64초</strong>에 불과했습니다. 1단계에서도 드래곤의 날개 모양과 비늘의 색감, 마법사의 옷 주름이 자연스럽게 살아납니다. 얼굴의 눈과 입까지 선명하게 표현하려면 <strong>4단계</strong>를 추천합니다.</p>
+<p>게임에 넣기 전에는 드래곤의 날개 끝처럼 떨어진 부분을 연결하고 폴리곤 수를 줄여야 합니다. 이 맥에서는 이미지 생성부터 FLiTo 변환, Blender 최적화, Unity 적용까지 로컬에서 자동화하는 실험도 해볼 만합니다.</p>
+</div>
+<div class="ratings">
+<table><caption>용도별 평가</caption>
+<tbody>
+<tr><th scope="row">게임용 오브젝트 시안</th><td><span role="img" aria-label="5점 만점에 5점">★★★★★</span></td></tr>
+<tr><th scope="row">캐릭터 피규어 제작</th><td><span role="img" aria-label="5점 만점에 4점">★★★★☆</span></td></tr>
+<tr><th scope="row">웹 3D 콘텐츠</th><td><span role="img" aria-label="5점 만점에 5점">★★★★★</span></td></tr>
+<tr><th scope="row">게임 배경·소품 제작</th><td><span role="img" aria-label="5점 만점에 5점">★★★★★</span></td></tr>
+<tr><th scope="row">애니메이션용 캐릭터</th><td><span role="img" aria-label="5점 만점에 3점">★★★☆☆</span></td></tr>
+<tr><th scope="row">3D 프린팅</th><td><span role="img" aria-label="5점 만점에 3점">★★★☆☆</span></td></tr>
+</tbody></table>
+<p class="note">성, 드래곤, 마법사의 3D 결과를 보고 매긴 주관적인 별점입니다. 실제 게임 적용이나 3D 출력은 시험하지 않았습니다.</p>
+</div>
+</section>
 <section class="stage" id="viewer" aria-label="3D 결과 보기">
 <div class="bar">
 <div class="picks" role="group" aria-label="입력 선택">
