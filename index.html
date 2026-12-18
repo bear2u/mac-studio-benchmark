@@ -2929,6 +2929,80 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     "detailPage": "dexter-1-08b/index.html"
   },
   {
+    "id": "apple-flito",
+    "group": "other",
+    "model": "Apple FLiTo · 이미지 한 장으로 만든 3D",
+    "runtime": "Apple M5 Ultra · MLX 0.31.2 · 3D 가우시안과 메시",
+    "parameters": "1단계 · 4단계 DMD와 MF · 25단계 FM",
+    "parameterNote": "1단계 체크포인트 4.1GB · 입력 518×518 · 가중치와 샘플링 방식이 다른 4개 모델",
+    "parameterSource": "https://huggingface.co/apple/FLiTo",
+    "detailPage": "3d/flito/",
+    "metric": "1.64초",
+    "unit": "1단계 가우시안 생성 · 이미지 3장 평균",
+    "context": "성, 드래곤, 마법사를 네 모델에 넣었습니다. 정면과 뒤쪽을 비교하고 3D 가우시안과 삼각형 메시를 직접 돌려 볼 수 있습니다.",
+    "rows": [
+      [
+        "4단계 가우시안 생성",
+        "DMD 4.40초 · MF 5.12초"
+      ],
+      [
+        "1단계 · 배경 제거부터 SPZ 저장",
+        "8.10초"
+      ],
+      [
+        "1단계 · SDF 메시 저장까지",
+        "13.96초"
+      ]
+    ],
+    "files": [
+      [
+        "3D 뷰어와 SPZ·GLB 다운로드",
+        "3d/flito/#viewer"
+      ],
+      [
+        "4개 모델 속도와 12건 측정값",
+        "3d/flito/#timing"
+      ],
+      [
+        "메시 연결 상태와 재질 비교",
+        "3d/flito/#quality"
+      ]
+    ],
+    "modelIds": [
+      "플리토",
+      "애플",
+      "LiTo",
+      "image-to-3D",
+      "3DGS",
+      "Gaussian splatting",
+      "SDF",
+      "PBR",
+      "MLX",
+      "사진 3D",
+      "드래곤",
+      "마법사",
+      "성",
+      "메시"
+    ],
+    "samples": [
+      {
+        "kind": "image",
+        "path": "3d/flito/shots/1step-dragon-gs-0.jpg",
+        "label": "드래곤 · 1단계"
+      },
+      {
+        "kind": "image",
+        "path": "3d/flito/shots/1step-castle-gs-0.jpg",
+        "label": "성 · 1단계"
+      },
+      {
+        "kind": "image",
+        "path": "3d/flito/shots/4step_mfinit-mage-gs-0.jpg",
+        "label": "마법사 · 4단계 MF"
+      }
+    ]
+  },
+  {
     "id": "sandflow-dust",
     "group": "other",
     "model": "Sandflow Dust · 텍스트와 이미지로 만든 판타지 3D",
@@ -3480,6 +3554,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-18', kind: '추가', title: 'Apple FLiTo · 1·4·25단계 이미지 3D 변환 12건과 가우시안·메시 뷰어', href: '3d/flito/' },
   { date: '2026-12-18', kind: '추가', title: 'Mistral 5 Nano 95B · 입력 길이별 속도, OpenCode 쇼핑몰과 InkOS 한국어 집필', href: 'text/mistral-5-nano-95b/' },
   { date: '2026-12-18', kind: '추가', title: 'H3 패밀리 · pi-H3 1.5 한국어 대사 2·4스텝 실측과 숏드라마 제작 보안 점검', href: 'video/h3-pixelaigc/' },
   { date: '2026-12-16', kind: '추가', title: 'OpenCode + DeepSeek + Gavel-1 Flash · 자동 재작업 구조와 실측 9건', href: 'text/gavel-1/retry/' },
