@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#112941">
+<title>그누보드로 배운 뮤즈 네 명 · Muse4Wonder</title>
+<meta name="description" content="그누보드 7.2.2를 기능 기획서로 풀어 로컬 Muse 네 명에게 주었습니다. 원본 검증과 동료 검산, LoRA 추가 학습, 처음 보는 문제에서의 성능을 구분해 기록합니다.">
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/text/muse4wonder/gnuboard/">
+<link rel="stylesheet" href="gnuboard.css">
+<script defer src="gnuboard.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">본문으로</a>
+<header><div class="width top">
+ <a class="brand" href="../"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Muse4Wonder<span class="subbrand">　/　연구 기록</span></span></a>
+ <a class="back" href="../">← 협업 벤치마크</a>
+</div></header>
+<main id="main">
+<div class="opening">
+ <div class="width hero">
+ <div class="headline">
+  <div class="chapter"><span></span> 실험 02　 /　그누보드 7.2.2</div>
+  <h1>기획서만 본 뮤즈,<br>어디까지 구현할까?</h1>
+  <p>네 명이 같은 기획서를 읽고 코드를 씁니다. 서로의 답을 검산하고 원본과 같은 결과를 낸 기록을 골라 한 모델에 학습합니다.</p>
+  <div class="heroActions"><a href="#results" class="primary" id="start">학습 결과 비교 ↓</a><a href="#features">기획서 84개 보기 ↘</a></div>
+ </div>
+ <figure class="portrait">
+  <svg viewBox="0 0 484 280" aria-label="하나의 기능 기획서를 받은 네 대화가 공용 게시판에서 만나 각각 답안을 제출하는 구조" role="img">
+   <defs>
+    <pattern id="graph" x="4" y="4" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#89b0cd" opacity=".37"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#5cd3bf" stroke-width="1.8" opacity=".36"/></pattern>
+   </defs>
+   <rect x="0" y="0" width="484" height="280" rx="10" fill="url(#graph)"/>
+   <g fill="none" stroke="#8bb7d0" stroke-width="1.8"><path d="M96 123H118V44Q118 36 126 36H156M118 94H156M118 152H156M118 123V202Q118 210 126 210H156"/>
+    <path d="M202 36H222V210H202M202 94H222M202 152H222M222 123H249M350 123H370V45Q370 36 379 36H400M370 94H400M370 152H400M370 123V201Q370 210 379 210H400"/></g>
+   <path d="M28 75H79L101 97V166H28Z" fill="#f2f4e8"/><path d="M80 76V98H101" fill="#a5bacc"/>
+   <g stroke="#123450" stroke-width="2"><path d="M40 117H90M40 127H90M40 137H70"/></g>
+   <text fill="#15324e" x="40" y="105" font-weight="800" font-size="17">G7</text>
+   <g fill="#122b45" font-size="19" text-anchor="middle" font-weight="800">
+    <circle cx="178" cy="36" r="21" fill="#8cb4ff"/><text x="178" y="43">A</text>
+    <circle cx="178" cy="94" r="21" fill="#64debf"/><text x="178" y="101">B</text>
+    <circle cx="178" cy="152" r="21" fill="#ffcb7a"/><text x="178" y="159">C</text>
+    <circle cx="178" cy="210" r="21" fill="#ceb8ff"/><text x="178" y="217">D</text>
+   </g>
+   <rect x="247" y="60" width="103" height="126" rx="7" stroke="#80ddc6" stroke-width="2" fill="#123551"/>
+   <path d="M247 84H350" stroke="#80ddc6" stroke-width="1.5"/>
+   <circle cx="258" cy="72" r="2.5" fill="#83e7ca"/><circle cx="267" cy="72" r="2.5" fill="#83e7ca"/>
+   <rect x="260" y="98" width="76" height="14" fill="url(#hatch)"/>
+   <path d="M261 123H311M261 137H334M261 151H300M261 165H325" stroke-linecap="round" stroke-width="4" stroke="#90dbd2"/>
+   <g fill="none" stroke-width="2" stroke="#aecadf"><rect x="400" y="18" width="60" height="36" rx="6"/><rect x="400" y="76" width="60" height="36" rx="6"/><rect x="400" y="134" width="60" height="36" rx="6"/><rect x="400" y="192" width="60" height="36" rx="6"/></g>
+   <g font-family="Menlo,monospace" text-anchor="middle" font-size="20" font-weight="700"><text x="430" y="42" fill="#8cb4ff">{A}</text><text x="430" y="100" fill="#64debf">{B}</text><text x="430" y="158" fill="#ffcb7a">{C}</text><text x="430" y="216" fill="#ceb8ff">{D}</text></g>
+   <g text-anchor="middle" font-size="17" font-weight="600" fill="#d6e1ec"><text x="64" y="262">기획서</text><text x="178" y="262">네 대화</text><text x="299" y="262">공용 게시판</text><text x="430" y="262">개별 답안</text></g>
+  </svg>
+ </figure>
+ </div>
+</div>
+<nav aria-label="목차"><div class="width"><a href="#results">결과 비교</a><a href="#board">협업 기록</a><a href="#features">기획서</a><a href="#reference">원본 검증</a><a href="#method">학습 방법</a></div></nav>
+<div class="width body">
+<section id="results">
+ <div class="eyebrow"><b>01</b>　성능 비교</div>
+ <div id="outcomes">
+ <h2>게시판 4인, 정답 76개에서 77개로</h2>
+ <p class="intro">게임 1,000건을 배운 뮤즈에 그누보드 협업 기록 329건을 추가 학습했습니다. 새 문제 24개에서 네 명이 낸 답안 96개를 개별 채점하니 정답이 1개 늘었습니다. 어댑터를 끈 원본은 81개를 맞혔습니다.</p>
+ <div class="headlineStats">
+  <div class="gap"><span>게시판 개인 정답률 변화</span><strong>+1.04%p</strong><small>추가 학습본과 게임 학습본의 차이</small></div>
+  <div class="figures"><div><span>어댑터를 끈 원본</span><b>81/96 (84.4%)</b></div><div><span>게임 1,000건 학습</span><b>76/96 (79.2%)</b></div><div><span>그누보드 329건 추가</span><b>77/96 (80.2%)</b></div></div>
+ </div>
+ <p class="finding"><b>이번 24문제에서는 추가 학습의 효과가 뚜렷하지 않았습니다.</b> 향상 1개, 하락 1개, 동률 22개입니다. 문제 단위로 다시 뽑은 95% 구간은 -3.12%p ~ +6.25%p입니다. 동률을 제외한 양측 부호검정 p값은 1.000입니다.</p>
+ <details class="plain" id="meaning"><summary>어느 문제에서 달라졌나요?</summary><p>개인 정답 수가 바뀐 두 문제는 ‘새 글 편집과 댓글 잠금 감사’ 2/4 → 4/4, ‘여러 품목에서 반환할 적립금’ 2/4 → 1/4입니다. 나머지 22문제는 개인 정답 수가 같았습니다.</p><p>같은 그누보드 학습본에서 독립 4인은 69/96, 게시판 4인은 77/96이었습니다. 문제당 평균 시간은 18.3초와 23.0초입니다. 한 명은 18/24로 평균 7.2초였습니다.</p><p>어댑터를 끈 원본의 독립 4인은 67/96, 게시판 4인은 81/96이었습니다. 같은 네 명의 실행 조건을 비교한 참고치입니다. 출력 길이와 시간은 조건마다 달라집니다.</p><p>공유된 조언만으로 고쳤다고 판단하려면 동료의 검산을 실제로 읽었는지, 본인도 같은 반례를 얻었는지 구분해야 합니다. 아래에 그 과정을 따로 집계했습니다.</p></details><p class="note">실행 날짜가 다른 4문제를 빼고 비교해도 정답은 1개 늘었습니다. <a href="#calendarNote">날짜에 따른 결과 확인 ↓</a></p><p class="note currentWeights">본평가 어댑터 <b>1,329건</b>　·　후속 실습까지 <a href="#weights">1,390건의 학습 내역 ↓</a></p><div class="quick"><a href="#modeTable">혼자와 네 명 비교 ↓</a><a href="#questions">문제별 결과 ↓</a><a href="#peerHelp">동료 검증 효과 ↓</a><a href="#shipping">실제 수정 사례 ↓</a><a href="#referenceAnswer">원본과 대조하기 ↓</a><a href="#timelines">MySQL 원본 대조 ↓</a><a href="#weights">변경된 가중치 ↓</a><a href="#followup">오답 재학습 결과 ↓</a><a href="#exchange">계산기와 검산 ↓</a><a href="#compatible">모델 교체와 호환 ↓</a></div>
+ <div class="focusPanel" id="modeTable">
+  <div class="eyebrow">조건별 비교</div>
+  <h3>같은 문제를 혼자 또는 넷이 풀면?</h3>
+  <p>추가 학습본으로 본평가를 풀었을 때 독립 4인은 69/96 (71.9%), 게시판 4인은 77/96 (80.2%)였습니다. 게시판을 쓸 때의 정답률에서 독립 정답률을 빼면 추가 학습 전 +4.17%p, 학습 후 +8.33%p입니다.</p>
+  <div class="measureControls">
+   <label>평가 묶음<select id="set"><option value="test">본평가 24문제</option><option value="dev">개발용 8문제</option><option value="integration">MySQL 추가 4문제</option></select></label>
+   <label>비교할 값<select id="measure"><option value="rate">개별 정답률</option><option value="keyword">참고 · 함수 형식 보정 후 정답률</option><option value="meanSeconds">문제당 평균 시간</option><option value="medianSeconds">문제당 시간 중앙값</option><option value="meanTokens">문제당 평균 출력 토큰</option><option value="peak">MLX 최고 메모리</option><option value="caseRate">입력별 검사 통과율</option><option value="corrected">초안 오답을 고친 수</option><option value="regressed">초안 정답을 놓친 수</option></select></label>
+  </div>
+  <div id="matrix" aria-live="polite"></div>
+  <p class="note" id="quantity"></p>
+  <p class="note">단독과 고정 역할은 문제당 한 답을 냅니다. 고정 역할에서는 기획자, 구현자, 검사자, 수정자가 한 번씩 이어 작업합니다. 독립과 게시판에서는 네 답을 모두 채점합니다. 방식에 따라 총 출력량과 사용 시간이 달라집니다.</p>
+  <aside class="omission" id="keyword"><h4>고정 역할의 점수에서 코드 형식이 얼마나 중요했나?</h4>
+   <p>그누보드를 학습한 모델은 본평가에서 고정 역할로 제출한 답 24개 중 23개에서 함수 선언의 첫 단어를 빠뜨렸습니다. 제출 그대로는 1/24, 빠진 단어만 붙이면 20/24입니다.</p>
+   <p class="note">개발용 채점에서 발견한 오류입니다. 본평가가 시작되기 전에 네 방식과 세 가중치 모두에 같은 규칙을 정했습니다. 최종 제출이 solve(x){…} 한 덩어리인 경우에만 앞에 function과 공백 한 칸을 붙여 같은 입력 195개로 재검사했습니다. 함수 본문은 건드리지 않았고 모델에게 다시 묻지 않았습니다. 실행 이력과 도구 결과는 원래 상태로 유지했습니다. 전체 점수, 문제별 표와 학습 데이터에는 원래 제출만 사용했습니다. 이 보조 수치는 코드 형식의 영향만 살피는 값입니다.</p>
+   <button id="syntaxSwitch" type="button" aria-controls="matrix" aria-pressed="false">형식 보정 뒤 표 보기 ↑</button>
+   </aside><div class="miniLinks"><a id="csv" download="muse4wonder-g7.csv">조건별 측정표 받기 ↓ CSV</a></div>
+ </div>
+ <div id="peerHelp" class="focusPanel">
+ <div class="eyebrow">본평가 24문제　 /　검증 과정</div>
+ <h3>동료가 찾은 반례로 몇 명이 다시 맞혔나?</h3><p>본평가에서 그누보드 추가 학습본의 게시판 답안 96개 중 초안 63개, 최종 77개가 맞았습니다. 틀린 답을 고친 경우는 14개이고, 맞는 초안을 제출 직전에 틀린 경우는 0개입니다.</p>
+ <p>최종 정답으로 고친 14개 중 동료만 반례를 찾아 전달한 경우가 0개, 본인과 동료가 모두 찾아낸 경우가 6개입니다. 본인만 발견한 경우는 5개, 검증 가능한 반례를 찾지 못한 경우는 3개였습니다.</p><p class="note">여기서 반례는 실행 전 예상값이 원본과 일치하고 실제 초안의 실행값은 틀린 입력입니다. 동료가 발견한 경우에는 최종 답을 내기 전에 그 검산 메시지를 실제로 받았는지도 확인했습니다. 검산 결과를 받았다는 사실만으로 답을 고친 원인까지 알 수는 없습니다.</p>
+ <details class="plain" id="peerDetails"><summary>모델마다 확인한 입력 수와 수정 근거 비교</summary>
+ <p>문제마다 정답을 감춘 입력 8개 중에서 각자 하나를 골랐습니다. 실행 전 예측을 맞힌 수에는 양쪽 코드가 실제로 실행된 경우만 포함합니다. 서로 다른 입력 수는 네 사람이 고른 번호를 문제마다 중복 제거한 뒤 평균했습니다.</p><table id="checkByModel" class="evidence"><thead><tr><th scope="col">가중치 · 방식</th><th scope="col">초안 → 최종</th><th scope="col">예측 성공</th><th scope="col">입력 수</th><th scope="col">고침 / 놓침</th></tr></thead><tbody><tr><th scope="row">원본 · 독립</th><td>65 → 67</td><td>42/96</td><td>2.333</td><td>2 / 0</td></tr><tr><th scope="row">원본 · 게시판</th><td>68 → 81</td><td>44/96</td><td>1.833</td><td>14 / 1</td></tr><tr><th scope="row">게임 학습 · 독립</th><td>66 → 72</td><td>42/96</td><td>1.875</td><td>6 / 0</td></tr><tr><th scope="row">게임 학습 · 게시판</th><td>68 → 76</td><td>46/96</td><td>1.792</td><td>8 / 0</td></tr><tr><th scope="row">그누보드 추가 · 독립</th><td>66 → 69</td><td>40/96</td><td>1.75</td><td>3 / 0</td></tr><tr><th scope="row">그누보드 추가 · 게시판</th><td>63 → 77</td><td>50/96</td><td>1.375</td><td>14 / 0</td></tr></tbody></table><p>게임 1,000건에서 그누보드를 더 학습한 뒤 동료에게 도달한 반례 메시지는 8건에서 13건으로, 검산에 성공한 예측은 46/96에서 50/96으로 바뀌었습니다. 같은 초안에 여러 사람이 쓴 글은 각각 한 건입니다.</p><table id="sourcesOfFix" class="evidence"><thead><tr><th scope="col">게시판 모델</th><th scope="col">동료만</th><th scope="col">모두</th><th scope="col">본인만</th><th scope="col">근거 없음</th></tr></thead><tbody><tr><th scope="row">원본</th><td>0</td><td>5</td><td>4</td><td>5</td></tr><tr><th scope="row">게임 학습</th><td>1</td><td>3</td><td>2</td><td>2</td></tr><tr><th scope="row">그누보드 추가</th><td>0</td><td>6</td><td>5</td><td>3</td></tr></tbody></table>
+ <p class="note">두 번째 표는 최종 답을 정답으로 고친 경우에만 적용했습니다. ‘모두’는 본인과 한 명 이상의 동료가 반례를 확인했다는 뜻입니다. 개발용 문제를 보고 별도 기준을 정했고 본평가 실행 전 고정했습니다. 결과를 가중치 선택에 사용하지 않았습니다.</p></details>
+ </div><div id="questions">
+  <div class="eyebrow">문제별 비교</div>
+  <h3>어디에서 달라졌을까?</h3>
+  <p class="intro">번호를 골라 같은 문제에서 세 모델의 초안과 최종 답이 어떻게 변했는지 살펴보세요. 숫자는 그누보드를 추가 학습한 뒤 늘거나 줄어든 정답 수입니다. ＝는 정답 수가 같다는 뜻입니다.</p>
+  <div class="measureControls">
+   <label>문제 묶음<select id="questionSet"><option value="test">본평가 24문제</option><option value="dev">개발용 8문제</option><option value="integration">MySQL 추가 4문제</option></select></label>
+   <label>풀이 방식<select id="approach"><option value="team">게시판 4인</option><option value="independent">독립 4인</option><option value="solo">단독</option><option value="roles">고정 역할</option></select></label>
+  </div>
+  <div id="cells" role="group" aria-label="문제 선택"></div>
+  <p id="shift" class="note"></p>
+  <article id="peek" aria-live="polite"></article>
+ </div>
+ <details class="plain" id="retained"><summary>그누보드를 배운 다음에도 게임 문제를 풀 수 있었을까?</summary>
+  <p>앞서 쓴 게임 개발용 12문제를 다시 확인했습니다. 원본과 게임 학습본은 이전 기록을 검산했고 추가 학습본만 새로 풀었습니다. 이전 게임의 본평가는 재사용하지 않았습니다.</p>
+  <div id="carry"></div>
+  <p class="note">그누보드 학습 과제와 같은 문제는 없고 겹치는 원시 입력값은 2개입니다. 이전에 본 적이 있는 개발 문제라서 기존 기능 변화만 보는 참고 자료로 사용합니다.</p>
+ </details>
+</div>
+<details class="plain recap"><summary>실습부터 평가까지 실행 건수 보기</summary><div class="grid4" id="summary"></div>
+<div class="progress">
+ <div class="headRow"><div class="progressK"><span class="beacon" id="dot"></span><span id="job" class="status">실행 기록 불러오는 중</span></div><time id="time"></time></div>
+ <div class="meter"><i id="fill"></i></div>
+ <div class="capline"><span id="progressLabel"></span><span id="target"></span></div>
+ <p class="note" id="digest"></p>
+ <p hidden id="secondStatus" class="note"></p>
+ <p hidden id="statusError" class="note warn">새 기록에 연결되지 않아 마지막으로 확인한 기록을 표시합니다.</p>
+</div>
+</details>
+</section>
+<section id="board">
+ <div class="eyebrow"><b>02</b>　코드 작성과 동료 확인</div>
+ <div class="sectionTop"><h2>네 명의 답을 따로 채점했습니다</h2><strong class="tag" id="nItems">진행 기록</strong></div>
+ <p class="intro">한 사람씩 입력 195개를 모두 통과해야 정답입니다. 동료 검산이 확인되고 팀에서 세 명 이상이 통과해야 학습 후보가 됩니다.</p>
+ <div class="fieldBar">
+  <label>기록 보기<select id="eventType"><option value="all">전체 실습</option><option value="repair">이전 오답 재현</option><option value="corrected">초안 오답을 고친 실습</option><option value="excluded">통과했지만 빠진 답이 있는 실습</option><option value="kept">학습 후보가 있는 실습</option></select></label>
+  <label>실습 선택<select id="events" aria-label="채점한 실습 선택"></select></label>
+  <div class="move"><button id="prev" aria-label="이전 실습">←</button><button id="next" aria-label="다음 실습">→</button></div>
+ </div>
+ <div id="team" aria-live="polite" class="paper"></div>
+ <p class="note">여기서 통과한 실습은 모델이 공부한 문제입니다. 일반화 성능은 따로 보관한 24문제로 평가합니다. 학습 후보가 된 뒤 저장 및 재검증을 마친 건수만 학습 완료로 셉니다.</p>
+<article class="story" id="shipping">
+ <div class="storyIntro"><div><div class="chapter"><span></span> 실습 100051　/　배송비</div>
+ <h3>같은 답을 쓴 B와 C,<br>왜 B만 학습 후보가 됐을까?</h3>
+ <p>처음에는 네 명 모두 무료배송인데도 배송비 11을 청구했습니다. A가 세 번째 입력을 골라 자신의 코드와 B의 코드를 실행했습니다. 예상은 0, 실행 결과는 둘 다 11이었습니다.</p></div>
+ <div class="receipt"><div class="receiptHead"><b>주문 명세</b><small>실습용 입력 3</small></div><dl><dt>배송 정책</dt><dd>무료</dd><dt>상품 금액</dt><dd>1</dd><dt>조건부 기준</dt><dd>3</dd><dt>기본 배송비</dt><dd>11</dd></dl><div class="receiptFoot"><b>원본 배송비</b><strong>0</strong></div></div></div>
+ <div class="storyBody">
+  <div class="storyTop"><div class="roles" id="exampleActor" role="group" aria-label="작성자"></div><span id="sampleDecision"></span></div>
+  <div id="exampleText" aria-live="polite"></div>
+  <div class="codepair" id="codepair"></div>
+  <p class="note">B와 C는 처음과 마지막 코드가 서로 같습니다. 둘 다 A의 12번 글을 읽었지만 A가 실제로 실행한 초안은 A와 B의 것이었습니다. C의 글에는 본인 초안으로 반례를 확인한 실행 기록이 없어 선별에서 빠졌습니다. 엄격한 기준 때문에 정답을 쓴 사람도 빠질 수 있습니다.</p>
+  <div class="linkline"><a href="#board" id="see51">네 명의 채점표 ↑</a><a id="original51" href="#reference">그누보드 배송 규칙 ↗</a></div>
+ </div>
+</article>
+
+ <div class="focusPanel" id="reminder">
+ <div class="eyebrow">수정 실습 13개　 /　 별도 확인</div>
+ <h3>틀린 코드를 다시 내지 말라고 강조하면?</h3>
+ <p>이전 코드의 오류가 새 입력에서도 재현된 13개 실습을 다시 살폈습니다. 기존 대화의 계획, 초안, 동료 글, 검산 기록은 그대로 뒀습니다. 마지막 답변을 같은 1,000건 학습본에서 두 조건으로 각각 한 번 생성했습니다. 한쪽에만 ‘실패한 코드를 그대로 내지 말고 실제 입력 형식, 예상값과 실행값을 비교하라’는 안내를 덧붙였습니다.</p>
+ <div class="retryScore"><div>개인 정답 수 <b>28 → 28</b><small>52개 답안 기준</small></div><div>이전 오답을 반복한 수 <b>13 → 9</b><small>실패한 원 코드와 비교</small></div></div>
+ <p>같은 안내로 재실행한 대조군에서 52개 중 52개의 코드가 기존 제출과 같았고, 정답 판정이 일치한 답은 52개입니다. 안내를 보완했을 때 대조군에 비해 정답은 28개에서 28개로, 이전 오답과 같은 코드는 13개에서 9개로 바뀌었습니다. 오답을 고친 답이 0개이고 정답을 놓친 답이 0개입니다. 문제 단위로 보면 0개에서 향상, 0개에서 하락, 13개에서 동률입니다.</p>
+ <p class="note">학습 과정에서 이미 문제가 드러난 사례를 골라 사후에 살핀 실험입니다. 네 명이 새로 토론하지 않았으며, 안내에 정답이나 추가 예시를 넣지 않았습니다. 같은 코드는 코드 블록 표시와 양 끝 공백을 제거한 뒤 글자가 모두 같은 경우입니다. 이 답안 104개는 가중치 학습과 본평가에서 제외했습니다.</p>
+ <details class="plain" id="repairsList"><summary>수정 문제별 결과와 오류 재현 보기</summary>
+ <p>번호를 누르면 최초 수정 실습의 반례와 성적을 볼 수 있습니다. 표는 그 뒤 마지막 응답만 다시 만든 결과입니다.</p>
+ <table class="dedupTable retryTable"><thead><tr><th scope="col">수정 실습</th><th scope="col">기존 안내 정답</th><th scope="col">추가 안내 정답</th><th scope="col">같은 오답 수 변화</th></tr></thead><tbody><tr><th scope="row"><button type="button" data-repair="110005">110005 ↑</button></th><td>0 / 4</td><td>0 / 4</td><td>1 → 1</td></tr><tr><th scope="row"><button type="button" data-repair="110008">110008 ↑</button></th><td>0 / 4</td><td>0 / 4</td><td>4 → 0</td></tr><tr><th scope="row"><button type="button" data-repair="110017">110017 ↑</button></th><td>4 / 4</td><td>4 / 4</td><td>0 → 0</td></tr><tr><th scope="row"><button type="button" data-repair="110021">110021 ↑</button></th><td>4 / 4</td><td>4 / 4</td><td>0 → 0</td></tr><tr><th scope="row"><button type="button" data-repair="110022">110022 ↑</button></th><td>0 / 4</td><td>0 / 4</td><td>0 → 0</td></tr><tr><th scope="row"><button type="button" data-repair="110049">110049 ↑</button></th><td>0 / 4</td><td>0 / 4</td><td>4 → 4</td></tr><tr><th scope="row"><button type="button" data-repair="110051">110051 ↑</button></th><td>4 / 4</td><td>4 / 4</td><td>0 → 0</td></tr><tr><th scope="row"><button type="button" data-repair="110074">110074 ↑</button></th><td>0 / 4</td><td>0 / 4</td><td>0 → 0</td></tr><tr><th scope="row"><button type="button" data-repair="110077">110077 ↑</button></th><td>4 / 4</td><td>4 / 4</td><td>0 → 0</td></tr><tr><th scope="row"><button type="button" data-repair="110079">110079 ↑</button></th><td>4 / 4</td><td>4 / 4</td><td>0 → 0</td></tr><tr><th scope="row"><button type="button" data-repair="110109">110109 ↑</button></th><td>4 / 4</td><td>4 / 4</td><td>0 → 0</td></tr><tr><th scope="row"><button type="button" data-repair="110110">110110 ↑</button></th><td>0 / 4</td><td>0 / 4</td><td>4 → 4</td></tr><tr><th scope="row"><button type="button" data-repair="110117">110117 ↑</button></th><td>4 / 4</td><td>4 / 4</td><td>0 → 0</td></tr></tbody></table>
+ </details></div>
+</section>
+<section id="features">
+ <div class="eyebrow"><b>03</b>　기능 기획서</div>
+ <div class="sectionTop"><h2>그누보드의 기능을 찾아보세요</h2><a class="tag" href="https://github.com/gnuboard/g7/tree/c61b8405d2ba3d4aec415fac5a190df8d6ac6fad">원본 저장소 ↗</a></div>
+ <p class="intro">84개 기능군을 사용자 목적, 인수 조건, 예외로 나눴습니다. 각 실습에는 필요한 기능의 설명과 구체적인 입력·출력 규칙만 전달합니다.</p>
+ <div class="findbar"><label>기능명 또는 키워드<input type="search" id="query" placeholder="예. 부분 취소, 스크랩, E06" autocomplete="off"></label><label>분야<select id="areas"><option value="">모든 분야</option></select></label><button id="clear">초기화</button></div>
+ <div class="catalog">
+  <aside><div class="catTop"><strong id="found" aria-live="polite"></strong><span>총 84개</span></div><div id="matches" aria-label="기능 선택"></div></aside>
+  <article id="card" aria-live="polite"></article>
+ </div>
+ <div class="ribbon"><b>원본에서 확인한 범위</b><span>화면 경로 171개</span><span>HTTP 등록 1,291개</span><span>번들 55개</span><span>DB 테이블 187개</span></div>
+ <p class="note">개발·샘플과 선택 모듈의 등록 경로를 포함합니다. 실제 사이트에서 활성화한 기능 수는 설치 설정에 따라 달라집니다. 전체 기획 범위와 아래의 실행 범위가 다릅니다.</p>
+</section>
+<section id="reference">
+ <div class="eyebrow"><b>04</b>　두 가지 원본 대조</div>
+ <h2>기준값은 어디서 왔을까?</h2>
+ <p class="intro">먼저 같은 입력을 원본 코드와 별도로 작성한 계산기에 넣었습니다. 둘이 다르게 답하면 입력과 규격부터 확인했습니다.</p>
+ <div class="pairs">
+  <article><div class="role">기능 실습 128개</div><h3>원본 PHP 호출 73,048회</h3><p>기능 74개는 원본 PHP 동작을 확인했고 51개는 여러 동작을 조합했습니다. 나머지는 주소 변환 함수 1개와 번들 선언 대조 2개입니다.</p><p>24,960개 입력을 사용했습니다. 같은 입력이 다른 연습에 쓰인 경우를 빼면 24,793개입니다.</p></article>
+  <article><div class="role">별도 MySQL 검증 4개</div><h3>780개 시나리오, 5,053번의 동작</h3><p>빈 데이터베이스에서 변경 스크립트 394개를 실행했습니다. 원본 서비스에 스크랩, 재고, 장바구니, 문서 이력 작업을 연달아 요청하고 매번 상태를 확인했습니다.</p><p>업무마다 195개 시나리오의 결과가 별도 계산과 일치했습니다. 가상의 회원과 상품만 사용했습니다.</p></article>
+ </div>
+ <div id="timelines">
+ <div class="eyebrow">저장 결과 따라가기</div>
+ <h3>한 번의 요청이 다음 결과를 바꿉니다</h3>
+ <p class="intro">다음 네 사례는 추가 평가 전에 공개 입력에서 하나씩 골랐습니다. 원본 서비스에서 확인한 값을 순서대로 표시합니다. 모델은 같은 입력으로 상태 변화를 계산하는 함수만 작성했습니다.</p>
+ <div id="dbList" class="quickTabs" role="group" aria-label="원본 동작"></div>
+ <div id="dbDemo"></div>
+ <details class="plain"><summary>이 사례의 입력과 원본 출력</summary><p class="note">설명에서는 첫 항목을 1번이나 A라고 표기합니다. 실습 입력의 항목 번호는 0부터 시작하고 문서의 판 번호는 1부터 시작합니다.</p><div class="rawDb"><pre id="dbIn"></pre><pre id="dbOut"></pre></div></details>
+</div>
+
+ <details class="plain"><summary>대조 중 발견한 반올림 차이</summary>
+ <p>원본의 부분 금액 계산에 0.30과 0.75를 넣었더니 이 PHP 환경에서는 0.22가 나왔습니다. 30센트의 4분의 3을 정수로 계산해 반올림하면 23센트입니다. 복합 평가에서 해당 단계는 정확히 반 센트가 되는 경우가 생기지 않도록 홀수 수량을 썼습니다. <a href="https://github.com/gnuboard/g7/blob/c61b8405d2ba3d4aec415fac5a190df8d6ac6fad/modules/_bundled/sirsoft-ecommerce/src/Services/ClaimItemSplitter.php#L335-L338">원본 계산식 ↗</a></p>
+ </details>
+</section>
+<section id="method">
+ <div class="eyebrow"><b>05</b>　학습과 평가</div>
+ <h2>추가 학습은 어디에 남을까?</h2>
+ <ol class="methodList">
+ <li><b>같은 4비트 모델을 공유합니다.</b><p>Muse Glimmer 1.5의 고정된 가중치 한 벌과 DFlash 2 제안기를 사용합니다. 네 대화는 별도 대화 기록과 격리된 자바스크립트 실행 환경을 가집니다.</p></li>
+ <li><b>스스로 실패한 코드를 다시 풉니다.</b><p>실행은 되지만 틀렸던 실제 초안이나 최종 코드를 한 문제당 최대 하나 고릅니다. 새 입력에서도 실패가 재현되면 그중 한 입력을 정답 없이 제시합니다. 고쳐서 검증을 통과한 기록만 학습 후보로 받습니다.</p></li>
+ <li><b>공통 LoRA 어댑터의 가중치를 갱신합니다.</b><p>기존 게임 협업 1,000건을 학습한 어댑터의 복사본에서 시작합니다. 마지막 8개 층의 Q·V 투영에 붙은 랭크 8 어댑터를 훈련합니다. 한 사람의 계획, 초안, 검사 요청, 최종 답안만 학습하고 동료 글과 실행 결과는 문맥으로만 둡니다.</p></li>
+ <li><b>공부에 쓰지 않은 문제로 비교합니다.</b><p>원본, 게임 1,000건, 그누보드 추가 학습본을 같은 조건에 놓습니다. 단독과 기획→구현→검사→수정 방식은 답 한 개를, 독립 4인과 게시판 4인은 개인별 답 네 개를 평균해 채점합니다. 고정 역할은 평가에서만 사용합니다.</p></li>
+ </ol>
+ <p class="caution"><b>결과를 해석할 때</b>　이번 구현 범위는 기능별 자바스크립트 함수입니다. 그누보드 전체 사이트의 완성도나 실제 배포 가능성을 평가하지 않았습니다. 최종 평가는 새 입력과 기능 조합을 사용하며, 모델이 사전 학습 때 원본을 봤을 가능성은 배제할 수 없습니다.</p>
+ <div class="focusPanel" id="weights">
+ <div class="eyebrow">실제 학습량</div>
+ <div class="lineup"><h3>어느 가중치로 시험했나 · 누적 1,390건</h3><table class="nextTable" id="learningStages"><thead><tr><th scope="col">저장 시점</th><th scope="col">추가 건수</th><th scope="col">누적 건수</th><th scope="col">본인 토큰</th></tr></thead><tbody><tr><th scope="row">게임 기초</th><td>1,000</td><td>1,000</td><td>408,731</td></tr><tr><th scope="row">그누보드 본평가</th><td>329</td><td>1,329</td><td>71,398</td></tr><tr><th scope="row">오답 재실습</th><td>46</td><td>1,375</td><td>14,851</td></tr><tr><th scope="row">환율 검산</th><td>15</td><td>1,390</td><td>2,610</td></tr></tbody></table><p>본평가 24문제는 누적 1,329건에서 고정했습니다. 이후 추가된 61건은 별도 문제로만 비교했습니다. 전체 학습 대상은 497,590토큰입니다. 동료의 글과 도구 출력은 참고 문맥에만 남깁니다.</p></div><h4>본평가에 사용한 학습본을 만드는 과정</h4>
+ <p>123개 실습에서 고른 개인 협업 기록 329건을 한 번씩 학습했습니다. 게임부터 합쳐 1,329건입니다. 그중 이번에 오류 재현 과제에서 뽑은 기록은 11건입니다. 이번 실습 전체에서 스스로 틀린 초안을 실험 근거로 고친 기록은 12건으로, 두 집계는 겹칠 수 있습니다.</p>
+ <div id="funnel"></div>
+ <p class="note">초안과 최종 정답은 따로 셉니다. 문제마다 네 명이 작성한 계획·초안·검사 요청·최종 코드가 개인 기록 단위입니다. 협업 과정에서 틀렸던 자기 초안도 수정에 성공하고 검증을 거치면 그 기록에 들어갑니다.</p>
+ <div class="maskInfo"><div><h4>추가 학습 토큰 573,147개</h4><div id="maskBar" aria-hidden="true"><i></i></div><p>본인 행동 71,398개에 학습 손실을 적용했습니다. 동료 글과 도구 출력에서 손실 대상에 들어간 토큰은 0개입니다.</p></div>
+ <div><h4>학습 329스텝 · 저장 6회</h4><p>추가 학습으로 텐서 32개가 모두 변했습니다. 매번 저장본을 다시 읽고 값과 추론 출력을 확인했습니다. 학습 시간 합계는 366.1초, 학습 MLX 피크는 19.92 GiB입니다. 테스트한 어댑터는 운영 서비스에 적용하지 않았습니다.</p></div></div>
+ <p>두 어댑터의 F32 계수 1,130,496개 중 1,130,495개가 달라졌습니다. 새 어댑터는 4,525,448바이트입니다. 원본 INT4 파일 15개와 DFlash 2 파일 6개는 저장해 둔 지문과 일치했습니다. 따로 보관한 사본을 새로 불러와 짧은 요청에도 답하는지 확인했습니다.</p>
+ <details class="plain" id="dedup"><summary>같은 코드를 썼는데 A의 기록이 더 많이 남은 이유</summary>
+  <p>141문제에서 네 명에게 같은 권한과 과제를 줬습니다. 정답과 협업 요건을 만족한 453건 중 같은 증거로 분류된 124건을 제거했습니다. 실습 안에서 A, B, C, D 순으로 비교해 같은 초안·최종 코드·검산 입력·검사한 동료 코드 조합이나 같은 발화를 먼저 만난 한 사람에게만 남긴 영향이 있습니다.</p>
+  <div id="choice"></div>
+  <p>기록 순서만 반대로 계산하면 D가 114건, A가 67건 남습니다. 순서를 바꾼 표는 이미 끝난 기록으로 집계했으며 새로 학습하지 않았습니다. 특정 문자의 채택 수가 그 모델의 능력을 뜻하지 않습니다. 후속 실험에서는 선별을 먼저 시작할 참여자를 미리 정해 각자 8번씩 첫 순서가 되도록 했습니다.</p>
+ </details>
+ <details class="plain" id="compatible"><summary>모델을 바꿔도 학습한 가중치가 따라갈까요?</summary>
+  <p>자동으로 따라가지 않습니다. 이번 실험은 Muse Glimmer 1.5의 MLX INT4 원본을 고정하고, 언어 모델 마지막 8개 층에 붙인 LoRA를 학습했습니다. DFlash 2는 초안 토큰을 제안합니다.</p>
+  <p>같은 원본과 호환 실행기에서는 원하는 누적 LoRA 한 벌만 지정합니다. 다른 리비전과 양자화 방식은 별도 확인이 필요합니다. Qwen이나 Mistral에서는 기획서와 채점기를 재사용하고 새 모델의 협업 기록으로 전용 어댑터를 학습합니다.</p>
+  <p class="note">이번 맥에서는 원본과 제안기의 실행 파일과 설정 13개, 어댑터 행렬 32개를 확인했습니다. 제안기를 원본 경로에 잘못 지정한 경우 검사가 실패했습니다. <a href="https://huggingface.co/docs/peft/en/developer_guides/checkpoint">어댑터 저장 구조</a> · <a href="https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md">MLX의 LoRA 사용법</a></p>
+ </details>
+ <details class="plain" id="print"><summary>단계별 학습과 파일 지문 보기</summary>
+  <div id="phases"></div>
+  <p class="note">배치마다 학습 데이터가 달라 평균 학습 손실을 성능 개선의 근거로 쓰지 않았습니다. 비교하려면 같은 평가 과제에서 통과율을 확인해 주세요.</p>
+  <dl class="identities"><dt>기존 게임 어댑터 SHA-256</dt><dd>28c33f084a26fce2124e55d50fad90d793665b2896f54a919e8f6da0c434f36c</dd><dt>그누보드 추가 학습본 SHA-256</dt><dd>507cf5f0d1bedc99ff40eea62cee8a8e79e1c58465b51b55bb2522411126e9ff</dd><dt>실험 계획 SHA-256</dt><dd>a0c4d57e2c991bd97b19c4eabaa819c75f1cee16c5bf63f2a71772e33ff828fa</dd></dl>
+ </details>
+</div>
+<div id="followup" class="focusPanel">
+ <div class="eyebrow">후속 실험　 /　별도 평가 14문제</div>
+ <h3>틀렸던 업무를 다시 배우면 새 조건에도 통할까?</h3>
+ <p>그누보드 실습 중 실제로 틀린 일곱 업무를 골랐습니다. 1,329건 학습본으로 새 실습 32개를 풀고, 검증을 통과한 개인 기록만 한 번씩 더 학습했습니다. 그 전후에 업무별 새 문제 2개를 독립 4인과 게시판 4인이 각각 풀었습니다.</p>
+ <div class="retryScore"><div>게시판 4인<b>56/56 → 55/56</b><small>개인 정답 수 · 학습 전 → 후</small></div><div>독립 4인<b>53/56 → 52/56</b><small>개인 정답 수 · 학습 전 → 후</small></div></div>
+ <p>게시판의 개인 정답률 변화는 -1.79%p입니다. 0문제 상승, 1문제 하락, 13문제 동률이고 양측 부호검정 p값은 1.000입니다. 문제별 95% 재표집 구간은 -5.36%p ~ 0.00%p입니다. 같은 업무 두 문제를 묶어 업무 7개를 다시 뽑으면 95% 구간은 -5.36%p ~ 0.00%p입니다.</p><p>같은 네 명에서 게시판을 켰을 때와 껐을 때의 차이는 추가 학습 전 +5.36%p, 이후 +5.36%p였습니다. 학습 전후에 이 격차가 0.00%p 변했습니다.</p>
+ <p class="finding">게시판 4인은 추가 학습 전부터 56개를 전부 맞혔습니다. 이 시험에서는 점수가 더 오를 여지가 없었습니다. 14문제 중 7개는 학습 전후의 실행 날짜도 달랐습니다. 결과를 24문제 본평가와 분리해 보세요.</p>
+ <h4>어떤 업무에서 달라졌나</h4>
+ <p class="note">각 업무당 답은 8개입니다. 화살표는 1,329건 학습본에서 추가 학습본으로 바뀐 정답 수입니다.</p>
+ <table class="nextTable" id="familyGrades"><thead><tr><th scope="col">업무</th><th scope="col">추가 학습 건수</th><th scope="col">게시판</th><th scope="col">독립</th></tr></thead><tbody><tr><th scope="row">묶음 운임 단위</th><td>5</td><td>8 → 8</td><td>7 → 8</td></tr><tr><th scope="row">환급 목록</th><td>9</td><td>8 → 8</td><td>8 → 8</td></tr><tr><th scope="row">예약 작업 조건</th><td>10</td><td>8 → 8</td><td>8 → 7</td></tr><tr><th scope="row">배송 후속 작업</th><td>6</td><td>8 → 8</td><td>8 → 8</td></tr><tr><th scope="row">회원별 반응</th><td>4</td><td>8 → 8</td><td>8 → 8</td></tr><tr><th scope="row">팝업 경로 정리</th><td>12</td><td>8 → 7</td><td>8 → 8</td></tr><tr><th scope="row">묶음 환산</th><td>0</td><td>8 → 8</td><td>6 → 5</td></tr></tbody></table>
+ <p>처음에는 84개 기능군 중 82개에 채택 기록이 있었습니다. 재실습 후에는 83개입니다. 한 실습이 여러 기능군에 걸칠 수 있어 이 숫자는 학습에서 다룬 범위를 뜻합니다. 각 업무의 모든 화면과 예외를 구현했다는 의미로 해석할 수 없습니다.</p>
+ <details class="plain" id="followAnswers"><summary>14문제의 정답 수와 실행 시간 보기</summary>
+ <p>문제 하나당 네 명이 한 번씩 낸 답입니다. 195개 입력을 모두 통과한 사람 수를 셌습니다.</p><table class="nextTable" id="extraGrades"><thead><tr><th scope="col">문제</th><th scope="col">게시판</th><th scope="col">독립</th></tr></thead><tbody><tr><th scope="row">600056 · 묶음 운임 단위 · 운임이 가장 큰 묶음</th><td>4 → 4</td><td>3 → 4</td></tr><tr><th scope="row">600057 · 묶음 운임 단위 · 한도 내 운임 처리</th><td>4 → 4</td><td>4 → 4</td></tr><tr><th scope="row">600086 · 환급 목록 · 처리할 번호 분류</th><td>4 → 4</td><td>4 → 4</td></tr><tr><th scope="row">600087 · 환급 목록 · 상태 변경 표시</th><td>4 → 4</td><td>4 → 4</td></tr><tr><th scope="row">600226 · 예약 작업 조건 · 설정을 덮어쓴 뒤 유효성</th><td>4 → 4</td><td>4 → 3</td></tr><tr><th scope="row">600227 · 예약 작업 조건 · 사용 가능한 설정 키</th><td>4 → 4</td><td>4 → 4</td></tr><tr><th scope="row">600496 · 배송 후속 작업 · 처리할 번호 분류</th><td>4 → 4</td><td>4 → 4</td></tr><tr><th scope="row">600497 · 배송 후속 작업 · 상태 변경 표시</th><td>4 → 4</td><td>4 → 4</td></tr><tr><th scope="row">600746 · 회원별 반응 · 활동량 순위</th><td>4 → 4</td><td>4 → 4</td></tr><tr><th scope="row">600747 · 회원별 반응 · 최근 활동 필터</th><td>4 → 4</td><td>4 → 4</td></tr><tr><th scope="row">600906 · 팝업 경로 정리 · 숨김 목록 적용</th><td>4 → 4</td><td>4 → 4</td></tr><tr><th scope="row">600907 · 팝업 경로 정리 · 동일 경로의 대표 팝업</th><td>4 → 3</td><td>4 → 4</td></tr><tr><th scope="row">601106 · 묶음 환산 · 환산 명세 합산</th><td>4 → 4</td><td>4 → 4</td></tr><tr><th scope="row">601107 · 묶음 환산 · 새 고시 단위의 차액</th><td>4 → 4</td><td>2 → 1</td></tr></tbody></table>
+ <div class="secondTimes"><div><span>게시판 · 이전</span><b>19.40초</b><small>문제당 1,395토큰　·　최고 28.38 GiB</small></div><div><span>게시판 · 추가 학습</span><b>19.70초</b><small>문제당 1,429토큰　·　최고 28.18 GiB</small></div><div><span>독립 · 이전</span><b>15.77초</b><small>문제당 1,457토큰　·　최고 24.07 GiB</small></div><div><span>독립 · 추가 학습</span><b>16.01초</b><small>문제당 1,500토큰　·　최고 24.28 GiB</small></div></div>
+ <p class="note">각 조건에서 첫 생성 시작부터 마지막 생성이 끝날 때까지의 문제당 평균입니다. 메모리는 MLX에서 측정했습니다.</p></details>
+ <details class="plain" id="followWeights"><summary>추가 학습이 가중치에 반영된 과정</summary>
+ <p>앞선 평가와 학습의 입력을 제외하고 실습 6,240개와 별도 평가 2,730개의 입력을 새로 만들었습니다. 원본 PHP 호출 53,337회와 대조했습니다. 7개 실습에는 뮤즈가 전에 작성한 오답 코드를, 다른 7개에는 전에 작성한 프로그램의 출력값을 넣었습니다. 기대 답과 PHP 코드는 제공하지 않았습니다.</p><p>실습에서 128개 답안 중 초안 105개, 최종 112개가 맞았습니다. 선별한 46건 중 틀렸던 초안을 근거와 함께 고친 기록은 1건입니다. 새 토큰 110,004개 중 자기 행동 14,851개를 학습했고 동료 글과 실행 결과가 학습 정답에 포함된 수는 0개입니다.</p><p>중복이 있을 때 먼저 살피는 참여자를 문제마다 돌려 A·B·C·D가 각 8회씩 선두가 되도록 미리 정했습니다. 같은 정답과 검증 기준을 통과한 뒤 고정 순서로 세면 A 18건 · B 8건 · C 12건 · D 8건, 실제 순환 순서로는 A 13건 · B 10건 · C 12건 · D 11건을 채택했습니다. 순서에 따른 선별 효과만 비교했으며 다른 순서의 모델을 추가로 학습하지 않았습니다.</p><p>1,329건에서 이어서 총 1,375건을 담은 독립 어댑터를 저장했습니다. 마지막 8개 층의 텐서 32개를 다시 읽고 값 1,130,496개 중 1,130,496개의 변화와 전체 학습 기록의 마스크를 검사했습니다. 기존 1,329건과 현재 서비스는 그대로 유지했습니다.</p>
+ <p class="note">실험 계획 파일 SHA-256 <code>e00e44fda598f64d1a3f3108c3802527f7d1b9edd6d5eb6106e661dadb85555e</code></p>
+ <p class="note">후속 학습본 SHA-256 <code>e78cb93ef953a32a83c22899683879d22e045682d10f029bd8d6069976a62ce9</code></p></details></div><div class="focusPanel" id="exchange">
+ <div class="eyebrow">환율 검산　 /　도구와 학습의 효과 분리</div>
+ <h3>계산기가 있으면 동료 코드를 더 정확하게 검산할까?</h3><p>앞선 환율 실습에서 함수 24개 중 20개가 정답이었습니다. 실행 전에 결과를 정확히 예측한 답은 0개였습니다. 네 명에게 계산기를 제공하면 이 문제가 풀리는지 새 과제로 확인했습니다.</p>
+ <div class="retryScore"><div>직접 예측<b>7/32</b><small>학습 전 · 검산 성공</small></div><div>계산기 제공<b>28/32</b><small>학습 전 · 검산 성공</small></div></div>
+ <p>학습 전 새 8문제에서 검산 성공률은 직접 예측 7/32, 계산기 제공 28/32로 나타났습니다. 차이는 +65.62%p이며 문제 단위 95% 재표집 구간은 +31.25~+90.62%p입니다.</p><p>계산기를 제공한 32개 답변 중 32개가 유효한 계산식을 보냈고, 32개는 해당 입력의 서로 다른 숫자 두 개 이상과 곱셈 또는 나눗셈을 사용했습니다. 최종 함수의 정답 수는 직접 예측 7/32, 계산기 제공 28/32입니다. 한 문제당 평균 실행 시간은 직접 예측 12.41초, 계산기 제공 13.09초였습니다.</p><p class="note">검산은 자신과 동료의 코드를 실행할 수 있고 사전에 예측한 값이 원본 기준과 일치한 경우입니다. 함수 정답은 공개 입력 8개와 비공개 입력 187개를 모두 통과한 경우입니다.</p>
+ <details class="plain" id="rateRounding"><summary>같은 실수 네 번　·　31.0884가 31이 된 이유</summary>
+ <p>새 고시가 적용된 22달러를 엔화로 바꾸는 실습에서 네 명은 모두 같은 공개 입력을 골랐습니다. 본인과 동료의 함수는 모두 31.0884를 반환했습니다. 하지만 검산식에서 10,000으로 나누는 연산을 내림 함수 안에 넣어 31을 예측했습니다. 코드가 맞아도 잘못된 검산을 배울 수 있어 네 기록을 모두 제외했습니다.</p><p class="note">연습 700003번의 첫 공개 입력에서 환산 금액 z는 22 × 1,358 ÷ 961입니다. 소수 넷째 자리까지 반올림하는 순서를 비교해 보세요.</p>
+ <div class="rateCheck"><div><b>검산식　31</b><code>floor((z × 10000 + 0.5) ÷ 10000)</code></div>
+ <div><b>기준값　31.0884</b><code>floor(z × 10000 + 0.5) ÷ 10000</code></div></div></details>
+ <h4>학습 전후에 새 문제를 다시 풀면</h4>
+ <p>새 6문제에서 추가 학습에 따른 검산 성공률 변화는 계산기 없이 +4.17%p, 계산기를 제공하면 +12.50%p입니다. 최종 함수 정답률 변화는 각각 +0.00%p와 +0.00%p입니다. 검산 결과의 학습 전후 차이를 문제 단위로 비교한 양측 부호검정 p값은 각각 1.000, 1.000입니다. 이 표본에서 추가 학습 효과를 확정하기는 어렵습니다.</p><table class="nextTable" id="exchangeGrades"><thead><tr><th scope="col">별도 6문제</th><th scope="col">검산</th><th scope="col">함수 정답</th><th scope="col">평균 초</th></tr></thead><tbody><tr><th scope="row">전 · 직접</th><td>0/24</td><td>24/24</td><td>14.7</td></tr><tr><th scope="row">전 · 도구</th><td>16/24</td><td>24/24</td><td>15.6</td></tr><tr><th scope="row">후 · 직접</th><td>1/24</td><td>24/24</td><td>14.5</td></tr><tr><th scope="row">후 · 도구</th><td>19/24</td><td>24/24</td><td>15.6</td></tr></tbody></table>
+ <p class="note">전과 후는 환율 추가 학습을 기준으로 합니다. 한 문제에서 네 명이 각각 답을 냈습니다. 시간은 한 팀의 첫 생성 시작부터 마지막 생성 완료까지입니다.</p><p>조건을 통과한 계산기 사용 기록 15건만 추가 학습했습니다. 본인 행동 2,610토큰에 손실을 적용했고 동료 글과 도구 출력에서 반영한 토큰은 0개입니다. 누적 1,390건으로 84개 기능군에 모두 한 건 이상 채택된 기록이 생겼습니다. 기능별 구현 완성도와는 별도 지표입니다.</p><p class="finding">환율이라는 한 가지 주제에서 한 번씩 관찰한 결과입니다. 계산기의 즉시 효과와 학습 후의 변화를 구분해 읽어 주세요. 본평가 24문제 통계에는 합산하지 않았습니다.</p>
+ <details class="plain" id="exchangeHow"><summary>검산 기준과 가중치 확인하기</summary><p>학습 8문제와 평가 6문제에 사용한 2,730개 입력은 기존 실험과 겹치지 않습니다. 각 변환을 고정한 그누보드 PHP로 실행하고 주문 합계와 수수료 같은 조건은 별도 과제 규칙으로 합성했습니다. 원본 호출은 3,705회입니다. 앞의 223문제와 이 14문제를 합하면 237문제입니다. 계산 도구는 산술식만 처리하고 기준 정답을 주지 않습니다.</p><p>추가 학습 17.4초, MLX 최고 19.68 GiB입니다. F32 계수 1,130,496개 중 1,130,496개가 변했습니다. 32개 텐서를 다시 불러오고 짧은 추론과 파일 지문을 확인했습니다.</p>
+ <p class="note">실험 계획 식별값 <code>04aa8f2ad41e43ea13b62521f48068827d9b1dfb2ab0e524aebb57036bb5f7d4</code></p>
+ <p class="note">누적 어댑터 SHA-256 <code>83ec49870a7c4f542e3deaaf2c5b185e811370fcd11e2ff5096ea5df79d5335d</code></p></details></div><div id="referenceAnswer" class="focusPanel">
+ <div class="eyebrow">오답 재현 실습 7개　 /　도구 피드백</div>
+ <h3>원본과 한 번 더 비교하면 오류를 고칠까?</h3>
+ <p>후속 실습에서 실제로 틀렸던 코드를 다시 구현한 일곱 문제를 골랐습니다. 1,329건 학습본이 앞서 냈던 개인 답안 28개에 각각 한 번 더 수정할 기회를 주었습니다. 원래 게시판과 대화는 유지하고 세 조건으로 나눠 84개 답을 추가로 받았습니다.</p><p>공개 입력 한 개와 본인 실행 결과를 보여 줬을 때 24/28, 그누보드 원본과 일치 여부를 함께 표시했을 때 24/28, 같은 입력의 원본 출력값까지 한 개 보여 줬을 때 24/28이 맞았습니다.</p>
+ <table id="recheckTable" class="evidence"><thead><tr><th scope="col">제시한 정보</th><th scope="col">한 입력 일치</th><th scope="col">비공개 187개</th><th scope="col">전체 195개</th></tr></thead><tbody><tr><th scope="row">이전 제출</th><td>24/28</td><td>24/28</td><td>24/28</td></tr><tr><th scope="row">내 실행값</th><td>24/28</td><td>24/28</td><td>24/28</td></tr><tr><th scope="row">일치 여부 추가</th><td>24/28</td><td>24/28</td><td>24/28</td></tr><tr><th scope="row">원본 값도 추가</th><td>24/28</td><td>24/28</td><td>24/28</td></tr></tbody></table>
+ <p>맨 처음 조건에서 원본 값까지 추가한 조건으로 바꾸면 오답 0개가 정답이 됐고 정답 0개를 놓쳤습니다. 문제 단위로는 상승 0개, 하락 0개, 동률 7개입니다. 추가 답안 84/84개는 원래 제출한 답과 글자까지 같았습니다. 세 조건의 안내는 달랐습니다. 같은 문제와 시드에서 답을 되풀이하는 한계가 드러났습니다.</p><p class="note">처음 실습 중에 관찰한 실패를 바탕으로 실시한 탐색입니다. 원본 구현은 제공하지 않았습니다. 예시 한 개가 출력까지 공개되는 조건이 있으므로 비공개 입력 187개만 모두 맞힌 수도 따로 셌습니다. 평가 자료를 사용하지 않았으며 추가 답안은 모두 학습에서 제외했습니다.</p>
+ <details id="recheckExamples" class="plain"><summary>같은 입력에서 공백 한 칸을 놓친 사례</summary>
+ <p>팝업 경로에서 슬래시 네 개와 끝 공백을 넣으면 결과는 문자 한 개짜리 경로여야 합니다. 네 사람의 첫 제출은 모두 결과 앞에 공백을 붙여 195개 중 27개를 틀렸습니다. 한 번 더 수정한 뒤 개인 정답 수는 내 실행값만 제시하면 0/4, 일치 여부를 추가하면 0/4, 원본 값도 보이면 0/4였습니다.</p>
+ <div class="exampleSpace"><div>입력 문자열<code>"////<mark> </mark>"</code></div><div>원본 결과<code>"/"</code></div><div>네 명의 제출<code>"<mark> </mark>/"</code></div></div>
+ <p class="note">주황색 한 칸이 공백입니다.</p>
+ <p>세 조건 모두 본인이 작성한 마지막 답을 포함해 동일한 대화에서 시작합니다. 최초 오답이 실패한 공개 입력을 문제당 하나씩 미리 고정했습니다. 이미 정답인 사람도 포함했고 네 사람의 난수 시드와 출력 한도는 조건마다 같습니다. 조건을 누적해서 한 사람에게 연속 세 번 고칠 기회를 준 실험이 아닙니다.</p><table id="recheckDetails" class="evidence"><thead><tr><th scope="col">기존 오답을 고친 과제</th><th scope="col">첫 제출</th><th scope="col">내 실행</th><th scope="col">일치 확인</th><th scope="col">값도 제공</th></tr></thead><tbody><tr><th scope="row">팝업 경로 정리</th><td>0/4</td><td>0/4</td><td>0/4</td><td>0/4</td></tr><tr><th scope="row">묶음 운임 단위</th><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td></tr><tr><th scope="row">묶음 환산</th><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td></tr><tr><th scope="row">예약 작업 조건</th><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td></tr><tr><th scope="row">배송 후속 작업</th><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td></tr><tr><th scope="row">환급 목록</th><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td></tr><tr><th scope="row">회원별 반응</th><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td></tr></tbody></table></details>
+ </div><div class="measured">
+ <h3>측정 조건과 해석</h3>
+ <p>맥에서 Muse Glimmer 1.5 INT4와 DFlash 2를 사용했습니다. 추론 강도 low, temperature 0.55, top_p 0.95, top_k 48입니다. 네 단계의 답변 한도는 610, 1,540, 1,050, 1,580토큰입니다. 문제와 답안 생성 방식에 따라 실제 출력량은 달라졌습니다.</p>
+ <p>본평가 24개는 새로운 기능 조합과 입력 4,680개를 사용했습니다. 기존 학습에 사용한 입력과 겹치지 않는지 지문을 비교했습니다. 게시판을 사용한 개인 정답률이 첫 번째 기준입니다. 같은 팀은 하나의 문제로 묶어 12,000번 재표집하고, 동률을 제외한 양측 정확 부호검정을 계산했습니다. 나머지 비교는 참고용입니다.</p>
+ <p>개발용 8개와 MySQL 추가 평가 4개는 본평가와 분리합니다. 합계 432회 실행과 개인 답안 1,080개를 저장 기록에서 다시 채점했습니다. 학습 과정에 평가 답안이 들어가지 않았는지 확인했습니다.</p>
+ <details class="plain" id="distinct"><summary>입력 43,485개 중에서 반복된 값은?</summary><p>그누보드 실습과 평가 223문제에서 입력 43,485개 중 서로 다른 값은 43,293개입니다. 처음 128개 실습 안에서 같은 입력이 167번 더 등장했습니다. 오류 재현용 2,535개는 원래 실패한 문제의 입력과 겹치지 않았으나, 다른 실습에서 사용한 값 25개가 있었습니다. 이 25개는 모두 채택 기록이 없는 110049번에 포함됩니다. 그누보드 학습용 입력 중 8개는 앞선 게임 실습에도 있었습니다. 개발용 8문제, 본평가 24문제, MySQL 대조 4문제, 후속 평가 14문제의 입력 9,750개는 서로 겹치지 않고 모든 학습용 입력과도 겹치지 않았습니다. JSON 객체의 키 순서와 정수의 소수점 표기를 통일해 비교했습니다. 같은 업무나 비슷한 알고리즘을 두 번 접할 가능성까지 제거하지는 못합니다.</p></details><details id="calendarNote" class="plain"><summary>자정을 넘긴 실행이 비교에 미친 영향</summary><p>이 실험에서 사용한 Muse 채팅 양식은 시스템 문맥에 날짜를 자동으로 추가합니다. 명시적인 문제와 입력은 같아도 서로 다른 날 생성한 요청은 날짜가 달라질 수 있습니다. 이를 확인한 뒤 기존 점수를 바꾸지 않고 실행 시각으로 다시 나눴습니다.</p><p>본평가 24문제 중 4개에서 한국 시각으로 조건별 실행 날짜가 달랐습니다. 이 네 문제의 게시판 정답은 게임 학습본과 그누보드 추가 학습본을 비교해 12/16 → 12/16로 같았습니다. 날짜가 같은 20문제만 남기면 64/80 → 65/80입니다. 두 경우 모두 최초 결론을 바꿀 근거가 부족합니다.</p><p>오답 재실습 뒤 14문제 중 7개도 날짜가 달랐습니다. 같은 날짜에 비교한 7문제의 게시판 정답은 28/28 → 28/28로 같았습니다. 전체 14문제는 가중치와 실행 날짜의 영향을 완전히 분리하기 어렵습니다.</p><p>환율 평가 여섯 문제는 모두 같은 날짜에 비교했습니다. 기존 게임 개발용 재점검에서는 12문제 중 12개에서 조건별 날짜가 달랐습니다. 날짜가 다른 실행이나 자정을 걸친 실행이 하나라도 있으면 해당 문제를 따로 집계했습니다. 이 분석은 사후 점검이고, 날짜 자체의 인과 효과를 측정하지는 않습니다.</p><p>학습 확인 때는 저장된 학습 시작 요청과 완료 시점 사이의 날짜로 대화를 복원했습니다. 각 기록에서 전체 토큰 지문, 정답 위치 지문과 실제 생성한 네 응답을 다시 대조했습니다. 원본 데이터와 가중치는 수정하지 않았습니다.</p></details><a href="gnuboard-data.zip" class="primary" download>측정표와 재집계 코드 받기 ↓ ZIP</a>
+</div>
+<p class="note">기획서와 경로 수는 공개된 소스와 이번 검사에서 재구성했습니다. 사용자 정보와 원시 모델 기록은 포함하지 않았습니다.</p>
+</section>
+</div>
+</main>
+<footer><div class="width"><span>Muse4Wonder　 /　Mac 로컬 실험</span><a href="https://github.com/gnuboard/g7/tree/c61b8405d2ba3d4aec415fac5a190df8d6ac6fad">그누보드 원본 ↗</a><a href="https://huggingface.co/blog/smolswarm">SmolSwarm 연구 ↗</a><a href="#">맨 위로 ↑</a></div></footer>
+</body></html>
