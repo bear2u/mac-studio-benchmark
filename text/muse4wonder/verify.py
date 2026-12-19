@@ -3,7 +3,7 @@ This checks aggregates against the distributed records. It does not prove the or
 retrain a model or recreate held-out grading. It never executes generated JavaScript."""
 import csv, hashlib, json, statistics, math, random
 from pathlib import Path
-from collections import defaultdict
+from collections import defaultdict, Counter
 root=Path(__file__).resolve().parent
 if not __debug__:raise RuntimeError('Run without -O so all checks are enabled.')
 def read(name):
@@ -87,35 +87,59 @@ proof=data['run']
 end=data['collected']['teams']
 phases=('plan','draft','check','final')
 assert proof['start']==41 and proof['end']==end>=167 and proof['tasks']==end-40
-assert set(groups)=={(i,p) for i in range(41,end+1) for p in phases}
-overlaps=[]
-for (n,phase),rows in groups.items():
-    assert len(rows)==4 and [q['who'] for q in rows]==list('ABCD')
-    assert len({r['model'] for r in rows})==1 and all(r['batch']=='4' for r in rows)
-    seeds=[int(r['seed']) for r in rows]
-    encoded=json.dumps(seeds,separators=(',',':')).encode()
-    seed=int(hashlib.sha256(encoded).hexdigest()[:7],16)
-    assert len(set(seeds))==4 and all(int(q['combined'])==seed for q in rows)
-    overlap=min(float(q['end']) for q in rows)-max(float(q['start']) for q in rows)
-    assert overlap>0
-    overlaps.append(overlap)
-    if n==167:
-        reference=next(u for u in proof['sample']['stage'] if u['phase']==phase)
-        assert near(reference['overlap'],overlap) and reference['output']==tally(rows,'tokens')
-assert len(groups)==4*(end-40)==proof['batches'] and 4*len(groups)==proof['calls']
+assert set(groups)<={(i,p) for i in range(41,end+1) for p in phases}
+overlaps=[];widths=Counter();interrupted=[];submitted=set();all_calls=0
+for n in range(41,end+1):
+    active=list('ABCD');stops=[];sizes=[];published=0
+    first_seed=int(groups[n,'plan'][0]['seed'])
+    for idx,(phase,limit) in enumerate(zip(phases,(610,1540,1050,1580))):
+        rows=groups.get((n,phase),[])
+        assert [q['who'] for q in rows]==active
+        sizes.append(len(rows))
+        if not rows:continue
+        widths[str(len(rows))]+=1
+        all_calls+=len(rows)
+        assert len({r['model'] for r in rows})==1 and all(int(r['batch'])==len(rows) for r in rows)
+        seeds=[int(r['seed']) for r in rows]
+        assert seeds==[first_seed+101*'ABCD'.index(w)+idx for w in active]
+        encoded=json.dumps(seeds,separators=(',',':')).encode()
+        seed=int(hashlib.sha256(encoded).hexdigest()[:7],16)
+        assert len(set(seeds))==len(rows) and all(int(q['combined'])==seed for q in rows)
+        overlap=min(float(q['end']) for q in rows)-max(float(q['start']) for q in rows)
+        assert overlap>0
+        if len(rows)==4:overlaps.append(overlap)
+        if n==167:
+            reference=next(u for u in proof['sample']['stage'] if u['phase']==phase)
+            assert near(reference['overlap'],overlap) and reference['output']==tally(rows,'tokens')
+        active=[]
+        for row in rows:
+            who,finish,tok=row['who'],row['finish'],int(row['tokens'])
+            assert 0<tok<=limit and finish in ('stop','length','empty')
+            if finish!='stop':
+                assert finish!='length' or tok==limit
+                stops.append([who,phase,finish,tok])
+                continue
+            active.append(who);published+=1
+            if phase=='final':submitted.add((n,who))
+    if stops:interrupted.append(dict(n=n,widths=sizes,stopped=stops,posts=published,submissions=len(active),admitted=0))
+assert len(groups)==proof['batches'] and all_calls==proof['calls']
+assert widths==proof['widths'] and interrupted==proof['partial']
 assert proof['sources']=={'base':end-43,'adapter-32':3}
 assert len(data['metalCalls'])==40 and len(data['practiceClock'])==end
 for j,(duration,outputs) in enumerate(data['practiceClock'],1):
-    assert len(outputs)==16 and all(isinstance(x,int) and x>0 for x in outputs)
+    assert len(outputs)==16 and all(isinstance(x,int) and x>=0 for x in outputs)
     if j<41:
+        assert all(outputs)
         timeline=data['metalCalls'][j-1]
     else:
-        strings=[q for p in phases for q in groups[j,p]]
+        strings=[q for p in phases for q in groups.get((j,p),[])]
+        issued={(q['phase'],q['who']):int(q['tokens']) for q in strings}
+        assert outputs==[issued.get((p,w),0) for p in phases for w in 'ABCD']
         assert all(q['model']==('adapter-32' if j<=43 else 'base') for q in strings)
         timeline=[(float(q['start']),float(q['end']),int(q['tokens'])) for q in strings]
     assert all(0<=b<e for b,e,t in timeline)
     assert min(b for b,e,t in timeline)==0 and near(duration,max(e for b,e,t in timeline),.00001)
-    assert outputs==[t for b,e,t in timeline]
+    assert [x for x in outputs if x]==[t for b,e,t in timeline]
 assert near(statistics.median(x[0] for x in data['practiceClock']),data['duration']['median'],.0051)
 for example in data['cases']:
     elapsed,counts=data['practiceClock'][example['n']-1]
@@ -125,18 +149,20 @@ print('Parallel calls:',proof['calls'],'batches:',len(groups))
 spec=data['dflash'];rates=defaultdict(list)
 repeated=high=miss=0
 for (index,k),batch in groups.items():
-    assert len(set(x['messageHash'] for x in batch))==4
+    assert len(set(x['messageHash'] for x in batch))==len(batch)
     assert len({(x['loggedRounds'],x['acceptancePct'],x['correct']) for x in batch})==1
     percent=float(batch[0]['acceptancePct'])
     assert int(batch[0]['loggedRounds'])>0 and 0<=percent<=100
     rates[k].append(percent)
     if k=='final':
-        repeated+=sum(x['answerHash']==y['answerHash'] for x,y in zip(batch,groups[index,'draft']))
+        drafts={y['who']:y['answerHash'] for y in groups[index,'draft'] if y['finish']=='stop'}
+        repeated+=sum(x['answerHash']==drafts[x['who']] for x in batch if x['finish']=='stop')
         if percent>=95:
             high+=1;miss+=int(batch[0]['correct'])<4
+assert len(submitted)==spec['finalCount']
 assert (repeated,high,miss)==(spec['identical'],spec['atLeast95'],spec['withError'])
 for k,values in rates.items():
-    assert spec['rates'][k]==dict(batches=proof['tasks'],lo=min(values),median=statistics.median(values),hi=max(values))
+    assert spec['rates'][k]==dict(batches=len(values),lo=min(values),median=statistics.median(values),hi=max(values))
 print('DFlash batch medians:',[statistics.median(v) for v in rates.values()])
 assert {r['number'] for r in data['timelines']}=={9,167,188,190}
 for group in data['timelines']:
@@ -230,7 +256,10 @@ for entry in src['groups']:
     assert [p['actor'] for p in people]==list('ABCD')
     assert sum(p['solved'] for p in people)==kv['correct']
     if 41<=kv['n']<=end:
-        assert all(int(groups[kv['n'],k][0]['correct'])==kv['correct'] for k in rates)
+        assert all(int(q['correct'])==kv['correct'] for k in rates for q in groups.get((kv['n'],k),[]))
+        assert all(p['submitted']==int((kv['n'],p['actor']) in submitted) for p in people)
+        if sum(p['submitted'] for p in people)<4:
+            assert all(not p['admit'] and not p['cohort'] and 'team' in p['reasons'].split() for p in people)
     public.extend(people)
 assert len(public)==len(rows)==4*data['collected']['teams']
 assert [p['n'] for p in public[::4]]==list(range(1,end+1))
@@ -363,4 +392,30 @@ for suite in data['scores']:
         assert paired(values)==suite['paired'][key],(suite['kind'],suite['trainingCount'],key)
     print(suite['kind'],suite['trainingCount'],'Team@4 change (pp):',round(team,3),'all 6 intervals verified')
 assert seen==len(scores)
+if 'visualTransfer' in data:
+    x=data['visualTransfer']
+    assert x['ok'] and not x['training'] and x['registered']==768
+    assert len(x['plan'])==64 and len(x['raw'])==x['tasks']==12 and x['answers']==48
+    assert any(r['cumulative']==1000 and r['sha']==x['adapter'] for r in data['learning'])
+    assert {r['id']:r['n'] for r in x['raw']}=={k:r['n'] for k,r in stage.items()}
+    for model in ('base','trained'):
+        tab=x['counts'][model];p=[];length=tokens=0;elapsed=0
+        checks=complete=code=0
+        for row in x['raw']:
+            each=row[model]
+            assert 0<row['limit']<=1160 and len(each['people'])==4
+            assert 0<=each['lengthStops']<=16 and 0<=each['changed']<=4 and each['tokens']>0 and each['seconds']>0
+            length+=each['lengthStops'];tokens+=each['tokens'];elapsed+=each['seconds']
+            qualified=0
+            for total,verified,done in each['people']:
+                assert 0<=total<=row['n'] and verified in (0,1) and done in (0,1)
+                code+=int(total==row['n']);checks+=verified;complete+=done
+                qualified+=int(total==row['n'] and verified and done)
+            p.append(qualified)
+        assert (code,checks,complete)==(tab['code'],tab['checks'],tab['completed'])
+        assert p==tab['scores'] and sum(p)==tab['qualified']
+        assert length==tab['length'] and tokens==tab['tokens'] and near(elapsed,tab['seconds'])
+    deltas=[t-b for t,b in zip(x['counts']['trained']['scores'],x['counts']['base']['scores'])]
+    assert (x['better'],x['ties'],x['worse'])==(sum(k>0 for k in deltas),deltas.count(0),sum(k<0 for k in deltas))
+    print('Paired game coding diagnostics:',x['tasks'],'exercises per model, strict pass',x['counts']['base']['qualified'],'vs',x['counts']['trained']['qualified'])
 print('All checks passed.')

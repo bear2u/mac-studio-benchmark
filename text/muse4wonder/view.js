@@ -127,7 +127,13 @@ function library(){
   selected.href='?practice='+g.n+'&peer='+actor+'#records'
   const stats=node(root,'dl','','kv')
   const row=(k,s)=>{const r=node(stats,'div','');node(r,'dt',k);return node(r,'dd',s)}
-  row(actor+'의 출력',fmt(own.reduce(add,0))+'토큰 · '+own.map((v,i)=>['접근법','초안','검산','최종 답'][i]+' '+fmt(v)).join(' / '))
+  row(actor+'의 출력',fmt(own.reduce(add,0))+'토큰 · '+own.map((v,i)=>['접근법','초안','검산','최종 답'][i]+' '+(v?fmt(v):'미실행')).join(' / '))
+  const lost=data.run.partial?.find(x=>x.n===g.n)
+  if(lost){
+   const stop=lost.stopped.find(q=>q[0]===actor)
+   if(stop)row('생성 중단',({plan:'접근법',draft:'초안',check:'검산',final:'최종 답'})[stop[1]]+' 단계에서 '+(stop[2]==='length'?fmt(stop[3])+'토큰 한도에 도달했습니다.':'빈 응답을 받았습니다.'))
+   row('팀 기록','실행 인원 '+lost.widths.join(' → ')+'명 · 게시글 '+lost.posts+'개 · 최종 제출 '+lost.submissions+'명. 네 명이 모두 제출하지 못해 이 팀 전체를 학습에서 제외했습니다.')
+  }
   row('검산',p.peer?p.actor+' → '+p.peer+'의 초안 '+p.post+'번 글 · 입력 '+p.probe+'번':'유효한 검산 요청이 없습니다.')
   if(p.peer&&p.submitted&&!p.reasons.split(' ').includes('execution')){
    const share=p.differentOutput?'두 코드의 결과가 달랐습니다.':'두 코드의 결과가 같았습니다.'
