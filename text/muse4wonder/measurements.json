@@ -1,0 +1,3721 @@
+{
+ "version": 1,
+ "asOf": "2026.12.19 17:47",
+ "published": "2026.12.19 17:47",
+ "target": 448,
+ "machine": {
+  "chip": "Apple M5 Ultra",
+  "unifiedGiB": 256,
+  "macOS": "27.2.1",
+  "mlx": "0.33.0",
+  "mlxVlm": "0.8.5",
+  "mlxLm": "0.32.2",
+  "quickjs": "1.19.4"
+ },
+ "weights": {
+  "target": 17376243248,
+  "drafter": 1870223971
+ },
+ "run": {
+  "start": 41,
+  "end": 167,
+  "calls": 2032,
+  "batches": 508,
+  "tasks": 127,
+  "sample": {
+   "n": 167,
+   "name": "낚시와 야외 요리 · 자동 저장 시점",
+   "model": "base",
+   "stage": [
+    {
+     "phase": "plan",
+     "overlap": 1.659817,
+     "start": 0.0,
+     "end": 1.660203,
+     "output": 81
+    },
+    {
+     "phase": "draft",
+     "overlap": 4.758242,
+     "start": 1.663418,
+     "end": 6.422094,
+     "output": 858
+    },
+    {
+     "phase": "check",
+     "overlap": 5.382113,
+     "start": 6.425027,
+     "end": 11.807577,
+     "output": 225
+    },
+    {
+     "phase": "final",
+     "overlap": 8.310274,
+     "start": 11.812177,
+     "end": 20.122955,
+     "output": 858
+    }
+   ],
+   "calls": [
+    {
+     "who": "A",
+     "n": 167,
+     "phase": "plan",
+     "batch": 4,
+     "seed": 65001997,
+     "combined": 206687803,
+     "start": 9.5e-05,
+     "end": 1.659955,
+     "prefix": 484,
+     "tokens": 20,
+     "read": 0
+    },
+    {
+     "who": "B",
+     "n": 167,
+     "phase": "plan",
+     "batch": 4,
+     "seed": 65002098,
+     "combined": 206687803,
+     "start": 0.0,
+     "end": 1.660203,
+     "prefix": 484,
+     "tokens": 20,
+     "read": 0
+    },
+    {
+     "who": "C",
+     "n": 167,
+     "phase": "plan",
+     "batch": 4,
+     "seed": 65002199,
+     "combined": 206687803,
+     "start": 0.000138,
+     "end": 1.660031,
+     "prefix": 484,
+     "tokens": 21,
+     "read": 0
+    },
+    {
+     "who": "D",
+     "n": 167,
+     "phase": "plan",
+     "batch": 4,
+     "seed": 65002300,
+     "combined": 206687803,
+     "start": 0.000125,
+     "end": 1.66009,
+     "prefix": 484,
+     "tokens": 20,
+     "read": 0
+    },
+    {
+     "who": "A",
+     "n": 167,
+     "phase": "draft",
+     "batch": 4,
+     "seed": 65001998,
+     "combined": 142305500,
+     "start": 1.663418,
+     "end": 6.421894,
+     "prefix": 620,
+     "tokens": 215,
+     "read": 3
+    },
+    {
+     "who": "B",
+     "n": 167,
+     "phase": "draft",
+     "batch": 4,
+     "seed": 65002099,
+     "combined": 142305500,
+     "start": 1.663652,
+     "end": 6.422094,
+     "prefix": 620,
+     "tokens": 210,
+     "read": 3
+    },
+    {
+     "who": "C",
+     "n": 167,
+     "phase": "draft",
+     "batch": 4,
+     "seed": 65002200,
+     "combined": 142305500,
+     "start": 1.663628,
+     "end": 6.421972,
+     "prefix": 620,
+     "tokens": 209,
+     "read": 3
+    },
+    {
+     "who": "D",
+     "n": 167,
+     "phase": "draft",
+     "batch": 4,
+     "seed": 65002301,
+     "combined": 142305500,
+     "start": 1.663578,
+     "end": 6.422039,
+     "prefix": 620,
+     "tokens": 224,
+     "read": 3
+    },
+    {
+     "who": "A",
+     "n": 167,
+     "phase": "check",
+     "batch": 4,
+     "seed": 65001999,
+     "combined": 145854372,
+     "start": 6.425117,
+     "end": 11.807351,
+     "prefix": 1716,
+     "tokens": 63,
+     "read": 3
+    },
+    {
+     "who": "B",
+     "n": 167,
+     "phase": "check",
+     "batch": 4,
+     "seed": 65002100,
+     "combined": 145854372,
+     "start": 6.425027,
+     "end": 11.807577,
+     "prefix": 1720,
+     "tokens": 54,
+     "read": 3
+    },
+    {
+     "who": "C",
+     "n": 167,
+     "phase": "check",
+     "batch": 4,
+     "seed": 65002201,
+     "combined": 145854372,
+     "start": 6.425183,
+     "end": 11.807437,
+     "prefix": 1720,
+     "tokens": 53,
+     "read": 3
+    },
+    {
+     "who": "D",
+     "n": 167,
+     "phase": "check",
+     "batch": 4,
+     "seed": 65002302,
+     "combined": 145854372,
+     "start": 6.425238,
+     "end": 11.807513,
+     "prefix": 1712,
+     "tokens": 55,
+     "read": 3
+    },
+    {
+     "who": "A",
+     "n": 167,
+     "phase": "final",
+     "batch": 4,
+     "seed": 65002000,
+     "combined": 266052074,
+     "start": 11.812348,
+     "end": 20.122955,
+     "prefix": 2263,
+     "tokens": 215,
+     "read": 3
+    },
+    {
+     "who": "B",
+     "n": 167,
+     "phase": "final",
+     "batch": 4,
+     "seed": 65002101,
+     "combined": 266052074,
+     "start": 11.812177,
+     "end": 20.122899,
+     "prefix": 2258,
+     "tokens": 210,
+     "read": 3
+    },
+    {
+     "who": "C",
+     "n": 167,
+     "phase": "final",
+     "batch": 4,
+     "seed": 65002202,
+     "combined": 266052074,
+     "start": 11.812404,
+     "end": 20.122678,
+     "prefix": 2257,
+     "tokens": 209,
+     "read": 3
+    },
+    {
+     "who": "D",
+     "n": 167,
+     "phase": "final",
+     "batch": 4,
+     "seed": 65002303,
+     "combined": 266052074,
+     "start": 11.812243,
+     "end": 20.122781,
+     "prefix": 2251,
+     "tokens": 224,
+     "read": 3
+    }
+   ],
+   "seconds": 20.122955,
+   "tokens": 2022,
+   "correct": 4,
+   "admitted": 4
+  },
+  "jointMin": 1.246,
+  "sources": {
+   "adapter-32": 3,
+   "base": 124
+  }
+ },
+ "ram": {
+  "summary": {
+   "peakMLX": [
+    23.274,
+    25.492,
+    27.501
+   ],
+   "prompt": [
+    1672,
+    2703.0,
+    3421
+   ],
+   "baselineG": 59,
+   "wholeSystemG": [
+    78,
+    80,
+    86
+   ],
+   "macPeak": 29.42096,
+   "macPhysical": [
+    19.1,
+    20.712,
+    27.008
+   ],
+   "duration": 196.307,
+   "samples": 155,
+   "polling": 1.256
+  },
+  "details": [
+   {
+    "n": 168,
+    "name": "오류 수정 · 산호 새싹 가꾸기",
+    "inputs": 3224,
+    "tokens": 1582,
+    "seconds": 23.18358,
+    "correct": 0,
+    "before": 17.931743,
+    "peak": 26.946958,
+    "after": 17.931744
+   },
+   {
+    "n": 169,
+    "name": "뮤즈 오류 재검증 · 산호 새싹 가꾸기",
+    "inputs": 3085,
+    "tokens": 1566,
+    "seconds": 22.134604,
+    "correct": 4,
+    "before": 17.931744,
+    "peak": 26.565214,
+    "after": 17.931744
+   },
+   {
+    "n": 170,
+    "name": "FLiTo 색상 · 따뜻한 색",
+    "inputs": 1672,
+    "tokens": 765,
+    "seconds": 12.232599,
+    "correct": 4,
+    "before": 17.931744,
+    "peak": 23.273573,
+    "after": 17.931744
+   },
+   {
+    "n": 171,
+    "name": "시장의 네 재료 · 최대 재고",
+    "inputs": 2349,
+    "tokens": 2098,
+    "seconds": 20.427562,
+    "correct": 4,
+    "before": 17.931744,
+    "peak": 24.507155,
+    "after": 17.931744
+   },
+   {
+    "n": 172,
+    "name": "오류 수정 · 첫서리 감자 캐기",
+    "inputs": 3421,
+    "tokens": 1950,
+    "seconds": 25.977999,
+    "correct": 0,
+    "before": 17.931744,
+    "peak": 27.501113,
+    "after": 17.931745
+   },
+   {
+    "n": 173,
+    "name": "FLiTo 삼각형 · 변 길이",
+    "inputs": 1804,
+    "tokens": 1128,
+    "seconds": 12.956955,
+    "correct": 4,
+    "before": 17.931745,
+    "peak": 23.701842,
+    "after": 17.931745
+   },
+   {
+    "n": 174,
+    "name": "뮤즈 오류 재검증 · 해풍 건조대 세우기",
+    "inputs": 3012,
+    "tokens": 1424,
+    "seconds": 20.823715,
+    "correct": 4,
+    "before": 17.931745,
+    "peak": 26.352996,
+    "after": 17.931745
+   },
+   {
+    "n": 175,
+    "name": "부두의 간식 · 입력 취소 시뮬레이션",
+    "inputs": 2394,
+    "tokens": 2326,
+    "seconds": 22.060638,
+    "correct": 4,
+    "before": 17.931745,
+    "peak": 24.63153,
+    "after": 17.931745
+   },
+   {
+    "n": 176,
+    "name": "오류 수정 · 소라의 봄 씨앗 교환",
+    "inputs": 3250,
+    "tokens": 1704,
+    "seconds": 23.005256,
+    "correct": 0,
+    "before": 17.931745,
+    "peak": 27.019607,
+    "after": 17.931745
+   },
+   {
+    "n": 177,
+    "name": "FLiTo 정점 · 바닥 색",
+    "inputs": 1719,
+    "tokens": 713,
+    "seconds": 11.567895,
+    "correct": 4,
+    "before": 17.931745,
+    "peak": 23.4216,
+    "after": 17.931745
+   }
+  ],
+  "series": [
+   {
+    "n": 168,
+    "elapsed": 0.0,
+    "stage": "prepare",
+    "physicalGiB": 0.05853,
+    "lifetimePeakGiB": 0.05853,
+    "systemUsedG": 59,
+    "systemUnusedG": 196
+   },
+   {
+    "n": 168,
+    "elapsed": 1.242,
+    "stage": "prepare",
+    "physicalGiB": 16.92509,
+    "lifetimePeakGiB": 16.99714,
+    "systemUsedG": 76,
+    "systemUnusedG": 179
+   },
+   {
+    "n": 168,
+    "elapsed": 2.497,
+    "stage": "team",
+    "physicalGiB": 20.31796,
+    "lifetimePeakGiB": 20.31796,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 168,
+    "elapsed": 3.764,
+    "stage": "team",
+    "physicalGiB": 20.14427,
+    "lifetimePeakGiB": 21.61738,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 168,
+    "elapsed": 5.02,
+    "stage": "team",
+    "physicalGiB": 20.71214,
+    "lifetimePeakGiB": 21.61738,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 168,
+    "elapsed": 6.28,
+    "stage": "team",
+    "physicalGiB": 20.22479,
+    "lifetimePeakGiB": 22.40614,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 168,
+    "elapsed": 7.545,
+    "stage": "team",
+    "physicalGiB": 20.31331,
+    "lifetimePeakGiB": 22.40614,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 168,
+    "elapsed": 8.803,
+    "stage": "team",
+    "physicalGiB": 21.49391,
+    "lifetimePeakGiB": 22.40614,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 168,
+    "elapsed": 10.057,
+    "stage": "team",
+    "physicalGiB": 21.66235,
+    "lifetimePeakGiB": 22.40614,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 168,
+    "elapsed": 11.311,
+    "stage": "team",
+    "physicalGiB": 22.08881,
+    "lifetimePeakGiB": 22.49309,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 168,
+    "elapsed": 12.569,
+    "stage": "team",
+    "physicalGiB": 24.21884,
+    "lifetimePeakGiB": 25.66586,
+    "systemUsedG": 80,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 168,
+    "elapsed": 13.849,
+    "stage": "team",
+    "physicalGiB": 20.14743,
+    "lifetimePeakGiB": 25.66586,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 168,
+    "elapsed": 15.097,
+    "stage": "team",
+    "physicalGiB": 20.14983,
+    "lifetimePeakGiB": 25.66586,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 168,
+    "elapsed": 16.353,
+    "stage": "team",
+    "physicalGiB": 22.86183,
+    "lifetimePeakGiB": 25.66586,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 168,
+    "elapsed": 17.602,
+    "stage": "team",
+    "physicalGiB": 23.24603,
+    "lifetimePeakGiB": 25.66586,
+    "systemUsedG": 83,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 168,
+    "elapsed": 18.851,
+    "stage": "team",
+    "physicalGiB": 23.61114,
+    "lifetimePeakGiB": 25.66586,
+    "systemUsedG": 83,
+    "systemUnusedG": 172
+   },
+   {
+    "n": 168,
+    "elapsed": 20.103,
+    "stage": "team",
+    "physicalGiB": 24.03191,
+    "lifetimePeakGiB": 25.66586,
+    "systemUsedG": 83,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 168,
+    "elapsed": 21.354,
+    "stage": "team",
+    "physicalGiB": 24.13483,
+    "lifetimePeakGiB": 25.66586,
+    "systemUsedG": 83,
+    "systemUnusedG": 172
+   },
+   {
+    "n": 168,
+    "elapsed": 22.611,
+    "stage": "team",
+    "physicalGiB": 20.16572,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 168,
+    "elapsed": 23.889,
+    "stage": "team",
+    "physicalGiB": 20.29779,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 169,
+    "elapsed": 25.141,
+    "stage": "team",
+    "physicalGiB": 20.27919,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 169,
+    "elapsed": 26.415,
+    "stage": "team",
+    "physicalGiB": 19.68393,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 169,
+    "elapsed": 27.67,
+    "stage": "team",
+    "physicalGiB": 20.45302,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 169,
+    "elapsed": 28.944,
+    "stage": "team",
+    "physicalGiB": 20.72999,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 169,
+    "elapsed": 30.211,
+    "stage": "team",
+    "physicalGiB": 20.29443,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 169,
+    "elapsed": 31.46,
+    "stage": "team",
+    "physicalGiB": 21.83255,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 169,
+    "elapsed": 32.71,
+    "stage": "team",
+    "physicalGiB": 22.11117,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 169,
+    "elapsed": 33.962,
+    "stage": "team",
+    "physicalGiB": 22.55141,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 169,
+    "elapsed": 35.218,
+    "stage": "team",
+    "physicalGiB": 20.58597,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 169,
+    "elapsed": 36.485,
+    "stage": "team",
+    "physicalGiB": 20.56526,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 169,
+    "elapsed": 37.749,
+    "stage": "team",
+    "physicalGiB": 20.11203,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 169,
+    "elapsed": 39.008,
+    "stage": "team",
+    "physicalGiB": 22.96336,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 169,
+    "elapsed": 40.26,
+    "stage": "team",
+    "physicalGiB": 22.45357,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 169,
+    "elapsed": 41.507,
+    "stage": "team",
+    "physicalGiB": 23.62001,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 169,
+    "elapsed": 42.755,
+    "stage": "team",
+    "physicalGiB": 23.004,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 83,
+    "systemUnusedG": 172
+   },
+   {
+    "n": 169,
+    "elapsed": 44.007,
+    "stage": "team",
+    "physicalGiB": 23.71898,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 83,
+    "systemUnusedG": 172
+   },
+   {
+    "n": 169,
+    "elapsed": 45.266,
+    "stage": "team",
+    "physicalGiB": 20.16554,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 169,
+    "elapsed": 46.542,
+    "stage": "team",
+    "physicalGiB": 20.26991,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 170,
+    "elapsed": 47.809,
+    "stage": "team",
+    "physicalGiB": 20.17927,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 78,
+    "systemUnusedG": 177
+   },
+   {
+    "n": 170,
+    "elapsed": 49.062,
+    "stage": "team",
+    "physicalGiB": 20.3539,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 170,
+    "elapsed": 50.332,
+    "stage": "team",
+    "physicalGiB": 20.07452,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 170,
+    "elapsed": 51.579,
+    "stage": "team",
+    "physicalGiB": 20.73486,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 170,
+    "elapsed": 52.831,
+    "stage": "team",
+    "physicalGiB": 21.05357,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 170,
+    "elapsed": 54.094,
+    "stage": "team",
+    "physicalGiB": 20.39821,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 170,
+    "elapsed": 55.344,
+    "stage": "team",
+    "physicalGiB": 21.35574,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 170,
+    "elapsed": 56.6,
+    "stage": "team",
+    "physicalGiB": 21.66801,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 170,
+    "elapsed": 57.858,
+    "stage": "team",
+    "physicalGiB": 21.87813,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 170,
+    "elapsed": 59.116,
+    "stage": "team",
+    "physicalGiB": 20.53056,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 171,
+    "elapsed": 60.382,
+    "stage": "team",
+    "physicalGiB": 20.63418,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 171,
+    "elapsed": 61.638,
+    "stage": "team",
+    "physicalGiB": 20.4946,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 171,
+    "elapsed": 62.905,
+    "stage": "team",
+    "physicalGiB": 20.09183,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 171,
+    "elapsed": 64.174,
+    "stage": "team",
+    "physicalGiB": 20.19896,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 171,
+    "elapsed": 65.438,
+    "stage": "team",
+    "physicalGiB": 20.18353,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 171,
+    "elapsed": 66.691,
+    "stage": "team",
+    "physicalGiB": 21.72598,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 171,
+    "elapsed": 67.943,
+    "stage": "team",
+    "physicalGiB": 21.68387,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 171,
+    "elapsed": 69.197,
+    "stage": "team",
+    "physicalGiB": 21.68451,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 83,
+    "systemUnusedG": 172
+   },
+   {
+    "n": 171,
+    "elapsed": 70.455,
+    "stage": "team",
+    "physicalGiB": 20.53036,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 171,
+    "elapsed": 71.705,
+    "stage": "team",
+    "physicalGiB": 21.93379,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 171,
+    "elapsed": 72.955,
+    "stage": "team",
+    "physicalGiB": 22.49469,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 171,
+    "elapsed": 74.206,
+    "stage": "team",
+    "physicalGiB": 22.51265,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 171,
+    "elapsed": 75.458,
+    "stage": "team",
+    "physicalGiB": 22.658,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 171,
+    "elapsed": 76.721,
+    "stage": "team",
+    "physicalGiB": 20.61804,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 171,
+    "elapsed": 78.007,
+    "stage": "team",
+    "physicalGiB": 20.17123,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 171,
+    "elapsed": 79.285,
+    "stage": "team",
+    "physicalGiB": 20.24664,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 172,
+    "elapsed": 80.544,
+    "stage": "team",
+    "physicalGiB": 20.38266,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 172,
+    "elapsed": 81.811,
+    "stage": "team",
+    "physicalGiB": 20.11473,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 172,
+    "elapsed": 83.067,
+    "stage": "team",
+    "physicalGiB": 20.6116,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 172,
+    "elapsed": 84.33,
+    "stage": "team",
+    "physicalGiB": 20.90384,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 172,
+    "elapsed": 85.589,
+    "stage": "team",
+    "physicalGiB": 20.31917,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 172,
+    "elapsed": 86.854,
+    "stage": "team",
+    "physicalGiB": 20.27385,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 172,
+    "elapsed": 88.105,
+    "stage": "team",
+    "physicalGiB": 22.23347,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 172,
+    "elapsed": 89.364,
+    "stage": "team",
+    "physicalGiB": 21.7601,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 172,
+    "elapsed": 90.614,
+    "stage": "team",
+    "physicalGiB": 22.44508,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 172,
+    "elapsed": 91.866,
+    "stage": "team",
+    "physicalGiB": 22.96072,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 172,
+    "elapsed": 93.139,
+    "stage": "team",
+    "physicalGiB": 20.3833,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 172,
+    "elapsed": 94.411,
+    "stage": "team",
+    "physicalGiB": 20.45129,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 80,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 172,
+    "elapsed": 95.658,
+    "stage": "team",
+    "physicalGiB": 22.64033,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 172,
+    "elapsed": 96.909,
+    "stage": "team",
+    "physicalGiB": 23.47655,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 172,
+    "elapsed": 98.171,
+    "stage": "team",
+    "physicalGiB": 22.71907,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 172,
+    "elapsed": 99.42,
+    "stage": "team",
+    "physicalGiB": 24.06709,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 83,
+    "systemUnusedG": 172
+   },
+   {
+    "n": 172,
+    "elapsed": 100.685,
+    "stage": "team",
+    "physicalGiB": 23.81395,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 172,
+    "elapsed": 101.938,
+    "stage": "team",
+    "physicalGiB": 23.80936,
+    "lifetimePeakGiB": 28.83556,
+    "systemUsedG": 83,
+    "systemUnusedG": 172
+   },
+   {
+    "n": 172,
+    "elapsed": 103.195,
+    "stage": "team",
+    "physicalGiB": 20.09125,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 172,
+    "elapsed": 104.459,
+    "stage": "team",
+    "physicalGiB": 20.28154,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 172,
+    "elapsed": 105.719,
+    "stage": "team",
+    "physicalGiB": 20.58725,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 173,
+    "elapsed": 106.986,
+    "stage": "team",
+    "physicalGiB": 19.39477,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 173,
+    "elapsed": 108.241,
+    "stage": "team",
+    "physicalGiB": 20.38119,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 173,
+    "elapsed": 109.508,
+    "stage": "team",
+    "physicalGiB": 20.1387,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 173,
+    "elapsed": 110.76,
+    "stage": "team",
+    "physicalGiB": 21.03973,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 173,
+    "elapsed": 112.018,
+    "stage": "team",
+    "physicalGiB": 21.58508,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 173,
+    "elapsed": 113.284,
+    "stage": "team",
+    "physicalGiB": 20.40834,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 173,
+    "elapsed": 114.537,
+    "stage": "team",
+    "physicalGiB": 21.60316,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 173,
+    "elapsed": 115.793,
+    "stage": "team",
+    "physicalGiB": 21.67934,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 173,
+    "elapsed": 117.04,
+    "stage": "team",
+    "physicalGiB": 22.14009,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 173,
+    "elapsed": 118.303,
+    "stage": "team",
+    "physicalGiB": 20.61026,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 174,
+    "elapsed": 119.559,
+    "stage": "team",
+    "physicalGiB": 20.24013,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 174,
+    "elapsed": 120.826,
+    "stage": "team",
+    "physicalGiB": 19.6116,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 174,
+    "elapsed": 122.08,
+    "stage": "team",
+    "physicalGiB": 20.51984,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 174,
+    "elapsed": 123.335,
+    "stage": "team",
+    "physicalGiB": 20.79729,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 174,
+    "elapsed": 124.599,
+    "stage": "team",
+    "physicalGiB": 20.28514,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 174,
+    "elapsed": 125.852,
+    "stage": "team",
+    "physicalGiB": 21.9332,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 174,
+    "elapsed": 127.101,
+    "stage": "team",
+    "physicalGiB": 22.05778,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 174,
+    "elapsed": 128.351,
+    "stage": "team",
+    "physicalGiB": 22.49139,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 174,
+    "elapsed": 129.608,
+    "stage": "team",
+    "physicalGiB": 20.56,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 174,
+    "elapsed": 130.872,
+    "stage": "team",
+    "physicalGiB": 20.54817,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 174,
+    "elapsed": 132.123,
+    "stage": "team",
+    "physicalGiB": 22.42993,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 174,
+    "elapsed": 133.381,
+    "stage": "team",
+    "physicalGiB": 22.61345,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 174,
+    "elapsed": 134.634,
+    "stage": "team",
+    "physicalGiB": 22.74065,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 174,
+    "elapsed": 135.888,
+    "stage": "team",
+    "physicalGiB": 23.01721,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 174,
+    "elapsed": 137.135,
+    "stage": "team",
+    "physicalGiB": 23.29378,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 174,
+    "elapsed": 138.393,
+    "stage": "team",
+    "physicalGiB": 19.98521,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 174,
+    "elapsed": 139.672,
+    "stage": "team",
+    "physicalGiB": 20.41467,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 175,
+    "elapsed": 140.928,
+    "stage": "team",
+    "physicalGiB": 20.39024,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 175,
+    "elapsed": 142.182,
+    "stage": "team",
+    "physicalGiB": 20.4416,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 175,
+    "elapsed": 143.456,
+    "stage": "team",
+    "physicalGiB": 19.90858,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 175,
+    "elapsed": 144.721,
+    "stage": "team",
+    "physicalGiB": 20.14253,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 175,
+    "elapsed": 145.982,
+    "stage": "team",
+    "physicalGiB": 20.06105,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 175,
+    "elapsed": 147.241,
+    "stage": "team",
+    "physicalGiB": 20.21353,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 175,
+    "elapsed": 148.485,
+    "stage": "team",
+    "physicalGiB": 21.71074,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 175,
+    "elapsed": 149.734,
+    "stage": "team",
+    "physicalGiB": 22.3347,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 175,
+    "elapsed": 150.985,
+    "stage": "team",
+    "physicalGiB": 22.54434,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 175,
+    "elapsed": 152.249,
+    "stage": "team",
+    "physicalGiB": 20.58404,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 175,
+    "elapsed": 153.504,
+    "stage": "team",
+    "physicalGiB": 21.88962,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 175,
+    "elapsed": 154.757,
+    "stage": "team",
+    "physicalGiB": 22.30286,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 175,
+    "elapsed": 156.0,
+    "stage": "team",
+    "physicalGiB": 22.5522,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 175,
+    "elapsed": 157.246,
+    "stage": "team",
+    "physicalGiB": 23.15488,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 84,
+    "systemUnusedG": 171
+   },
+   {
+    "n": 175,
+    "elapsed": 158.524,
+    "stage": "team",
+    "physicalGiB": 20.07994,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 175,
+    "elapsed": 159.805,
+    "stage": "team",
+    "physicalGiB": 20.17108,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 175,
+    "elapsed": 161.085,
+    "stage": "team",
+    "physicalGiB": 20.39941,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 175,
+    "elapsed": 162.336,
+    "stage": "team",
+    "physicalGiB": 19.0997,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 176,
+    "elapsed": 163.592,
+    "stage": "team",
+    "physicalGiB": 20.55586,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 176,
+    "elapsed": 164.853,
+    "stage": "team",
+    "physicalGiB": 20.06032,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 176,
+    "elapsed": 166.107,
+    "stage": "team",
+    "physicalGiB": 20.78221,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 176,
+    "elapsed": 167.375,
+    "stage": "team",
+    "physicalGiB": 20.2603,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 176,
+    "elapsed": 168.635,
+    "stage": "team",
+    "physicalGiB": 20.35324,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 176,
+    "elapsed": 169.887,
+    "stage": "team",
+    "physicalGiB": 21.84987,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 176,
+    "elapsed": 171.14,
+    "stage": "team",
+    "physicalGiB": 22.08522,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 176,
+    "elapsed": 172.396,
+    "stage": "team",
+    "physicalGiB": 22.2139,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 176,
+    "elapsed": 173.662,
+    "stage": "team",
+    "physicalGiB": 24.66782,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 176,
+    "elapsed": 174.924,
+    "stage": "team",
+    "physicalGiB": 20.29782,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 176,
+    "elapsed": 176.172,
+    "stage": "team",
+    "physicalGiB": 23.14796,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 176,
+    "elapsed": 177.42,
+    "stage": "team",
+    "physicalGiB": 23.27251,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 176,
+    "elapsed": 178.662,
+    "stage": "team",
+    "physicalGiB": 23.55719,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 82,
+    "systemUnusedG": 173
+   },
+   {
+    "n": 176,
+    "elapsed": 179.913,
+    "stage": "team",
+    "physicalGiB": 23.01262,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 83,
+    "systemUnusedG": 172
+   },
+   {
+    "n": 176,
+    "elapsed": 181.172,
+    "stage": "team",
+    "physicalGiB": 22.84155,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 83,
+    "systemUnusedG": 172
+   },
+   {
+    "n": 176,
+    "elapsed": 182.419,
+    "stage": "team",
+    "physicalGiB": 27.00822,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 86,
+    "systemUnusedG": 169
+   },
+   {
+    "n": 176,
+    "elapsed": 183.703,
+    "stage": "team",
+    "physicalGiB": 20.11827,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 176,
+    "elapsed": 184.957,
+    "stage": "team",
+    "physicalGiB": 20.3855,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 177,
+    "elapsed": 186.213,
+    "stage": "team",
+    "physicalGiB": 20.25497,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 177,
+    "elapsed": 187.464,
+    "stage": "team",
+    "physicalGiB": 20.37639,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 177,
+    "elapsed": 188.741,
+    "stage": "team",
+    "physicalGiB": 20.10161,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 177,
+    "elapsed": 189.995,
+    "stage": "team",
+    "physicalGiB": 20.97856,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 177,
+    "elapsed": 191.258,
+    "stage": "team",
+    "physicalGiB": 21.23772,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 81,
+    "systemUnusedG": 174
+   },
+   {
+    "n": 177,
+    "elapsed": 192.527,
+    "stage": "team",
+    "physicalGiB": 20.29733,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   },
+   {
+    "n": 177,
+    "elapsed": 193.787,
+    "stage": "team",
+    "physicalGiB": 21.71388,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 177,
+    "elapsed": 195.048,
+    "stage": "team",
+    "physicalGiB": 21.90071,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 80,
+    "systemUnusedG": 175
+   },
+   {
+    "n": 177,
+    "elapsed": 196.307,
+    "stage": "team",
+    "physicalGiB": 20.51877,
+    "lifetimePeakGiB": 29.42096,
+    "systemUsedG": 79,
+    "systemUnusedG": 176
+   }
+  ]
+ },
+ "cases": [
+  {
+   "n": 9,
+   "title": "퇴화한 삼각형 탐지",
+   "topic": "studio",
+   "policy": "기본 · Metal",
+   "seconds": 22.31772017478943,
+   "tokens": 3707,
+   "correct": 3,
+   "complete": 4,
+   "origin": null,
+   "people": [
+    {
+     "actor": "A",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 32,
+     "fix": [],
+     "reads": [
+      4,
+      7,
+      9,
+      10,
+      11
+     ],
+     "peer": "D",
+     "post": 4,
+     "probe": 8
+    },
+    {
+     "actor": "B",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 0,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      4,
+      6,
+      7,
+      9,
+      10
+     ],
+     "peer": "D",
+     "post": 4,
+     "probe": 8
+    },
+    {
+     "actor": "C",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 32,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      9
+     ],
+     "peer": "D",
+     "post": 4,
+     "probe": 8,
+     "observed": {
+      "input": [
+       [
+        [
+         1,
+         -1,
+         2
+        ],
+        [
+         1,
+         -1,
+         -1
+        ],
+        [
+         -2,
+         -1,
+         -2
+        ]
+       ],
+       [
+        [
+         -1,
+         -1,
+         0
+        ],
+        [
+         -1,
+         1,
+         0
+        ],
+        [
+         -1,
+         3,
+         0
+        ]
+       ],
+       [
+        [
+         3,
+         -2,
+         1
+        ],
+        [
+         2,
+         -2,
+         3
+        ],
+        [
+         1,
+         -2,
+         5
+        ]
+       ]
+      ],
+      "own": {
+       "ok": true,
+       "value": [
+        1,
+        2
+       ]
+      },
+      "peerRun": {
+       "ok": true,
+       "value": [
+        0,
+        1,
+        2
+       ]
+      },
+      "expect": [
+       1,
+       2
+      ],
+      "note": "xy-projection zero but 3D cross nonzero on first triangle; D likely false positive"
+     }
+    },
+    {
+     "actor": "D",
+     "submitted": true,
+     "draft": false,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 32,
+     "fix": [
+      8
+     ],
+     "reads": [
+      1,
+      6,
+      7,
+      10
+     ],
+     "peer": "A",
+     "post": 6,
+     "probe": 6,
+     "initial": "function solve(x){let r=[];for(let i=0;i<x.length;i++){let a=x[i][0],b=x[i][1],c=x[i][2];if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])===0)r.push(i);}return r;}",
+     "final": "function solve(x){let r=[];for(let i=0;i<x.length;i++){let a=x[i][0],b=x[i][1],c=x[i][2];let ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];let vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];if(uy*vz-uz*vy===0&&uz*vx-ux*vz===0&&ux*vy-uy*vx===0)r.push(i);}return r;}"
+    }
+   ]
+  },
+  {
+   "n": 41,
+   "title": "낚시와 야외 요리 · 최종 상태",
+   "topic": "field",
+   "policy": "학습 32건",
+   "seconds": 16.546391010284424,
+   "tokens": 1567,
+   "correct": 4,
+   "complete": 4,
+   "origin": null,
+   "people": [
+    {
+     "actor": "A",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 128,
+     "fix": [],
+     "reads": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      11,
+      12
+     ],
+     "peer": "B",
+     "post": 7,
+     "probe": 2
+    },
+    {
+     "actor": "B",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 128,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12
+     ],
+     "peer": "A",
+     "post": 8,
+     "probe": 2
+    },
+    {
+     "actor": "C",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 128,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      12
+     ],
+     "peer": "A",
+     "post": 8,
+     "probe": 2
+    },
+    {
+     "actor": "D",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 128,
+     "fix": [],
+     "reads": [
+      1,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "peer": "A",
+     "post": 8,
+     "probe": 2
+    }
+   ]
+  },
+  {
+   "n": 105,
+   "title": "오류 수정 · 여름 갯벌 물고기 잡기",
+   "topic": "debug",
+   "policy": "기본 · MLX",
+   "seconds": 23.81922483444214,
+   "tokens": 1766,
+   "correct": 0,
+   "complete": 4,
+   "origin": null,
+   "people": [
+    {
+     "actor": "A",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 96,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [
+      8
+     ],
+     "reads": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      11,
+      12
+     ],
+     "peer": "B",
+     "post": 8,
+     "probe": 8
+    },
+    {
+     "actor": "B",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 96,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [
+      8
+     ],
+     "reads": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      10,
+      11,
+      12
+     ],
+     "peer": "A",
+     "post": 7,
+     "probe": 8
+    },
+    {
+     "actor": "C",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 96,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      12
+     ],
+     "peer": "A",
+     "post": 7,
+     "probe": 8
+    },
+    {
+     "actor": "D",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 96,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "peer": "A",
+     "post": 7,
+     "probe": 8
+    }
+   ]
+  },
+  {
+   "n": 109,
+   "title": "뮤즈 오류 재검증 · 오류 수정 · 여름 갯벌 물고기 잡기",
+   "topic": "feedback",
+   "policy": "기본 · MLX",
+   "seconds": 21.449974060058594,
+   "tokens": 1537,
+   "correct": 4,
+   "complete": 4,
+   "origin": {
+    "origin": "000105",
+    "actor": "A",
+    "stage": "1-draft",
+    "passed": 107,
+    "trials": 195,
+    "previouslySeen": 0
+   },
+   "people": [
+    {
+     "actor": "A",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "peer": "B",
+     "post": 7,
+     "probe": 8
+    },
+    {
+     "actor": "B",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 320,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12
+     ],
+     "peer": "A",
+     "post": 6,
+     "probe": 8
+    },
+    {
+     "actor": "C",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      10,
+      11,
+      12
+     ],
+     "peer": "A",
+     "post": 6,
+     "probe": 3
+    },
+    {
+     "actor": "D",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      4,
+      6,
+      7,
+      8,
+      9,
+      11,
+      12
+     ],
+     "peer": "A",
+     "post": 6,
+     "probe": 8
+    }
+   ]
+  },
+  {
+   "n": 153,
+   "title": "오류 수정 · 등대 배 경주",
+   "topic": "debug",
+   "policy": "기본 · MLX",
+   "seconds": 21.65346097946167,
+   "tokens": 1590,
+   "correct": 1,
+   "complete": 4,
+   "origin": null,
+   "people": [
+    {
+     "actor": "A",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 0,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      3,
+      5,
+      7,
+      8,
+      10,
+      11,
+      12
+     ],
+     "peer": "B",
+     "post": 8,
+     "probe": 6
+    },
+    {
+     "actor": "B",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 0,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      9,
+      11,
+      12
+     ],
+     "peer": "A",
+     "post": 6,
+     "probe": 6
+    },
+    {
+     "actor": "C",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 0,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      1,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12
+     ],
+     "peer": "A",
+     "post": 6,
+     "probe": 6
+    },
+    {
+     "actor": "D",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11
+     ],
+     "peer": "B",
+     "post": 8,
+     "probe": 6
+    }
+   ]
+  },
+  {
+   "n": 154,
+   "title": "뮤즈 오류 재검증 · 등대 배 경주",
+   "topic": "feedback",
+   "policy": "기본 · MLX",
+   "seconds": 22.394303798675537,
+   "tokens": 1536,
+   "correct": 4,
+   "complete": 4,
+   "origin": {
+    "origin": "000153",
+    "actor": "A",
+    "stage": "1-draft",
+    "passed": 0,
+    "trials": 195,
+    "previouslySeen": 0,
+    "kind": "declaration"
+   },
+   "people": [
+    {
+     "actor": "A",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 384,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      3,
+      5,
+      7,
+      8,
+      9,
+      11,
+      12
+     ],
+     "peer": "B",
+     "post": 8,
+     "probe": 4
+    },
+    {
+     "actor": "B",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 384,
+     "fix": [],
+     "reads": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      12
+     ],
+     "peer": "A",
+     "post": 6,
+     "probe": 7
+    },
+    {
+     "actor": "C",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 384,
+     "fix": [],
+     "reads": [
+      1,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "peer": "A",
+     "post": 6,
+     "probe": 4
+    },
+    {
+     "actor": "D",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 384,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12
+     ],
+     "peer": "A",
+     "post": 6,
+     "probe": 7
+    }
+   ]
+  },
+  {
+   "n": 167,
+   "title": "낚시와 야외 요리 · 자동 저장 시점",
+   "topic": "replay",
+   "policy": "기본 · MLX",
+   "seconds": 20.122955083847046,
+   "tokens": 2022,
+   "correct": 4,
+   "complete": 4,
+   "origin": null,
+   "people": [
+    {
+     "actor": "A",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 384,
+     "fix": [],
+     "reads": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      12
+     ],
+     "peer": "B",
+     "post": 5,
+     "probe": 1,
+     "plan": "Proposed technique: simulate sequentially, snapshot after every second success, handle eat cap and cost checks.",
+     "note": "eat forbidden at energy 8? initial 1, actually eat succeeds? Wait energy 1<8 meal 3 so succeeds count 1 no save; test single success no save",
+     "initial": "function solve(x){let s=x[0].slice();let a=x[1];let cnt=0;let last=-1;let saved=s.slice();for(let i=0;i<a.length;i++){let act=a[i];let ok=false;if(act===\"fish\"&&s[0]>=1){s[0]--;s[1]++;ok=true;}else if(act===\"shoal\"&&s[0]>=1){s[0]--;s[1]+=2;ok=true;}else if(act===\"cook\"&&s[1]>=1&&s[2]>=1){s[1]--;s[2]--;s[3]++;ok=true;}else if(act===\"eat\"&&s[3]>=1&&s[0]<8){s[3]--;s[0]=Math.min(8,s[0]+3);ok=true;}if(ok){cnt++;if(cnt%2===0){last=i;saved=s.slice();}}}return [last,saved];}",
+     "final": "function solve(x){let s=x[0].slice();let a=x[1];let cnt=0;let last=-1;let saved=s.slice();for(let i=0;i<a.length;i++){let act=a[i];let ok=false;if(act===\"fish\"&&s[0]>=1){s[0]--;s[1]++;ok=true;}else if(act===\"shoal\"&&s[0]>=1){s[0]--;s[1]+=2;ok=true;}else if(act===\"cook\"&&s[1]>=1&&s[2]>=1){s[1]--;s[2]--;s[3]++;ok=true;}else if(act===\"eat\"&&s[3]>=1&&s[0]<8){s[3]--;s[0]=Math.min(8,s[0]+3);ok=true;}if(ok){cnt++;if(cnt%2===0){last=i;saved=s.slice();}}}return [last,saved];}",
+     "probeData": [
+      [
+       1,
+       0,
+       1,
+       3
+      ],
+      [
+       "eat"
+      ]
+     ],
+     "expected": [
+      -1,
+      [
+       1,
+       0,
+       1,
+       3
+      ]
+     ],
+     "actual": {
+      "ok": true,
+      "value": [
+       -1,
+       [
+        1,
+        0,
+        1,
+        3
+       ]
+      ]
+     },
+     "peerRan": {
+      "ok": true,
+      "value": [
+       -1,
+       [
+        1,
+        0,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    {
+     "actor": "B",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 384,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      3,
+      6,
+      7,
+      8,
+      10,
+      11,
+      12
+     ],
+     "peer": "A",
+     "post": 8,
+     "probe": 1,
+     "plan": "Propose simulating sequentially with cost checks, capped eat, and snapshotting after every second success.",
+     "note": "eat forbidden at energy 1? No, energy<8 so should succeed once, odd success no save; tests eat cap boundary misread",
+     "initial": "function solve(x){let s=x[0].slice(),a=x[1],c=0,last=-1,sv=s.slice();for(let i=0;i<a.length;i++){let e=s[0],f=s[1],cr=s[2],m=s[3],ok=false;if(a[i]===\"fish\"&&e>=1){s[0]--;s[1]++;ok=true}else if(a[i]===\"shoal\"&&e>=1){s[0]--;s[1]+=2;ok=true}else if(a[i]===\"cook\"&&f>=1&&cr>=1){s[1]--;s[2]--;s[3]++;ok=true}else if(a[i]===\"eat\"&&m>=1&&e<8){s[3]--;s[0]=Math.min(8,e+3);ok=true}if(ok){c++;if(c%2===0){last=i;sv=s.slice()}}}return[last,sv]}",
+     "final": "function solve(x){let s=x[0].slice(),a=x[1],c=0,last=-1,sv=s.slice();for(let i=0;i<a.length;i++){let e=s[0],f=s[1],cr=s[2],m=s[3],ok=false;if(a[i]===\"fish\"&&e>=1){s[0]--;s[1]++;ok=true}else if(a[i]===\"shoal\"&&e>=1){s[0]--;s[1]+=2;ok=true}else if(a[i]===\"cook\"&&f>=1&&cr>=1){s[1]--;s[2]--;s[3]++;ok=true}else if(a[i]===\"eat\"&&m>=1&&e<8){s[3]--;s[0]=Math.min(8,e+3);ok=true}if(ok){c++;if(c%2===0){last=i;sv=s.slice()}}}return[last,sv]}",
+     "probeData": [
+      [
+       1,
+       0,
+       1,
+       3
+      ],
+      [
+       "eat"
+      ]
+     ],
+     "expected": [
+      -1,
+      [
+       1,
+       0,
+       1,
+       3
+      ]
+     ],
+     "actual": {
+      "ok": true,
+      "value": [
+       -1,
+       [
+        1,
+        0,
+        1,
+        3
+       ]
+      ]
+     },
+     "peerRan": {
+      "ok": true,
+      "value": [
+       -1,
+       [
+        1,
+        0,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    {
+     "actor": "C",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 384,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11
+     ],
+     "peer": "A",
+     "post": 8,
+     "probe": 1,
+     "plan": "Proposed technique: simulate actions sequentially, tracking success count and snapshotting state only on even successes.",
+     "note": "eat forbidden at energy 8? initial energy 1 so success but only 1 success, no save; tests cap check not triggered",
+     "initial": "function solve(x){let s=x[0].slice(),a=x[1],c=0,last=-1,saved=s.slice();for(let i=0;i<a.length;i++){let ok=false;if(a[i]===\"fish\"&&s[0]>=1){s[0]--;s[1]++;ok=true}else if(a[i]===\"shoal\"&&s[0]>=1){s[0]--;s[1]+=2;ok=true}else if(a[i]===\"cook\"&&s[1]>=1&&s[2]>=1){s[1]--;s[2]--;s[3]++;ok=true}else if(a[i]===\"eat\"&&s[3]>=1&&s[0]<8){s[3]--;s[0]=Math.min(8,s[0]+3);ok=true}if(ok){c++;if(c%2===0){last=i;saved=s.slice()}}}return[last,saved]}",
+     "final": "function solve(x){let s=x[0].slice(),a=x[1],c=0,last=-1,saved=s.slice();for(let i=0;i<a.length;i++){let ok=false;if(a[i]===\"fish\"&&s[0]>=1){s[0]--;s[1]++;ok=true}else if(a[i]===\"shoal\"&&s[0]>=1){s[0]--;s[1]+=2;ok=true}else if(a[i]===\"cook\"&&s[1]>=1&&s[2]>=1){s[1]--;s[2]--;s[3]++;ok=true}else if(a[i]===\"eat\"&&s[3]>=1&&s[0]<8){s[3]--;s[0]=Math.min(8,s[0]+3);ok=true}if(ok){c++;if(c%2===0){last=i;saved=s.slice()}}}return[last,saved]}",
+     "probeData": [
+      [
+       1,
+       0,
+       1,
+       3
+      ],
+      [
+       "eat"
+      ]
+     ],
+     "expected": [
+      -1,
+      [
+       1,
+       0,
+       1,
+       3
+      ]
+     ],
+     "actual": {
+      "ok": true,
+      "value": [
+       -1,
+       [
+        1,
+        0,
+        1,
+        3
+       ]
+      ]
+     },
+     "peerRan": {
+      "ok": true,
+      "value": [
+       -1,
+       [
+        1,
+        0,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    {
+     "actor": "D",
+     "submitted": true,
+     "draft": true,
+     "correct": true,
+     "passed": 187,
+     "checks": 187,
+     "admit": true,
+     "trained": 384,
+     "fix": [],
+     "reads": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      11,
+      12
+     ],
+     "peer": "A",
+     "post": 8,
+     "probe": 1,
+     "plan": "Proposed: simulate actions sequentially tracking success count, saving a copy of state after every second success.",
+     "note": "eat forbidden at energy 8? initial 1 so eat succeeds but only 1 success, no save; tests eat cap logic and odd success",
+     "initial": "function solve(x){let s=x[0].slice();let acts=x[1];let cnt=0;let last=-1;let saved=x[0].slice();for(let i=0;i<acts.length;i++){let a=acts[i];let ok=false;if(a===\"fish\"){if(s[0]>=1){s[0]--;s[1]++;ok=true;}}else if(a===\"shoal\"){if(s[0]>=1){s[0]--;s[1]+=2;ok=true;}}else if(a===\"cook\"){if(s[1]>=1&&s[2]>=1){s[1]--;s[2]--;s[3]++;ok=true;}}else if(a===\"eat\"){if(s[3]>=1&&s[0]<8){s[3]--;s[0]=Math.min(8,s[0]+3);ok=true;}}if(ok){cnt++;if(cnt%2===0){last=i;saved=s.slice();}}}return [last,saved];}",
+     "final": "function solve(x){let s=x[0].slice();let acts=x[1];let cnt=0;let last=-1;let saved=x[0].slice();for(let i=0;i<acts.length;i++){let a=acts[i];let ok=false;if(a===\"fish\"){if(s[0]>=1){s[0]--;s[1]++;ok=true;}}else if(a===\"shoal\"){if(s[0]>=1){s[0]--;s[1]+=2;ok=true;}}else if(a===\"cook\"){if(s[1]>=1&&s[2]>=1){s[1]--;s[2]--;s[3]++;ok=true;}}else if(a===\"eat\"){if(s[3]>=1&&s[0]<8){s[3]--;s[0]=Math.min(8,s[0]+3);ok=true;}}if(ok){cnt++;if(cnt%2===0){last=i;saved=s.slice();}}}return [last,saved];}",
+     "probeData": [
+      [
+       1,
+       0,
+       1,
+       3
+      ],
+      [
+       "eat"
+      ]
+     ],
+     "expected": [
+      -1,
+      [
+       1,
+       0,
+       1,
+       3
+      ]
+     ],
+     "actual": {
+      "ok": true,
+      "value": [
+       -1,
+       [
+        1,
+        0,
+        1,
+        3
+       ]
+      ]
+     },
+     "peerRan": {
+      "ok": true,
+      "value": [
+       -1,
+       [
+        1,
+        0,
+        1,
+        3
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 168,
+   "title": "오류 수정 · 산호 새싹 가꾸기",
+   "topic": "debug",
+   "policy": "기본 · MLX",
+   "seconds": 23.183579921722412,
+   "tokens": 1582,
+   "correct": 0,
+   "complete": 4,
+   "origin": null,
+   "people": [
+    {
+     "actor": "A",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 121,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      11,
+      12
+     ],
+     "peer": "B",
+     "post": 5,
+     "probe": 4
+    },
+    {
+     "actor": "B",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 121,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      3,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "peer": "A",
+     "post": 7,
+     "probe": 4
+    },
+    {
+     "actor": "C",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 121,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      12
+     ],
+     "peer": "A",
+     "post": 7,
+     "probe": 4
+    },
+    {
+     "actor": "D",
+     "submitted": true,
+     "draft": false,
+     "correct": false,
+     "passed": 121,
+     "checks": 187,
+     "admit": false,
+     "trained": null,
+     "fix": [],
+     "reads": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      8,
+      10,
+      11,
+      12
+     ],
+     "peer": "A",
+     "post": 7,
+     "probe": 4
+    }
+   ]
+  }
+ ],
+ "learning": [
+  {
+   "cumulative": 32,
+   "problems": 10,
+   "added": 32,
+   "targets": 5759,
+   "tokens": 39217,
+   "foreignTargets": 0,
+   "reloaded": 32,
+   "seconds": 25.49527612500242,
+   "peak": 19.960970437154174,
+   "sha": "81a64587737979993fc4f2df032369b81f4f9553f51fad0311b0169cd8202ef4",
+   "date": "2026.12.19 16:15"
+  },
+  {
+   "cumulative": 64,
+   "problems": 21,
+   "added": 32,
+   "targets": 12153,
+   "tokens": 81393,
+   "foreignTargets": 0,
+   "reloaded": 32,
+   "seconds": 27.803597207996063,
+   "peak": 19.127622278407216,
+   "sha": "17d9cdb39daf2d8fa4b51e5c8639672245097592744f197d51c7a57b94f3dcc6",
+   "date": "2026.12.19 16:17"
+  },
+  {
+   "cumulative": 128,
+   "problems": 39,
+   "added": 64,
+   "targets": 28806,
+   "tokens": 177243,
+   "foreignTargets": 0,
+   "reloaded": 32,
+   "seconds": 59.24076012500154,
+   "peak": 19.7215116340667,
+   "sha": "4878e24f3267496c45fa14fd9d4561ac93de3757560dfa3258487a18bcff254d",
+   "date": "2026.12.19 16:27"
+  },
+  {
+   "cumulative": 192,
+   "problems": 59,
+   "added": 64,
+   "targets": 54215,
+   "tokens": 316966,
+   "foreignTargets": 0,
+   "reloaded": 32,
+   "seconds": 105.30792112500058,
+   "peak": 19.88811139576137,
+   "sha": "eab3326d16a5deea40c0c6ad6fdf56817bc9352c6cb7208ec83d145c02df28b5",
+   "date": "2026.12.19 16:40"
+  },
+  {
+   "cumulative": 256,
+   "problems": 82,
+   "added": 64,
+   "targets": 83196,
+   "tokens": 468154,
+   "foreignTargets": 0,
+   "reloaded": 32,
+   "seconds": 120.25812791699718,
+   "peak": 18.571769669651985,
+   "sha": "137585e3da591487befdff3ce55ad56b0efe715fdb68127223704957680e9939",
+   "date": "2026.12.19 16:52"
+  },
+  {
+   "cumulative": 320,
+   "problems": 108,
+   "added": 64,
+   "targets": 110232,
+   "tokens": 617267,
+   "foreignTargets": 0,
+   "reloaded": 32,
+   "seconds": 116.09868054100662,
+   "peak": 19.784374048933387,
+   "sha": "9d2fd5e9277ee92a481ca15c1f26ad29ba61aec28f2d440d374b1a01c4f84b8f",
+   "date": "2026.12.19 17:05"
+  },
+  {
+   "cumulative": 384,
+   "problems": 131,
+   "added": 64,
+   "targets": 132577,
+   "tokens": 759945,
+   "foreignTargets": 0,
+   "reloaded": 32,
+   "seconds": 107.7712763340096,
+   "peak": 20.01426067389548,
+   "sha": "816dcd450f75668a67356396c93081046b999ba6d00f4e3542f7cadf04736469",
+   "date": "2026.12.19 17:30"
+  },
+  {
+   "cumulative": 448,
+   "problems": 157,
+   "added": 64,
+   "targets": 157493,
+   "tokens": 919828,
+   "foreignTargets": 0,
+   "reloaded": 32,
+   "seconds": 127.76026712500607,
+   "peak": 20.573156263679266,
+   "sha": "ca7e691919dee9d819e7389673d09d82a60c22dc40019e6a2d49755b0da4dda8",
+   "date": "2026.12.19 17:47"
+  }
+ ],
+ "mask": {
+  "actor": "D",
+  "number": 9,
+  "rows": [
+   {
+    "stage": "plan",
+    "start": 350,
+    "end": 367,
+    "ignore": 350,
+    "train": 17
+   },
+   {
+    "stage": "draft",
+    "start": 437,
+    "end": 521,
+    "ignore": 70,
+    "train": 84
+   },
+   {
+    "stage": "check",
+    "start": 1287,
+    "end": 1319,
+    "ignore": 766,
+    "train": 32
+   },
+   {
+    "stage": "final",
+    "start": 1592,
+    "end": 1724,
+    "ignore": 273,
+    "train": 132
+   }
+  ],
+  "total": 1724,
+  "ignored": 1459,
+  "targets": 265
+ },
+ "choices": [
+  {
+   "n": 128,
+   "prior": 0,
+   "accepted": false,
+   "gates": {
+    "complete": true,
+    "verified": true,
+    "team": false,
+    "individual": true,
+    "value": false
+   },
+   "team": 46,
+   "independent": 45,
+   "checks": 46
+  }
+ ],
+ "study": {
+  "n": 448,
+  "tasks": 157,
+  "programs": 413,
+  "received": {
+   "A": 250,
+   "B": 140,
+   "C": 41,
+   "D": 17
+  },
+  "topics": {
+   "mesh": {
+    "teams": 45,
+    "submitted": 180,
+    "correct": 166,
+    "direct": 164,
+    "selected": 101,
+    "trained": 100
+   },
+   "replay": {
+    "teams": 28,
+    "submitted": 112,
+    "correct": 101,
+    "direct": 95,
+    "selected": 65,
+    "trained": 65
+   },
+   "feedback": {
+    "teams": 21,
+    "submitted": 84,
+    "correct": 72,
+    "direct": 72,
+    "selected": 26,
+    "trained": 26
+   },
+   "debug": {
+    "teams": 29,
+    "submitted": 116,
+    "correct": 30,
+    "direct": 16,
+    "selected": 14,
+    "trained": 14
+   },
+   "studio": {
+    "teams": 24,
+    "submitted": 96,
+    "correct": 90,
+    "direct": 85,
+    "selected": 69,
+    "trained": 69
+   },
+   "field": {
+    "teams": 64,
+    "submitted": 256,
+    "correct": 248,
+    "direct": 245,
+    "selected": 174,
+    "trained": 174
+   }
+  },
+  "matrix": {
+   "A": {
+    "A": 0,
+    "B": 99,
+    "C": 21,
+    "D": 3
+   },
+   "B": {
+    "A": 95,
+    "B": 0,
+    "C": 12,
+    "D": 6
+   },
+   "C": {
+    "A": 81,
+    "B": 21,
+    "C": 0,
+    "D": 8
+   },
+   "D": {
+    "A": 74,
+    "B": 20,
+    "C": 8,
+    "D": 0
+   }
+  },
+  "actors": {
+   "A": 123,
+   "C": 110,
+   "D": 102,
+   "B": 113
+  },
+  "hours": 0.19,
+  "targets": {
+   "plan": 11396,
+   "draft": 64134,
+   "check": 18682,
+   "final": 63281
+  },
+  "verifiedFix": 13,
+  "differentDraft": 415,
+  "differentOutput": 28,
+  "peerCounterexample": 23,
+  "codeChanged": 38,
+  "readCounterexampleAndFixed": 10,
+  "debugging": 40,
+  "repairFromSwarm": 26
+ },
+ "collected": {
+  "teams": 211,
+  "draft": 677,
+  "solved": 707,
+  "submitted": 844,
+  "possible": 844,
+  "eligible": 180,
+  "selected": 449,
+  "posts": 3376,
+  "outputTokens": 371378,
+  "checks": 834,
+  "reads": 7056,
+  "draftRecovered": 31,
+  "draftRegressed": 1,
+  "feedback": 21,
+  "feedback-declaration": 9,
+  "feedbackFresh": 4095,
+  "feedbackCorrect": 72,
+  "feedback-behavior": 12
+ },
+ "discarded": {
+  "wrong independent prediction": 246,
+  "duplicate evidence": 34,
+  "incorrect final": 137,
+  "team incomplete or below threshold": 124,
+  "unverified change": 16,
+  "failed execution": 88,
+  "invalid tool request": 10
+ },
+ "audit": {
+  "individualFinalCases": 87360,
+  "counts": {
+   "replayedTeams": 157,
+   "tokens": 919828,
+   "targets": 157493,
+   "foreignTargets": 0,
+   "ignored": 762335,
+   "turns": 1792,
+   "references": 3627,
+   "verifiedCorrections": 13
+  },
+  "targetKinds": {
+   "plan": 11396,
+   "draft": 64134,
+   "check": 18682,
+   "final": 63281
+  },
+  "versions": 8,
+  "people": {
+   "A": 123,
+   "C": 110,
+   "D": 102,
+   "B": 113
+  },
+  "topics": {
+   "studio": 69,
+   "mesh": 100,
+   "field": 174,
+   "replay": 65,
+   "debug": 14,
+   "feedback": 26
+  }
+ },
+ "support": {
+  "names": {
+   "public": {
+    "targets": {
+     "B": 27,
+     "A": 57,
+     "D": 3,
+     "C": 9
+    },
+    "tags": {},
+    "first": 75,
+    "valid": 96,
+    "reviewedAcrossTeams": 50,
+    "distinctCodePairs": 96,
+    "opportunities": 96,
+    "verified": 58
+   },
+   "blind": {
+    "targets": {
+     "D": 18,
+     "B": 23,
+     "C": 26,
+     "A": 29
+    },
+    "tags": {
+     "X": 80,
+     "Y": 10,
+     "Z": 6
+    },
+    "first": 80,
+    "valid": 96,
+    "reviewedAcrossTeams": 66,
+    "distinctCodePairs": 96,
+    "opportunities": 96,
+    "verified": 61
+   }
+  },
+  "varied": {
+   "public": {
+    "views": 96,
+    "valid": 96,
+    "verified": 58,
+    "targets": {
+     "B": 27,
+     "A": 57,
+     "D": 3,
+     "C": 9
+    },
+    "recipients": 50,
+    "slots": {
+     "1": 75,
+     "3": 3,
+     "2": 18
+    },
+    "concentration": 0.4414,
+    "tokens": 4108,
+    "mixed": {
+     "views": 42,
+     "sawFaulty": 26,
+     "witness": 12,
+     "expectedIfRandom": 16.0
+    }
+   },
+   "shuffle": {
+    "views": 96,
+    "valid": 96,
+    "verified": 54,
+    "targets": {
+     "D": 18,
+     "A": 29,
+     "C": 24,
+     "B": 25
+    },
+    "recipients": 58,
+    "slots": {
+     "1": 61,
+     "2": 21,
+     "3": 14
+    },
+    "concentration": 0.2567,
+    "tokens": 5183,
+    "mixed": {
+     "views": 42,
+     "sawFaulty": 33,
+     "witness": 11,
+     "expectedIfRandom": 16.0
+    }
+   }
+  },
+  "declaration": {
+   "before": {
+    "final": 4,
+    "draft": 1,
+    "submit": 24,
+    "verified": 0,
+    "runs": 5,
+    "meetsBehavior": 0
+   },
+   "after": {
+    "final": 7,
+    "draft": 5,
+    "submit": 24,
+    "verified": 14,
+    "runs": 24,
+    "meetsBehavior": 6
+   }
+  }
+ },
+ "scores": [
+  {
+   "trainingCount": 128,
+   "taskCount": 12,
+   "metrics": {
+    "base": {
+     "solo": {
+      "attempts": 12,
+      "submitted": 12,
+      "correct": 12,
+      "draft": 11,
+      "checks": 11,
+      "bothRan": 10,
+      "predicted": 8,
+      "corrected": 1,
+      "evidenced": 0,
+      "regressed": 0,
+      "retained": 11,
+      "tokens": 3156,
+      "inputs": 27208,
+      "reads": 0,
+      "posts": 0,
+      "count": 12,
+      "accuracy": 100.0,
+      "allCorrect": 12,
+      "seconds": 51.783,
+      "meanSeconds": 4.315,
+      "medianSeconds": 4.447,
+      "perProblem": 263.0,
+      "peakGiB": 19.274,
+      "peaks": 12,
+      "medianPeak": 19.1602
+     },
+     "independent": {
+      "attempts": 48,
+      "submitted": 48,
+      "correct": 46,
+      "draft": 44,
+      "checks": 44,
+      "bothRan": 42,
+      "predicted": 34,
+      "corrected": 2,
+      "evidenced": 0,
+      "regressed": 0,
+      "retained": 42,
+      "tokens": 13161,
+      "inputs": 109040,
+      "reads": 0,
+      "posts": 0,
+      "count": 12,
+      "accuracy": 95.833,
+      "allCorrect": 10,
+      "seconds": 156.058,
+      "meanSeconds": 13.005,
+      "medianSeconds": 12.215,
+      "perProblem": 1096.75,
+      "peakGiB": 21.264,
+      "peaks": 12,
+      "medianPeak": 20.9165
+     },
+     "team": {
+      "attempts": 48,
+      "submitted": 48,
+      "correct": 48,
+      "draft": 47,
+      "checks": 47,
+      "bothRan": 46,
+      "predicted": 36,
+      "corrected": 1,
+      "evidenced": 0,
+      "regressed": 0,
+      "retained": 43,
+      "tokens": 12743,
+      "inputs": 172605,
+      "reads": 432,
+      "posts": 192,
+      "count": 12,
+      "accuracy": 100.0,
+      "allCorrect": 12,
+      "seconds": 192.586,
+      "meanSeconds": 16.049,
+      "medianSeconds": 15.486,
+      "perProblem": 1061.92,
+      "peakGiB": 24.286,
+      "peaks": 12,
+      "medianPeak": 22.8424
+     }
+    },
+    "trained": {
+     "solo": {
+      "attempts": 12,
+      "submitted": 12,
+      "correct": 11,
+      "draft": 11,
+      "checks": 11,
+      "bothRan": 11,
+      "predicted": 8,
+      "corrected": 0,
+      "evidenced": 0,
+      "regressed": 0,
+      "retained": 11,
+      "tokens": 3228,
+      "inputs": 27174,
+      "reads": 0,
+      "posts": 0,
+      "count": 12,
+      "accuracy": 91.667,
+      "allCorrect": 11,
+      "seconds": 53.691,
+      "meanSeconds": 4.474,
+      "medianSeconds": 4.247,
+      "perProblem": 269.0,
+      "peakGiB": 19.31,
+      "peaks": 12,
+      "medianPeak": 19.2185
+     },
+     "independent": {
+      "attempts": 48,
+      "submitted": 48,
+      "correct": 45,
+      "draft": 44,
+      "checks": 44,
+      "bothRan": 43,
+      "predicted": 36,
+      "corrected": 2,
+      "evidenced": 1,
+      "regressed": 1,
+      "retained": 41,
+      "tokens": 12445,
+      "inputs": 108332,
+      "reads": 0,
+      "posts": 0,
+      "count": 12,
+      "accuracy": 93.75,
+      "allCorrect": 9,
+      "seconds": 117.585,
+      "meanSeconds": 9.799,
+      "medianSeconds": 9.437,
+      "perProblem": 1037.08,
+      "peakGiB": 21.291,
+      "peaks": 12,
+      "medianPeak": 20.8928
+     },
+     "team": {
+      "attempts": 48,
+      "submitted": 48,
+      "correct": 46,
+      "draft": 45,
+      "checks": 46,
+      "bothRan": 42,
+      "predicted": 35,
+      "corrected": 1,
+      "evidenced": 0,
+      "regressed": 0,
+      "retained": 44,
+      "tokens": 13024,
+      "inputs": 173328,
+      "reads": 432,
+      "posts": 192,
+      "count": 12,
+      "accuracy": 95.833,
+      "allCorrect": 11,
+      "seconds": 156.468,
+      "meanSeconds": 13.039,
+      "medianSeconds": 12.876,
+      "perProblem": 1085.33,
+      "peakGiB": 23.779,
+      "peaks": 12,
+      "medianPeak": 22.7967
+     }
+    }
+   },
+   "paired": {
+    "solo": {
+     "deltaPP": -8.333,
+     "better": 0,
+     "worse": 1,
+     "ties": 11,
+     "ci95PP": [
+      -25.0,
+      0.0
+     ],
+     "signP": 1.0
+    },
+    "independent": {
+     "deltaPP": -2.083,
+     "better": 1,
+     "worse": 2,
+     "ties": 9,
+     "ci95PP": [
+      -8.333,
+      4.167
+     ],
+     "signP": 1.0
+    },
+    "team": {
+     "deltaPP": -4.167,
+     "better": 0,
+     "worse": 1,
+     "ties": 11,
+     "ci95PP": [
+      -12.5,
+      0.0
+     ],
+     "signP": 1.0
+    },
+    "baseBoard": {
+     "deltaPP": 4.167,
+     "better": 2,
+     "worse": 0,
+     "ties": 10,
+     "ci95PP": [
+      0.0,
+      10.417
+     ],
+     "signP": 0.5
+    },
+    "trainedBoard": {
+     "deltaPP": 2.083,
+     "better": 2,
+     "worse": 1,
+     "ties": 9,
+     "ci95PP": [
+      -4.167,
+      8.333
+     ],
+     "signP": 1.0
+    },
+    "interaction": {
+     "deltaPP": -2.083,
+     "better": 2,
+     "worse": 2,
+     "ties": 8,
+     "ci95PP": [
+      -14.583,
+      8.333
+     ],
+     "signP": 1.0
+    }
+   },
+   "protocol": "7134247c1c1b401cfb6937c3392b16aa1ad80a5aa3b734e5b8af9182b555d6c8",
+   "kind": "dev",
+   "control": {
+    "comparedSubmissions": 216,
+    "sameSourceSession": 0,
+    "sameAssignment": 0,
+    "sameQuestion": 0,
+    "inputs": {
+     "totalOccurrences": 1152,
+     "distinctPerProblem": 1152,
+     "seenAsProbeRegardlessOfTask": 2,
+     "inTrainingBankRegardlessOfTask": 6,
+     "privateAppearedAsUnrelatedTrainingProbe": 0,
+     "identicalFinalProgram": 0
+    }
+   }
+  }
+ ],
+ "experiment": {
+  "primary": "7134247c1c1b401cfb6937c3392b16aa1ad80a5aa3b734e5b8af9182b555d6c8",
+  "primaryAt": 192,
+  "secondary": "fa58d63a65ae7d7258b4ff67169a58f0fb93125824232632d623da2e5fc895a1",
+  "secondaryAt": 320
+ }
+}

@@ -342,6 +342,73 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
 <script id="benchmarks" type="application/json">
 [
   {
+    "id": "muse4wonder",
+    "group": "text",
+    "model": "Muse4Wonder · 뮤즈 4인 협업",
+    "parameters": "Muse Glimmer 1.5 30B · Dense",
+    "parameterNote": "4비트 본체 16.18GiB와 DFlash 2 제안기 1.74GiB를 한 번씩 로드",
+    "parameterSource": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "detailPage": "text/muse4wonder/",
+    "runtime": "MLX-VLM · INT4 + DFlash 2 · 공용 게시판",
+    "metric": "29.42",
+    "unit": "GiB · 추론 프로세스 최대 메모리",
+    "context": "모델 한 벌에 대화 네 개를 묶어 게임 코드를 작성했습니다. 동료의 반례를 읽고 수정한 과정과 개인별 학습 기록, 단독·독립·협업 결과를 비교했습니다.",
+    "rows": [
+      [
+        "127문제 동시 실행",
+        "508배치 · 2,032개 요청"
+      ],
+      [
+        "공통 어댑터 학습",
+        "157문제 · 448건"
+      ],
+      [
+        "개발 12문제 · 협업",
+        "기본 48/48 · 128건 46/48"
+      ]
+    ],
+    "files": [
+      [
+        "네 대화의 실행 기록",
+        "text/muse4wonder/#run"
+      ],
+      [
+        "메모리 측정 그래프",
+        "text/muse4wonder/#memory"
+      ],
+      [
+        "동료가 찾은 3D 오류",
+        "text/muse4wonder/#case"
+      ],
+      [
+        "학습 전후 비교와 자료",
+        "text/muse4wonder/#scores"
+      ]
+    ],
+    "modelIds": [
+      "Muse4Wonder",
+      "Muse Glimmer 1.5",
+      "Muse 4 Swarm",
+      "muse4swarm",
+      "메타",
+      "뮤즈",
+      "글리머",
+      "뮤즈원더",
+      "스웜",
+      "SmolSwarm",
+      "자기 증류",
+      "멀티 에이전트",
+      "학습",
+      "코딩",
+      "협업",
+      "병렬",
+      "메모리",
+      "DFlash2",
+      "4비트",
+      "QLoRA"
+    ]
+  },
+  {
     "id": "muse-glimmer-1-5",
     "group": "text",
     "model": "Meta Muse Glimmer 1.5 30B",
@@ -3586,7 +3653,7 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
 <script>
 const models = JSON.parse(document.querySelector('#benchmarks').textContent);
 const labels = {
-  text: ['텍스트 모델', '출력 토큰/초 · 막대는 기록된 디코딩 수치'],
+  text: ['텍스트 모델', '속도 막대는 출력 토큰/초 · 4인 협업 메모리는 GiB'],
   image: ['이미지 모델', '이미지 한 장의 생성 시간'],
   video: ['비디오 모델', '클립 생성, 모션 캡처 시간과 스트리밍 영상 이해'],
   audio: ['오디오 모델', '음악 생성, 음성 인식과 합성, 실시간 대화, 소리 분리'],
@@ -3618,6 +3685,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-19', kind: '추가', title: 'Muse4Wonder · 뮤즈 4인 동시 추론 508배치, 메모리와 게임 코드 협업 학습', href: 'text/muse4wonder/' },
   { date: '2026-12-19', kind: '추가', title: 'Meta Muse Glimmer 1.5 · 100만 토큰 검색과 이미지·영상 입력, INT4와 BF16, 소설·코딩 실측', href: 'text/muse-glimmer-1-5/' },
   { date: '2026-12-18', kind: '추가', title: 'Apple FLiTo · 1·4·25단계 이미지 3D 변환 12건과 가우시안·메시 뷰어', href: '3d/flito/' },
   { date: '2026-12-18', kind: '추가', title: 'Mistral 5 Nano 95B · 입력 길이별 속도, OpenCode 쇼핑몰과 InkOS 한국어 집필', href: 'text/mistral-5-nano-95b/' },
