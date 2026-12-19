@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta Muse Glimmer 1.5 30B 실측 · 100만 토큰과 이미지·영상 입력 | Mac AI 벤치마크</title>
+<meta name="description" content="M5 Ultra에서 Muse Glimmer 1.5의 한국어 생성 속도, 100만 토큰 검색, PNG·MP4 입력, 소설 퇴고와 쇼핑몰 결제 코드를 직접 시험했습니다.">
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/text/muse-glimmer-1-5/">
+<link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+<header><div class="wrap top"><a href="../../?section=text#group-text">← Mac AI 벤치마크</a><time datetime="2026-12-19">2026.12.19</time></div></header>
+<div class="hero"><div class="wrap">
+<div class="lead">
+<div><div class="over">META　 /　 30B　 /　 M5 ULTRA</div>
+<h1>Muse Glimmer 1.5</h1>
+<p>100만 토큰에서 코드 세 개를 모두 찾았습니다. 다만 첫 응답까지 <b>30분 31초</b>가 걸렸습니다. 짧은 한국어 답변에는 INT4와 DFlash 2 조합이 가장 빨랐고, 사진과 영상은 비전 모듈을 붙인 GGUF에서 읽었습니다.</p>
+<a class="button" href="#media">이미지와 영상으로 확인하기 ↓</a></div>
+<div class="probe">
+<div class="mono"><span>1,000,142 TOKENS</span><b>3 / 3 FOUND</b></div>
+<svg viewBox="0 0 420 156" aria-label="합성 기록의 약 5%, 50%, 95% 위치에서 코드를 모두 찾음" role="img">
+<defs><pattern id="cells" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="6" height="6" rx="1" fill="#477092" opacity=".62"/></pattern></defs>
+<rect x="1" y="30" width="418" height="89" fill="url(#cells)"/>
+<g transform="translate(23 0)"><path d="M0 28V133" stroke="#74e9ce" stroke-width="2"/><circle cy="73" r="11" fill="#132e49" stroke="#85efd4" stroke-width="2"/><path d="M-5 73l4 4 7-9" stroke="#98f3d7" stroke-width="2" fill="none"/><text y="18" text-anchor="middle" font-size="14" fill="#fefefe" font-family="monospace">5%</text><circle cy="133" r="3" fill="#87edd5"/></g><g transform="translate(210 0)"><path d="M0 28V133" stroke="#74e9ce" stroke-width="2"/><circle cy="73" r="11" fill="#132e49" stroke="#85efd4" stroke-width="2"/><path d="M-5 73l4 4 7-9" stroke="#98f3d7" stroke-width="2" fill="none"/><text y="18" text-anchor="middle" font-size="14" fill="#fefefe" font-family="monospace">50%</text><circle cy="133" r="3" fill="#87edd5"/></g><g transform="translate(397 0)"><path d="M0 28V133" stroke="#74e9ce" stroke-width="2"/><circle cy="73" r="11" fill="#132e49" stroke="#85efd4" stroke-width="2"/><path d="M-5 73l4 4 7-9" stroke="#98f3d7" stroke-width="2" fill="none"/><text y="18" text-anchor="middle" font-size="14" fill="#fefefe" font-family="monospace">95%</text><circle cy="133" r="3" fill="#87edd5"/></g>
+</svg>
+<div class="keys"><span><small>VIOLET</small>61972372</span><span><small>TUNDRA</small>52067745</span><span><small>ORBIT</small>90270038</span></div>
+</div></div>
+<dl class="stats">
+<div><dt>한국어 생성 · INT4 + DFlash 2</dt><dd>49.33 <small>토큰/초</small></dd></div>
+<div><dt>100만 토큰 검색 · 답변 완료</dt><dd>30분 33초</dd></div>
+<div><dt>OpenCode · 결제 함수</dt><dd>228 / 228 <small>검사 통과</small></dd></div>
+</dl></div></div>
+<nav aria-label="상세 측정 항목"><div class="wrap">
+<a href="#media">입력 지원</a><a href="#speed">생성 속도</a><a href="#context">100만 토큰</a><a href="#inkos">한국어 소설</a><a href="#coding">코딩</a><a href="#data">측정 자료</a>
+</div></nav>
+<main class="wrap">
+<section id="media"><span class="num">01　/　INPUT</span>
+<h2>같은 모델도 실행 방식에 따라 입력이 달랐습니다</h2>
+<p>맥용 Muse Inference의 기본 배포판은 <code>metal-int4-text</code>입니다. 글은 읽었지만 이미지와 영상 요청에는 HTTP 400을 반환했습니다. 같은 맥에서 llama.cpp에 공식 4비트 GGUF와 비전 모듈을 함께 올리자 동일한 PNG와 MP4를 읽었습니다.</p>
+<div class="table"><table><thead><tr><th>시험</th><th>Metal 기본판 · 1회</th><th>GGUF 내용 일치</th><th>GGUF 중앙값</th></tr></thead><tbody><tr><td>시각 계산</td><td>15:13</td><td>3 / 3</td><td>1.184초</td></tr><tr><td>이미지 A</td><td>입력 거절</td><td>3 / 3</td><td>1.592초</td></tr><tr><td>이미지 B</td><td>입력 거절</td><td>3 / 3</td><td>1.643초</td></tr><tr><td>영상 A</td><td>입력 거절</td><td>3 / 3</td><td>2.863초</td></tr><tr><td>영상 B</td><td>입력 거절</td><td>3 / 3</td><td>2.864초</td></tr><tr><td>이미지 A + 영상 A</td><td>입력 거절</td><td>3 / 3</td><td>3.971초</td></tr></tbody></table></div><p class="note">텍스트 문제는 13시 47분에서 86분 뒤의 시각을 묻는 것이었습니다. 이미지에서는 왼쪽부터, 영상에서는 시간순으로 색과 도형을 영어로 나열하게 했습니다. 각 B 입력은 A의 순서를 뒤집었습니다. 시간은 로드된 서버에 요청을 보낸 뒤 응답이 끝날 때까지 측정했습니다.</p><div class="grid"><figure class="panel media"><img src="img1.png" alt="blue circle, green square, red triangle" width="672" height="448" style="height:auto"><figcaption><h3>이미지 A</h3><strong>GGUF 응답</strong>blue circle, green square, red triangle</figcaption></figure><figure class="panel media"><img src="img2.png" alt="red triangle, green square, blue circle" width="672" height="448" style="height:auto"><figcaption><h3>이미지 B</h3><strong>GGUF 응답</strong>red triangle, green square, blue circle</figcaption></figure><figure class="panel media"><video aria-label="영상 A 무음 도형 순서 시험" controls playsinline preload="metadata" src="clip1.mp4"></video><figcaption><h3>영상 A</h3><strong>GGUF 응답</strong>green square, red triangle, blue circle</figcaption></figure><figure class="panel media"><video aria-label="영상 B 무음 도형 순서 시험" controls playsinline preload="metadata" src="clip2.mp4"></video><figcaption><h3>영상 B</h3><strong>GGUF 응답</strong>blue circle, red triangle, green square</figcaption></figure></div><div class="panel"><h3>사진과 영상을 함께 주면?</h3><p>이미지 A의 맨 왼쪽 도형과 영상 A의 첫 도형을 구분해 달라고 했습니다. 세 번 모두 <code>blue circle/green square</code>로 답했습니다. 정답 문자열과 슬래시 양옆 공백만 달랐습니다.</p>
+<p><b>GGUF는 18회 중 내용 일치 18회, 문자열 일치 15회였습니다.</b> 도형과 순서를 바꾼 소수의 합성 자료를 반복한 결과입니다.</p></div>
+<details><summary>입력 형식과 오류 메시지</summary><div><p>672 × 448 PNG 두 장과 같은 해상도의 무음 H.264 MP4 두 개를 사용했습니다. 각 영상은 6초, 초당 12프레임이며 장면은 2초마다 바뀝니다. 서버의 영상 입력은 초당 4프레임으로 설정했습니다.</p><p>두 서버 모두 OpenAI 호환 API에 원본 파일을 Base64로 담아 <code>image_url</code>과 <code>video_url</code>로 전달했습니다. 온도 0, 추론 low, 출력 상한 700토큰입니다.</p><p>Metal 기본판은 이미지에 “The worker does not support image inputs.”, 영상에 “Video input is not supported.”를 반환했습니다. 혼합 입력은 이미지 단계에서 거절됐습니다.</p><p><a href="media.csv" download>질문·응답·실측 24건 CSV ↓</a></p></div></details>
+</section>
+<section id="speed"><span class="num">02　/　DECODE</span>
+<h2>같은 한국어 질문에 INT4는 8초, BF16은 40초</h2>
+<p>온라인 서점의 재고 처리 문제를 한국어로 설명하도록 했습니다. 예열 뒤 216토큰을 입력하고 매회 384토큰에서 생성을 멈췄습니다. 각 설정을 3회 측정한 결과입니다.</p>
+<div class="panel">
+<div class="line"><h3 id="chartTitle">평균 생성 속도 · 토큰/초</h3>
+<div class="pills" role="group" aria-label="비교 지표" id="metrics"><button aria-pressed="true">생성 속도</button><button aria-pressed="false">본문 속도</button><button aria-pressed="false">소요 시간</button></div></div>
+<div id="bars" aria-live="polite">
+<div class="bar">INT4 + DFlash 2<div class="track"><i style="width:100.00%"></i></div><strong>49.33</strong></div><div class="bar">INT4 단독<div class="track"><i style="width:89.22%"></i></div><strong>44.01</strong></div><div class="bar">BF16 · MLX<div class="track"><i style="width:19.58%"></i></div><strong>9.66</strong></div>
+</div>
+<p class="note" id="explain">추론과 응답 형식 토큰을 포함한 디코딩 속도입니다. 막대가 길수록 빠릅니다.</p></div>
+<div class="table"><table><thead><tr><th>실행 설정</th><th>평균 생성</th><th>첫 토큰 중앙값</th><th>평균 완료</th><th>최대 RSS</th></tr></thead><tbody>
+<tr class="accent"><td>INT4 + DFlash 2</td><td>49.33 t/s</td><td>144.57 ms</td><td>7.97초</td><td>18.76 GiB</td></tr>
+<tr><td>INT4 단독</td><td>44.01 t/s</td><td>106.13 ms</td><td>8.84초</td><td>14.58 GiB</td></tr>
+<tr><td>BF16 · MLX</td><td>9.66 t/s</td><td>266.54 ms</td><td>39.91초</td><td>52.31 GiB</td></tr>
+</tbody></table></div>
+<p class="note">속도 표의 INT4 두 설정은 텍스트 전용 Muse Inference입니다. DFlash 2를 켜면 평균 생성 속도가 12.1% 올라갔습니다. BF16 대비 약 5.1배 차이에는 엔진과 KV 캐시, 디코딩 방식의 차이도 포함됩니다. RSS는 프로세스 상주 메모리의 표본 최댓값입니다.</p>
+<details><summary>한국어 프롬프트와 측정 조건</summary><div><p>한국어로만 써 주세요. 독자가 데이터베이스를 모른다고 가정하고, 온라인 서점에서 두 손님이 마지막 한 권을 동시에 주문할 때 발생하는 문제를 설명하세요. 재고 잠금, 결제 실패 복구와 중복 결제 방지까지 각각 사례를 들어 1200자 이상으로 답하세요.</p><p>온도 0, 추론 강도 low, 동시 요청 1개. 매회 새 캐시로 시작했습니다. 본문 속도는 내부 추론을 제외한 공백 포함 글자 수를 요청 경과 시간으로 나눈 값입니다. 첫 토큰에는 내부 추론이 포함될 수 있습니다.</p></div></details>
+</section>
+<section id="context"><span class="num">03　/　CONTEXT</span>
+<h2>13만 토큰에서 100만 토큰으로 늘리면</h2>
+<p>입력이 약 7.6배로 늘자 첫 토큰까지의 시간은 약 23배로 늘었습니다. 창고 기록의 앞·중간·끝에 숨겨 둔 8자리 봉인 코드는 모든 길이에서 요청한 순서대로 돌아왔습니다.</p>
+<div class="table"><table><thead><tr><th>실제 입력 토큰</th><th>첫 토큰까지</th><th>입력 처리량</th><th>정답</th></tr></thead><tbody>
+<tr><td>8,144</td><td>5.01초</td><td>1,629.61 t/s</td><td>3 / 3</td></tr>
+<tr><td>32,714</td><td>15.35초</td><td>2,134.30 t/s</td><td>3 / 3</td></tr>
+<tr><td>131,012</td><td>1분 18.33초</td><td>1,674.80 t/s</td><td>3 / 3</td></tr>
+<tr class="accent"><td>1,000,142</td><td>30분 31.22초</td><td>546.45 t/s</td><td>3 / 3</td></tr>
+</tbody></table></div>
+<p class="note">INT4 + DFlash 2 · 길이별 1회 · 서버 내부 시간. 가장 긴 요청은 창고 기록 55,552행, 재사용 토큰 0개, 출력 62토큰으로 총 1,833.43초가 걸렸습니다. 이 실험은 특정 값 검색만 확인했습니다. 장편의 인과관계 이해나 32GB 맥에서의 성능은 검증하지 않았습니다.</p>
+<details><summary>정답과 모델의 반환값 대조하기</summary><div><p>VIOLET, TUNDRA, ORBIT 세 화물의 봉인 코드를 공백으로 구분해 달라고 요청했습니다. 길이마다 코드를 새로 생성했습니다.</p><div class="table"><table><thead><tr><th>입력 토큰</th><th>정답</th><th>모델 응답</th></tr></thead><tbody><tr><td>8,144</td><td>80977163 24290841 94419987</td><td>80977163 24290841 94419987</td></tr><tr><td>32,714</td><td>42459784 83864281 66899690</td><td>42459784 83864281 66899690</td></tr><tr><td>131,012</td><td>99415788 87089601 56790199</td><td>99415788 87089601 56790199</td></tr><tr><td>1,000,142</td><td>61972372 52067745 90270038</td><td>61972372 52067745 90270038</td></tr></tbody></table></div></div></details>
+</section>
+<section id="inkos"><span class="num">04　/　INKOS</span>
+<h2>폐역의 마지막 밤을 세 번 썼습니다</h2>
+<p>InkOS에서 23년 전 사라진 동생의 목소리를 듣는 역무원을 주인공으로 800~1,200자 단편을 요청했습니다. 초고는 승차권의 구멍을 세 개에서 네 개로 바꿔 버렸습니다. 시간표와 표를 겹쳐 보라는 단서를 추가하고 다시 교정하자 세 구멍이 행선지와 출발 시각을 가리키게 됐습니다.</p>
+<div class="panel">
+<div class="line"><h3>승차권의 세 구멍</h3><div class="pills" id="editions" role="group" aria-label="원고 선택"><button aria-pressed="false">초고</button><button aria-pressed="false">1차 퇴고</button><button aria-pressed="true">최종본</button></div></div>
+<div class="reading" hidden><b class="tag">초고 · 1,112자 · 23.2초</b><p class="note">실종 시점을 빠뜨렸고 네 번째 구멍이 등장합니다.　<a href="station.txt" download>원문 저장 ↓</a></p><div class="reader">열한 시 반, 시계가 한 번 삐썩 울린다. 선반 위 라디오에서 기상캐스터가 내일을 말한다. 창문에 김이 서면 손바닥으로 문지른다. 화장실 불을 껐다 켰다 확인하고, 승강장 끝 신호등을 세 번 본다. 세 번째 불빛이 초록으로 바뀌면 나는 검지손가락으로 유리창을 두드린다. 그때 방송실 전등이 깜빡인다.
+
+&quot;선생님, 열차 들어옵니다.&quot;
+
+젊은 운전사의 목소리다. 나는 승강장 마이크를 잡는다.
+
+&quot;열한 시 삼십 분, 마지막 열차입니다. 개찰을 통과하지 마십시오.&quot;
+
+열차는 멈추지 않고 지나간다. 창 너머로 누군가 손을 흔든다. 그제야 나는 방송실 기계에서 소리가 난다.
+
+&quot;오빠.&quot;
+
+나는 귀를 막는다. 또 삐 쳤을 뿐이다. 다시 들린다.
+
+&quot;오빠, 표 끊어줘.&quot;
+
+그 소리는 내 목소리가 아니다. 아홉 살 동생이 읽던 책의 발음 같고, 종이 표를 찢을 때 나는 소리와 닿아 있다. 나는 서랍을 연다. 오래된 승차권이 끼워져 있다. 구멍이 세 개다. 첫 번째는 개찰용이고, 두 번째는 열차용이다. 세 번째는 내가 잘못 찍은 흔적이다. 그날 나는 동생의 표를 세 번 찍었다. 한 번 더 찍으면 표가 찢어진다고 배웠는데, 나는 웃으며 세 번째로 찍었다.
+
+&quot;동생아, 표를 세 번 찍으면 안 돼.&quot;
+
+&quot;오빠, 나 내년에 다시 와.&quot;
+
+그때 문이 열리고 운전사가 들어온다.
+
+&quot;야간 근무 끝내요?&quot;
+
+&quot;아직이다.&quot;
+
+운전사는 손에 종이 한 장을 내민다. 복권이 아니다. 승강장 방송 녹화 목록이다. 세 번 감은 테이프가 한 번만 재생된다는 규칙이 적혀 있다. 세 개의 구멍은 규칙을 어긴 횟수다. 나는 마이크를 다시 잡고, 녹음된 동생의 목소리를 끊는다. 열차는 승강장에 들어서지 않고, 밖에서 멈춘다. 운전사가 창문을 열고 말한다.
+
+&quot;당신 동생이 네 번 울었어요. 네 번 찍은 표를 찾아서.&quot;
+
+나는 서랍 깊이 손을 넣는다. 네 개의 구멍이 난 표가 있다. 동생이 내년에 다시 온다고 한 그날, 나는 네 번 찍은 표를 버리지 않고 보관해 두었다. 그 표를 가진 사람은 승강장을 나갈 수 있었다. 나는 그 표를 집어 들고, 개찰구 앞 유리창에 손을 댄다. 김이 서면 손바닥으로 문지른다. 아무것도 보이지 않는다. 대신 방송실 기계가 마지막으로 삐 하고 울린다.
+
+나는 처음으로 내 표를 끊었다.</div></div><div class="reading" hidden><b class="tag">1차 퇴고 · 1,237자 · 44.6초</b><p class="note">분량 상한을 37자 넘겼고 지정한 결말이 앞 문장과 이어졌습니다.　<a href="revised.txt" download>원문 저장 ↓</a></p><div class="reader">열한 시 반, 벽시계가 삐 하고 울린다. 선반 위 라디오에서 기상캐스터가 내일 비 소식을 말한다. 화장실 불을 껐다 켰다 확인하고, 승강장 끝 신호등을 세 번 본다. 창문에 김이 서면 손바닥으로 문지른다. 유리가 번질 때마다 숨소리가 조금씩 옅어진다.
+
+방송실 전등이 깜빡인다. 마이크 스위치를 누르지 않았는데 승강장 스피커에서 소리가 새어 나온다.
+
+“오빠.”
+
+나는 귀를 막는다. 또 삐 쳤을 뿐이라고 생각한다. 그런데 스피커가 다시 말한다.
+
+“오빠, 표 끊어줘.”
+
+그 목소리는 내 목소리가 아니다. 아홉 살 동생이 책을 읽을 때처럼 끝소리를 뭉개는 소리다. 나는 서랍을 연다. 오래된 종이 승차권이 끼워져 있다. 표 한 장에 구멍이 세 개 난다. 나는 표를 집어 들고 창가에 간다. 김이 서면 손바닥으로 문지른다. 유리 너머 승강장은 비어 있다. 그래도 나는 검지손가락으로 유리창을 두드린다. 두드릴 때마다 심장이 먼저 울린다.
+
+“동생아, 지금은 열한 시 반이야.”
+
+“오빠, 내년에 다시 와.”
+
+스피커가 말한다. 나는 마이크를 잡는다.
+
+“여기는 폐역이야. 열차도 없어.”
+
+대답이 돌아오지 않는다. 나는 서랍 깊이 손을 넣어 겹쳐 놓은 역 시간표를 꺼낸다. 위쪽 시간표와 아래쪽 시간표를 반 칸씩 밀어 겹친다. 그 위에 승차권을 얹는다. 엄지손가락으로 첫 번째 구멍을 누르면 아래에서 ‘23’이 보인다. 검지손가락으로 두 번째 구멍을 누르면 ‘15’가 보인다. 중지손가락으로 세 번째 구멍을 누르면 ‘분’이라는 글자가 보인다. 세 구멍이 일렬로 꿰뚫은 것은 우연이 아니다. 나는 그날 동생의 표를 세 번 찍었다. 찍힌 구멍이 시간표의 숫자를 가리키도록 겹친 것이다. 23시 15분. 23년 전, 동생이 타고 간 열차의 출발 시각이다.
+
+나는 표를 집어 든 손이 떨린다. 창문에 김이 서면 손바닥으로 문지른다. 문지른 자리에 스피커에서 나온 동생의 목소리가 겹쳐 들린다.
+
+“오빠, 나도 표 끊어줘.”
+
+나는 한 번 더 시간표를 겹친다. 첫 번째 구멍, ‘23’. 두 번째 구멍, ‘15’. 세 번째 구멍, ‘분’. 세 숫자가 또렷하게 꿰뚫린다. 동생은 그 열차를 탔다고 했다. 그런데 나는 그 열차에 오르지 못했다. 나는 동생의 표만 끊어 주었고, 내 표는 단 한 번도 끊지 않았다. 그래서 23년 동안 같은 시간, 같은 승강장에서 기다리고 있었던 것이다.
+
+나는 발뒤꿈치를 들고 개찰구 쪽으로 걸어간다. 기계의 버튼을 누른다. 종이 승차권이 삐 하고 나올 때, 나는 처음으로 내 표를 끊었다.</div></div><div class="reading" ><b class="tag">최종본 · 866자 · 27.6초</b><p class="note">23년 전이라는 설정과 세 구멍의 역할, 마지막 독립 문장을 지켰습니다.　<a href="final.txt" download>원문 저장 ↓</a></p><div class="reader">열한 시 십 분, 벽시계가 삐 하고 울린다. 선반 위 라디오에서 기상캐스터가 내일 비 소식을 말한다. 나는 화장실 불을 껐다 켰다 확인하고, 승강장 끝 신호등을 세 번 본다. 창문에 김이 서면 손바닥으로 문지른다. 유리 너머 승강장은 비어 있다.
+
+방송실 전등이 깜빡인다. 마이크 스위치를 누르지 않았는데 승강장 스피커에서 소리가 새어 나온다.
+
+“오빠.”
+
+나는 귀를 막는다. 그런데 스피커가 다시 말한다.
+
+“오빠, 표 끊어줘.”
+
+그 목소리는 내 목소리가 아니다. 아홉 살 동생이 책을 읽을 때처럼 끝소리를 뭉개는 소리다. 나는 서랍을 연다. 오래된 종이 승차권이 끼워져 있다. 표 한 장에 구멍이 세 개 난다.
+
+“동생아, 지금은 열한 시 십 분이야.”
+
+“오빠, 내년에 다시 와.”
+
+나는 마이크를 잡는다.
+
+“여기는 폐역이야. 열차도 없어.”
+
+대답이 돌아오지 않는다. 나는 서랍 깊이 손을 넣어 시간표 한 장을 꺼낸다. 종이를 접은 모서리에 승차권을 얹는다. 세 구멍을 차례로 들여다본다. 첫 번째 구멍 아래에는 ‘동래’가, 두 번째 구멍 아래에는 ‘23’이, 세 번째 구멍 아래에는 ‘15’가 보인다.
+
+23년 전, 동생은 열한 시 십오 분 열차를 타고 동래로 갔다. 그날 나는 동생의 표에만 구멍 세 개를 찍었다. 찍은 자리가 시간표의 행선지와 시간을 가리키도록 접은 것이다. 나는 그 열차에 오르지 못했다. 내 표는 단 한 번도 끊지 않았다. 그래서 23년 동안 같은 시간, 같은 승강장에서 기다리고 있었다.
+
+스피커에서 동생의 목소리가 한 번 더 새어 나온다.
+
+“오빠, 나도 표 끊어줘.”
+
+나는 발뒤꿈치를 들고 개찰구 쪽으로 걸어간다. 기계의 버튼을 누른다. 종이 승차권이 삐 하고 나온다.
+
+나는 처음으로 내 표를 끊었다.</div></div>
+</div>
+<p class="note">INT4 + DFlash 2 · 초고 low, 퇴고 medium. 공백과 줄바꿈을 포함한 글자 수입니다. 세 요청에 총 95.4초가 걸렸습니다. 단계마다 구체적인 수정 지시를 추가했습니다. 최종본에도 “오빠, 내년에 다시 와.”가 왜 나왔는지는 분명하지 않습니다.</p>
+<details><summary>별도 실험 · 조선 시대 응급실 장면에서 BF16과 비교</summary><div>
+<p>350~550자 분량과 마지막 문장을 지정했습니다. INT4의 첫 시도는 1,250토큰 중 1,247토큰을 추론에 쓰고 본문 없이 끝났습니다. 이후 상한을 3,072토큰으로 올리고 온도를 0에서 1로 바꿨습니다.</p>
+<div class="table"><table><thead><tr><th>설정</th><th>low</th><th>medium</th></tr></thead><tbody><tr><td>INT4 + DFlash 2</td><td>322자 · 13.94초</td><td>455자 · 47.17초</td></tr><tr><td>BF16</td><td>382자 · 116.02초</td><td>427자 · 279.06초</td></tr></tbody></table></div>
+<p class="note">각 1회 측정했습니다. INT4 경과 시간에는 다른 요청을 기다린 시간도 포함됩니다. medium에서는 두 설정 모두 분량과 마지막 문장을 지켰습니다.</p>
+<details><summary>INT4 + DFlash 2 · medium 원문</summary><div class="reader">밤새 달궈진 가마솥에서 피어오르는 약 냄새가 코끝을 찌르고, 젖은 흙 내음이 바닥에서 올라왔다. 나는 등을 벽에 기대고 눈을 감았다. 마침내 문이 삐걱 소리를 내며 열렸다.
+낯선 중년 남자가 문턱에 서 있었다. 그는 쓰러져 가며 중얼거렸다.
+&quot;물... 물이 필요하오.&quot;
+나는 달려가며 대꾸했다.
+&quot;여기, 입에 넣으세요.&quot;
+그의 옷에는 생선 비린내와 흙 냄새가 배어 있었다. 손에는 검은 피가 굳어 있었고, 호흡은 끊어지듯 거칠었다. 나는 그의 팔을 붙잡고 침대에 눕혔다. 그의 손가락이 내 옷자락을 움켜쥐었다.
+&quot;네... 이름이 뭐냐.&quot;
+나는 잠시 멈칫했다. 낯선 환자였는데, 왠지 익숙한 얼굴이었다. 그의 눈이 내 얼굴을 빤히 바라보며 속삭였다.
+&quot;네가... 나를 찾으러 왔구나.&quot;
+나는 그의 손목을 잡고 맥박을 확인했다. 그때 그의 손목에 끈으로 묶인 헝겊에 글씨가 보였다. 그 손목에 내 이름이 적혀 있었다.</div></details><details><summary>BF16 · medium 원문</summary><div class="reader">밤의 축축한 마늘 냄새와 피 비린내가 코끝을 찔렀다. 등불 아래에서 달그락거리는 약주걱 소리가 내 숨을 가르고 있었다.
+
+나는 대문 밖으로 뛰쳐나갔다. 마당에는 젖은 누렁이 말 한 필이 쓰러져 있었고, 그 위에 낯선 사내가 피투성이로 실려 와 있었다.
+
+&quot;의사 선생, 살려 주십시오!&quot;
+
+나는 황급히 그의 옷자락을 걷어 올렸다. 가슴 옆구리에 깊게 파인 상처에서 피가 멈추지 않고 흘렀다.
+
+&quot;물 좀! 얼른 수건과 소금을 가져오너라!&quot;
+
+부엌에서 달려 나온 여자가 물을 떠 왔다. 나는 찢어진 옷을 베 짜듯 걷어 내고, 상처를 손으로 눌렀다. 그의 눈꺼풀이 천천히 떨렸다.
+
+&quot;여기서... 내가...&quot;
+
+말이 끊겼다. 나는 그의 손목을 잡아 맥을 짚었다. 맥이 가늘게 끊어지듯 뛰고 있었다. 나는 그의 손목을 살피다 멈칫했다.
+
+그 손목에 내 이름이 적혀 있었다.</div></details></div></details>
+</section>
+<section id="coding"><span class="num">05　/　OPENCODE</span>
+<h2>결제 함수 한 개에 검사 228개</h2>
+<p>OpenCode가 할인율, 무료 배송 기준과 상품 가격 충돌을 처리하는 파이썬 함수를 10.18초 만에 작성했습니다. 도구 사용을 끄고 생성한 코드를 수정 없이 검증했습니다.</p>
+<div class="grid"><div class="panel"><h3>50,000원에서 배송비가 바뀌는가?</h3>
+<p>10만 원에서 50%를 할인하면 무료 배송입니다. 99,998원에서 50%를 할인하면 49,999원이 남아 배송비 3천 원이 붙습니다. 두 경우 모두 정확했습니다.</p>
+<p class="note">첫 검증에서 시험 코드의 기대 총액에 할인액이 빠진 것을 수정한 뒤 전체 검사를 다시 실행했습니다.</p></div>
+<div class="table"><table><thead><tr><th>검사 항목</th><th>통과</th></tr></thead><tbody><tr><td>경계값과 정수 연산</td><td>11 / 11</td></tr><tr><td>잘못된 입력</td><td>16 / 16</td></tr><tr><td>무작위 주문</td><td>200 / 200</td></tr><tr><td>10만 행 주문</td><td>1 / 1</td></tr><tr class="accent"><td>합계</td><td>228 / 228</td></tr></tbody></table></div></div>
+<details><summary>생성한 checkout 함수와 재검증 방법</summary><div><pre>def checkout(items, coupon):
+    if type(coupon) is not int or not 0 &lt;= coupon &lt;= 100:
+        raise ValueError
+    try:
+        iterator = iter(items)
+    except TypeError:
+        raise ValueError
+    prices = {}
+    subtotal = 0
+    for item in iterator:
+        if type(item) is not tuple or len(item) != 3:
+            raise ValueError
+        sku, unit_price, quantity = item
+        if type(sku) is not str or not sku:
+            raise ValueError
+        if type(unit_price) is not int or unit_price &lt; 0:
+            raise ValueError
+        if type(quantity) is not int or quantity &lt; 0:
+            raise ValueError
+        if sku in prices:
+            if prices[sku] != unit_price:
+                raise ValueError
+        else:
+            prices[sku] = unit_price
+        subtotal += unit_price * quantity
+    discount = subtotal * coupon // 100
+    discounted = subtotal - discount
+    shipping = 3000 if 0 &lt; discounted &lt; 50000 else 0
+    return {&quot;subtotal&quot;: subtotal, &quot;discount&quot;: discount, &quot;shipping&quot;: shipping, &quot;total&quot;: discounted + shipping}</pre><p class="note">checkout.py와 verify.py를 한 폴더에 저장하고 Python 3에서 <code>python3 verify.py</code>를 실행하면 같은 시드로 검사합니다.</p></div></details>
+<div class="downloads"><a href="task.txt">과제 원문</a><a href="checkout.py" download>생성 코드 ↓</a><a href="verify.py" download>검증 코드 ↓</a></div>
+<details><summary>추론 강도 비교 · 정수 구간 병합</summary><div><p>역순 구간을 바로잡고 겹치거나 서로 이웃한 구간을 합치는 함수를 요청했습니다. 입력 보존과 큰 정수 등을 포함한 고정 사례 5개와 무작위 사례 100개를 네 설정에서 모두 통과했습니다.</p>
+<div class="table"><table><thead><tr><th>실행 설정</th><th>medium</th><th>xhigh</th></tr></thead><tbody><tr><td>INT4 + DFlash 2</td><td>5.12초</td><td>8.07초</td></tr><tr><td>BF16</td><td>61.57초</td><td>100.50초</td></tr></tbody></table></div>
+<p class="note">두 코딩 과제는 자체 제작한 단일 함수 테스트입니다. 메타의 종합 코딩 평가 점수와 직접 비교하기는 어렵습니다.</p></div></details>
+</section>
+<section id="data"><span class="num">06　/　METHOD</span>
+<h2>측정 환경과 원자료</h2>
+<p>Mac Studio · Apple M5 Ultra · GPU 80코어 · 통합 메모리 256GB · macOS 27.2.1 · 2026년 12월 19일</p>
+<div class="grid"><div class="panel"><h3>텍스트와 장문</h3>
+<p>공식 Muse Inference 0.1.0rc5의 Metal INT4 가중치는 16.24GB입니다. 전체 어텐션 KV 캐시 4비트, 문맥 1,048,576토큰, 접두사 캐시 끔으로 설정했습니다.</p>
+<p>BF16 원본은 59.55GB입니다. 전체 29.78B 중 텍스트 모듈 27.85B를 MLX-VLM 0.8.5로 실행했습니다. CSV의 BF16 추론 토큰 수는 별도 집계하지 않아 빈칸입니다.</p></div>
+<div class="panel"><h3>멀티모달</h3>
+<p>llama.cpp e922afc · Metal · Q4_K 본체 15.69GB, 비전 모듈 1.66GB, DFlash 초안 모델 1.88GB를 사용했습니다. 문맥은 32,768토큰입니다.</p>
+<p>입력 파일은 색과 모양, 순서를 통제한 합성 자료입니다. 실제 사진의 작은 글씨, 긴 영상의 줄거리, 오디오 이해는 이번 측정에 포함하지 않았습니다.</p></div></div>
+<div class="downloads"><a href="benchmark.csv" download>텍스트 실측 35건 CSV ↓</a><a href="media.csv" download>입력 유형별 결과 CSV ↓</a><a href="writing.csv" download>단편 집필 기록 CSV ↓</a></div>
+<details class="source"><summary>모델과 실행 도구 출처</summary><div>
+<a href="https://dev.meta.ai/docs/muse-glimmer">Meta · Muse Glimmer 공식 문서</a>
+<a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/main/GETTING_STARTED.md">Meta · 1.5 모델과 실행 방법</a>
+<a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch">ExecuTorch 배포 파일</a>
+<a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF">GGUF와 비전 모듈</a>
+<a href="https://github.com/meta-models/muse-inference/releases/tag/v0.1.0rc5">Muse Inference 0.1.0rc5</a>
+<a href="https://github.com/ggml-org/llama.cpp/pull/35153">llama.cpp · Muse Glimmer 1.5 이미지·영상 지원</a>
+</div></details></section>
+<footer><a href="../../?section=text#group-text">← 텍스트 벤치마크</a><a href="#top">맨 위로 ↑</a></footer>
+</main>
+<script src="ui.js"></script>
+</body></html>
