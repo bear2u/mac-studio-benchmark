@@ -381,3 +381,35 @@ footer{background:var(--navy);color:#cddce8;font-size:14px}footer .wrap{min-heig
 .ornamentSet figcaption small{margin-left:auto;font:600 15px/1.4 var(--mono);color:var(--ink)}
 @media(max-width:635px){.ornamentSet{grid-template-columns:1fr 1fr;gap:10px}.ornamentSet figure{padding:11px 7px}.ornamentSet figcaption{font-size:13px}.ornamentSet figcaption small{font-size:13px}}
 @media(max-width:450px){nav a span{display:none}nav a{font-size:clamp(12px,3.5vw,14px)}}
+.roseComparison{margin:26px 0 36px;padding-top:8px;border-top:1px solid var(--line);scroll-margin-top:74px}
+.roseComparison h4{font-size:18px;margin:22px 0 5px}
+.roseComparison h4+p{font-size:15px;margin:0;color:var(--teal);font-variant-numeric:tabular-nums}
+.roseComparison .noRose{display:grid;place-items:center;aspect-ratio:1;width:min(100%,179px);margin:auto;font-size:15px}
+.roseComparison .ornamentSet{margin-top:9px}
+.energyLab{margin:34px 0;padding:25px 28px;border:1px solid #c1d8db;border-radius:21px;background:#f4f8f8;font-variant-numeric:tabular-nums;scroll-margin-top:78px}
+.energyLab h3{margin-top:8px}
+.energyLab .muted{font-size:15px}
+.energyPad{background:#112c3b;color:#ecf9ff;padding:24px 30px 18px;border-radius:15px}
+.energyHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.energyHead b{color:#78ebc8;font-size:20px;margin-left:7px}
+.energyHead button{color:inherit;border:1px solid #819fab;background:transparent;font-size:14px;border-radius:10px;padding:7px 13px}
+.energyHead button:hover{background:#1f4857}
+#energyMeter{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:18px}
+#energyMeter i{display:block;height:20px;border-radius:4px;background:#345266}
+#energyMeter i.old{background:#8db8f0}
+#energyMeter i.gained{background:#6de8c3}
+#energyAt{display:block;width:100%;accent-color:#6de8c3;min-height:44px;margin:0}
+.energyValues{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.energyValues div{padding:12px 3px;font-size:15px;background:#203c4f;border-radius:11px;color:#cde0ec}
+.energyValues b{display:block;font:700 26px/1.4 var(--mono);color:#74edc7}
+.energyValues b.under{color:#ffb587}
+#energyExplain{color:#e2f4ff;font-size:15px;margin:14px 0 0;line-height:1.6}
+@media(max-width:600px){
+ .energyLab{padding:19px 12px;margin:25px 0}
+ .energyPad{padding:14px 12px}
+ .energyHead label,.energyHead button,.energyValues div{font-size:13px}
+ .energyHead button{padding:6px 9px}.energyHead b{font-size:16px}
+ .energyValues{gap:5px}.energyValues b{font-size:22px}
+ #energyExplain{font-size:13px;min-height:6.4em}
+ #energyMeter{gap:4px}
+}

@@ -1,7 +1,7 @@
 """Python 3.9+. Recompute the public measurements in this directory. Offline. No model needed.
 This checks aggregates against the distributed records. It does not prove the origin of those records,
 retrain a model or recreate held-out grading. It never executes generated JavaScript."""
-import csv, hashlib, json, statistics, math, random
+import csv, hashlib, json, statistics, math, random, re
 from pathlib import Path
 from collections import defaultdict, Counter
 root=Path(__file__).resolve().parent
@@ -268,6 +268,22 @@ for r,original in zip(rows,public):
 assert tally(rows,'admit')==data['collected']['selected']
 assert tally(rows,'submitted')==data['collected']['submitted'] and tally(rows,'solved')==data['collected']['solved']
 assert len({(p['n'],p['actor']) for p in rows})==len(rows)
+if end>=467:
+    case=data['energy']
+    assert case['task']==467 and case['compare']==448 and case['input']==[[7,3,3,2],['eat']]
+    assert case['initial']==7 and case['gain']==3 and case['limit']==8
+    assert case['expected']==case['corrected']==case['peer']==[min(3,8-n) for n in range(9)]
+    assert case['draft']==[min(3,8-min(8,n+3)) for n in range(9)]
+    assert case['draftCode']=='s[3]--;s[0]=Math.min(8,s[0]+3);tot[0]+=Math.min(3,8-s[0]);'
+    assert case['finalCode']=='let d=Math.min(3,8-s[0]);s[3]--;s[0]+=d;tot[0]+=d;'
+    receipt={p['actor']:p for p in public if p['n']==467}
+    a=receipt['A']
+    assert a['draftHidden']==138 and a['finalHidden']==187 and a['peer']=='C' and a['probe']==1
+    assert case['peerEvidence']==sorted(map(int,a['evidencePosts'].split()))==[9,10,12]
+    assert a['admit'] and case['cohort']==a['cohort'] and case['targets']==a['targets']
+    assert all(receipt[k]['peer']=='A' and receipt[k]['probe']==1 and receipt[k]['counterexample'] for k in 'BCD')
+    rejected=[p for p in public if p['n']==448 and p['actor']!='A']
+    assert len(rejected)==3 and all(not p['admit'] and p['solved'] and p['draftHidden']==171 and 'unsupported' in p['reasons'].split() for p in rejected)
 labels=('plan','draft','check','final')
 trained=sorted([q for q in rows if int(q['cohort'])],key=lambda p:int(p['sequence']))
 assert len(trained)==n and len({p['n'] for p in trained})==data['study']['tasks']
@@ -418,4 +434,29 @@ if 'visualTransfer' in data:
     deltas=[t-b for t,b in zip(x['counts']['trained']['scores'],x['counts']['base']['scores'])]
     assert (x['better'],x['ties'],x['worse'])==(sum(k>0 for k in deltas),deltas.count(0),sum(k<0 for k in deltas))
     print('Paired game coding diagnostics:',x['tasks'],'exercises per model, strict pass',x['counts']['base']['qualified'],'vs',x['counts']['trained']['qualified'])
+    compass=next(q for q in x['raw'] if q['id']=='compass1')
+    area_test=data['roseCheck']
+    assert area_test['registered']==832 and area_test['plan']=='6071603cf2edcb1f32effc6b877017638c9319e86a506ff82411c943f2625cd7'
+    assert area_test['policy']['usedForTraining']==False and area_test['policy']['size']==512
+    for model in ['base','trained']:
+        group=area_test[model]
+        assert set(group)==set('ABCD')
+        for who,item in group.items():
+            assert item['valid']==(compass[model]['people']['ABCD'.index(who)][0]==17)
+            if item['status']!='paths':
+                assert item['status'] in ('unavailable','format') and set(item)=={'status','valid'}
+                continue
+            assert len(item['paths'])==8 and 0<=item['visible']<=8
+            count=0
+            for poly in item['paths']:
+                points=poly['points']
+                assert len(points)==4 and all(len(p)==2 and all(type(k) in (float,int) and 0<=k<=512 for k in p) for p in points)
+                assert poly['color'] is None or re.fullmatch(r'#[0-9a-fA-F]{6}',poly['color'])
+                a=round(abs(sum(x*v-y*u for (x,y),(u,v) in zip(points,points[1:]+points[:1])))/2,5)
+                assert a==poly['area']
+                count+=a>.01
+            assert item['visible']==count
+        print('Compass points with measurable area',model,[group[w].get('visible') for w in 'ABCD'])
+else:
+    assert 'roseCheck' not in data
 print('All checks passed.')

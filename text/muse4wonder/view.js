@@ -421,3 +421,26 @@ function surfaces(){
  move()
 }
 surfaces()
+function inspectRecovery(){
+ const study=data.energy
+ if(!study)return
+ const control=$('energyAt')
+ const draw=()=>{
+  const start=Number(control.value)
+  const right=study.expected[start],first=study.draft[start],peer=study.peer[start],fixed=study.corrected[start]
+  $('energyNow').textContent=start+' / 8'
+  $('energyFirst').textContent='+'+first
+  $('energyPeer').textContent='+'+peer
+  $('energyLast').textContent='+'+fixed
+  $('energyFirst').classList.toggle('under',first!==right)
+  ;[...$('energyMeter').children].forEach((seg,i)=>{seg.className=i<start?'old':i<start+right?'gained':''})
+  const change=start===8?'에너지가 가득 차 식사를 하지 않습니다.':start+' → '+(start+right)+'. 실제 회복량은 '+right+'입니다.'
+  const discrepancy=first!==right?' 초안은 '+(right-first)+'만큼 적게 기록했습니다.':' 이 입력에서는 초안도 맞았습니다.'
+  $('energyExplain').textContent=change+discrepancy+(start===7?' 실제 검산 입력입니다.':' 저장한 코드로 추가 확인한 입력입니다.')
+  control.setAttribute('aria-valuetext',start+'에서 '+(start+right)+'로 변경')
+ }
+ control.addEventListener('input',draw)
+ $('energyReset').addEventListener('click',()=>{control.value=study.initial;draw()})
+ draw()
+}
+inspectRecovery()
