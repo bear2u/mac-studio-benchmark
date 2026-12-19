@@ -177,6 +177,8 @@ function library(){
  $('scope').addEventListener('change',()=>populate())
  lookup.addEventListener('input',()=>populate())
  $('clearSet').addEventListener('click',()=>reset())
+ $('openPair').addEventListener('click',()=>{reset(190);$('members').children[3].click();$('records').scrollIntoView();el.focus({preventScroll:true})})
+ $('openMesh').addEventListener('click',()=>{reset(188);$('records').scrollIntoView();el.focus({preventScroll:true})})
  reset()
 }
 library()
@@ -230,3 +232,119 @@ function compareScores(){
  display()
 }
 compareScores()
+
+function timelinePlayer(){
+ const frames=data.timelines,range=$('filmRange'),play=$('startFilm')
+ const names=['3D 반례','자동 저장','삼각형 검사','교차 검산'],motions=['접근법 게시','초안 게시','검산 보고','최종 제출']
+ const comments={
+  invalid:'검산 요청이 형식 검사를 통과하지 못했습니다.',
+  failed:'두 함수 중 하나 이상을 실행할 수 없었습니다.',
+  prediction:'선택한 입력의 결과를 잘못 예측했습니다.',
+  found:'동료의 초안이 틀린 반례를 확인했습니다.',
+  self:'검산으로 자신의 초안에서 오류를 확인했습니다.',
+  match:'두 코드의 실행 결과가 사전 예측과 같았습니다.'
+ }
+ let seq=0,t=0,speed=1,frameId=0,time=0,lastKey='',selected=-1
+ const elapsed=()=>frames[seq].seconds
+ const percent=x=>x/elapsed()*100+'%'
+ const pause=()=>{
+  if(frameId)cancelAnimationFrame(frameId)
+  frameId=0;play.textContent=t>=elapsed()?'다시 재생':'재생'
+ }
+ const choose=x=>{pause();t=x;redraw()}
+ function describe(stage,source){
+  const root=$('eventCard')
+  root.replaceChildren()
+  if(stage<0){
+   node(root,'strong','0 / 16　첫 요청')
+   node(root,'p','A·B·C·D가 같은 문제로 시작합니다. 첫 글이 올라오면 여기에서 확인할 수 있습니다.')
+   return
+  }
+  const r=source[stage]
+  node(root,'strong',r.id+' / 16　'+r.actor+'의 '+motions[r.stage])
+  node(root,'span',r.post.toFixed(3)+'초 · '+fmt(r.tokens)+'토큰')
+  const observed=r.seen.length?'이 단계에서 읽은 글은 '+r.seen.join('·')+'번입니다.':'이 단계에서 추가로 읽은 동료 글은 없습니다.'
+  let note=''
+  if(r.stage===0)note='문제의 접근법을 한 문장으로 공유했습니다.'
+  if(r.stage===1)note='본인이 작성한 함수를 동료들이 실행해 볼 수 있도록 게시했습니다.'
+  if(r.stage===2){
+   if(r.peer)note=r.peer+'의 초안('+r.related+'번 글)과 본인 초안을 '+r.probe+'번 입력으로 검사했습니다. '
+   note+=comments[r.test]
+  }
+  if(r.stage===3){
+   note='최종 채점 결과는 '+(r.ok?'정답':'오답')+'입니다. '
+   if(r.corrected)note+='초안에서 틀렸던 문제를 고쳤습니다. '
+   note+=r.admit?'이 기록은 학습에 선별됐습니다.':'이 기록은 학습에서 빠졌습니다.'
+  }
+  node(root,'p',note+(r.stage===0?'':' '+observed))
+ }
+ function redraw(){
+  const f=frames[seq]
+  range.value=Math.round(t/elapsed()*10000)
+  $('filmSec').textContent=t.toFixed(2)+' / '+elapsed().toFixed(2)+'초'
+  range.setAttribute('aria-valuetext',t.toFixed(3)+'초')
+  $('beam').style.left=percent(t)
+  const next=f.events.findIndex(q=>q.post>t)
+  selected=next<0?f.events.length-1:next-1
+  const key=seq+'-'+selected
+  if(!frameId)play.textContent=t>=elapsed()?'다시 재생':'재생'
+  $('earlier').disabled=t===0
+  $('later').disabled=t>=elapsed()
+  if(key===lastKey)return
+  lastKey=key
+  for(const b of $('markers').querySelectorAll('button')){
+   b.setAttribute('aria-pressed',String(+b.dataset.post===selected+1))
+   b.classList.toggle('dim',+b.dataset.post>selected+1)
+  }
+  describe(selected,f.events)
+ }
+ function tick(at){
+  t=Math.min(elapsed(),t+Math.max(at-time,0)/1000*speed)
+  time=at
+  redraw()
+  if(t>=elapsed())pause()
+  else frameId=requestAnimationFrame(tick)
+ }
+ function start(){
+  if(frameId){pause();return}
+  if(t>=elapsed())t=0
+  play.textContent='일시 정지'
+  time=performance.now()
+  frameId=requestAnimationFrame(tick)
+ }
+ play.addEventListener('click',start)
+ $('earlier').addEventListener('click',()=>{
+  const before=frames[seq].events.filter(q=>q.post<t-1e-8).at(-1)
+  choose(before?.post||0)
+ })
+ $('later').addEventListener('click',()=>choose(frames[seq].events.find(q=>q.post>t)?.post||elapsed()))
+ $('restartFilm').addEventListener('click',()=>choose(0))
+ $('filmRate').addEventListener('click',()=>{speed=speed===4?1:speed*2;$('filmRate').textContent=speed+'배속'})
+ range.addEventListener('input',()=>choose((+range.value/10000)*elapsed()))
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+ const switchTopic=toggle('film',0,idx=>{
+  pause()
+  seq=idx
+  const f=frames[idx],grid=$('markers')
+  $('filmName').textContent=f.number+'번 · '+names[idx]+' · '+f.engine
+  grid.replaceChildren()
+  for(const who of 'ABCD'){
+   const row=node(grid,'div','','lane')
+   node(row,'span',who)
+   const lane=node(row,'div','')
+   for(const q of f.events.filter(r=>r.actor===who)){
+    const b=node(lane,'button','','ph'+q.stage)
+    b.style.left=percent(q.request)
+    b.style.width=percent(q.response-q.request)
+    b.dataset.post=q.id;b.type='button'
+    b.title=q.id+'번 · '+who+'의 '+motions[q.stage]+' · '+q.post.toFixed(3)+'초'
+    b.setAttribute('aria-label',b.title)
+    b.addEventListener('click',()=>choose(q.post))
+   }
+  }
+  node(node(grid,'div','','beamArea'),'div','','').id='beam'
+  choose(idx===0?f.events[9].post:0)
+ })
+ $('goCross').addEventListener('click',()=>{switchTopic(3);choose(frames[3].events[8].post);$('replay').scrollIntoView();$('later').focus({preventScroll:true})})
+}
+timelinePlayer()

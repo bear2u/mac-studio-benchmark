@@ -34,6 +34,52 @@ for (n,phase),rows in groups.items():
 assert len(groups)==508==proof['batches'] and 4*len(groups)==2032==proof['calls']
 assert near(proof['jointMin'],min(overlaps))
 print('Parallel calls:',proof['calls'],'batches:',len(groups))
+spec=data['dflash'];rates=defaultdict(list)
+repeated=high=miss=0
+for (index,k),batch in groups.items():
+    assert len(set(x['messageHash'] for x in batch))==4
+    assert len({(x['loggedRounds'],x['acceptancePct'],x['correct']) for x in batch})==1
+    percent=float(batch[0]['acceptancePct'])
+    assert int(batch[0]['loggedRounds'])>0 and 0<=percent<=100
+    rates[k].append(percent)
+    if k=='final':
+        repeated+=sum(x['answerHash']==y['answerHash'] for x,y in zip(batch,groups[index,'draft']))
+        if percent>=95:
+            high+=1;miss+=int(batch[0]['correct'])<4
+assert (repeated,high,miss)==(spec['identical'],spec['atLeast95'],spec['withError'])
+for k,values in rates.items():
+    assert spec['rates'][k]==dict(batches=127,lo=min(values),median=statistics.median(values),hi=max(values))
+print('DFlash batch medians:',[statistics.median(v) for v in rates.values()])
+assert {r['number'] for r in data['timelines']}=={9,167,188,190}
+for group in data['timelines']:
+    events=group['events']
+    assert [e['id'] for e in events]==list(range(1,17))
+    assert [(e['post']) for e in events]==sorted(e['post'] for e in events)
+    assert group['seconds']==events[-1]['post']>=group['responseSeconds']==max(e['response'] for e in events)
+    for k in 'ABCD':
+        assert [e['stage'] for e in events if e['actor']==k]==[0,1,2,3]
+    for event in events:
+        assert 0<=event['request']<event['response']<=event['post']
+        for before in event['seen']:
+            q=events[before-1]
+            assert 0<before<event['id'] and q['actor']!=event['actor']
+            assert q['post']<=event['request']+.001 and q['stage']+1==event['stage']
+        if group['number']==167:
+            ref=proof['sample']['calls'][4*event['stage']+'ABCD'.index(event['actor'])]
+            assert ref['tokens']==event['tokens'] and ref['who']==event['actor']
+            assert near(event['request'],ref['start']) and near(event['response'],ref['end'])
+    if group['number']==9:
+        assert events[9]['test']=='found' and events[9]['peer']=='D'
+        assert 10 in events[11]['seen'] and events[11]['corrected'] and events[11]['actor']=='D'
+    if group['number']==188:
+        assert sum(e.get('test')=='invalid' for e in events)==4
+        assert all(e['ok'] and not e['admit'] for e in events if e['stage']==3)
+assert set(data['game']['images'])=={'route.png','shop.png','village.png'}
+for f,meta in data['game']['images'].items():
+    b=(root/f).read_bytes()
+    assert hashlib.sha256(b).hexdigest()==meta['sha256']
+    assert int.from_bytes(b[16:20],'big')==meta['width'] and int.from_bytes(b[20:24],'big')==meta['height']
+print('Board replay:',64,'posts, 3 game captures.')
 speed=read('width')
 assert len(speed)==36 and data['batchTest']['trained']==0
 batches=defaultdict(dict)
@@ -76,6 +122,9 @@ for line in log:
     prev+=int(line['added'])
     assert int(line['cumulative'])==prev and int(line['reloaded'])==32 and not int(line['foreignTargets'])
 assert len({q['sha'] for q in log})==len(log)
+assert near(sum(float(q['seconds']) for q in log),data['duration']['train'],.0051)
+assert near(max(float(q['peak']) for q in log),data['duration']['trainPeak'],.00051)
+assert data['duration']['wall']>=data['duration']['train']>0
 assert prev==n==data['study']['n'] and counts['turns']==4*n
 assert int(log[-1]['tokens'])==counts['tokens']==counts['ignored']+counts['targets']
 assert int(log[-1]['targets'])==counts['targets']==sum(data['audit']['targetKinds'].values())
@@ -92,6 +141,8 @@ for entry in src['groups']:
     people=[dict(kv,**dict(zip(src['detail'],person))) for person in entry[-1]]
     assert [p['actor'] for p in people]==list('ABCD')
     assert sum(p['solved'] for p in people)==kv['correct']
+    if 41<=kv['n']<=167:
+        assert all(int(groups[kv['n'],k][0]['correct'])==kv['correct'] for k in rates)
     public.extend(people)
 assert len(public)==len(rows)==4*data['collected']['teams']
 for r,original in zip(rows,public):
@@ -145,6 +196,44 @@ def paired(values):
     p=min(1,2*sum(math.comb(nonzero,j) for j in range(min(plus,minus)+1))/2**nonzero)
     return dict(better=plus,worse=minus,ties=n-nonzero,deltaPP=round(100*statistics.mean(values),3),
                 ci95PP=[round(100*results[j],3) for j in (299,11699)],signP=round(p,6))
+contrast=read('contrast');summary=data['contrast']
+assert len(contrast)==240 and summary['enrolled']==0 and summary['source']==241
+peers={(x['n'],x['actor']):x for x in rows if x['readEvidence']=='1' and int(x['n'])<=241}
+assert len(peers)==30 and set(peers)=={(o['n'],o['actor']) for o in contrast}
+lookup={(q['n'],q['actor'],q['repeat'],q['condition']):q for q in contrast}
+assert len(lookup)==len(contrast)
+for (task,actor),p in peers.items():
+    for attempt in range(1,5):
+        one,two=[lookup[task,actor,str(attempt),arm] for arm in ('shown','removed')]
+        assert int(one['removedPosts'])==int(two['removedPosts'])==len(p['evidencePosts'].split())
+        assert one['before']==two['before'] and one['ownProof']==two['ownProof']
+        assert int(one['order'])+int(two['order'])==3
+        for v in (one,two):
+            assert 0<=int(v['passed'])<=195
+            assert (v['solved']=='1')==(v['passed']=='195' and v['finished']=='1')
+for k in ('shown','removed'):
+    items=[q for q in contrast if q['condition']==k]
+    assert len(items)==120 and sum(q['order']=='1' for q in items)==60
+    counts=summary['counts'][k]
+    for src,dest in [('prefix','totalInput'),('output','totalOutput'),('finished','complete'),('solved','solved')]:
+        assert tally(items,src)==counts[dest]
+    assert tally([v for v in items if v['n']=='9' and v['actor']=='D'],'solved')==summary['example'][k]
+for name,keep in [('primary',('0','1')),('direct',('1',)),('others',('0',))]:
+    part=[q for q in contrast if q['ownProof'] in keep]
+    problems=sorted(set(int(r['n']) for r in part))
+    def series(k):
+        return [statistics.mean(int(z['solved']) for z in part if int(z['n'])==j and z['condition']==k) for j in problems]
+    full,reduced=series('shown'),series('removed')
+    percent=lambda xs:round(100*statistics.mean(xs),3)
+    assert summary[name]==dict(views=len(part)//8,problems=len(problems),shown=percent(full),removed=percent(reduced),**paired(change(full,reduced)))
+for r in 'CD':
+    entry=next(q for q in trained if q['actor']==r and q['n']=='190')
+    info=data['swap']['people'][r]
+    assert int(entry['draftHidden'])==info['passed'] and int(entry['finalHidden'])==info['final']==187
+    assert int(entry['targets'])==info['training'] and int(entry['cohort'])==info['cohort']==448
+    for arm in ('shown','removed'):
+        assert info[arm]==tally([v for v in contrast if v['n']=='190' and v['actor']==r and v['condition']==arm],'solved')
+print('Incoming evidence contrast:',summary['primary']['deltaPP'],'pp,',len(contrast),'diagnostic submissions')
 scores=read('scores');seen=0;baseline=None
 for suite in data['scores']:
     by={};answers={}
