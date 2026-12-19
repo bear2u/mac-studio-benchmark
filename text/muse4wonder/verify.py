@@ -12,11 +12,82 @@ def near(x,y,tol=.0001):return abs(float(x)-float(y))<=tol
 def stats(x):return [round(y,3) for y in (min(x),statistics.median(x),max(x))]
 def tally(rows,k):return sum(int(r[k]) for r in rows)
 data=json.loads((root/'measurements.json').read_text(encoding='utf-8'))
+# 20 objects, five views, five surface variants. Check arithmetic from the exported PNG-independent counters.
+lab=data['surface']
+surfaces=read('surfaces')
+assert lab['pixels']==336 and len(lab['views'])==5 and len(lab['items'])==20 and len(surfaces)==500
+assert len(lab['images'])==12
+for name in ('island-before.png','island-after.png'):
+    blob=(root/name).read_bytes()
+    assert hashlib.sha256(blob).hexdigest()==lab['images'][name]
+    assert [int.from_bytes(blob[n:n+4],'big') for n in (16,20)]==[1280,820]
+run=lab['scene']
+assert not run['training'] and run['actors']==4 and run['objects']==20 and run['modules']==17
+assert run['layouts']==sum(z[1] for z in run['engines'])==22 and len(run['engines'])==3
+assert {m[0] for m in run['engines']}=={'chrome','webkit','firefox'}
+assert run['visits']==sum(z[3] for z in run['walks'])==48 and len(run['walks'])==4
+assert set(run['ornaments'])==set('ABCD')
+for who,shapes in run['ornaments'].items():
+    assert len(shapes)==8
+    for s in shapes:
+        ps=s['points']
+        assert len(ps)==4 and all(0<=k<=512 for point in ps for k in point)
+        a=abs(sum(x*v-y*u for (x,y),(u,v) in zip(ps,ps[1:]+ps[:1])))/2
+        assert near(s['area'],a,.01) and (s['area']==0)==(who=='C')
+        if who=='C':assert ps[1]==ps[3]==[256,256]
+stage={v['id']:v for v in run['bench']}
+assert stage['compass1']['actor']=='A' and stage['compass1']['people']==[[17,1,1]]*4
+assert len(run['bench'])==len(stage) and stage['materials1']['n']==60
+assert stage['lighting1']['n']==stage['sunrise1']['n']==72 and stage['bindings1']['n']==24
+for row in run['bench']:
+    assert len(row['people'])==4 and row['tokens']>0 and row['seconds']>0
+    for passed,checked,stopped in row['people']:
+        assert 0<=passed<=row['n'] and checked in (0,1) and stopped in (0,1)
+    if row['actor']:
+        i='ABCD'.index(row['actor'])
+        assert row['people'][i]==[row['n'],1,1]
+assert stage['lighting1']['people']==[[72,0,1]]*4 and not stage['lighting1']['actor']
+assert stage['sunrise1']['people']==[[72,1,1]]*4 and stage['sunrise1']['actor']
+for obj in ('awning','tower'):
+    for style in ('web','norm','raw','live','baked768'):
+        file=obj+'-'+style+'.png'
+        assert hashlib.sha256((root/file).read_bytes()).hexdigest()==lab['images'][file]
+modes=['web','mid','baked512','baked768','baked1024']
+articles={(int(r['n']),r['model'],int(r['view'])):r for r in surfaces}
+assert set(articles)=={(i,k,j) for i in range(20) for k in modes for j in range(1,6)}
+for k in modes:
+    diff=[];rate=[];sizes=0
+    for i,sub in enumerate(lab['items']):
+        assert i==sub['id']
+        entries=[articles[i,k,j] for j in range(1,6)]
+        a=sub['sizes'][k]
+        swatches=[]
+        for j,v in enumerate(entries,1):
+            pixels=int(v['commonPixels']);union=int(v['unionPixels'])
+            assert 0<pixels<=union<=336**2 and 0<int(v['sumAbsRGB'])<=765*pixels
+            if k!='mid':
+                q=articles[i,'web',j]
+                assert int(v['triangles'])==sub['faces'] and v['commonPixels']==q['commonPixels'] and v['unionPixels']==q['unionPixels']
+            assert a['size']==int(v['bytes']) and 0<=int(v['over32'])<=pixels
+            swatches.append(int(v['sumAbsRGB'])/(pixels*3))
+            rate.append(int(v['over32'])/pixels)
+        assert near(statistics.mean(swatches),a['mae'],1e-9)
+        sizes+=a['size'];diff.extend(swatches)
+    m=lab['metrics'][k]
+    assert near(m['mae'],statistics.mean(diff),1e-9) and near(m['errors'],statistics.mean(rate),1e-9)
+    assert m['bytes']==sizes
+assert sum(q['sizes']['baked768']['mae']<q['sizes']['web']['mae'] for q in lab['items'])==lab['better']==20
+assert sum(q['faces'] for q in lab['items'])==lab['shape']['web']==163994
+assert sum(q['original'] for q in lab['items'])==lab['shape']['original']==16823810
+print('Color error by mesh variant:',[round(lab['metrics'][k]['mae'],3) for k in modes])
 groups=defaultdict(list)
 for r in read('batches'):
     groups[(int(r['n']),r['phase'])].append(r)
 proof=data['run']
-assert set(groups)=={(i,p) for i in range(41,168) for p in ('plan','draft','check','final')}
+end=data['collected']['teams']
+phases=('plan','draft','check','final')
+assert proof['start']==41 and proof['end']==end>=167 and proof['tasks']==end-40
+assert set(groups)=={(i,p) for i in range(41,end+1) for p in phases}
 overlaps=[]
 for (n,phase),rows in groups.items():
     assert len(rows)==4 and [q['who'] for q in rows]==list('ABCD')
@@ -31,7 +102,24 @@ for (n,phase),rows in groups.items():
     if n==167:
         reference=next(u for u in proof['sample']['stage'] if u['phase']==phase)
         assert near(reference['overlap'],overlap) and reference['output']==tally(rows,'tokens')
-assert len(groups)==508==proof['batches'] and 4*len(groups)==2032==proof['calls']
+assert len(groups)==4*(end-40)==proof['batches'] and 4*len(groups)==proof['calls']
+assert proof['sources']=={'base':end-43,'adapter-32':3}
+assert len(data['metalCalls'])==40 and len(data['practiceClock'])==end
+for j,(duration,outputs) in enumerate(data['practiceClock'],1):
+    assert len(outputs)==16 and all(isinstance(x,int) and x>0 for x in outputs)
+    if j<41:
+        timeline=data['metalCalls'][j-1]
+    else:
+        strings=[q for p in phases for q in groups[j,p]]
+        assert all(q['model']==('adapter-32' if j<=43 else 'base') for q in strings)
+        timeline=[(float(q['start']),float(q['end']),int(q['tokens'])) for q in strings]
+    assert all(0<=b<e for b,e,t in timeline)
+    assert min(b for b,e,t in timeline)==0 and near(duration,max(e for b,e,t in timeline),.00001)
+    assert outputs==[t for b,e,t in timeline]
+assert near(statistics.median(x[0] for x in data['practiceClock']),data['duration']['median'],.0051)
+for example in data['cases']:
+    elapsed,counts=data['practiceClock'][example['n']-1]
+    assert sum(counts)==example['tokens'] and near(example['seconds'],elapsed,.01)
 assert near(proof['jointMin'],min(overlaps))
 print('Parallel calls:',proof['calls'],'batches:',len(groups))
 spec=data['dflash'];rates=defaultdict(list)
@@ -48,7 +136,7 @@ for (index,k),batch in groups.items():
             high+=1;miss+=int(batch[0]['correct'])<4
 assert (repeated,high,miss)==(spec['identical'],spec['atLeast95'],spec['withError'])
 for k,values in rates.items():
-    assert spec['rates'][k]==dict(batches=127,lo=min(values),median=statistics.median(values),hi=max(values))
+    assert spec['rates'][k]==dict(batches=proof['tasks'],lo=min(values),median=statistics.median(values),hi=max(values))
 print('DFlash batch medians:',[statistics.median(v) for v in rates.values()])
 assert {r['number'] for r in data['timelines']}=={9,167,188,190}
 for group in data['timelines']:
@@ -141,10 +229,11 @@ for entry in src['groups']:
     people=[dict(kv,**dict(zip(src['detail'],person))) for person in entry[-1]]
     assert [p['actor'] for p in people]==list('ABCD')
     assert sum(p['solved'] for p in people)==kv['correct']
-    if 41<=kv['n']<=167:
+    if 41<=kv['n']<=end:
         assert all(int(groups[kv['n'],k][0]['correct'])==kv['correct'] for k in rates)
     public.extend(people)
 assert len(public)==len(rows)==4*data['collected']['teams']
+assert [p['n'] for p in public[::4]]==list(range(1,end+1))
 for r,original in zip(rows,public):
     assert r=={k:str(v) for k,v in original.items()}
 assert tally(rows,'admit')==data['collected']['selected']

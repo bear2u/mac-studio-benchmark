@@ -341,3 +341,43 @@ footer{background:var(--navy);color:#cddce8;font-size:14px}footer .wrap{min-heig
  .exStory code{font-size:13px}.exStory b{font-size:13px}
  .reviewLinks .linkButton{font-size:15px}
 }
+
+#timing{display:flex;gap:5px 18px;flex-wrap:wrap;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--teal);padding:1px 0 12px}
+#personLink{display:inline-flex;align-items:center;font-size:14px;min-height:44px;font-weight:650}
+.surfaceView{border:1px solid var(--line);border-radius:16px;margin:22px auto;padding:20px;background:#fff}
+.surfaceTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px 16px;margin-bottom:18px}
+.surfaceTop .switch button{flex:1;white-space:nowrap}
+.surfaceGrid{display:grid;grid-template-columns:minmax(310px,1.07fr) minmax(0,1fr);align-items:center;gap:28px}
+#splitImage{--cut:50%;position:relative;width:100%;aspect-ratio:1;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;background:#eaf2ee;border-radius:12px}
+#splitImage img{display:block;position:absolute;inset:0;width:100%;height:auto;pointer-events:none}
+#leftShot{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#cutLine{position:absolute;inset:0 auto 0 var(--cut);width:2px;transform:translateX(-50%);background:white;box-shadow:0 0 0 1px #173e4c25}
+#cutLine:after{content:"↔";color:#103648;background:#fff;border-radius:28px;width:37px;line-height:29px;text-align:center;position:absolute;bottom:11px;left:1px;transform:translateX(-50%);box-shadow:0 2px 7px #2139442e}
+.surfaceLegend,.dragBar,.surfaceLinks{display:flex;align-items:center;justify-content:space-between;gap:9px;font-weight:650;font-size:14px}
+.surfaceLegend{position:absolute;inset:12px 12px auto;pointer-events:none}
+.surfaceLegend b{background:var(--ink);color:white;border-radius:26px;padding:5px 13px;font-size:13px}
+.surfaceLegend b+b{background:var(--teal)}
+.dragBar{margin-top:8px}.dragBar input{accent-color:var(--teal);height:32px;flex:1;cursor:ew-resize}.dragBar output{min-width:46px;text-align:right;font-variant-numeric:tabular-nums}
+#surfaceFacts small{color:var(--teal);font-size:14px;font-weight:700}
+#surfaceFacts h4{font-size:23px;line-height:1.4;letter-spacing:-.035em;margin:7px 0}
+#surfaceFacts .kv{margin:12px 0 0}
+#surfaceFacts .muted{margin:9px 0 0;font-size:13px}
+.surfaceLinks{justify-content:start;gap:20px;margin-top:14px}
+@media(max-width:810px){.surfaceGrid{grid-template-columns:1fr;gap:18px}.surfaceGrid>div:first-child{width:min(100%,485px);margin:auto}}
+@media(max-width:540px){.surfaceView{padding:13px}.surfaceTop{margin-bottom:13px}.surfaceTop .switch{width:100%}.surfaceTop .switch button{padding:6px 3px;font-size:13px}.surfaceLegend{inset:8px 6px auto;gap:2px}.surfaceLegend b{font-size:11px;padding:4px 8px}#surfaceFacts h4{font-size:19px}.dragBar{margin-top:4px}.surfaceLinks{font-size:13px}}
+.scenePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.scenePair figure{margin:0}
+.scenePair a,.scenePair img{display:block}
+.scenePair img{width:100%;height:auto;border-radius:12px;box-shadow:0 2px 6px #1b39511c}
+.scenePair figcaption{color:var(--sub);font-size:14px;line-height:1.5;margin-top:9px}
+.scenePair figcaption b{color:var(--ink)}
+@media(max-width:675px){.scenePair{grid-template-columns:1fr}.scenePair figcaption{font-size:13px}}
+
+#compass{font-size:23px;letter-spacing:-.03em;margin:26px 0 0;line-height:1.45}
+.ornamentSet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}
+.ornamentSet figure{border:1px solid var(--line);border-radius:14px;padding:18px 12px 10px}
+.ornamentSet svg{display:block;width:min(100%,179px);margin:auto;height:auto}
+.ornamentSet figcaption{display:flex;gap:5px;align-items:center;padding:12px 3px 0;font-size:14px;color:var(--teal)}
+.ornamentSet figcaption small{margin-left:auto;font:600 15px/1.4 var(--mono);color:var(--ink)}
+@media(max-width:635px){.ornamentSet{grid-template-columns:1fr 1fr;gap:10px}.ornamentSet figure{padding:11px 7px}.ornamentSet figcaption{font-size:13px}.ornamentSet figcaption small{font-size:13px}}
+@media(max-width:450px){nav a span{display:none}nav a{font-size:clamp(12px,3.5vw,14px)}}

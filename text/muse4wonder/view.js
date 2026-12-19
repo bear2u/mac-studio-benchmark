@@ -116,8 +116,18 @@ function library(){
    b.addEventListener('click',()=>{focus(g,person.actor);list.children[g.people.indexOf(person)].focus({preventScroll:true})})
   }
   const p=g.people.find(k=>k.actor===actor),root=$('record');root.replaceChildren()
+  const [duration,outputs]=data.practiceClock[g.n-1]
+  const lane='ABCD'.indexOf(actor),own=outputs.filter((_,i)=>i%4===lane)
+  const add=(sum,tokens)=>sum+tokens
+  const item=$('timing');item.replaceChildren()
+  node(item,'span','실습 '+duration.toFixed(2)+'초')
+  node(item,'span','네 명 합계 '+fmt(outputs.reduce(add,0))+'토큰')
+  const selected=$('personLink')
+  selected.textContent=g.n+'번 '+actor+' 기록 바로가기 ↗'
+  selected.href='?practice='+g.n+'&peer='+actor+'#records'
   const stats=node(root,'dl','','kv')
   const row=(k,s)=>{const r=node(stats,'div','');node(r,'dt',k);return node(r,'dd',s)}
+  row(actor+'의 출력',fmt(own.reduce(add,0))+'토큰 · '+own.map((v,i)=>['접근법','초안','검산','최종 답'][i]+' '+fmt(v)).join(' / '))
   row('검산',p.peer?p.actor+' → '+p.peer+'의 초안 '+p.post+'번 글 · 입력 '+p.probe+'번':'유효한 검산 요청이 없습니다.')
   if(p.peer&&p.submitted&&!p.reasons.split(' ').includes('execution')){
    const share=p.differentOutput?'두 코드의 결과가 달랐습니다.':'두 코드의 결과가 같았습니다.'
@@ -179,7 +189,9 @@ function library(){
  $('clearSet').addEventListener('click',()=>reset())
  $('openPair').addEventListener('click',()=>{reset(190);$('members').children[3].click();$('records').scrollIntoView();el.focus({preventScroll:true})})
  $('openMesh').addEventListener('click',()=>{reset(188);$('records').scrollIntoView();el.focus({preventScroll:true})})
- reset()
+ const params=new URLSearchParams(location.search),initial=Number(params.get('practice')),member=params.get('peer')
+ if(tickets.some(g=>g.n===initial)&&/^[ABCD]$/.test(member||''))populate(initial,member)
+ else reset()
 }
 library()
 
@@ -348,3 +360,58 @@ function timelinePlayer(){
  $('goCross').addEventListener('click',()=>{switchTopic(3);choose(frames[3].events[8].post);$('replay').scrollIntoView();$('later').focus({preventScroll:true})})
 }
 timelinePlayer()
+
+// Offline, recorded views of the same two reconstructions. No 3D assets or code are fetched.
+function surfaces(){
+ const catalog=data.surface.items
+ let chosen=1,condition=2
+ const cut=$('cut'),area=$('splitImage')
+ const show=()=>{
+  const item=catalog[chosen],detail=item.sizes,side=$('surfaceFacts')
+  const stages=[['raw','web',fmt(item.high)+'면',fmt(item.faces)+'면'],['live','norm','이전 탐험 설정','표면 방향 추가'],['web','baked768','이전 정점 색','현재 텍스처']]
+  const spec=stages[condition],model=chosen?'awning':'tower'
+  for(const [j,id] of ['left','right'].entries()){
+   const shot=$(id+'Shot')
+   shot.src=model+'-'+spec[j]+'.png'
+   shot.alt=item.title+' · '+spec[2+j]
+   $(id+'Side').textContent=spec[2+j]
+  }
+  side.replaceChildren()
+  node(side,'small',item.title+' · 비교 '+(condition+1)+'/3')
+  node(side,'h4',['간소화 뒤 색 경계가 무너집니다','표면이 빛을 받는 방향을 복원하면','삼각형 수는 그대로입니다'][condition])
+  const feature=chosen?'차양의 빨간 줄무늬':'지붕의 흰 띠'
+  const notes=[
+   '조명과 카메라는 같습니다. '+feature+'를 살펴보세요. 꼭짓점이 줄면서 주변의 색이 넓은 삼각형에 걸쳐 섞입니다.',
+   '왼쪽은 개선 전 섬의 광원과 재질로 소품만 따로 그렸습니다. 오른쪽은 같은 메시의 표면 방향을 계산해 빛을 받도록 바꿨습니다. 밝기는 달라져도 '+feature+'의 경계는 흐립니다.',
+   '동일한 조명에서 '+fmt(item.faces)+'개의 삼각형으로 양쪽을 렌더링했습니다. 고해상도 모델에서 표면의 색을 옮기니 '+feature+'가 다시 보입니다. 이 실험에서 모델 가중치는 변경하지 않았습니다.'
+  ]
+  node(side,'p',notes[condition])
+  const facts=node(side,'dl','','kv')
+  for(const [k,v] of [['웹용 삼각형',fmt(item.faces)+'개'],['색 오차',detail.web.mae.toFixed(2)+' → '+detail.baked768.mae.toFixed(2)],['크기',Math.round(detail.web.size/1024)+' → '+Math.round(detail.baked768.size/1024)+' KiB']]){
+   const entry=node(facts,'div','')
+   node(entry,'dt',k);node(entry,'dd',v)
+  }
+  node(side,'p','수치는 기존 웹용과 텍스처 실험본의 비교입니다.','muted')
+  const links=node(side,'div','','surfaceLinks')
+  for(const [j,id] of ['left','right'].entries()){
+   const a=node(links,'a',(j?'오른쪽':'왼쪽')+' 원본 ↗')
+   a.href=$(id+'Shot').getAttribute('src')
+   a.setAttribute('aria-label',item.title+' '+spec[j+2]+' 렌더링 크게 보기')
+  }
+ }
+ const move=()=>{
+  const x=cut.value+'%'
+  area.style.setProperty('--cut',x)
+  $('cutValue').textContent=x
+  cut.setAttribute('aria-valuetext','왼쪽 '+x+', 오른쪽 '+(100-+cut.value)+'%')
+ }
+ cut.addEventListener('input',move)
+ const shift=e=>{const rect=area.getBoundingClientRect();cut.value=String(Math.round((e.clientX-rect.left)/rect.width*100));move()}
+ area.addEventListener('pointerdown',e=>{if(e.isPrimary){area.setPointerCapture(e.pointerId);shift(e)}})
+ area.addEventListener('pointermove',e=>{if(area.hasPointerCapture(e.pointerId))shift(e)})
+ area.addEventListener('dragstart',e=>e.preventDefault())
+ toggle('objects',1,k=>{chosen=k;show()})
+ toggle('stageSet',2,k=>{condition=k;show()})
+ move()
+}
+surfaces()
