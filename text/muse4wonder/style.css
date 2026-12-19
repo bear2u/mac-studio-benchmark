@@ -208,3 +208,66 @@ footer{background:var(--navy);color:#cddce8;font-size:14px}footer .wrap{min-heig
  .panel .kv>div{font-size:13px}
 }
 @media print{nav,.heroLinks,.skip,.top,.files a b{display:none}.ink,.timeline{color:#fff;print-color-adjust:exact}.wrap{width:100%}section{padding:25px 0}figure,.panel,.mask,.outcome,.ram{break-inside:avoid}}
+
+.stats a{color:inherit;text-decoration-color:#9eb9cb99}
+.library{border:1px solid var(--line);border-radius:16px;padding:25px 28px 17px;margin-top:17px;background:linear-gradient(#f5f9fa 0 160px,#fff 228px)}
+.shelf,.pick,#members{display:grid;gap:12px;align-items:end}
+.shelf{grid-template-columns:1fr 1fr auto}
+.shelf label{display:grid;gap:4px;font-size:14px;font-weight:630}
+.library button,.library select,.library input{font:inherit;color:var(--ink);background:white;border:1px solid #b7cbd7;border-radius:9px;min-height:44px;padding:7px 12px;cursor:pointer}
+.library select,.library input{width:100%;font-weight:460;font-size:16px}
+.library input{cursor:text}
+.library select{height:44px;appearance:none;-webkit-appearance:none;padding-right:34px!important;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12'%3E%3Cpath d='M2 2l7 7 7-7' stroke='%23235468' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center/13px 10px;text-overflow:ellipsis}
+.library select:focus-visible{outline:3px solid #c97d12}
+.library button:hover:enabled,.library select:hover:enabled{border-color:#057967}
+.library :disabled{color:#62778b;cursor:default}
+.pick{grid-template-columns:46px 1fr 46px;margin-top:13px}
+.pick button{font-size:20px;line-height:1;padding:5px 4px}
+#foundCount{font-size:13px;color:#52697c;margin:8px 0 19px}
+#entryMeta{display:flex;align-items:baseline;gap:4px 18px;flex-wrap:wrap}
+#entryMeta strong{font-size:19px}
+#entryMeta span{font-size:14px;color:var(--sub)}
+#entryMeta button{color:#035c99;background:none;padding:0;border:0;min-height:38px;text-decoration:underline;text-underline-offset:4px}
+#members{grid-template-columns:repeat(4,1fr);margin:14px 0 8px}
+#members button{padding:11px 5px;font-size:16px;line-height:1.6}
+#members button span{display:block;font-size:13px}
+#members button[aria-pressed=true]{color:#fff;background:#0b4854;border-color:#0b4854}
+.library .foot{margin-top:17px}
+.perTurn{display:flex;margin-top:15px;border-radius:4px;height:12px}
+.perTurn i.ph0{background:var(--a)}.perTurn i.ph1{background:var(--b)}.perTurn i.ph2{background:var(--c)}.perTurn i.ph3{background:var(--d)}
+#record .muted{margin-top:7px;font-size:13px}
+@media(max-width:700px){
+ .library{padding:15px 14px;border-radius:12px;background:linear-gradient(#f5f9fa 0 199px,#fff 252px)}
+ .shelf,.pick,#members{gap:7px}.shelf{grid-template-columns:1fr auto}
+ .shelf label:first-child{grid-column:1 / -1}
+ .shelf label{font-size:13px;gap:3px}.library select,.library input{padding:6px}
+ .pick{grid-template-columns:40px 1fr 40px;margin-top:9px}
+ #entryMeta{display:grid;gap:2px}#entryMeta strong{font-size:17px}#entryMeta span{font-size:13px}
+ #entryMeta button{justify-self:start;font-size:14px}
+ #members{gap:5px}#members button{padding:9px 0;font-size:14px}#members button span{font-size:12px}
+ #record .kv>div{grid-template-columns:78px 1fr}
+}
+@media(max-width:368px){
+ #members button{font-size:12px}#members button span{font-size:11px}#record .kv>div{grid-template-columns:65px 1fr}
+}
+.paired{margin:24px 0}
+.paired .shelf{margin:18px 0 14px;grid-template-columns:1fr 1fr}
+.paired h3{margin-top:0}
+#pairedText{font-size:15px;font-weight:600}
+#comparison{display:grid;gap:7px;grid-template-columns:repeat(12,minmax(0,1fr));margin:14px 0}
+#comparison button{border:1px solid transparent;border-radius:8px;line-height:1.3;padding:7px 0;background:#eef3f7;color:#344f64}
+#comparison button.better{color:#03574b;background:#d9f3e7}
+#comparison button.worse{color:#903626;background:#ffe6dc}
+#comparison button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+#comparison span{font:12px/1.45 var(--mono)}
+#comparison strong{display:block;font:600 17px/1.5 var(--mono)}
+@media(max-width:900px){#comparison{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:700px){
+ .paired .shelf{grid-template-columns:1fr}
+ #pairedText{font-size:14px}
+ #comparison{gap:5px}
+ #individual th,#individual td{font-size:13px;padding:9px 4px}
+}
+@media(max-width:388px){
+ #individual th,#individual td{font-size:12px;padding:9px 2px}
+}
