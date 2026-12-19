@@ -6,7 +6,7 @@
 <title>Meta Muse Glimmer 1.5 30B 실측 · 100만 토큰과 이미지·영상 입력 | Mac AI 벤치마크</title>
 <meta name="description" content="M5 Ultra에서 Muse Glimmer 1.5의 한국어 생성 속도, 100만 토큰 검색, PNG·MP4 입력, 소설 퇴고와 쇼핑몰 결제 코드를 직접 시험했습니다.">
 <link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/text/muse-glimmer-1-5/">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=verdict1">
 </head>
 <body id="top">
 <header><div class="wrap top"><a href="../../?section=text#group-text">← Mac AI 벤치마크</a><time datetime="2026-12-19">2026.12.19</time></div></header>
@@ -14,8 +14,8 @@
 <div class="lead">
 <div><div class="over">META　 /　 30B　 /　 M5 ULTRA</div>
 <h1>Muse Glimmer 1.5</h1>
-<p>100만 토큰에서 코드 세 개를 모두 찾았습니다. 다만 첫 응답까지 <b>30분 31초</b>가 걸렸습니다. 짧은 한국어 답변에는 INT4와 DFlash 2 조합이 가장 빨랐고, 이미지와 영상은 비전 모듈을 붙인 GGUF에서 읽었습니다.</p>
-<a class="button" href="#media">이미지와 영상으로 확인하기 ↓</a></div>
+<p><b>결론</b>　이 맥에서 상시 사용할 30B 모델로 추천합니다. 간단한 함수와 한국어 초안을 빠르게 작성했습니다. 100만 토큰에서 코드 세 개를 모두 찾았지만 답변이 끝날 때까지 <b>30분 33초</b>가 걸렸습니다.</p>
+<a class="button" href="#verdict">용도별 평가 보기 ↓</a> <a class="jump-media" href="#media">이미지·영상 테스트</a></div>
 <div class="probe">
 <div class="mono"><span>1,000,142 TOKENS</span><b>3 / 3 FOUND</b></div>
 <svg viewBox="0 0 420 156" aria-label="합성 기록의 약 5%, 50%, 95% 위치에서 코드를 모두 찾음" role="img">
@@ -31,9 +31,28 @@
 <div><dt>OpenCode · 결제 함수</dt><dd>228 / 228 <small>검사 통과</small></dd></div>
 </dl></div></div>
 <nav aria-label="상세 측정 항목"><div class="wrap">
-<a href="#media">입력 지원</a><a href="#speed">생성 속도</a><a href="#context">100만 토큰</a><a href="#inkos">한국어 소설</a><a href="#coding">코딩</a><a href="#data">측정 자료</a>
+<a href="#verdict">종합 평가</a><a href="#media">입력 지원</a><a href="#speed">생성 속도</a><a href="#context">100만 토큰</a><a href="#inkos">한국어 소설</a><a href="#coding">코딩</a><a href="#data">측정 자료</a>
 </div></nav>
 <main class="wrap">
+<section id="verdict" aria-labelledby="verdict-title">
+<span class="num">종합 평가　/　M5 ULTRA · 256GB</span>
+<h2 id="verdict-title">결제 코드는 한 번에 통과했고, 소설은 두 번 다듬었습니다</h2>
+<p>규칙이 분명하고 결과를 바로 검사할 수 있는 코딩에서 특히 좋았습니다. 글쓰기에서는 초고를 빠르게 받아 본 뒤 사람이 설정과 단서를 짚어 줄 때 완성도가 높아졌습니다.</p>
+<p class="note">별점은 이번 과제를 바탕으로 매긴 주관적 평가입니다. 항목을 누르면 해당 실험 결과로 이동합니다.</p>
+<ul class="ratings">
+<li><a href="#speed"><span>생성 속도<span class="stars" role="img" aria-label="5점 만점에 5점"><span aria-hidden="true">★★★★★</span></span></span><span>한국어 응답 생성 평균 <b>49.33토큰/초</b><small>DFlash 2를 켜자 INT4 단독보다 12.1% 빨라졌습니다.</small></span><span class="down" aria-hidden="true">↓</span></a></li>
+<li><a href="#coding"><span>코딩<span class="stars" role="img" aria-label="5점 만점에 5점"><span aria-hidden="true">★★★★★</span></span></span><span>결제 함수 <b>10.18초</b> · 228개 검사 통과<small>OpenCode가 작성한 함수 하나를 수정 없이 검사했습니다.</small></span><span class="down" aria-hidden="true">↓</span></a></li>
+<li><a href="#inkos"><span>한국어 글쓰기<span class="stars" role="img" aria-label="5점 만점에 4점"><span aria-hidden="true">★★★★☆</span></span></span><span>초고부터 최종본까지 <b>95.4초</b><small>승차권 구멍 수가 바뀌는 오류를 두 차례 퇴고하며 바로잡았습니다.</small></span><span class="down" aria-hidden="true">↓</span></a></li>
+<li><a href="#media"><span>이미지 이해<span class="stars" role="img" aria-label="5점 만점에 4점"><span aria-hidden="true">★★★★☆</span></span></span><span>이미지당 <b>1.59~1.64초</b> · 6/6<small>도형의 좌우 순서를 바꿔도 색과 순서를 맞혔습니다.</small></span><span class="down" aria-hidden="true">↓</span></a></li>
+<li><a href="#media"><span>영상 이해<span class="stars" role="img" aria-label="5점 만점에 4점"><span aria-hidden="true">★★★★☆</span></span></span><span>6초 영상 한 편에 <b>2.86초</b> · 6/6<small>장면 순서를 뒤집은 영상도 읽었습니다. 이미지와 함께 주면 3.97초가 걸렸습니다.</small></span><span class="down" aria-hidden="true">↓</span></a></li>
+<li><a href="#context"><span>장문 처리<span class="stars" role="img" aria-label="5점 만점에 4점"><span aria-hidden="true">★★★★☆</span></span></span><span>100만 토큰에서 코드 <b>3개 모두 발견</b><small>첫 토큰까지 30분 31초가 걸려 긴 문서를 즉석에서 묻고 답하기는 어렵습니다.</small></span><span class="down" aria-hidden="true">↓</span></a></li>
+<li><a href="#speed"><span>메모리 효율<span class="stars" role="img" aria-label="5점 만점에 5점"><span aria-hidden="true">★★★★★</span></span></span><span>INT4 가중치 <b>16.24GB</b><small>짧은 속도 시험에서 DFlash 2를 켠 프로세스의 최대 상주 메모리는 18.76GiB였습니다.</small></span><span class="down" aria-hidden="true">↓</span></a></li>
+</ul>
+<div class="scope"><h3>어떤 설정으로 쓸까?</h3>
+<p><b>헤르메스와 InkOS의 기본 모델</b>로는 텍스트용 INT4 + DFlash 2를 추천합니다. 맥용 Muse Inference에서 사용한 이 설정은 이미지와 영상을 거절했습니다. <b>사진이나 영상을 함께 읽으려면</b> 이번에 검증한 llama.cpp의 4비트 GGUF와 비전 모듈 조합을 쓰면 됩니다.</p>
+<p>이미지·영상 시간은 합성 도형 두 종류씩을 세 번 반복한 중앙값입니다. 실사 자료와 장편 소설의 맥락 이해는 아직 확인하지 않았습니다. 미스트랄 95B를 대체할 수 있을지는 같은 고난도 과제로 비교한 뒤 판단할 수 있습니다.</p></div>
+</section>
+
 <section id="media"><span class="num">01　/　INPUT</span>
 <h2>같은 모델도 실행 방식에 따라 입력이 달랐습니다</h2>
 <p>맥용 Muse Inference의 기본 배포판은 <code>metal-int4-text</code>입니다. 글은 읽었지만 이미지와 영상 요청에는 HTTP 400을 반환했습니다. 같은 맥에서 llama.cpp에 공식 4비트 GGUF와 비전 모듈을 함께 올리자 동일한 PNG와 MP4를 읽었습니다.</p>
