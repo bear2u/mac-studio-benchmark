@@ -413,3 +413,30 @@ footer{background:var(--navy);color:#cddce8;font-size:14px}footer .wrap{min-heig
  #energyExplain{font-size:13px;min-height:6.4em}
  #energyMeter{gap:4px}
 }
+#soloTeam{scroll-margin-top:70px;margin:25px 0 36px}
+.directGroup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0 12px}
+.directGroup>div{padding:22px;border-radius:18px;background:#f2f7f8;border:1px solid #cddedf;font-variant-numeric:tabular-nums}
+.directGroup h4{font-size:21px;margin:0 0 14px}
+.directGroup p{font-size:16px;line-height:1.65;margin:14px 0 0}
+.directGroup .muted{font-size:14px;margin:5px 0 13px}
+.directGroup a{font-size:15px;font-weight:600}
+.directResult>div{display:flex;gap:10px;align-items:center;font-size:16px;line-height:1.5}
+.directResult b{font-size:21px;margin-left:auto}
+.directResult small{font-size:14px;text-align:right;min-width:70px;color:var(--sub)}
+.directResult strong{font:600 15px var(--mono)}
+.directResult i{flex:1;background:#dce6ea;border-radius:5px;height:8px}
+.directResult i span{display:block;background:#5277ad;height:100%;border-radius:5px}
+.directResult.team i span{background:#087e6c}
+.directResult.team{margin-top:13px;padding-bottom:19px;border-bottom:1px solid #c9dadd}
+#comparison.points strong{font-size:15px}
+@media(max-width:810px){
+ .directGroup{grid-template-columns:1fr}
+ .directGroup>div{padding:16px}
+}
+@media(max-width:500px){
+ .directResult>div{gap:6px;font-size:14px}.directResult b{font-size:19px}.directResult small{min-width:60px;font-size:13px}
+ .directGroup>div{padding:14px}
+ .directGroup p{font-size:15px}
+ #comparison.points strong{font-size:13px}
+ #individual th,#individual td{font-size:12px;padding:8px 1px;letter-spacing:-.03em}
+}

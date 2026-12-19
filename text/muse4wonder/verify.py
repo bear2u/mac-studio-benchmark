@@ -403,10 +403,11 @@ for suite in data['scores']:
     effects={k:change(answers['trained',k],answers['base',k]) for k in ('solo','team','independent')}
     for model in ('base','trained'):
         effects[model+'Board']=change(answers[model,'team'],answers[model,'independent'])
+        effects[model+'Seats']=change(answers[model,'team'],answers[model,'solo'])
     effects['interaction']=change(effects['trainedBoard'],effects['baseBoard'])
     for key,values in effects.items():
         assert paired(values)==suite['paired'][key],(suite['kind'],suite['trainingCount'],key)
-    print(suite['kind'],suite['trainingCount'],'Team@4 change (pp):',round(team,3),'all 6 intervals verified')
+    print(suite['kind'],suite['trainingCount'],'Team@4 change (pp):',round(team,3),'all 8 intervals verified')
 assert seen==len(scores)
 if 'visualTransfer' in data:
     x=data['visualTransfer']

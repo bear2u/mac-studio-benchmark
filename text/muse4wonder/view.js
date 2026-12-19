@@ -209,42 +209,54 @@ function compareScores(){
   const name=q.kind==='dev'?'개발':q.kind==='test'?'최종':'게임 오류'
   node(trial,'option',name+' '+q.taskCount+'문제 · '+fmt(q.trainingCount)+'건').value=i
  }
- trial.value=first[1]
+ const query=new URL(location.href).searchParams
+ const init=options.find(([q])=>q.kind===query.get('suite')&&q.trainingCount===Number(query.get('cohort')))||first
+ trial.value=init[1]
+ if([...method.options].some(o=>o.value===query.get('compare')))method.value=query.get('compare')
  const sign=(n,dp=0)=>(n>0?'+':'')+n.toFixed(dp).replace('-','−')
  function display(){
   const suite=data.scores[+trial.value],kind=method.value,d=suite.paired[kind]
-  const single=kind==='solo',count=single?1:4,paired=kind.endsWith('Board'),trained=kind==='trainedBoard'?'trained':'base'
-  const setup=paired?[[trained,'independent','독립'],[trained,'team','게시판']]:[['base',kind,'기본'],['trained',kind,fmt(suite.trainingCount)+'건']]
+  const single=kind==='solo',count=single?1:4,paired=kind.endsWith('Board'),direct=kind.endsWith('Seats'),trained=kind.startsWith('trained')?'trained':'base'
+  const setup=direct?[[trained,'solo','혼자'],[trained,'team','협업 4명']]:paired?[[trained,'independent','독립'],[trained,'team','게시판']]:[['base',kind,'기본'],['trained',kind,fmt(suite.trainingCount)+'건']]
   const [a,b]=setup.map(([model,label])=>suite.byTask[model][label])
-  const outcomes=a.map((row,j)=>b[j][0]-row[0])
-  const side=setup.map(([model,label,name])=>name+' '+suite.metrics[model][label].correct+'/'+(count*suite.taskCount))
-  $('pairedText').textContent=side.join(' → ')+' · '+sign(d.deltaPP,2)+'%p　증가 '+d.better+'문제 · 동률 '+d.ties+'문제 · 감소 '+d.worse+'문제'
+  const outcomes=a.map((row,j)=>direct?25*b[j][0]-100*row[0]:b[j][0]-row[0])
+  $('comparison').classList.toggle('points',direct)
+  $('comparison').setAttribute('aria-label','문제 번호와 '+(direct?'정답률 차이':'정답 수의 차이'))
+  const side=setup.map(([model,label,name])=>name+' '+suite.metrics[model][label].correct+'/'+suite.metrics[model][label].attempts)
+  $('pairedText').textContent=(direct?'정답률 비교 · ':'')+side.join(' → ')+' · '+sign(d.deltaPP,2)+'%p　증가 '+d.better+'문제 · 동률 '+d.ties+'문제 · 감소 '+d.worse+'문제'
   const pane=$('comparison')
   pane.replaceChildren()
   function choose(i){
    const record=$('individual');record.replaceChildren()
    for(const [j,button] of [...pane.children].entries())button.setAttribute('aria-pressed',String(i===j))
    const tab=node(node(record,'div','','tableBox'),'table','')
-   node(tab,'caption','평가 '+(i+1)+'번 · 참여자 '+count+'명 기준 정답 수와 출력 토큰 합계')
+   node(tab,'caption','평가 '+(i+1)+'번 · '+(direct?'혼자와 협업 · 정답 수 / 제출 기회':('참여자 '+count+'명 기준 정답 수와 출력 토큰 합계')))
    const tr=node(node(tab,'thead',''),'tr','')
    for(const k of ['조건','초안','최종','검산','출력','시간'])node(tr,'th',k).scope='col'
    const body=node(tab,'tbody','')
    for(const [j,r] of [a[i],b[i]].entries()){
     const line=node(body,'tr','')
     node(line,'th',setup[j][2]).scope='row'
-    for(const label of [r[1],r[0],r[2],fmt(r[3]),r[4].toFixed(2)+'초'])node(line,'td',label)
+    const denom=direct?(j===0?'/1':'/4'):''
+    for(const label of [r[1]+denom,r[0]+denom,r[2]+denom,fmt(r[3]),r[4].toFixed(2)+'초'])node(line,'td',label)
    }
   }
   for(const [j,diff] of outcomes.entries()){
    const b=node(pane,'button','',diff>0?'better':diff<0?'worse':'equal')
    b.type='button'
-   b.setAttribute('aria-label',(j+1)+'번 · '+(diff===0?'같음':Math.abs(diff)+'개 '+(diff>0?'증가':'감소')))
+   b.setAttribute('aria-label',(j+1)+'번 · '+(diff===0?'같음':Math.abs(diff)+(direct?'%포인트 ':'개 ')+(diff>0?'증가':'감소')))
    node(b,'span',String(j+1))
    node(b,'strong',diff===0?'=':sign(diff))
    b.addEventListener('click',()=>choose(j))
   }
-  choose(0)
+  choose(direct?Math.max(0,outcomes.findIndex(n=>n!==0)):0)
  }
+ for(const jump of document.querySelectorAll('[data-seats]'))jump.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault();trial.value=first[1];method.value=jump.dataset.seats;display()
+  history.replaceState(null,'',jump.href)
+  $('bytask').scrollIntoView({block:'start'});method.focus({preventScroll:true})
+ })
  trial.addEventListener('change',display)
  method.addEventListener('change',display)
  display()
