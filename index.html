@@ -144,7 +144,15 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
 .workflow-guide .topics a { font-size: .81rem; background: var(--tint); border-radius: .35rem; padding: .14rem .46rem; text-decoration: none; }
 .workflow-guide .topics a:hover { text-decoration: underline; }
 .updates { margin-top: 1.55rem; background: var(--paper); border: 1px solid var(--line); border-radius: .65rem; overflow: hidden; }
-.updates h2 { margin: 0; padding: .8rem 1.15rem; background: #f8faff; font-size: 1.08rem; letter-spacing: -.035em; }
+.updates-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .6rem 1.15rem; background: #f8faff; }
+.updates h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.035em; }
+.update-tabs { display: flex; padding: .2rem; gap: .15rem; border-radius: .6rem; background: #e9edf6; }
+.update-tabs button { cursor: pointer; border: 1px solid transparent; background: transparent; color: #44526e; border-radius: .45rem; font-size: .9rem; font-weight: 650; padding: .38rem .8rem; }
+.update-tabs button:hover { color: var(--focus); }
+.update-tabs [aria-selected="true"] { background: var(--paper); color: #173789; border-color: #d9e1f1; box-shadow: 0 1px 2px #132c5711; }
+.update-count { display: inline-block; margin-left: .25rem; color: var(--focus); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.updates [aria-labelledby="updates-all"] .update-title { white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
+.updates [aria-labelledby="updates-all"] a { padding-block: .65rem; align-items: baseline; }
 .updates ul { list-style: none; padding: 0; margin: 0; }
 .updates li { border-top: 1px solid var(--line); }
 .updates a { display: grid; grid-template-columns: 6rem 2.7rem minmax(0, 1fr); align-items: center; gap: .6rem; min-height: 2.6rem; padding: .35rem 1.15rem; text-decoration: none; }
@@ -156,7 +164,9 @@ summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070;
 .update-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 600px) {
   .updates a { grid-template-columns: 2.9rem 1.9rem minmax(0, 1fr); gap: .35rem; padding-inline: .7rem; min-height: 2.75rem; }
-  .updates h2 { padding-inline: .7rem; }
+  .updates-header { padding-inline: .7rem; }
+  .update-tabs button { min-height: 2.45rem; padding-inline: .55rem; }
+  .updates [aria-labelledby="updates-latest"] .update-title { word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
   .updates .year { display: none; }
   .update-title { font-size: .92rem; }
 }
@@ -168,7 +178,7 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
   <div class="shell">
     <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
     <a class="music-nav" href="?section=music">음악</a>
-    <time class="date" datetime="2026-12-19">2026.12.19</time>
+    <time class="date" datetime="2026-12-20">2026.12.20</time>
   </div>
 </header>
 <section class="hero" aria-labelledby="title">
@@ -211,8 +221,14 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     <a href="#group-video">비디오</a><a href="#group-audio">오디오</a><a href="#group-music">음악</a><a href="#group-upscale">업스케일</a><a href="?section=wemm">상품 사진</a><a href="?section=h3">H3 패밀리</a><a href="?section=game">게임</a><a href="#group-other">기타</a><a href="#metric-guide">측정 기준</a>
   </nav>
   <section class="updates" id="recent-updates" aria-labelledby="updates-title" hidden>
-    <h2 id="updates-title">최근 업데이트</h2>
-    <ul></ul>
+    <div class="updates-header">
+      <h2 id="updates-title">업데이트</h2>
+      <div class="update-tabs" role="tablist" aria-label="업데이트 표시 범위">
+        <button type="button" role="tab" id="updates-latest" aria-selected="true" aria-controls="update-feed">최근 <span id="latest-count"></span>건</button>
+        <button type="button" role="tab" id="updates-all" aria-selected="false" aria-controls="update-feed" tabindex="-1">전체보기 <span class="update-count"></span></button>
+      </div>
+    </div>
+    <div id="update-feed" role="tabpanel" aria-labelledby="updates-latest"><ul></ul></div>
   </section>
   <p id="results" class="sr-only" role="status" aria-live="polite"></p>
   <div id="models"></div>
@@ -3762,7 +3778,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
-  { date: '2026-12-20', kind: '추가', title: 'Fish Audio Drama 3 · 한국어 대본 7편, 두 사람의 대화와 감정 지시 등 음성 21건 실측', href: 'audio/fish-drama-3/' },
+  { date: '2026-12-20', kind: '추가', title: 'Fish Audio Drama 3 · 한국어 대화와 내레이션 21건 실측', href: 'audio/fish-drama-3/' },
   { date: '2026-12-20', kind: '추가', title: 'Muse4Wonder · 그누보드 기능군 84개 · 본평가 전 329건 추가 학습과 네 가지 코딩 방식 비교', href: 'text/muse4wonder/gnuboard/' },
   { date: '2026-12-19', kind: '추가', title: 'Muse4Wonder · 뮤즈 4인 동시 추론과 메모리, 협업 1,000건 학습 후 게임 코딩 평가', href: 'text/muse4wonder/' },
   { date: '2026-12-19', kind: '추가', title: 'Meta Muse Glimmer 1.5 · 100만 토큰 검색과 이미지·영상 입력, INT4와 BF16, 소설·코딩 실측', href: 'text/muse-glimmer-1-5/' },
@@ -3828,7 +3844,9 @@ const recentUpdates = [
 ];
 const updatesPanel = document.querySelector('#recent-updates');
 const updatesList = updatesPanel.querySelector('ul');
-for (const update of recentUpdates.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8)) {
+const updateTabs = [...updatesPanel.querySelectorAll('[role="tab"]')];
+const updateFeed = document.querySelector('#update-feed');
+const updateRows = recentUpdates.sort((a, b) => b.date.localeCompare(a.date)).map(update => {
   const row = document.createElement('li');
   const link = document.createElement('a');
   link.href = update.href;
@@ -3849,8 +3867,43 @@ for (const update of recentUpdates.sort((a, b) => b.date.localeCompare(a.date)).
   link.title = update.title;
   link.append(date, kind, title);
   row.append(link);
-  updatesList.append(row);
+  return row;
+});
+const latestRows = updateRows.slice(0, 8);
+document.querySelector('#latest-count').textContent = latestRows.length;
+updatesPanel.querySelector('.update-count').textContent = updateRows.length + '건';
+if (recentUpdates.length) {
+  const pageDate = document.querySelector('.top .date');
+  pageDate.dateTime = recentUpdates[0].date;
+  pageDate.textContent = pageDate.dateTime.replaceAll('-', '.');
 }
+function setUpdateView(showAll, syncUrl = true) {
+  const selected = document.getElementById(showAll ? 'updates-all' : 'updates-latest');
+  for (const tab of updateTabs) {
+    tab.setAttribute('aria-selected', String(tab === selected));
+    tab.tabIndex = tab === selected ? 0 : -1;
+  }
+  updateFeed.setAttribute('aria-labelledby', selected.id);
+  updatesList.replaceChildren(...(showAll ? updateRows : latestRows));
+  if (syncUrl && location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    if (showAll) url.searchParams.set('updates', 'all');
+    else url.searchParams.delete('updates');
+    url.hash = 'recent-updates';
+    history.replaceState(history.state, '', url);
+  }
+}
+for (const tab of updateTabs) {
+  tab.addEventListener('click', () => setUpdateView(tab.id === 'updates-all'));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const all = event.key === 'End' || (event.key !== 'Home' && tab.id === 'updates-latest');
+    setUpdateView(all);
+    updateTabs.find(item => item.tabIndex === 0).focus();
+  });
+}
+setUpdateView(new URLSearchParams(location.search).get('updates') === 'all', false);
 const container = document.querySelector('#models');
 const search = document.querySelector('#search');
 const buttons = [...document.querySelectorAll('[data-filter]')];
