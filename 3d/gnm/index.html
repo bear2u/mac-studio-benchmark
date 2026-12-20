@@ -15,7 +15,7 @@
 <div class="wrap">
 <div class="eyebrow">GOOGLE GNM v4　 /　 M5 ULTRA</div>
 <h1>사진 한 장에 영상 속 표정 입히기</h1>
-<p>사진에서 얼굴 형태를 추정하고, 다른 사람의 영상에서 눈과 입의 움직임을 가져왔습니다.<br>왼쪽 인물이 눈을 크게 뜨거나 입을 벌릴 때 맨 오른쪽 3D 얼굴이 어떻게 움직이는지 보세요.</p>
+<p>Google GNM은 사진이나 영상에서 얼굴의 입체적인 형태와 표정을 추정하는 모델입니다.<br>왼쪽 인물이 눈을 크게 뜨거나 입을 벌릴 때 맨 오른쪽 3D 얼굴이 어떻게 움직이는지 보세요.</p>
 <figure id="demo">
 <video src="demo.mp4" poster="poster.jpg" controls muted playsinline preload="metadata" width="1920" height="1080" aria-label="왼쪽부터 표정 원본 영상, 얼굴 추적, 참조 사진, 표정을 옮긴 3D 얼굴"></video>
 <figcaption>Google GNM 팀 합성 샘플 · 10초 · 100프레임 · 무음</figcaption>
@@ -48,8 +48,8 @@
 </section>
 <section id="data">
 <h2>얼굴 형태는 그대로 두고 표정만 바꾸는 방법</h2>
-<p>GNM은 얼굴 생김새와 표정을 따로 표현합니다. 사진에서 얻은 얼굴 형태 계수 253개를 고정하고, 영상에서 매 프레임 추정한 표정 계수 383개와 목·머리·양쪽 눈의 회전을 적용했습니다. 얼굴이 화면 중앙에 머물도록 위치 이동은 제외했습니다.</p>
-<p>위 비교 영상과 <a href="viewer.html">3D 뷰어</a>에는 ViT Large로 추적한 결과를 사용했습니다. 뷰어에서 재생을 멈추고 ‘사진 얼굴’과 ‘표정 적용’을 번갈아 누르면 같은 각도에서 입과 눈 주변의 변화를 볼 수 있습니다.</p>
+<p>GNM(Generative aNthropometric Model)은 얼굴 생김새와 표정을 따로 표현합니다. 사진에서 얻은 얼굴 형태 계수 253개를 고정하고, 영상에서 매 프레임 추정한 표정 계수 383개와 목·머리·양쪽 눈의 회전을 적용했습니다. 얼굴이 화면 중앙에 머물도록 위치 이동은 제외했습니다.</p>
+<p><a href="portrait.png">사진 결과</a>에서는 3D 메시가 얼굴 윤곽과 눈, 입에 얼마나 잘 맞는지 볼 수 있습니다. 위 비교 영상과 <a href="viewer.html">3D 뷰어</a>에는 ViT Large로 추적한 결과를 사용했습니다. 뷰어에서 재생을 멈추고 ‘사진 얼굴’과 ‘표정 적용’을 번갈아 누르면 같은 각도에서 입과 눈 주변의 변화를 볼 수 있습니다.</p>
 <dl>
 <div><dt>얼굴 메시</dt><dd>17,821개 정점</dd></div>
 <div><dt>Blender 5.3</dt><dd>100프레임</dd></div>
