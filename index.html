@@ -2194,6 +2194,74 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ]
   },
   {
+    "id": "fish-drama-3",
+    "group": "audio",
+    "model": "Fish Audio Drama 3 · 한국어 대사와 내레이션",
+    "detailPage": "audio/fish-drama-3/",
+    "runtime": "M5 Ultra · MLX 8비트 · 44.1kHz 모노",
+    "parameters": "35B · 토큰당 3B 활성화",
+    "parameterNote": "캐릭터마다 화자 번호를 붙이고 대사에 속삭임과 한숨을 지시했습니다. 참조 음성 없이 생성했습니다.",
+    "parameterSource": "https://huggingface.co/fishaudio/drama-3",
+    "metric": "0.377",
+    "unit": "RTF 중앙값 · 생성 시간 ÷ 음성 길이",
+    "context": "한국어 대본 7편을 3회씩 합성했습니다. 11건은 받아쓰기가 대본과 일치했습니다. 로딩과 예열 시간은 제외했습니다.",
+    "highlights": [
+      [
+        "두 사람의 대화 · 중앙값",
+        "8.0초 음성 · 생성 3.02초"
+      ],
+      [
+        "긴 내레이션 · 중앙값",
+        "55.7초 음성 · 생성 21.23초"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/fish-drama-3/dialogue-42.wav",
+        "label": "두 사람의 대화 · 9.8초",
+        "feature": "시드 42 · 세 줄 대사"
+      },
+      {
+        "path": "audio/fish-drama-3/cues-42.wav",
+        "label": "같은 대화에 속삭임과 한숨 지시 · 9.0초",
+        "feature": "시드 42 · 속삭임과 한숨 지시"
+      },
+      {
+        "path": "audio/fish-drama-3/long-42.wav",
+        "label": "비가 그친 아침 · 47.8초",
+        "feature": "시드 42 · 375자 자동 분할"
+      }
+    ],
+    "rows": [
+      [
+        "전체 글자 오류율",
+        "4.4% · Whisper large-v3-turbo 전사 기준"
+      ],
+      [
+        "숫자와 영어 혼합",
+        "22.5% · 표기 차이 포함"
+      ],
+      [
+        "로딩 · MLX 최대 메모리",
+        "14.22초 · 46.7 GB"
+      ],
+      [
+        "측정 조건",
+        "2026.12.20 · 시드 42, 43, 44 · 감정과 음색은 청취용"
+      ]
+    ],
+    "files": [
+      [
+        "21개 음원 듣기 · 대본과 받아쓰기 비교",
+        "audio/fish-drama-3/"
+      ],
+      [
+        "실행별 측정값과 전사 (JSON)",
+        "audio/fish-drama-3/result.json"
+      ]
+    ]
+  },
+  {
     "id": "fish-realtime1-mini",
     "group": "audio",
     "model": "Fish Audio Realtime1-Mini · 한국어 라이브 대화",
@@ -3694,6 +3762,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-20', kind: '추가', title: 'Fish Audio Drama 3 · 한국어 대본 7편, 두 사람의 대화와 감정 지시 등 음성 21건 실측', href: 'audio/fish-drama-3/' },
   { date: '2026-12-20', kind: '추가', title: 'Muse4Wonder · 그누보드 기능군 84개 · 본평가 전 329건 추가 학습과 네 가지 코딩 방식 비교', href: 'text/muse4wonder/gnuboard/' },
   { date: '2026-12-19', kind: '추가', title: 'Muse4Wonder · 뮤즈 4인 동시 추론과 메모리, 협업 1,000건 학습 후 게임 코딩 평가', href: 'text/muse4wonder/' },
   { date: '2026-12-19', kind: '추가', title: 'Meta Muse Glimmer 1.5 · 100만 토큰 검색과 이미지·영상 입력, INT4와 BF16, 소설·코딩 실측', href: 'text/muse-glimmer-1-5/' },
