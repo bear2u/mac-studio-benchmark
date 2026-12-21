@@ -1,0 +1,24 @@
+{
+  "config": {
+    "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+    "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "video_vae_name": "minimax_h3_video_vae_int8_convrot.safetensors",
+    "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    "mode": "Image to Video (FL2VA)",
+    "width": 672,
+    "height": 672,
+    "exact_frames_override": 72,
+    "steps": 8,
+    "seed": 6729123,
+    "sparse_attention": "none",
+    "hard_loop_fl2va": true,
+    "prompt": "Locked stationary wide shot of this full body dark blue quadrupedal dragon on seamless solid pure white. High fidelity cinematic 3D action game creature animation. It crouches down bending its elbows, tucking its long horned head low and pulling both wings back. Then with explosive force its chest surges upwards, its head whips high back and its jaws open wide in a tremendous triumphant roar. Both enormous wings beat outwards and sweep down in one great powerful synchronized wingbeat, their leathery membranes flex. Its long armored tail curls upward to counterbalance and lashes back down. It settles to its original stance. Convincing animal weight and momentum. Four clawed feet stay braced on the same spot. Two golden crescent horns, two indigo eclipse-marked wings, dark blue reptilian hide and ivory scales remain consistent. Full body always in frame, stationary framing with generous white margins, white featureless background throughout. No camera movement, no cuts, no particles, no breath effects, no floor or shadows.",
+    "asset_name": "Arkel",
+    "action_tag": "Eclipse_roar",
+    "fps": 24,
+    "output_cell_size": 0,
+    "stabilize_mode": "none (original framing)",
+    "columns": 9,
+    "protect_interior": false
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "config": {
+    "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+    "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "video_vae_name": "minimax_h3_video_vae_int8_convrot.safetensors",
+    "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    "mode": "Image to Video (FL2VA)",
+    "width": 672,
+    "height": 672,
+    "exact_frames_override": 72,
+    "steps": 8,
+    "seed": 6729124,
+    "sparse_attention": "none",
+    "hard_loop_fl2va": true,
+    "prompt": "Distant fixed full-body shot from a tripod, stationary camera. Our dark indigo dragon holds its ground. It lowers its horned head, bends its arms and draws both wings inward. Then it raises its head, arches its neck and opens its jaws wide to roar, flaring both wings up and out in a single majestic slow and heavy wing beat. Its long armored tail sweeps up from the ground, curling on the right side as a counterweight. Its chest heaves as it closes its mouth, comes back to neutral standing with wings raised. All four muscular legs are planted. Convincing creature weight. Detailed realistic 3D creature animation. Two large sweeping golden horns, two leathery midnight purple wings with round eclipse marks, pearly scales. Dragon stays small at center, both wing tips and tail and all feet fully visible at all times surrounded by plenty of white space. Solid seamless pure white background, constant distance. No camera motion, no zoom, no smoke, no fire, no cuts, no cast shadows.",
+    "asset_name": "Arkel",
+    "action_tag": "Eclipse_roar",
+    "fps": 24,
+    "output_cell_size": 0,
+    "stabilize_mode": "none (original framing)",
+    "columns": 9,
+    "protect_interior": false
+  }
+}

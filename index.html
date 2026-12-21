@@ -178,7 +178,7 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
   <div class="shell">
     <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
     <a class="music-nav" href="?section=music">음악</a>
-    <time class="date" datetime="2026-12-20">2026.12.20</time>
+    <time class="date" datetime="2026-12-22">2026.12.22</time>
   </div>
 </header>
 <section class="hero" aria-labelledby="title">
@@ -2984,6 +2984,33 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
   ]
 },
   {
+    "id": "actionmeshv2",
+    "group": "other",
+    "model": "ActionMeshV2 · H3 영상으로 용의 포효와 날갯짓을 3D로",
+    "runtime": "영상 생성은 M5 Ultra · 3D 변환은 Hugging Face Space",
+    "parameters": "H3 FL2VA INT8 · ActionMeshV2",
+    "parameterNote": "H3 Turbo 8스텝 · 표면 제어점 128개로 동작 추정",
+    "parameterSource": "https://github.com/facebookresearch/ActionMeshV2",
+    "detailPage": "3d/actionmeshv2/",
+    "metric": "34.9초 / 33.5초",
+    "unit": "포효 / 날갯짓 · 각 73프레임을 GLB로 변환한 서버 처리 시간",
+    "context": "날개를 내리며 목을 젖히는 동작은 잘 따라갔지만 포효할 때 입은 거의 벌어지지 않았습니다. 3D 모델에는 비교용으로 정점 색을 추가했습니다.",
+    "rows": [
+      ["Mac에서 H3 영상 생성", "159.57초 / 158.75초"],
+      ["입력 영상", "672 × 672 · 24 fps · 각 1회"],
+      ["GLB 삼각형 수", "99,734개 / 99,943개"]
+    ],
+    "samples": [
+      {"kind":"video","path":"3d/actionmeshv2/roar-compare.mp4","poster":"3d/actionmeshv2/roar.jpg","label":"포효 · H3 원본과 3D 결과"},
+      {"kind":"video","path":"3d/actionmeshv2/wings-compare.mp4","poster":"3d/actionmeshv2/wings.jpg","label":"날갯짓 · H3 원본과 3D 결과"}
+    ],
+    "files": [
+      ["포효와 날갯짓을 3D로 돌려 보기", "3d/actionmeshv2/"],
+      ["로컬·서버 처리 시간과 GLB 다운로드", "3d/actionmeshv2/#timing"]
+    ],
+    "modelIds": ["ActionMesh V2", "액션메시", "액션메쉬", "MiniMax H3", "드래곤", "월식룡", "아르켈", "4D", "Blender", "Video to 4D"]
+  },
+  {
     "id": "google-gnm",
     "group": "other",
     "model": "Google GNM v4 · 사진 한 장에 영상 속 표정 입히기",
@@ -3799,12 +3826,14 @@ const h3Family = [
     ['MiniMax H3 Image', 'MLX와 ComfyUI에서 이미지 한 장을 생성하고 저장한 시간을 기록했습니다.', 'h3-image'],
   ]],
   ['H3 연계 실험', [
+    ['ActionMeshV2 · 용의 포효와 날갯짓', 'MiniMax H3로 만든 두 동작을 3D로 변환해 영상과 같은 프레임에서 비교했습니다.', 'actionmeshv2'],
     ['Wan 2.2 Animate · 전신 교체 비교', 'H3가 생성한 같은 원본 영상과 인물 사진으로 두 모델의 동작 재현을 비교했습니다.', 'wan-animate-swap'],
     ['SAM-Audio · 효과음 제거', 'H3가 생성한 10초 영상에 효과음을 추가한 뒤 텍스트와 시간 표시로 분리했습니다.', 'sam-audio'],
   ]],
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-22', kind: '추가', title: 'ActionMeshV2 · H3로 만든 용의 포효와 날갯짓 실측 및 3D 비교 뷰어', href: '3d/actionmeshv2/' },
   { date: '2026-12-20', kind: '추가', title: 'Google GNM v4 · 사진 한 장에 영상 속 표정 입히기와 3D 얼굴 뷰어', href: '3d/gnm/' },
   { date: '2026-12-20', kind: '추가', title: 'Fish Audio Drama 3 · 한국어 대화와 내레이션 21건 실측', href: 'audio/fish-drama-3/' },
   { date: '2026-12-20', kind: '추가', title: 'Muse4Wonder · 그누보드 기능군 84개 · 본평가 전 329건 추가 학습과 네 가지 코딩 방식 비교', href: 'text/muse4wonder/gnuboard/' },
