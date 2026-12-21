@@ -50,6 +50,19 @@ th:first-child,td:first-child{text-align:left}th{color:#f1c486;background:#19222
 <tr><td>화면 경계에 닿은 프레임</td><td>44 / 73</td><td>21 / 73</td></tr>
 </tbody></table>
 <p>같은 용 그림에서 출발해 구도와 지시문, 시드를 바꿔 한 번씩 생성했습니다. 두 영상의 시간 차이만으로 모델의 평균 성능을 판단하기는 어렵습니다. 경계 접촉은 영상의 바깥 한 줄에 RGB 평균값이 175 미만인 픽셀이 있는 프레임을 셌습니다.</p>
+<details><summary style="cursor:pointer;color:#efc686">ActionMeshV2 서버 단계별 시간 보기</summary>
+<table><thead><tr><th>처리 단계</th><th>포효</th><th>날갯짓</th></tr></thead>
+<tbody>
+<tr><td>프레임 추출과 배경 제거</td><td>3.3초</td><td>2.5초</td></tr>
+<tr><td>첫 프레임의 3D 모델 생성</td><td>9.0초</td><td>8.3초</td></tr>
+<tr><td>형태와 자세 분리</td><td>0.5초</td><td>0.2초</td></tr>
+<tr><td>영상 특징 추출</td><td>1.2초</td><td>1.2초</td></tr>
+<tr><td>제어점 움직임 추정</td><td>17.9초</td><td>18.1초</td></tr>
+<tr><td>메시 애니메이션 적용</td><td>3.0초</td><td>3.0초</td></tr>
+<tr><td>GLB 저장</td><td>0.1초</td><td>0.1초</td></tr>
+</tbody></table>
+<p class="info">두 실험 모두 제어점의 움직임을 추정하는 데 전체 서버 시간의 절반 이상이 걸렸습니다. 단계별 수치는 소수 첫째 자리로 반올림해 합계가 전체 시간과 조금 다를 수 있습니다.</p>
+</details>
 <p><b>로컬 생성</b>　Apple M5 Ultra와 통합 메모리 256GB 환경에서 ComfyUI의 MPS로 MiniMax H3 FL2VA INT8과 Turbo 8스텝 LoRA를 실행했습니다. 수치는 ComfyUI가 기록한 전체 프롬프트 처리 시간입니다. 72프레임 설정으로 실제 73프레임이 나왔습니다.</p>
 <p><b>서버 변환</b>　<a href="https://huggingface.co/spaces/facebook/ActionMeshV2">Meta 공식 Space</a>의 Video → 4D 모드에서 시드 44, 프레임 간격 1, 최대 76프레임으로 설정했습니다. 배경 제거부터 스키닝 GLB 생성까지 서버가 보고한 시간이며 업로드, 대기, 다운로드와 추가 채색 시간은 제외했습니다.</p>
 <p class="info">ActionMeshV2를 사용한 비상업 연구 기록입니다. 결과물은 <a href="FAIR-LICENSE.txt">FAIR Noncommercial Research License</a>에 따라 비상업 연구 목적으로만 사용하세요.　<a href="https://github.com/facebookresearch/ActionMeshV2">모델 코드</a>　<a href="https://arxiv.org/abs/2612.29558">논문</a>　<a href="THREE-LICENSE.txt">Three.js</a></p>
