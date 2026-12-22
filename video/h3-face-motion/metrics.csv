@@ -1,0 +1,4 @@
+stage,width,height,frames,fps,steps,seed,turbo_strength,face_motion_strength,comfyui_seconds,mouth_pearson_r
+driver,384,608,175,24.0,4,162023,1.0,0,60.213,
+blonde,384,608,175,24.0,4,221228,1.0,1.0,120.647,0.9771842517933534
+violet,384,608,175,24.0,4,221228,1.0,1.0,112.453,0.9767752995795778

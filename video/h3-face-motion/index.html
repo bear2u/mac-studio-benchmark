@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H3 Face Motion × Google GNM · 세 가지 감정 | Mac AI 벤치마크</title>
+<meta name="description" content="3D 애니메이션의 분노, 슬픔, 웃음을 두 얼굴에 옮겼습니다. M5 Ultra에서 측정한 H3 V3 Turbo 실행 시간과 175프레임의 입 벌림을 비교하세요.">
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/video/h3-face-motion/">
+<style>
+:root{--ink:#16243b;--muted:#4c6179;--green:#006957;--line:#dce4ec}
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.wrap{width:min(1100px,92%);margin:auto}
+nav,.row,.tools,.legend,.links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{min-height:58px;font-size:.9rem}
+a{color:var(--green);text-underline-offset:4px}
+nav a{text-decoration:none;font-weight:700;color:var(--ink)}
+time,.end{margin-left:auto}
+time,p,li{color:var(--muted)}
+header{background:#121e36;color:#fff;padding:30px 0 24px}
+header p{color:#d8e5f7;margin:6px 0 20px}
+header small{color:#94ebdb;font-weight:650;letter-spacing:.03em}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,3vw,2.45rem);line-height:1.28;margin:6px 0;letter-spacing:-.04em}
+header .intro{margin:7px 0 18px}
+video{display:block;width:100%;max-height:58vh;aspect-ratio:1608/848;object-fit:contain;background:#10131B;border-radius:8px}
+.tools{margin-top:14px;gap:8px;font-size:.93rem}
+button{color:white;border:1px solid #61748e;background:#253450;cursor:pointer;font:inherit;padding:7px 14px;border-radius:7px}
+button[aria-pressed=true]{background:#9cebdc;color:#0f2939;border-color:#9cebdc;font-weight:700}
+button:hover{border-color:white}
+header a{color:#dcf6ff}
+:focus-visible{outline:3px solid #ec9b27;outline-offset:3px}
+main{padding:28px 0 60px}
+h2{font-size:1.45rem;letter-spacing:-.035em;line-height:1.4}
+.legend{font-size:.94rem;gap:18px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span:before{content:"";width:11px;height:11px;background:var(--color);border-radius:100%}
+.legend b{min-width:4.3ch}
+.plot{position:relative;margin:20px 0 8px 35px;height:142px}
+canvas{display:block;width:100%;height:100%}
+.plot input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.plot:focus-within{outline:2px solid #188976;outline-offset:3px}
+.ticks{position:absolute;left:-35px;top:-10px;height:calc(100% + 20px);display:flex;flex-direction:column;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.note{font-size:.91rem;margin-top:10px}
+section+section{margin-top:36px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:.97rem;margin-top:14px}
+th,td{padding:10px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+thead{color:var(--muted);background:#f2f6fa}
+tfoot{color:var(--green);background:#eef9f5;font-weight:bold}
+ul{padding-left:1.25rem}
+li+li{margin-top:7px}
+.links{font-size:.94rem;margin-top:18px}
+@media(max-width:700px){
+nav,.tools,.row,.legend,.links{gap:9px;font-size:.82rem}
+header{padding:21px 0}.intro{font-size:.91rem}
+nav time{font-size:.72rem}button{padding:7px 10px}
+.end{margin-left:0}.tools a{margin-left:auto}
+h2{font-size:1.21rem}.plot{height:112px}
+th,td{padding:9px 4px}table{font-size:.82rem}
+.legend span{gap:4px}.legend b{min-width:0}
+}
+</style>
+</head>
+<body>
+<nav class="wrap"><a href="../../">Mac AI 벤치마크</a><a href="../../?section=video#h3-face-motion">비디오</a><a href="../../?section=h3#h3-face-motion">H3 패밀리</a><time datetime="2026-12-22">2026.12.22</time></nav>
+<header><div class="wrap">
+<small>MiniMax H3 V3 Turbo × Google GNM v4</small>
+<h1>세 가지 감정, 두 얼굴</h1>
+<p class="intro">이를 악물던 인물이 고개를 떨구고 울다가 웃음을 터뜨립니다. 같은 3D 얼굴 동작을 두 인물에 옮겨 눈썹과 입 모양을 비교했습니다.</p>
+<video id="clip" controls playsinline muted preload="metadata" poster="poster.jpg" src="compare.mp4" aria-label="왼쪽부터 원본 애니메이션, GNM 메시, 금발 단발과 보라색 긴 머리 인물의 표정 전이 결과"> <a href="compare.mp4">4분할 영상</a></video>
+<div class="tools" role="group" aria-label="감정별 구간 재생">
+<button data-frame="0" aria-pressed="true">분노 0.00초</button>
+<button data-frame="64" aria-pressed="false">슬픔 2.67초</button>
+<button data-frame="130" aria-pressed="false">웃음 5.42초</button>
+<button id="speed" aria-pressed="false">0.5배속</button>
+<span class="end" id="frame">1 / 175</span>
+<a href="compare.mp4" download="H3-GNM-Three-Emotions.mp4">MP4 다운로드</a>
+</div>
+</div></header>
+<main class="wrap">
+<section id="motion">
+<div class="row"><h2>입을 벌린 정도</h2>
+<div class="legend end"><span style="--color:#193c65">원본 <b>—</b></span><span style="--color:#b34b07">금발 <b>—</b></span><span style="--color:#7c46bb">보라색 <b>—</b></span></div></div>
+<div class="plot" hidden>
+<div class="ticks" aria-hidden="true"><span>0.5</span><span>0.25</span><span>0</span></div>
+<canvas aria-hidden="true"></canvas>
+<input type="range" min="1" max="175" value="1" aria-label="프레임 선택">
+</div>
+<p class="note" id="hint">위아래 입술 중심 사이의 수직 거리를 양 눈 사이 거리로 나눴습니다. <a href="mouth.csv" download>175프레임 측정값 CSV</a></p>
+<p class="note">고개를 숙일 때 입이 다물리고 웃을 때 다시 열리는 흐름이 두 얼굴에서 비슷했습니다. 금발 인물은 미간 주름이 깊게 잡히고, 보라색 머리 인물은 분노 구간부터 눈물이 보입니다.</p>
+</section>
+<section id="timings">
+<h2>M5 Ultra에서 7.29초 영상을 만드는 데 걸린 시간</h2>
+<table>
+<thead><tr><th scope="col">작업</th><th scope="col">ComfyUI 실행</th><th scope="col">입 벌림 상관계수</th></tr></thead>
+<tbody>
+<tr><th scope="row">원본 애니메이션</th><td>60.21초</td><td>기준</td></tr>
+<tr><th scope="row">금발 단발</th><td>120.65초</td><td>0.9772</td></tr>
+<tr><th scope="row">보라색 긴 머리</th><td>112.45초</td><td>0.9768</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">두 얼굴의 전이 시간 평균</th><td>116.55초</td><td>—</td></tr></tfoot>
+</table>
+<p class="note">각 작업을 한 번씩 실행했습니다. ComfyUI의 실행 시작부터 성공까지 잰 시간으로, 캐시를 사용했습니다. GNM 추적과 메시 렌더링, 4분할 편집은 별도로 진행했습니다. <a href="metrics.csv" download>실행 설정과 시간 CSV</a></p>
+<p class="note">GNM GLR Edge XXS로 각 영상의 눈과 입술을 다시 추적하고 원본과 같은 프레임끼리 피어슨 상관계수를 구했습니다. 이 값은 입 벌림의 변화가 얼마나 비슷한지를 나타냅니다. 감정의 강도와 얼굴의 닮은 정도는 영상에서 확인하세요.</p>
+</section>
+<section id="method">
+<h2>애니메이션에서 표정을 옮긴 방법</h2>
+<ul>
+<li><strong>원본 생성</strong>　Mac Studio M5 Ultra 256GB에서 MiniMax H3 Singularity V3 Ref2VA Pruned INT8과 Turbo LoRA v0.1로 384×608, 24fps, 175프레임의 무음 영상을 만들었습니다.</li>
+<li><strong>얼굴 추적</strong>　Google GNM v4의 GLR·GMR ViT Large를 LiteRT Metal에서 실행했습니다. 729개 특징점으로 MPS에서 3D 메시를 맞췄습니다. 메시를 원본 화면에 투영한 특징점의 가중평균 오차는 2.37픽셀입니다.</li>
+<li><strong>표정 전이</strong>　ComfyUI-MFM 렌더러로 검은 배경에 파스텔 블루 메시를 그렸습니다. 두 참조 얼굴에 같은 메시와 시드 221228을 사용했습니다. Turbo와 Face Motion v1.0 384p LoRA의 강도는 각각 1.0이며, 샘플링은 4스텝입니다.</li>
+</ul>
+<div class="links"><a href="../h3-singularity-v3/">H3 V3 Turbo 속도 비교</a><a href="../../3d/gnm/">Google GNM 3D 뷰어 실험</a><a href="https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/blob/main/docs/face-motion.md">Alissonerdx Face Motion</a><a href="https://github.com/alisson-anjos/ComfyUI-MFM">ComfyUI-MFM</a></div>
+</section>
+</main>
+<script>
+const clip=document.querySelector('#clip'), phases=[...document.querySelectorAll('[data-frame]')]
+const plot=document.querySelector('.plot'), canvas=plot.querySelector('canvas'), slider=plot.querySelector('input')
+const legend=[...document.querySelectorAll('.legend b')], speed=document.querySelector('#speed')
+let rows, previous=-1
+const frameIndex=()=>Math.min(174,Math.floor(clip.currentTime*24+1e-5))
+function paint(i){
+  const w=canvas.clientWidth,h=canvas.clientHeight,s=window.devicePixelRatio||1
+  canvas.width=Math.round(w*s)
+  canvas.height=Math.round(h*s)
+  const ctx=canvas.getContext('2d')
+  ctx.scale(s,s)
+  const x=f=>w*f/174,y=value=>h*(1-value*2)
+  ctx.strokeStyle='#d0dae4'
+  ctx.beginPath()
+  for(const v of [1,h/2,h-1]){ctx.moveTo(0,v);ctx.lineTo(w,v)}
+  ctx.stroke()
+  for(const f of [64,130]){
+    ctx.setLineDash([4,4])
+    ctx.beginPath();ctx.moveTo(x(f),0);ctx.lineTo(x(f),h);ctx.stroke()
+  }
+  ctx.setLineDash([])
+  ctx.beginPath();ctx.moveTo(x(i),0);ctx.lineTo(x(i),h);ctx.strokeStyle='#64748b';ctx.stroke()
+  legend.forEach((el,k)=>{
+    const color=el.parentElement.style.getPropertyValue('--color')
+    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2
+    ctx.beginPath()
+    rows.forEach((r,f)=>ctx.lineTo(x(f),y(r[k])))
+    ctx.stroke()
+    ctx.beginPath();ctx.arc(x(i),y(rows[i][k]),4,0,Math.PI*2);ctx.fill()
+    el.textContent=rows[i][k].toFixed(3)
+  })
+}
+function sync(){
+  const i=frameIndex()
+  if(i===previous)return
+  previous=i
+  slider.value=i+1
+  document.querySelector('#frame').textContent=(i+1)+' / 175'
+  phases.forEach((b,j)=>b.setAttribute('aria-pressed',i>=Number(b.dataset.frame)&&i<Number(phases[j+1]?.dataset.frame??175)))
+  if(rows)paint(i)
+}
+function tick(){sync();if(!clip.paused&&!clip.ended)requestAnimationFrame(tick)}
+clip.addEventListener('play',tick)
+for(const evt of ['seeked','timeupdate','pause','ended'])clip.addEventListener(evt,sync)
+phases.forEach(b=>b.onclick=()=>{
+  clip.currentTime=Number(b.dataset.frame)/24
+  clip.play().catch(sync)
+})
+speed.onclick=()=>{clip.playbackRate=clip.playbackRate === 1 ? 0.5 : 1}
+clip.onratechange=()=>speed.setAttribute('aria-pressed',clip.playbackRate===.5)
+slider.oninput=()=>{clip.pause();clip.currentTime=(Number(slider.value)-.5)/24;sync()}
+fetch('mouth.csv').then(r=>r.text()).then(text=>{
+  const data=text.trim().split('\n').slice(1).map(line=>line.split(',').slice(2).map(Number))
+  if(data.length!==175||data.some(r=>r.length!==3||!r.every(Number.isFinite)))return
+  rows=data
+  plot.hidden=false
+  document.querySelector('#hint').prepend('그래프를 누르거나 방향키로 프레임을 이동하세요. ')
+  new ResizeObserver(()=>paint(frameIndex())).observe(plot)
+  previous=-1
+  sync()
+}).catch(()=>{plot.hidden=true})
+</script>
+</body>
+</html>
