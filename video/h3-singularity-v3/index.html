@@ -41,6 +41,13 @@ th:first-child{text-align:left}
 thead{font-size:.91rem;color:var(--gray);background:#f2f6fa}
 tfoot,.fast{color:var(--green);font-weight:700;background:#eef9f5}
 .note{font-size:.91rem;margin-top:10px}
+#model .grid{margin-top:18px}
+#model article{background:#f3f7fa;padding:16px 18px;min-width:0}
+#model article p{margin-bottom:8px}
+#model code{font-size:.9em;overflow-wrap:anywhere;word-break:break-all}
+#model .note code{display:inline-block}
+#model .file{display:block;color:var(--green);font-size:.84rem}
+#model strong{color:var(--ink)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 article{border-top:3px solid #127864;padding:14px 0}
 article p{margin-bottom:12px}
@@ -58,7 +65,7 @@ summary{font-weight:700;cursor:pointer}
 <div>
 <small>M5 Ultra 256GB　/　ComfyUI · Apple MPS</small>
 <h1>MiniMax H3 <br>Singularity V3</h1>
-<p>수상비행기 이륙과 인물 클로즈업을 원본 Ref2VA, V3, V3 Turbo로 만들었습니다. 두 장면을 합치면 4스텝 Turbo가 V3 20스텝보다 <strong>3.55배</strong> 빨랐습니다. 이륙 후 기체 전체를 끝까지 잡아낸 건 V3 20스텝이었습니다.</p>
+<p>Singularity V3는 원본 Ref2VA를 튜닝한 확산 모델입니다. 여기에 Turbo LoRA를 추가한 설정을 V3 Turbo로 표시했습니다. 수상비행기와 인물 두 장면을 합치면 4스텝 Turbo가 V3 20스텝보다 <strong>3.55배</strong> 빨랐습니다. 이륙 후 기체 전체를 끝까지 잡아낸 건 V3 20스텝이었습니다.</p>
 <a class="cta" href="blind.html">모델명 가리고 비교하기 →</a>
 </div>
 <figure>
@@ -78,6 +85,25 @@ summary{font-weight:700;cursor:pointer}
 <tfoot><tr><th scope="row">합계</th><td>293.81초</td><td>286.42초</td><td>80.63초</td><td>3.55배</td></tr></tfoot>
 </table>
 <p class="note">V3 Turbo로 두 컷에 205.79초(71.8%)를 절약했습니다. 각 설정은 장면마다 한 번 측정했습니다. 첫 실행의 모델 로드와 이후 캐시 재사용이 포함됩니다.</p>
+</section>
+<section id="model" aria-labelledby="model-title">
+<h2 id="model-title">Singularity V3와 Turbo LoRA는 어떻게 다른가요?</h2>
+<p><strong>Singularity V3는 원본 H3 대신 불러오는 모델 체크포인트입니다.</strong> <a href="https://huggingface.co/DataifyResearch/Minimax-h3_Singularity_V3">제작팀의 설명</a>에 따르면 액션과 카메라 움직임, 명암 표현을 개선하기 위해 MiniMax H3 Ref2VA를 파인튜닝하고 FL2VA의 가중치를 일부 병합했습니다. 0~24번 블록은 Ref2VA를 유지하고 25~49번 블록에서는 어텐션과 MLP의 일부 가중치를 FL2VA에서 가져왔습니다.</p>
+<div class="grid">
+<article>
+<h3>기본 20스텝 · Singularity V3</h3>
+<p>ComfyUI의 <strong>Load Diffusion Model</strong> 노드에서 V3를 선택합니다. 원본 Ref2VA 체크포인트를 함께 불러올 필요는 없습니다. H3용 텍스트 인코더와 비디오 VAE는 그대로 연결합니다.</p>
+<p class="note">Pruned INT8 · 19.53 GiB · <code>models/diffusion_models/</code></p>
+<code class="file">Minimax-h3_Singularity_ref2va_v3_pruned_int8.safetensors</code>
+</article>
+<article>
+<h3>가속 4스텝 · V3 + Turbo LoRA</h3>
+<p><strong>Turbo LoRA는 선택형 가속 어댑터입니다.</strong> V3의 MODEL 출력을 <strong>Load LoRA</strong> 노드(<code>LoraLoaderModelOnly</code>)에 연결합니다. 이번 실험에서는 LoRA 강도를 1.0으로 설정하고 스케줄러의 스텝 수를 4로 줄였습니다.</p>
+<p class="note">Turbo v0.1 BF16 · 1.82 GiB · <code>models/loras/</code></p>
+<code class="file">minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors</code>
+</article>
+</div>
+<p class="note">표의 3.55배는 같은 V3에 Turbo LoRA를 적용하고 20스텝에서 4스텝으로 줄였을 때의 실측값입니다. 다른 LoRA와의 호환성은 별도로 확인해야 합니다.</p>
 </section>
 <section id="motion">
 <h2>같은 시드에서 달라진 구도와 표정</h2>
