@@ -1,0 +1,4 @@
+clip,comfyui_seconds,median_dist_px,p90_dist_px,peak_ankle_frame,landing_frame,width,height,fps,frames,steps,turbo_strength,swap_map_strength
+driver,47.443,0.0,0.0,96,104,384,608,24,141,4,1,0
+live,92.653,8.06,20.72,96,103,384,608,24,141,4,1,1
+knight,93.045,12.02,26.98,96,103,384,608,24,141,4,1,1
