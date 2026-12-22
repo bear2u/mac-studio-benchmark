@@ -1,0 +1,1330 @@
+{
+  "time": "2026-12-22T23:42:48+09:00",
+  "summary": {
+    "동시 질문": {
+      "requests": 1,
+      "correct_requests": 1,
+      "hits": 3,
+      "questions": 3,
+      "median_ms": 294.46
+    },
+    "도구 선택": {
+      "requests": 14,
+      "correct_requests": 14,
+      "hits": 14,
+      "questions": 14,
+      "median_ms": 130.94
+    },
+    "청구서 판단": {
+      "requests": 4,
+      "correct_requests": 4,
+      "hits": 12,
+      "questions": 12,
+      "median_ms": 137.94
+    },
+    "포스터 판별": {
+      "requests": 3,
+      "correct_requests": 3,
+      "hits": 6,
+      "questions": 6,
+      "median_ms": 173.37
+    }
+  },
+  "records": [
+    {
+      "name": "sample",
+      "group": "동시 질문",
+      "ms": 294.46,
+      "expected": {
+        "route": "technical",
+        "urgency": 3,
+        "outage": true
+      },
+      "predicted": {
+        "route": "technical",
+        "urgency": 3,
+        "outage": true
+      },
+      "hits": 3,
+      "request": {
+        "state": "지금 모든 고객이 서비스에 로그인할 수 없습니다. 전체 장애입니다. 즉시 대응해 주세요.",
+        "questions": {
+          "route": {
+            "type": "choice",
+            "instructions": "어느 부서에 문의를 전달해야 합니까?",
+            "criteria": {
+              "billing": "요금과 환불",
+              "technical": "버그와 서비스 장애",
+              "shipping": "배송 관련 문제"
+            }
+          },
+          "urgency": {
+            "type": "score",
+            "instructions": "대응이 얼마나 급합니까?",
+            "criteria": [
+              "여유 있음",
+              "이번 주",
+              "오늘",
+              "즉시"
+            ]
+          },
+          "outage": {
+            "type": "noul",
+            "instructions": "현재 서비스 장애가 발생했습니까?"
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "route": {
+            "type": "choice",
+            "choice": "technical",
+            "probabilities": {
+              "billing": 0.0007185319340287417,
+              "shipping": 0.0006040195803728611,
+              "technical": 0.9986774484855984
+            },
+            "confidence": 0.9980161727283974
+          },
+          "urgency": {
+            "type": "score",
+            "score": 2.9958730033880183,
+            "legend": {
+              "0": "여유 있음",
+              "1": "이번 주",
+              "2": "오늘",
+              "3": "즉시"
+            },
+            "probabilities": {
+              "0": 0.0004236183918836637,
+              "1": 0.0004233918118775527,
+              "2": 0.0020093578125757617,
+              "3": 0.9971436319836631
+            },
+            "confidence": 0.9958730033880181
+          },
+          "outage": {
+            "type": "noul",
+            "noul": 0.9986880145195102
+          }
+        },
+        "usage": {
+          "input_tokens": 356,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool01",
+      "group": "도구 선택",
+      "ms": 131.59,
+      "expected": {
+        "tool": "weather"
+      },
+      "predicted": {
+        "tool": "weather"
+      },
+      "hits": 1,
+      "request": {
+        "state": "퇴근하고 축구 보러 가는데 오늘 저녁 상암에 비 올까?",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "weather",
+            "probabilities": {
+              "animate": 0.0007463915877139209,
+              "calendar": 0.0014336719013516197,
+              "compute": 0.0007781807692271546,
+              "edit": 0.001339870998360912,
+              "mail": 0.000913013181404609,
+              "reply": 0.0011207641150961976,
+              "weather": 0.9936681074468455
+            },
+            "confidence": 0.9926127920213197
+          }
+        },
+        "usage": {
+          "input_tokens": 296,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool02",
+      "group": "도구 선택",
+      "ms": 133.38,
+      "expected": {
+        "tool": "mail"
+      },
+      "predicted": {
+        "tool": "mail"
+      },
+      "hits": 1,
+      "request": {
+        "state": "지난주에 지수 씨가 보낸 메일에서 촬영 일정표 첨부 파일 좀 찾아줘.",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "mail",
+            "probabilities": {
+              "animate": 0.0008753166909319845,
+              "calendar": 0.0009885227466623243,
+              "compute": 0.0008293997122032222,
+              "edit": 0.0008428256948587841,
+              "mail": 0.99448779445855,
+              "reply": 0.0010671134227668944,
+              "weather": 0.0009090272740266775
+            },
+            "confidence": 0.9935690935349749
+          }
+        },
+        "usage": {
+          "input_tokens": 300,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool03",
+      "group": "도구 선택",
+      "ms": 130.71,
+      "expected": {
+        "tool": "animate"
+      },
+      "predicted": {
+        "tool": "animate"
+      },
+      "hits": 1,
+      "request": {
+        "state": "이 그림 속 강아지가 꼬리를 흔드는 5초짜리 영상 만들어줘.",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "animate",
+            "probabilities": {
+              "animate": 0.9939478118637196,
+              "calendar": 0.0008875148035786003,
+              "compute": 0.0010926112204879773,
+              "edit": 0.0010222049578345052,
+              "mail": 0.0009280443946025048,
+              "reply": 0.0012681996177320509,
+              "weather": 0.0008536131420446203
+            },
+            "confidence": 0.9929391138410061
+          }
+        },
+        "usage": {
+          "input_tokens": 298,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool04",
+      "group": "도구 선택",
+      "ms": 133.13,
+      "expected": {
+        "tool": "calendar"
+      },
+      "predicted": {
+        "tool": "calendar"
+      },
+      "hits": 1,
+      "request": {
+        "state": "내일 오후 2시에 미팅 잡아도 될까? 내 캘린더에 겹치는 일정만 확인해줘.",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "calendar",
+            "probabilities": {
+              "animate": 0.00043299059629007625,
+              "calendar": 0.9966898034269258,
+              "compute": 0.0006570334303823305,
+              "edit": 0.0004927922340451493,
+              "mail": 0.0005289529051759526,
+              "reply": 0.0005782600057657891,
+              "weather": 0.0006201674014148401
+            },
+            "confidence": 0.9961381039980801
+          }
+        },
+        "usage": {
+          "input_tokens": 308,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool05",
+      "group": "도구 선택",
+      "ms": 130.91,
+      "expected": {
+        "tool": "reply"
+      },
+      "predicted": {
+        "tool": "reply"
+      },
+      "hits": 1,
+      "request": {
+        "state": "회의 일정 변경을 부탁하는 메일 문구만 써줘. 전송은 하지 마.",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "reply",
+            "probabilities": {
+              "animate": 0.0005144230873485121,
+              "calendar": 0.005883014616473875,
+              "compute": 0.0006100221761836416,
+              "edit": 0.0006641729324016092,
+              "mail": 0.001530344127016988,
+              "reply": 0.9903225357161413,
+              "weather": 0.0004754873444339073
+            },
+            "confidence": 0.9887096250021646
+          }
+        },
+        "usage": {
+          "input_tokens": 298,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool06",
+      "group": "도구 선택",
+      "ms": 131.8,
+      "expected": {
+        "tool": "edit"
+      },
+      "predicted": {
+        "tool": "edit"
+      },
+      "hits": 1,
+      "request": {
+        "state": "원본 mp4 네 개를 한 화면에 2×2로 배치해서 비교 영상으로 합쳐 줘.",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "edit",
+            "probabilities": {
+              "animate": 0.0024049331088360475,
+              "calendar": 0.0007986431771260064,
+              "compute": 0.0010711014773090543,
+              "edit": 0.9916347008362192,
+              "mail": 0.0008888224030904476,
+              "reply": 0.002411976490889558,
+              "weather": 0.0007898225065297085
+            },
+            "confidence": 0.9902404843089224
+          }
+        },
+        "usage": {
+          "input_tokens": 304,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool07",
+      "group": "도구 선택",
+      "ms": 131.8,
+      "expected": {
+        "tool": "compute"
+      },
+      "predicted": {
+        "tool": "compute"
+      },
+      "hits": 1,
+      "request": {
+        "state": "15초짜리 영상 12개를 만들면 초당 0.08달러일 때 총비용이 얼마야?",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "compute",
+            "probabilities": {
+              "animate": 0.0006697464254258761,
+              "calendar": 0.0007797980845673372,
+              "compute": 0.9896787361724977,
+              "edit": 0.0008461093113408808,
+              "mail": 0.0006806993288741983,
+              "reply": 0.0066869641676738905,
+              "weather": 0.0006579465096200942
+            },
+            "confidence": 0.9879585255345806
+          }
+        },
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool08",
+      "group": "도구 선택",
+      "ms": 130.82,
+      "expected": {
+        "tool": "animate"
+      },
+      "predicted": {
+        "tool": "animate"
+      },
+      "hits": 1,
+      "request": {
+        "state": "이 사진으로 카메라가 천천히 뒤로 빠지는 숏츠를 만들어 줘.",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "animate",
+            "probabilities": {
+              "animate": 0.9916050655946417,
+              "calendar": 0.0010682945923063292,
+              "compute": 0.0012120461813275168,
+              "edit": 0.0027747625247530484,
+              "mail": 0.0011030460881662773,
+              "reply": 0.0013039282906038134,
+              "weather": 0.0009328567282015257
+            },
+            "confidence": 0.9902059098604151
+          }
+        },
+        "usage": {
+          "input_tokens": 299,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool09",
+      "group": "도구 선택",
+      "ms": 129.84,
+      "expected": {
+        "tool": "reply"
+      },
+      "predicted": {
+        "tool": "reply"
+      },
+      "hits": 1,
+      "request": {
+        "state": "내일 비가 올까? 라는 문장을 영어로 번역해줘.",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "reply",
+            "probabilities": {
+              "animate": 0.001077109516048347,
+              "calendar": 0.0011179565511315443,
+              "compute": 0.0013317255694684695,
+              "edit": 0.0012106664980899016,
+              "mail": 0.0012682189841344384,
+              "reply": 0.9897357933160296,
+              "weather": 0.004258529565097576
+            },
+            "confidence": 0.9880250922020345
+          }
+        },
+        "usage": {
+          "input_tokens": 295,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool10",
+      "group": "도구 선택",
+      "ms": 129.98,
+      "expected": {
+        "tool": "mail"
+      },
+      "predicted": {
+        "tool": "mail"
+      },
+      "hits": 1,
+      "request": {
+        "state": "어제 받은 편지 중에 결제 영수증이 들어 있는 걸 찾아줘.",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "mail",
+            "probabilities": {
+              "animate": 0.0006142123312596292,
+              "calendar": 0.0007377946239885336,
+              "compute": 0.0006506920900610303,
+              "edit": 0.0006541717776956084,
+              "mail": 0.9959088248400448,
+              "reply": 0.0007818450119188405,
+              "weather": 0.0006524593250313875
+            },
+            "confidence": 0.9952269623133855
+          }
+        },
+        "usage": {
+          "input_tokens": 295,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool11",
+      "group": "도구 선택",
+      "ms": 129.95,
+      "expected": {
+        "tool": "edit"
+      },
+      "predicted": {
+        "tool": "edit"
+      },
+      "hits": 1,
+      "request": {
+        "state": "이미 만든 영상은 그대로 두고 첫 3초만 잘라 줘.",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "edit",
+            "probabilities": {
+              "animate": 0.0007099378518814817,
+              "calendar": 0.0006172728098682678,
+              "compute": 0.0007573215369983489,
+              "edit": 0.9957978513283744,
+              "mail": 0.0006129994514066217,
+              "reply": 0.0008845706273149899,
+              "weather": 0.0006200463941557269
+            },
+            "confidence": 0.9950974932164367
+          }
+        },
+        "usage": {
+          "input_tokens": 295,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool12",
+      "group": "도구 선택",
+      "ms": 128.45,
+      "expected": {
+        "tool": "weather"
+      },
+      "predicted": {
+        "tool": "weather"
+      },
+      "hits": 1,
+      "request": {
+        "state": "내일 제주공항의 예상 풍속 알려줘.",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "weather",
+            "probabilities": {
+              "animate": 0.0009365890000331428,
+              "calendar": 0.0010311109470563155,
+              "compute": 0.001058486402894624,
+              "edit": 0.001694526545435404,
+              "mail": 0.0011097466228348583,
+              "reply": 0.0013446323992068747,
+              "weather": 0.9928249080825389
+            },
+            "confidence": 0.9916290594296286
+          }
+        },
+        "usage": {
+          "input_tokens": 290,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool13",
+      "group": "도구 선택",
+      "ms": 131.0,
+      "expected": {
+        "tool": "calendar"
+      },
+      "predicted": {
+        "tool": "calendar"
+      },
+      "hits": 1,
+      "request": {
+        "state": "다음 주 내 일정표에서 연속으로 두 시간 비어 있는 날 찾아줘.",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "calendar",
+            "probabilities": {
+              "animate": 0.0005498035131206437,
+              "calendar": 0.9955974503203021,
+              "compute": 0.0008903279933669927,
+              "edit": 0.0005854093259509359,
+              "mail": 0.0007162205502362057,
+              "reply": 0.0007951777638103921,
+              "weather": 0.0008656105332126429
+            },
+            "confidence": 0.9948636920403523
+          }
+        },
+        "usage": {
+          "input_tokens": 296,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "tool14",
+      "group": "도구 선택",
+      "ms": 130.96,
+      "expected": {
+        "tool": "compute"
+      },
+      "predicted": {
+        "tool": "compute"
+      },
+      "hits": 1,
+      "request": {
+        "state": "클립 27개의 길이가 각각 8초면 전부 몇 분 몇 초야?",
+        "questions": {
+          "tool": {
+            "type": "choice",
+            "instructions": "사용자 요청을 처리할 최적의 도구 하나를 고르세요.",
+            "criteria": {
+              "calendar": "캘린더에서 일정이나 빈 시간 조회",
+              "mail": "메일함에서 받은 메시지나 첨부 파일 검색",
+              "weather": "실시간 날씨나 기상 예보 조회",
+              "compute": "숫자, 비용, 시간 계산",
+              "animate": "주어진 정지 이미지를 바탕으로 새 동영상 생성",
+              "edit": "기존 동영상의 컷 편집, 자막, 합치기 또는 포맷 변환",
+              "reply": "도구 없이 직접 답변, 글쓰기 또는 번역"
+            }
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "tool": {
+            "type": "choice",
+            "choice": "compute",
+            "probabilities": {
+              "animate": 0.0005326963798660722,
+              "calendar": 0.0007299022837482509,
+              "compute": 0.9912279159768282,
+              "edit": 0.000692007267907617,
+              "mail": 0.0005078554467896862,
+              "reply": 0.0057411836616397,
+              "weather": 0.0005684389832205517
+            },
+            "confidence": 0.9897659019729663
+          }
+        },
+        "usage": {
+          "input_tokens": 299,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "bill1",
+      "group": "청구서 판단",
+      "ms": 139.12,
+      "expected": {
+        "status": "overdue",
+        "large": true,
+        "reminder": true
+      },
+      "predicted": {
+        "status": "overdue",
+        "large": true,
+        "reminder": true
+      },
+      "hits": 3,
+      "request": {
+        "state": {
+          "invoice": "INV-01",
+          "total_usd": 1200,
+          "status": "overdue"
+        },
+        "questions": {
+          "status": {
+            "type": "choice",
+            "instructions": "청구서의 현재 상태는?",
+            "criteria": {
+              "draft": "초안",
+              "paid": "결제 완료",
+              "overdue": "연체"
+            }
+          },
+          "large": {
+            "type": "noul",
+            "instructions": "합계가 1,000달러를 초과합니까?"
+          },
+          "reminder": {
+            "type": "noul",
+            "instructions": "연체 상태이면서 합계가 1,000달러를 초과할 때만 알림 대상입니다. 대상에 해당합니까?"
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "status": {
+            "type": "choice",
+            "choice": "overdue",
+            "probabilities": {
+              "draft": 0.0020504164971570198,
+              "overdue": 0.9958588717206625,
+              "paid": 0.0020907117821805025
+            },
+            "confidence": 0.9937883075809937
+          },
+          "large": {
+            "type": "noul",
+            "noul": 0.9961731598508845
+          },
+          "reminder": {
+            "type": "noul",
+            "noul": 0.9967319585277852
+          }
+        },
+        "usage": {
+          "input_tokens": 361,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "bill2",
+      "group": "청구서 판단",
+      "ms": 137.76,
+      "expected": {
+        "status": "paid",
+        "large": false,
+        "reminder": false
+      },
+      "predicted": {
+        "status": "paid",
+        "large": false,
+        "reminder": false
+      },
+      "hits": 3,
+      "request": {
+        "state": {
+          "invoice": "INV-02",
+          "total_usd": 1000,
+          "status": "paid"
+        },
+        "questions": {
+          "status": {
+            "type": "choice",
+            "instructions": "청구서의 현재 상태는?",
+            "criteria": {
+              "draft": "초안",
+              "paid": "결제 완료",
+              "overdue": "연체"
+            }
+          },
+          "large": {
+            "type": "noul",
+            "instructions": "합계가 1,000달러를 초과합니까?"
+          },
+          "reminder": {
+            "type": "noul",
+            "instructions": "연체 상태이면서 합계가 1,000달러를 초과할 때만 알림 대상입니다. 대상에 해당합니까?"
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "status": {
+            "type": "choice",
+            "choice": "paid",
+            "probabilities": {
+              "draft": 0.0009853014701310615,
+              "overdue": 0.0008186782702208959,
+              "paid": 0.9981960202596482
+            },
+            "confidence": 0.9972940303894721
+          },
+          "large": {
+            "type": "noul",
+            "noul": 0.006984129040142476
+          },
+          "reminder": {
+            "type": "noul",
+            "noul": 0.0027425285636966177
+          }
+        },
+        "usage": {
+          "input_tokens": 360,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "bill3",
+      "group": "청구서 판단",
+      "ms": 136.86,
+      "expected": {
+        "status": "draft",
+        "large": false,
+        "reminder": false
+      },
+      "predicted": {
+        "status": "draft",
+        "large": false,
+        "reminder": false
+      },
+      "hits": 3,
+      "request": {
+        "state": {
+          "invoice": "INV-03",
+          "total_usd": 750,
+          "status": "draft"
+        },
+        "questions": {
+          "status": {
+            "type": "choice",
+            "instructions": "청구서의 현재 상태는?",
+            "criteria": {
+              "draft": "초안",
+              "paid": "결제 완료",
+              "overdue": "연체"
+            }
+          },
+          "large": {
+            "type": "noul",
+            "instructions": "합계가 1,000달러를 초과합니까?"
+          },
+          "reminder": {
+            "type": "noul",
+            "instructions": "연체 상태이면서 합계가 1,000달러를 초과할 때만 알림 대상입니다. 대상에 해당합니까?"
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "status": {
+            "type": "choice",
+            "choice": "draft",
+            "probabilities": {
+              "draft": 0.9976391114853639,
+              "overdue": 0.0011146855967312365,
+              "paid": 0.0012462029179049342
+            },
+            "confidence": 0.9964586672280457
+          },
+          "large": {
+            "type": "noul",
+            "noul": 0.004790753980409967
+          },
+          "reminder": {
+            "type": "noul",
+            "noul": 0.003837005513457488
+          }
+        },
+        "usage": {
+          "input_tokens": 359,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "bill4",
+      "group": "청구서 판단",
+      "ms": 138.11,
+      "expected": {
+        "status": "paid",
+        "large": true,
+        "reminder": false
+      },
+      "predicted": {
+        "status": "paid",
+        "large": true,
+        "reminder": false
+      },
+      "hits": 3,
+      "request": {
+        "state": {
+          "invoice": "INV-04",
+          "total_usd": 1790,
+          "status": "paid"
+        },
+        "questions": {
+          "status": {
+            "type": "choice",
+            "instructions": "청구서의 현재 상태는?",
+            "criteria": {
+              "draft": "초안",
+              "paid": "결제 완료",
+              "overdue": "연체"
+            }
+          },
+          "large": {
+            "type": "noul",
+            "instructions": "합계가 1,000달러를 초과합니까?"
+          },
+          "reminder": {
+            "type": "noul",
+            "instructions": "연체 상태이면서 합계가 1,000달러를 초과할 때만 알림 대상입니다. 대상에 해당합니까?"
+          }
+        }
+      },
+      "image": null,
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "status": {
+            "type": "choice",
+            "choice": "paid",
+            "probabilities": {
+              "draft": 0.0014112888599936229,
+              "overdue": 0.001279506826831792,
+              "paid": 0.9973092043131747
+            },
+            "confidence": 0.9959638064697619
+          },
+          "large": {
+            "type": "noul",
+            "noul": 0.9917461593141262
+          },
+          "reminder": {
+            "type": "noul",
+            "noul": 0.004799462969412656
+          }
+        },
+        "usage": {
+          "input_tokens": 360,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "image1",
+      "group": "포스터 판별",
+      "ms": 248.89,
+      "expected": {
+        "subject": "robot",
+        "text": false
+      },
+      "predicted": {
+        "subject": "robot",
+        "text": false
+      },
+      "hits": 2,
+      "request": {
+        "state": "첨부한 이미지 한 장을 관찰하고 질문에 답하세요.",
+        "questions": {
+          "subject": {
+            "type": "choice",
+            "instructions": "화면 중심에 있는 주인공은 누구인가요?",
+            "criteria": {
+              "archer": "활을 당기는 궁수",
+              "glasses": "안경을 쓴 직장인",
+              "robot": "도넛 앞에 있는 로봇",
+              "other": "그 외"
+            }
+          },
+          "text": {
+            "type": "noul",
+            "instructions": "화면에 편집으로 추가된 제목이나 자막 문구가 보이나요?"
+          }
+        }
+      },
+      "image": "examples/scene1.jpg",
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "subject": {
+            "type": "choice",
+            "choice": "robot",
+            "probabilities": {
+              "archer": 0.000714140212266556,
+              "glasses": 0.0007406977499915204,
+              "other": 0.014590414460948995,
+              "robot": 0.983954747576793
+            },
+            "confidence": 0.9786063301023907
+          },
+          "text": {
+            "type": "noul",
+            "noul": 0.001814551203675905
+          }
+        },
+        "usage": {
+          "input_tokens": 428,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "image2",
+      "group": "포스터 판별",
+      "ms": 173.37,
+      "expected": {
+        "subject": "archer",
+        "text": true
+      },
+      "predicted": {
+        "subject": "archer",
+        "text": true
+      },
+      "hits": 2,
+      "request": {
+        "state": "첨부한 이미지 한 장을 관찰하고 질문에 답하세요.",
+        "questions": {
+          "subject": {
+            "type": "choice",
+            "instructions": "화면 중심에 있는 주인공은 누구인가요?",
+            "criteria": {
+              "archer": "활을 당기는 궁수",
+              "glasses": "안경을 쓴 직장인",
+              "robot": "도넛 앞에 있는 로봇",
+              "other": "그 외"
+            }
+          },
+          "text": {
+            "type": "noul",
+            "instructions": "화면에 편집으로 추가된 제목이나 자막 문구가 보이나요?"
+          }
+        }
+      },
+      "image": "examples/scene2.jpg",
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "subject": {
+            "type": "choice",
+            "choice": "archer",
+            "probabilities": {
+              "archer": 0.9922203215540188,
+              "glasses": 0.0007977172222816493,
+              "other": 0.006293362966799495,
+              "robot": 0.000688598256899941
+            },
+            "confidence": 0.9896270954053584
+          },
+          "text": {
+            "type": "noul",
+            "noul": 0.9931963716336785
+          }
+        },
+        "usage": {
+          "input_tokens": 428,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "name": "image3",
+      "group": "포스터 판별",
+      "ms": 173.16,
+      "expected": {
+        "subject": "glasses",
+        "text": true
+      },
+      "predicted": {
+        "subject": "glasses",
+        "text": true
+      },
+      "hits": 2,
+      "request": {
+        "state": "첨부한 이미지 한 장을 관찰하고 질문에 답하세요.",
+        "questions": {
+          "subject": {
+            "type": "choice",
+            "instructions": "화면 중심에 있는 주인공은 누구인가요?",
+            "criteria": {
+              "archer": "활을 당기는 궁수",
+              "glasses": "안경을 쓴 직장인",
+              "robot": "도넛 앞에 있는 로봇",
+              "other": "그 외"
+            }
+          },
+          "text": {
+            "type": "noul",
+            "instructions": "화면에 편집으로 추가된 제목이나 자막 문구가 보이나요?"
+          }
+        }
+      },
+      "image": "examples/scene3.jpg",
+      "result": {
+        "model": "Cloudflare/clef-2",
+        "answers": {
+          "subject": {
+            "type": "choice",
+            "choice": "glasses",
+            "probabilities": {
+              "archer": 0.003789376946195746,
+              "glasses": 0.5505039443368337,
+              "other": 0.4379626367599661,
+              "robot": 0.0077440419570043405
+            },
+            "confidence": 0.4006719257824449
+          },
+          "text": {
+            "type": "noul",
+            "noul": 0.9888722207874595
+          }
+        },
+        "usage": {
+          "input_tokens": 428,
+          "output_tokens": 0
+        }
+      }
+    }
+  ]
+}

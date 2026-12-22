@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloudflare Clef-2 · 한국어 도구 선택과 이미지 판별 | Mac AI 벤치마크</title>
+<meta name="description" content="Apple M5 Ultra에서 Clef-2 Q8_0으로 한국어 요청 22건을 두 번 평가했습니다. 도구 선택 14건의 응답 중앙값은 130.70ms였습니다. 선택지별 확률과 35문항의 채점 결과를 확인하세요.">
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/text/clef-2/">
+<meta name="theme-color" content="#0d2336">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="cases.js" defer></script>
+</head>
+<body id="top">
+<header>
+<nav class="wrap"><a href="../../?section=text#clef-2">← Mac AI 벤치마크</a><time datetime="2026-12-22">2026.12.22 실측</time></nav>
+<div class="wrap hero">
+  <div>
+    <p class="tag">CLOUDFLARE &nbsp; / &nbsp; QWEN4-35B-A3B</p>
+    <h1>Clef-2</h1>
+    <h2>영상을 만들까, 편집할까?</h2>
+    <p>한국어 요청을 읽고 도구 7개 중 하나를 고르는 데 걸린 시간은 중앙값 <b>130.70ms</b>였습니다. 청구서와 포스터 판별, 장애 대응까지 더해 같은 35문항을 두 번 풀었고 두 번 모두 전부 맞혔습니다.</p>
+    <div class="links"><a href="#cases">22개 요청 살펴보기 ↓</a><a href="#method">측정 조건과 자료</a></div>
+  </div>
+  <aside>
+    <div class="tag">06 &nbsp; / &nbsp; 도구 선택</div>
+    <blockquote>“원본 mp4 네 개를 한 화면에 2×2로 배치해서 비교 영상으로 합쳐 줘.”</blockquote>
+    <div class="pair"><strong>영상 편집</strong><b>99.16%</b></div>
+    <div class="rail"><i style="width:99.16%"></i></div>
+    <div class="pair"><span>영상 생성</span><span>0.24%</span></div>
+    <div class="pair"><span>나머지 5개 후보 합계</span><span>0.60%</span></div>
+    <div class="pair foot"><span>모델 신뢰도 99.02%</span><span>2차 · 131.67ms</span></div>
+  </aside>
+</div>
+</header>
+<main class="wrap">
+<section id="timing">
+<p class="tag">01 &nbsp; / &nbsp; 두 번의 실측</p>
+<h2>요청 한 건당 응답 시간</h2>
+<p>각 행은 같은 유형의 요청을 모아 계산한 중앙값입니다. 한 요청에 여러 질문이 들어갈 수 있습니다.</p>
+<table>
+<thead><tr><th>평가 항목</th><th>요청</th><th>정답¹</th><th>1차 <span>ms</span></th><th>2차 <span>ms</span></th></tr></thead>
+<tbody>
+<tr><th>도구 선택</th><td>14건</td><td>14/14</td><td>130.94</td><td>130.70</td></tr>
+<tr><th>청구서 판단</th><td>4건</td><td>12/12</td><td>137.94</td><td>137.49</td></tr>
+<tr><th>포스터 판별</th><td>3건</td><td>6/6</td><td>173.37</td><td>172.49</td></tr>
+<tr><th>장애 대응</th><td>1건</td><td>3/3</td><td>294.46</td><td>222.66</td></tr>
+</tbody>
+</table>
+<p class="note">¹ 두 회차의 문항별 정답 여부가 모두 같았습니다. 장애 대응은 매번 서버 준비 직후에 보낸 첫 요청 한 건이어서 초기 처리 비용이 포함될 수 있습니다.</p>
+</section>
+<section id="cases">
+<p class="tag">02 &nbsp; / &nbsp; 개별 결과</p>
+<h2>어떤 선택지에 확률을 줬을까?</h2>
+<p>평가 항목과 요청을 바꿔 모델이 내린 판단을 확인해 보세요. 두 회차의 선택지별 확률과 신뢰도는 동일했습니다.</p>
+<div class="finding"><strong>세 번째 포스터에서는 판단이 갈렸습니다.</strong> ‘안경을 쓴 직장인’에 55.05%, ‘그 외’에 43.80%를 줬습니다. 정답을 골랐지만 신뢰도는 40.07%였습니다. <a id="example" href="?case=image3#cases">해당 포스터 보기 ↓</a></div>
+<div id="groups" aria-label="평가 항목" role="group"></div>
+<div class="panel">
+<div class="controls"><label for="request">요청</label><select id="request" disabled><option>데이터 불러오는 중</option></select><button id="prev" aria-label="이전 요청" disabled>←</button><button id="next" aria-label="다음 요청" disabled>→</button></div>
+<div id="result" aria-live="polite"></div>
+<noscript>세부 결과는 아래 JSON 파일에서 확인할 수 있습니다.</noscript>
+</div>
+<p class="note">선택 확률은 후보들 사이에 나누어 준 확률입니다. 신뢰도는 모델이 별도로 계산한 값입니다. 두 값 모두 실측 정답률과는 의미가 다릅니다.</p>
+</section>
+<section id="method">
+<p class="tag">03 &nbsp; / &nbsp; 측정 조건과 자료</p>
+<h2>실험을 읽는 기준</h2>
+<dl>
+<div><dt>실행 환경</dt><dd>Mac Studio · Apple M5 Ultra · 통합 메모리 256 GB · llama.cpp b13604 · Metal. 모델 41개 레이어 전체와 이미지 프로젝터를 GPU에 올렸습니다. 런타임은 CPU 버퍼도 할당했습니다.</dd></div>
+<div><dt>가중치</dt><dd><a href="https://huggingface.co/Cloudflare/clef-2">Cloudflare Clef-2</a>의 <a href="https://huggingface.co/ggml-org/Clef-2-GGUF/tree/0f829642292033e265c970c513f618e83ae95078">GGUF Q8_0 변환본</a>을 사용했습니다. 본체와 이미지 프로젝터 합계는 49.73 GB입니다.</dd></div>
+<div><dt>응답 시간</dt><dd>로컬 <code>/v1/systemone</code>에 한 건씩 순서대로 전송했습니다. HTTP 요청부터 응답 JSON을 읽을 때까지 측정했으며 서버 기동과 이미지 파일 준비는 제외했습니다. 컨텍스트와 배치 크기는 각각 4,096입니다.</dd></div>
+<div><dt>판정 규칙</dt><dd>선택형은 확률이 가장 높은 후보를, 참·거짓은 참일 확률이 50% 이상이면 참을 선택했습니다. 긴급도는 0~3점의 기대 점수를 반올림했습니다. 포스터는 288 × 512픽셀 정지 이미지로 평가했습니다.</dd></div>
+<div><dt>해석 범위</dt><dd>직접 만든 한국어 예제 22건의 기능 테스트입니다. 도구별로 두 건씩 이름을 고르는 단계까지만 평가했습니다. 실제 도구 실행 성공률이나 새로운 업무의 정확도를 이 결과로 추정하기는 어렵습니다.</dd></div>
+</dl>
+<div class="links"><a download href="run-1.json">1차 결과 JSON ↓</a><a download href="run-2.json">2차 결과 JSON ↓</a></div>
+</section>
+</main>
+<footer class="wrap"><a href="../../?section=text#clef-2">← 텍스트 모델 목록</a><a href="#top">맨 위로 ↑</a></footer>
+</body>
+</html>
