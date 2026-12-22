@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H3 V3 Turbo × RGB MoCap · 동물 캐릭터 스왑 | Mac AI 벤치마크</title>
+<meta name="description" content="고양이, 골든 리트리버, 판다에게 같은 안무를 옮겼습니다. 원본과 세 동물을 4분할로 보고 M5 Ultra의 실행 시간을 비교하세요.">
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/video/h3-animal-swap/">
+<style>
+:root{--ink:#16243b;--muted:#4c6179;--green:#006957;--line:#dce4ec}
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.wrap{width:min(1100px,92%);margin:auto}
+nav,.row,.tools,.links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{min-height:58px;font-size:.9rem}
+a{color:var(--green);text-underline-offset:4px}
+nav a{text-decoration:none;font-weight:700;color:var(--ink)}
+time,.end{margin-left:auto}
+time,p,li{color:var(--muted)}
+header{background:#121e36;color:#fff;padding:30px 0 24px}
+header p{color:#d8e5f7;margin:6px 0 20px}
+header small{color:#94ebdb;font-weight:650;letter-spacing:.03em}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,3vw,2.45rem);line-height:1.28;margin:6px 0;letter-spacing:-.04em}
+header .intro{margin:7px 0 18px}
+video{display:block;width:100%;max-height:58vh;aspect-ratio:1608/848;object-fit:contain;background:#10131B;border-radius:8px}
+.tools{margin-top:14px;gap:8px;font-size:.93rem}
+button{color:white;border:1px solid #61748e;background:#253450;cursor:pointer;font:inherit;padding:7px 14px;border-radius:7px}
+button[aria-pressed=true]{background:#9cebdc;color:#0f2939;border-color:#9cebdc;font-weight:700}
+button:hover{border-color:white}
+header a{color:#dcf6ff}
+:focus-visible{outline:3px solid #ec9b27;outline-offset:3px}
+main{padding:28px 0 60px}
+h2{font-size:1.45rem;letter-spacing:-.035em;line-height:1.4}
+ .scrub{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:.9rem}
+.scrub input{flex:1;min-width:40px;accent-color:#9cebdc;cursor:pointer}
+.refs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,2vw,24px);max-width:760px;margin:16px auto;text-align:center;font-weight:650}
+.refs img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:6px}
+.note{font-size:.91rem;margin-top:10px}
+section+section{margin-top:36px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:.97rem;margin-top:14px}
+th,td{padding:10px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+thead{color:var(--muted);background:#f2f6fa}
+tfoot{color:var(--green);background:#eef9f5;font-weight:bold}
+ul{padding-left:1.25rem}
+li+li{margin-top:7px}
+.links{font-size:.94rem;margin-top:18px}
+@media(max-width:700px){
+nav,.tools,.row,.links{gap:9px;font-size:.82rem}
+header{padding:21px 0}.intro{font-size:.91rem}
+nav time{font-size:.72rem}button{padding:7px 10px}
+.end{margin-left:0}.tools a{margin-left:auto}
+h2{font-size:1.21rem}
+th,td{padding:9px 4px}table{font-size:.82rem}
+.refs,.scrub{font-size:.81rem}
+}
+</style>
+</head>
+<body>
+<nav class="wrap"><a href="../../">Mac AI 벤치마크</a><a href="../../?section=video#h3-animal-swap">비디오</a><a href="../../?section=h3#h3-animal-swap">H3 패밀리</a><time datetime="2026-12-22">2026.12.22</time></nav>
+<header><div class="wrap">
+<small>MiniMax H3 V3 Turbo × RGB MoCap</small>
+<h1>같은 춤을 추는 고양이, 리트리버, 판다</h1>
+<p class="intro">한 사람의 안무를 두 발로 서는 동물 세 마리에게 옮겼습니다. 회전할 때 꼬리가 어떻게 움직이는지, 점프할 때 세 캐릭터의 발이 동시에 뜨는지 비교해 보세요.</p>
+<video id="clip" controls playsinline muted preload="metadata" poster="poster.jpg" src="compare.mp4" aria-label="왼쪽부터 원본 애니메이션, 치즈 고양이, 골든 리트리버, 판다를 나란히 보여주는 동물 캐릭터 스왑 4분할 영상"><a href="compare.mp4">4분할 영상</a></video>
+<div class="tools" role="group" aria-label="동작별 구간 재생">
+<button data-frame="0" aria-pressed="true">댄스 0초</button>
+<button data-frame="43" aria-pressed="false">회전 1.79초</button>
+<button data-frame="65" aria-pressed="false">도약 준비 2.71초</button>
+<button data-frame="96" aria-pressed="false">최고점 4초</button>
+<button data-frame="104" aria-pressed="false">착지 4.33초</button>
+<button id="speed" aria-pressed="false">0.5배속</button>
+
+<a class="end" href="compare.mp4" download="H3-Animal-Swap-4in1.mp4">합본 MP4 다운로드</a>
+</div>
+<div class="scrub"><label for="scrubber">프레임</label><input id="scrubber" type="range" min="1" max="141" value="1"><output id="frame" for="scrubber">1 / 141</output></div>
+</div></header>
+<main class="wrap">
+<section>
+<h2>캐릭터 한 마리당 평균 89.90초</h2>
+<p class="note">Mac Studio M5 Ultra 256GB에서 각 캐릭터의 참조 영상과 5.88초짜리 춤 영상을 한 번씩 만들었습니다. 원본의 관절 가이드와 시드 221228은 세 번 모두 같았습니다.</p>
+<table>
+<thead><tr><th scope="col">캐릭터</th><th scope="col">참조 영상 생성</th><th scope="col">동작 전이</th></tr></thead>
+<tbody>
+<tr><th scope="row">치즈 고양이</th><td>14.960초</td><td>92.743초</td></tr>
+<tr><th scope="row">골든 리트리버</th><td>10.936초</td><td>87.885초</td></tr>
+<tr><th scope="row">판다</th><td>10.875초</td><td>89.059초</td></tr>
+</tbody>
+</table>
+<p class="note">ComfyUI에서 각 작업을 시작한 시점부터 성공까지 측정했습니다. 평균은 동작 전이 세 건만으로 계산했으며, 참조 영상 생성과 원본의 관절 추적, 합본 편집 시간은 제외했습니다. 한 번씩 측정한 결과라 동물 종류에 따른 속도 차이는 판단하기 어렵습니다. <a href="metrics.csv" download>측정값과 설정 CSV</a></p>
+</section>
+<section>
+<h2>세 캐릭터의 참조 이미지</h2>
+<p class="note">H3로 만든 22프레임짜리 참조 영상에서 각각 열 번째 프레임을 골랐습니다. 이미지를 누르면 원래 크기로 볼 수 있습니다.</p>
+<div class="refs">
+<figure><a href="cat.jpg"><img src="cat.jpg" width="384" height="608" alt="민트색 재킷을 입은 치즈 고양이"></a><figcaption>치즈 고양이</figcaption></figure>
+<figure><a href="dog.jpg"><img src="dog.jpg" width="384" height="608" alt="빨간 야구 점퍼를 입은 골든 리트리버"></a><figcaption>골든 리트리버</figcaption></figure>
+<figure><a href="panda.jpg"><img src="panda.jpg" width="384" height="608" alt="보라색 후드티를 입은 판다"></a><figcaption>판다</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>사람의 관절 가이드로 옮길 수 있는 동작</h2>
+<ul>
+<li>RGB MoCap의 ViTPose-H로 원본의 관절 17개를 추적하고 양 어깨의 중점을 목으로 추가했습니다. 두 발로 서는 캐릭터 세 마리가 사람의 회전과 점프, 착지를 따라갑니다. 네 발로 걷는 동물은 이번 실험에 포함하지 않았습니다.</li>
+<li>관절 가이드에 없는 귀와 꼬리의 움직임은 H3가 생성했습니다. 점프 최고점에서는 원본의 손과 캐릭터의 앞발이 화면 위로 잠시 나갑니다.</li>
+<li>MiniMax H3 Singularity V3 Ref2VA Pruned INT8에 Turbo 4-step v0.1과 Character Swap Preprocessor Map v1.0 LoRA를 각각 강도 1.0으로 적용했습니다. 동물 전용 LoRA는 사용하지 않았습니다.</li>
+<li>Apple MPS에서 4스텝으로 생성했습니다. 각 영상은 384×608, 합본은 1608×848이며 모두 24fps, 141프레임, 무음입니다.</li>
+</ul>
+<div class="links"><a href="../h3-rgb-mocap/">같은 안무를 댄서와 기사에게 옮긴 결과</a><a href="../h3-face-motion/">얼굴 표정 전이 비교</a><a href="https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/blob/main/docs/character-swap-preprocessor-map.md">Alissonerdx Preprocessor Map</a></div>
+</section>
+</main>
+<script>
+const clip=document.querySelector('#clip'), phases=[...document.querySelectorAll('[data-frame]')]
+const slider=document.querySelector('#scrubber'), speed=document.querySelector('#speed')
+let previous=-1
+const frameIndex=()=>Math.min(140,Math.floor(clip.currentTime*24+1e-5))
+function sync(){
+  const i=frameIndex()
+  if(i===previous)return
+  previous=i
+  slider.value=i+1
+  slider.setAttribute('aria-valuetext', (i+1)+'번째 프레임, '+(i/24).toFixed(2)+'초')
+  document.querySelector('#frame').textContent=(i+1)+' / 141'
+  phases.forEach((b,j)=>b.setAttribute('aria-pressed',i>=Number(b.dataset.frame)&&i<Number(phases[j+1]?.dataset.frame??141)))
+}
+function tick(){sync();if(!clip.paused&&!clip.ended)requestAnimationFrame(tick)}
+clip.addEventListener('play',tick)
+for(const evt of ['seeked','timeupdate','pause','ended'])clip.addEventListener(evt,sync)
+phases.forEach(b=>b.onclick=()=>{
+  clip.currentTime=Number(b.dataset.frame)/24
+  clip.play().catch(sync)
+})
+speed.onclick=()=>{clip.playbackRate=clip.playbackRate === 1 ? 0.5 : 1}
+clip.onratechange=()=>speed.setAttribute('aria-pressed',clip.playbackRate===.5)
+slider.oninput=()=>{clip.pause();clip.currentTime=(Number(slider.value)-.5)/24;sync()}
+</script>
+</body>
+</html>
