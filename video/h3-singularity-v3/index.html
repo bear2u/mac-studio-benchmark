@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniMax H3 Singularity V3 · 원본과 4스텝 Turbo 비교 | Mac AI 벤치마크</title>
+<meta name="description" content="M5 Ultra에서 H3 Ref2VA와 Singularity V3, 4스텝 Turbo로 같은 두 장면을 생성했습니다. 재생 시간을 맞춰 구도와 움직임을 비교하고 6회 측정값을 확인하세요.">
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/video/h3-singularity-v3/">
+<style>
+:root{--ink:#16243b;--gray:#4c6179;--line:#dbe3e9;--green:#006957;scroll-padding-top:20px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:1rem/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--green);text-underline-offset:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ed9e29;outline-offset:4px}
+.wrap{width:min(1120px,91%);margin:auto}
+nav,.links,.controls{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+nav{min-height:60px;font-size:.92rem}
+nav a{text-decoration:none;font-weight:700;color:var(--ink)}
+time{margin-left:auto;color:var(--gray)}
+header{background:#121e36;color:#fff;padding:clamp(26px,4vw,56px) 0}
+.hero{display:grid;grid-template-columns:0.86fr 1.35fr;gap:4%;align-items:center}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(2.1rem,4vw,3.35rem);line-height:1.12;letter-spacing:-.045em;margin:14px 0 20px}
+header p{color:#dbe4f1;font-size:1.04rem}
+header strong,header small{color:#85efda}
+header small{font-weight:650;letter-spacing:.06em}
+video{display:block;width:100%;aspect-ratio:1280/840;border-radius:9px;background:#101820}
+.controls{margin-top:10px;gap:8px;font-size:.86rem}
+button{background:#253450;border:1px solid #51627a;color:white;padding:6px 12px;border-radius:7px;cursor:pointer;font:inherit}
+button:hover{background:#3a4f70}
+.controls a{color:#d2e1f1;margin-left:auto}
+.cta{display:inline-block;color:#10293b;background:#95efda;border-radius:7px;padding:10px 18px;font-weight:700;text-decoration:none;margin-top:22px}
+main{padding:36px 0 52px}
+section+section{margin-top:32px}
+h2{font-size:1.5rem;letter-spacing:-.035em;margin-bottom:12px}
+h3{font-size:1.08rem;margin-bottom:6px}
+main p,li{color:var(--gray)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+thead{font-size:.91rem;color:var(--gray);background:#f2f6fa}
+tfoot,.fast{color:var(--green);font-weight:700;background:#eef9f5}
+.note{font-size:.91rem;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+article{border-top:3px solid #127864;padding:14px 0}
+article p{margin-bottom:12px}
+article table{font-size:.93rem}
+details{border-block:1px solid var(--line);padding:16px 0}
+summary{font-weight:700;cursor:pointer}
+.links{margin-top:18px;font-size:.92rem}
+@media(max-width:840px){.hero,.grid{grid-template-columns:1fr;gap:24px}h1 br{display:none}.wrap{width:92%}article{padding-bottom:0}.cta{margin-top:14px}th,td{padding:9px 5px}table,thead{font-size:.84rem}nav{gap:10px;font-size:.84rem}main{padding-top:24px}}
+@media(max-width:490px){#timings table,#timings thead{font-size:.78rem}#timings th,#timings td{padding:10px 3px}nav time{font-size:.78rem}h1{font-size:1.9rem}.controls{font-size:.8rem}button{padding:6px 9px}}
+</style>
+</head>
+<body>
+<nav class="wrap"><a href="../../">Mac AI 벤치마크</a><a href="../../?section=video#h3-singularity-v3">비디오</a><a href="../../?section=h3">H3 패밀리</a><time datetime="2026-12-22">2026.12.22</time></nav>
+<header><div class="wrap hero">
+<div>
+<small>M5 Ultra 256GB　/　ComfyUI · Apple MPS</small>
+<h1>MiniMax H3 <br>Singularity V3</h1>
+<p>수상비행기 이륙과 인물 클로즈업을 원본 Ref2VA, V3, V3 Turbo로 만들었습니다. 두 장면을 합치면 4스텝 Turbo가 V3 20스텝보다 <strong>3.55배</strong> 빨랐습니다. 이륙 후 기체 전체를 끝까지 잡아낸 건 V3 20스텝이었습니다.</p>
+<a class="cta" href="blind.html">모델명 가리고 비교하기 →</a>
+</div>
+<figure>
+<video id="comparison" controls playsinline muted preload="metadata" src="compare.mp4" poster="poster.jpg" aria-label="왼쪽 위 원화, 오른쪽 위 원본, 왼쪽 아래 V3, 오른쪽 아래 V3 Turbo의 동시 재생"></video>
+<figcaption class="controls"><button type="button" data-start="0">이륙 재생</button><button type="button" data-start="124">인물 재생</button><a href="compare.mp4" download="H3-comparison.mp4">MP4 저장</a></figcaption>
+</figure>
+</div></header>
+<main class="wrap">
+<section id="timings">
+<h2>영상 저장까지 걸린 시간</h2>
+<table aria-label="설정별 전체 실행 시간과 V3 대비 Turbo 속도">
+<thead><tr><th scope="col">장면</th><th scope="col">원본 20스텝</th><th scope="col">V3 20스텝</th><th scope="col">Turbo 4스텝</th><th scope="col">V3 대비 속도</th></tr></thead>
+<tbody>
+<tr><th scope="row">이륙</th><td>151.06초</td><td>146.98초</td><td class="fast">42.95초</td><td>3.42배</td></tr>
+<tr><th scope="row">인물</th><td>142.75초</td><td>139.44초</td><td class="fast">37.68초</td><td>3.70배</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">합계</th><td>293.81초</td><td>286.42초</td><td>80.63초</td><td>3.55배</td></tr></tfoot>
+</table>
+<p class="note">V3 Turbo로 두 컷에 205.79초(71.8%)를 절약했습니다. 각 설정은 장면마다 한 번 측정했습니다. 첫 실행의 모델 로드와 이후 캐시 재사용이 포함됩니다.</p>
+</section>
+<section id="motion">
+<h2>같은 시드에서 달라진 구도와 표정</h2>
+<div class="grid">
+<article><h3>수상비행기 · 시드 20261222</h3>
+<p>원본은 이륙 직후 기체 앞부분이 잘렸습니다. V3는 카메라가 하늘까지 따라가면서 화면의 평균 이동량이 원본의 2.40배로 늘었습니다. Turbo는 이동량이 가장 컸지만 2~4초에 기체가 왼쪽으로 크게 벗어납니다.</p>
+<table aria-label="수상비행기 화면 측정값"><thead><tr><th>설정</th><th>이동량</th><th>암부 P5</th><th>윤곽 강도</th></tr></thead>
+<tbody><tr><th>원본</th><td>3.109</td><td>0.197</td><td>733.5</td></tr><tr><th>V3</th><td>7.476</td><td>0.230</td><td>413.9</td></tr><tr><th>V3 Turbo</th><td>8.607</td><td>0.171</td><td>392.4</td></tr></tbody></table>
+</article>
+<article><h3>인물 클로즈업 · 시드 20261223</h3>
+<p>원본은 치아가 보이게 웃고, V3는 입을 다문 채 미소 짓습니다. V3는 얼굴 앞으로 꽃잎이 크게 지나가며 원본보다 이동량이 31% 늘고 그림자도 짙어졌습니다. Turbo는 배경이 더 움직이고 얼굴이 왼쪽으로 치우칩니다.</p>
+<table aria-label="인물 화면 측정값"><thead><tr><th>설정</th><th>이동량</th><th>암부 P5</th><th>윤곽 강도</th></tr></thead>
+<tbody><tr><th>원본</th><td>0.665</td><td>0.158</td><td>194.8</td></tr><tr><th>V3</th><td>0.870</td><td>0.094</td><td>269.0</td></tr><tr><th>V3 Turbo</th><td>1.989</td><td>0.125</td><td>236.1</td></tr></tbody></table>
+</article>
+</div>
+<p class="note">이동량은 배경과 카메라 움직임을 포함한 평균 광학 흐름(픽셀/프레임)입니다. P5는 낮을수록 어둡습니다. 윤곽 강도에는 질감과 노이즈도 반영됩니다.</p>
+</section>
+<section>
+<details open><summary>실행 환경과 측정 방법</summary>
+<ul>
+<li>각 장면의 원화·프롬프트·시드를 고정하고 608×352, 24fps, 124프레임(5.17초)으로 생성했습니다. 소리 없이 H.264로 저장했습니다.</li>
+<li>ComfyUI 0.49.2와 PyTorch 2.15.0에서 GPU 전용 모드를 적용하고 MPS의 CPU 대체를 껐습니다. 원본과 V3 모두 Pruned INT8 ConvRot을 사용했습니다. ComfyUI는 INT8 연산을 에뮬레이션으로 처리하고 BF16으로 변환했습니다.</li>
+<li>MiniMaxH3ReferenceToVideo에 참조 크기 match, res_multistep 샘플러, simple 스케줄러와 BasicGuider를 사용했습니다. Turbo는 ref2v_turbo_4step v0.1을 강도 1.0으로 적용했습니다.</li>
+<li>원본 두 컷, V3 두 컷, V3 Turbo 두 컷 순으로 실행했습니다. ComfyUI 실행 시작부터 저장 완료까지 측정했으며 원본 첫 컷은 텍스트 인코더와 VAE도 불러왔습니다. Turbo는 직전의 V3 가중치를 재사용했습니다.</li>
+<li>각 MP4의 연속 프레임 123쌍에서 Farnebäck 광학 흐름의 크기를 평균했습니다. 프레임마다 회색조 하위 5% 지점을 255로 나눈 값과 라플라시안 분산을 각각 평균해 암부와 윤곽 강도를 비교했습니다.</li>
+<li>애니메이션 두 장면에서 관찰한 결과입니다. 실사 얼굴 일관성, 흐린 사진 복원, 장편 제작 시간과 pi-H3 1.5 대비 속도는 따로 측정하지 않았습니다.</li>
+</ul></details>
+<div class="links"><a href="metrics.csv" download>6회 실측값 CSV</a><a href="https://huggingface.co/DataifyResearch/Minimax-h3_Singularity_V3">Singularity V3 모델</a><a href="https://huggingface.co/Comfy-Org/MiniMax-H3">원본과 Turbo LoRA</a><a href="../../?section=h3">H3 패밀리 전체 보기</a></div>
+</section></main>
+<script>
+const video = document.querySelector('#comparison');
+for (const button of document.querySelectorAll('[data-start]')) {
+  button.addEventListener('click', () => {
+    video.currentTime = Number(button.dataset.start) / 24;
+    video.play().catch(() => video.focus());
+  });
+}
+</script>
+</body></html>

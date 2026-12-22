@@ -1,0 +1,47 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H3 블라인드 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1419;color:#f4f6f6;font-family:system-ui,sans-serif}main{max-width:1760px;margin:auto;padding:4vw 3vw}header,nav,.line,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line,footer{justify-content:space-between}header{border-bottom:1px solid #2e4149;padding-bottom:24px;margin-bottom:24px}small,footer,p{color:#9bb1bb}small{font-weight:600;letter-spacing:.14em}h1{margin:6px 0 0;font-size:clamp(23px,2.3vw,38px)}button,select{padding:10px 15px;font:inherit;font-size:14px;background:#19272e;border:1px solid #364851;border-radius:8px;cursor:pointer;color:inherit}button:hover,select:hover{border-color:#95ddda}button.on,#reveal{background:#9cf1dc;color:#102321;border-color:transparent;font-weight:700}#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 18px}article{border:1px solid #2b414a;border-radius:12px;overflow:hidden;background:#132128}canvas{width:100%;display:block;aspect-ratio:608/352}article .line{padding:13px 15px;min-height:53px}b{color:#9cf1dc}span{font-size:14px}p{line-height:1.65;margin:0}input{flex:1;min-width:100px;accent-color:#9cf1dc}#player{margin-bottom:22px}output{font-variant-numeric:tabular-nums;font-size:14px}footer{border-top:1px solid #2e4149;margin-top:24px;padding-top:16px;font-size:14px}a{color:#bcdee5}video{position:fixed;top:1px;left:1px;width:1px;height:1px;opacity:0;pointer-events:none}#detail{font-size:14px;line-height:1.7}
+@media(max-width:760px){#grid{grid-template-columns:1fr;margin:14px 0;gap:7px}article .line{padding:4px 8px;min-height:0;font-size:13px}article .line span{font-size:12px}article{max-width:min(460px,34svh);width:100%;margin:auto}main{padding:16px}#player{position:sticky;bottom:0;background:#0c1419;padding:9px 0;gap:6px}#player input{min-width:44px}#player button,#player select{padding:7px 6px}output{font-size:12px}button,select{font-size:13px;padding:8px}header{margin-bottom:12px;padding-bottom:12px}}
+</style><main>
+<header><div><small>MINIMAX H3　/　M5 ULTRA</small><h1>세 영상, 같은 장면</h1></div><nav><button id="a" class="on">01　수상비행기</button><button id="b">02　인물</button></nav></header>
+<p id="hint"></p>
+<section id="grid"></section>
+<nav id="player"><button id="play">재생</button><button id="prev" aria-label="이전 프레임">−1</button><button id="next" aria-label="다음 프레임">+1</button><input type="range" min="0" max="123" value="0" aria-label="프레임" id="seek"><output id="pos"></output><select id="rate" aria-label="재생 속도"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></nav>
+<div class="line"><nav><button id="reveal">모델명과 시간 보기</button><button id="mix">순서 섞기</button></nav><span id="seed"></span></div>
+<div id="detail"></div>
+<footer><a href="./">실측 결과 보기</a><span>608 × 352　·　24 fps　·　124 frames　·　Apple Metal</span><span>장면별로 세 설정을 한 번씩 실행했습니다.</span></footer>
+<video id="v" muted playsinline preload="auto" src="compare.mp4"></video>
+</main>
+<script>
+const el=id=>document.getElementById(id),v=el('v'),metrics=[[{"total": 151.058}, {"total": 146.979}, {"total": 42.955}], [{"total": 142.754}, {"total": 139.443}, {"total": 37.676}]],labels=['Ref2VA · 20','Singularity V3 · 20','V3 Turbo · 4'],xy=[[656,52],[16,472],[656,472]];
+let scene=0,order=[0,1,2],reveal=false,frame=0;
+const canvases=order.map(i=>{let box=document.createElement('article');box.innerHTML='<div class="line"><b></b><span></span></div><canvas width="608" height="352"></canvas>';el('grid').append(box);return box.querySelector('canvas').getContext('2d')});
+function info(){
+ el('a').classList.toggle('on',!scene);el('b').classList.toggle('on',!!scene);
+ el('hint').textContent=scene?'눈을 뜨고 미소 짓는 동작, 얼굴 윤곽과 꽃잎의 흐름을 비교해 보세요.':'부표가 물에서 떨어지는 순간과 이륙 후 기체가 화면에 얼마나 남는지 살펴보세요.';
+ el('seed').textContent='Seed '+(20261222+scene);
+ document.querySelectorAll('article').forEach((a,i)=>{let k=order[i],m=metrics[scene][k];a.querySelector('b').textContent='ABC'[i]+(reveal?'　'+labels[k]:'');a.querySelector('span').textContent=reveal?m.total.toFixed(2)+'초':''});
+ el('reveal').textContent=reveal?'모델명 가리기':'모델명과 시간 보기';
+ el('detail').innerHTML=reveal?'<br>시간은 ComfyUI 실행 시작부터 저장 완료까지입니다. 캐시와 첫 로드 비용이 포함됩니다. 이 장면에서 V3 Turbo는 V3 20스텝보다 '+(metrics[scene][1].total/metrics[scene][2].total).toFixed(2)+'배 빨랐습니다.':'';
+}
+function draw(){
+ if(v.readyState<2||v.seeking)return;
+ let n=Math.floor(v.currentTime*24+0.0001)-scene*124;
+ if(n<0||n>=124){if(!v.paused)jump(0);return}
+ frame=n;el('seek').value=n;el('pos').value=(n+1)+' / 124';
+ order.forEach((k,i)=>canvases[i].drawImage(v,...xy[k],608,352,0,0,608,352))
+}
+function jump(n){v.currentTime=(scene*124+Math.max(0,Math.min(123,n))+.15)/24}
+function shuffle(initial=false){let old=initial?'':order.join();do{for(let i=2;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}while(order.join()===old);reveal=false;info();draw()}
+function change(s){scene=s;v.pause();jump(0);shuffle()}
+el('a').onclick=()=>change(0);el('b').onclick=()=>change(1);
+el('mix').onclick=()=>shuffle();el('reveal').onclick=()=>{reveal=!reveal;info()};
+el('play').onclick=()=>{if(v.paused){if(frame===123)jump(0);v.play()}else v.pause()};
+el('rate').onchange=e=>v.playbackRate=+e.target.value;
+el('seek').oninput=e=>{v.pause();jump(+e.target.value)};
+el('prev').onclick=()=>{v.pause();jump(frame-1)};el('next').onclick=()=>{v.pause();jump(frame+1)};
+v.onplay=()=>el('play').textContent='정지';v.onpause=()=>el('play').textContent='재생';
+v.onended=()=>{jump(0);v.play()};v.onloadeddata=v.onseeked=draw;
+function tick(){if(!v.paused)draw();requestAnimationFrame(tick)}shuffle(true);tick()
+</script></html>
