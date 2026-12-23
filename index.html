@@ -1339,7 +1339,7 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     "runtime": "Muse Inference INT4 · llama.cpp Q8_0 · 모두 DFlash 켬",
     "metric": "49.1 : 36.1",
     "unit": "토큰/초 · 4비트 : 8비트 · 한국어 생성",
-    "context": "한국어 생성은 4비트가 36% 빠르고, 어려운 60문제에서는 8비트가 5개 더 맞혔습니다. 코딩·계산은 8비트, 글쓰기·긴 문서는 4비트를 추천합니다.",
+    "context": "OpenCode 개발 과제는 둘 다 만점이고 4비트가 1.5배 빨리 끝냈습니다. 어려운 60문제에서는 8비트가 5개 더 맞혔습니다. 개발·글쓰기·긴 문서는 4비트, 계산·논리는 8비트를 추천합니다.",
     "rows": [
       [
         "코드 생성 4비트 / 8비트",
@@ -1356,6 +1356,10 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
       [
         "기본 21문제 × 2회 정답",
         "41 / 42"
+      ],
+      [
+        "OpenCode 개발 과제 12회 · 평균 시간",
+        "모두 만점 · 37 / 55초"
       ],
       [
         "최대 상주 메모리",
@@ -1376,6 +1380,10 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
         "text/muse-glimmer-1-5/4bit-8bit/#quality"
       ],
       [
+        "OpenCode 개발 과제",
+        "text/muse-glimmer-1-5/4bit-8bit/#opencode"
+      ],
+      [
         "문제별 결과",
         "text/muse-glimmer-1-5/4bit-8bit/#items"
       ]
@@ -1392,7 +1400,8 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
       "Q8_0",
       "GGUF",
       "양자화",
-      "DFlash"
+      "DFlash",
+      "OpenCode"
     ]
   },
   {
@@ -4076,6 +4085,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-23', kind: '추가', title: 'Muse Glimmer 1.5 30B 4비트·8비트 OpenCode 개발 과제', href: 'text/muse-glimmer-1-5/4bit-8bit/#opencode' },
   { date: '2026-12-23', kind: '추가', title: 'Muse Glimmer 1.5 30B · 4비트와 8비트 비교 · 용도별 추천', href: 'text/muse-glimmer-1-5/4bit-8bit/' },
   { date: '2026-12-23', kind: '추가', title: 'Meta DeFormer · Suno 음원 5곡 실측 · 4분 54초 곡을 4분 48초에 12트랙으로 분리', href: 'audio/deformer/' },
   { date: '2026-12-23', kind: '추가', title: 'Cloudflare Clef-2 · 한국어 도구 선택 130.70ms · 한국어 의사결정 35문항 실측', href: 'text/clef-2/' },
