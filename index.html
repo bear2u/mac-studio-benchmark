@@ -2486,6 +2486,29 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ]
   },
   {
+    "id": "deformer",
+    "group": "audio",
+    "model": "Meta DeFormer · Suno 음원 12트랙 분리",
+    "parameters": "S 46.0M · M 152.5M",
+    "parameterNote": "공식 가중치를 MLX로 변환해 보컬과 악기 등 12개 트랙으로 분리했습니다.",
+    "parameterSource": "https://huggingface.co/facebook/DeFormer",
+    "detailPage": "audio/deformer/",
+    "runtime": "Apple M5 Ultra · MLX 0.33.0 · FP16",
+    "metric": "287.54",
+    "unit": "초 · S로 4분 54.4초 전곡 분리 및 WAV 저장",
+    "context": "Suno 5곡에서 7회 측정했습니다. 같은 13초 구간을 처리하는 데 S는 9.20초, M은 37.38초가 걸렸습니다.",
+    "rows": [
+      ["13초 구간 · MLX 최대 메모리", "S 7.39 GB · M 11.23 GB"],
+      ["출력", "48 kHz 스테레오 · 32비트 float WAV"]
+    ],
+    "files": [
+      ["곡별 처리 시간과 메모리", "audio/deformer/#timing"],
+      ["12개 트랙의 신호 크기", "audio/deformer/#tracks"],
+      ["S·M과 Suno 기준 트랙 비교", "audio/deformer/#reference"]
+    ],
+    "modelIds": ["DeFormer-S", "DeFormer-M", "디포머", "수노", "음악", "보컬", "MR", "드럼", "베이스", "스템", "stem separation"]
+  },
+  {
     "id": "window-seat-edits",
     "group": "audio",
     "model": "창가 자리 · AI 편곡과 보컬 분리",
@@ -3986,6 +4009,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-23', kind: '추가', title: 'Meta DeFormer · Suno 음원 5곡 실측 · 4분 54초 곡을 4분 48초에 12트랙으로 분리', href: 'audio/deformer/' },
   { date: '2026-12-23', kind: '추가', title: 'Cloudflare Clef-2 · 한국어 도구 선택 130.70ms · 한국어 의사결정 35문항 실측', href: 'text/clef-2/' },
   { date: '2026-12-22', kind: '추가', title: 'H3 V3 Turbo · 고양이, 골든 리트리버, 판다 동물 스왑 4분할 비교', href: 'video/h3-animal-swap/' },
   { date: '2026-12-22', kind: '추가', title: 'H3 V3 Turbo × RGB MoCap · 전신 모션 캡처 4분할 합본', href: 'video/h3-rgb-mocap/' },
