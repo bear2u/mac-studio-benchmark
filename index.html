@@ -1329,6 +1329,73 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     }
   },
   {
+    "id": "muse-glimmer-4bit-8bit",
+    "group": "text",
+    "model": "Muse Glimmer 1.5 30B · 4비트와 8비트 비교",
+    "parameters": "29.78B · Dense",
+    "parameterNote": "4비트 16.24GB(ExecuTorch INT4) · 8비트 29.61GB(GGUF Q8_0)",
+    "parameterSource": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "detailPage": "text/muse-glimmer-1-5/4bit-8bit/",
+    "runtime": "Muse Inference INT4 · llama.cpp Q8_0 · 모두 DFlash 켬",
+    "metric": "49.1 : 36.1",
+    "unit": "토큰/초 · 4비트 : 8비트 · 한국어 생성",
+    "context": "한국어 생성은 4비트가 36% 빠르고, 어려운 60문제에서는 8비트가 5개 더 맞혔습니다. 코딩·계산은 8비트, 글쓰기·긴 문서는 4비트를 추천합니다.",
+    "rows": [
+      [
+        "코드 생성 4비트 / 8비트",
+        "131.9 / 113.8토큰/초"
+      ],
+      [
+        "19,511토큰 입력 후 첫 토큰",
+        "9.40초 / 17.50초"
+      ],
+      [
+        "생성 문제 60개 정답",
+        "53 / 58"
+      ],
+      [
+        "기본 21문제 × 2회 정답",
+        "41 / 42"
+      ],
+      [
+        "최대 상주 메모리",
+        "17.9 / 32.0GiB"
+      ]
+    ],
+    "files": [
+      [
+        "용도별 추천",
+        "text/muse-glimmer-1-5/4bit-8bit/#guide"
+      ],
+      [
+        "속도 비교",
+        "text/muse-glimmer-1-5/4bit-8bit/#speed"
+      ],
+      [
+        "유형별 정답률",
+        "text/muse-glimmer-1-5/4bit-8bit/#quality"
+      ],
+      [
+        "문제별 결과",
+        "text/muse-glimmer-1-5/4bit-8bit/#items"
+      ]
+    ],
+    "modelIds": [
+      "Muse Glimmer",
+      "뮤즈 글리머",
+      "뮤즈",
+      "글리머",
+      "메타",
+      "4비트",
+      "8비트",
+      "INT4",
+      "Q8_0",
+      "GGUF",
+      "양자화",
+      "DFlash"
+    ]
+  },
+  {
     "id": "ideogram-46",
     "detailPage": "image/ideogram-46/",
     "group": "image",
@@ -4009,6 +4076,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-23', kind: '추가', title: 'Muse Glimmer 1.5 30B · 4비트와 8비트 비교 · 용도별 추천', href: 'text/muse-glimmer-1-5/4bit-8bit/' },
   { date: '2026-12-23', kind: '추가', title: 'Meta DeFormer · Suno 음원 5곡 실측 · 4분 54초 곡을 4분 48초에 12트랙으로 분리', href: 'audio/deformer/' },
   { date: '2026-12-23', kind: '추가', title: 'Cloudflare Clef-2 · 한국어 도구 선택 130.70ms · 한국어 의사결정 35문항 실측', href: 'text/clef-2/' },
   { date: '2026-12-22', kind: '추가', title: 'H3 V3 Turbo · 고양이, 골든 리트리버, 판다 동물 스왑 4분할 비교', href: 'video/h3-animal-swap/' },
