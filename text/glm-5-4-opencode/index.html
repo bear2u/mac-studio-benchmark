@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLM-5.4로 쇼핑몰을 만들 수 있을까? | Mac AI 벤치마크</title>
+<meta name="description" content="M5 Ultra 256GB에서 AtomicChat GLM-5.4 GSQ-RCO IQ1_M과 OpenCode로 한국어 쇼핑몰을 개발한 기록. 입력 126.73토큰/초, 출력 17.08토큰/초, 메모리 할당 175.79GiB와 반복 오류를 분석했습니다.">
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/text/glm-5-4-opencode/">
+<link rel="stylesheet" href="../muse-glimmer-1-5/site.css">
+<style>
+.lead{grid-template-columns:1.32fr 1fr;gap:5%}.lead h1{font-size:clamp(2rem,3.7vw,3.05rem)}.probe .mono{margin-bottom:17px;gap:8px}.probe ol{list-style:none;margin:0;padding:0}.probe li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff25;padding:12px 0;gap:12px}.probe li:last-child{padding-bottom:0}.probe li span{color:#b0eedf;font-size:.89rem}.probe li:last-child span{color:#ffc387}.probe code{color:white}section{padding-top:40px}section p{max-width:875px}.review{font-size:1.08rem}.linebar{display:flex;gap:3px;height:22px;border-radius:5px;overflow:hidden;margin:20px 0 14px}.linebar i{background:var(--c);flex:var(--t)}.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.legend b{display:block;font-size:1.23rem}.legend span{font-size:.9rem;color:#455d76}.legend span:before{content:"";display:inline-block;background:var(--c);height:10px;width:10px;border-radius:2px;margin-right:7px}.first{--c:#1865a7;--t:205}.second{--c:#008070;--t:352}.third{--c:#cb5c29;--t:743}.fourth{--c:#8490aa;--t:436}.legend+p{margin-top:19px}.scroll{overflow-x:auto}.scroll table{min-width:575px}.bad td{background:#fff3e8;color:#793412}h3{letter-spacing:-.02em}.meter{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px}.meter output{font-size:1.18rem;font-weight:720;color:var(--teal)}.meter input{accent-color:var(--teal);flex:1;min-width:110px}.grid .panel{min-width:0}.links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px}footer{margin:36px 0 0;padding:24px 0 38px;border-top:1px solid var(--line)}.badge{color:#aa461b;font-weight:700}.caveat{border-left:4px solid #c65320;padding-left:17px;margin-top:20px}.stats small{display:block}.stats dd{line-height:1.45}nav a:hover{text-decoration:underline}#review{padding-top:32px}
+@media(max-width:780px){.lead{grid-template-columns:1fr;gap:24px}.legend{grid-template-columns:1fr 1fr}.probe{padding:16px}.stats dd{text-align:right}.meter input{order:3;flex-basis:100%}.meter output{margin-left:auto}nav .wrap{gap:17px}.probe li{padding:8px 0}section{padding-top:30px}.review{font-size:1rem}}
+@media(max-width:440px){.stats small{display:inline;font-size:.75rem}.stats dd{font-size:1.12rem}.stats{gap:7px}.lead h1{font-size:1.95rem}.probe li span{font-size:.82rem}}
+</style></head>
+<body id="top">
+<header><div class="wrap top"><a href="../../?section=text#glm-5-4-opencode">← Mac AI 벤치마크</a><time datetime="2026-12-24">2026.12.24</time></div></header>
+<div class="hero"><div class="wrap">
+<div class="lead"><div><div class="over">GLM-5.4　/　OPENCODE　/　M5 ULTRA</div>
+<h1>GLM-5.4로 쇼핑몰을<br>만들 수 있을까?</h1>
+<p><b>29분 34초가 지나도 주문을 넣을 수 없었습니다.</b> GLM이 화면과 스타일을 저장한 뒤, 상품 데이터를 반복하다가 JavaScript 생성에 실패했습니다. 두 번째 시도는 생성 도중 중단했습니다.</p>
+</div>
+<div class="probe"><div class="mono">SIDE B RECORDS <span>미완성</span></div>
+<ol><li><code>index.html</code><span>3분 25초에 저장</span></li><li><code>style.css</code><span>9분 17초에 저장</span></li><li><code>app.js</code><span>저장되지 않음</span></li></ol></div></div>
+<dl class="stats"><div><dt>1차 입력 처리</dt><dd>126.73 <small>토큰/초</small></dd></div><div><dt>1차 출력 생성</dt><dd>17.08 <small>토큰/초</small></dd></div><div><dt>서버 메모리 할당</dt><dd>175.79 <small>GiB · Metal + 호스트</small></dd></div></dl>
+</div></div>
+<nav><div class="wrap"><a href="#review">사용 후기</a><a href="#timeline">개발 기록</a><a href="#speed">토큰 속도</a><a href="#memory">메모리</a><a href="#method">측정 조건</a></div></nav>
+<main class="wrap">
+<section id="review"><span class="num">01　/　사용 후기</span><h2>긴 작업을 한 번에 맡기기엔 불안정했습니다</h2>
+<p class="review">OpenCode에서 빈 폴더를 열고 한국어 음반 쇼핑몰을 부탁했습니다. GLM은 첫 디렉터리 조회가 권한 설정에 막히자 다른 도구로 파일 목록을 확인했습니다. 상품 상세, 장바구니, 주문 양식의 HTML과 모바일용 CSS까지 스스로 작성했습니다.</p>
+<p>가장 오래 기다린 결과물은 파일로 남지 않았습니다. 첫 JavaScript 작성 요청에만 <strong>12분 6초</strong>가 걸렸고, 같은 상품 번호를 134번 썼습니다. 출력 상한에 걸리면서 OpenCode가 불완전한 쓰기 요청을 실행하지 못했습니다. 이 한 번에 1차 출력 토큰의 약 59%를 썼습니다.</p>
+<p class="caveat"><strong>개발에 쓴다면</strong> 상품 목록, 장바구니, 주문 검증을 따로 요청하고 매번 파일 저장과 테스트 통과를 확인하겠습니다. 이번 구성은 빠르게 수정 결과를 확인하거나 긴 개발을 통째로 맡기는 용도로 추천하기 어렵습니다. 작은 작업을 나눴을 때의 성공률은 별도 검증이 필요합니다.</p></section>
+<section id="timeline"><span class="num">02　/　개발 기록</span><h2>시간을 어디에 썼나</h2>
+<figure class="panel"><h3>OpenCode 실행 시간 합계 28분 56초</h3><div class="linebar" aria-hidden="true"><i class="first"></i><i class="second"></i><i class="third"></i><i class="fourth"></i></div>
+<div class="legend"><div class="first"><span>첫 HTML 저장까지</span><b>3분 25초</b></div><div class="second"><span>이후 CSS 저장까지</span><b>5분 52초</b></div><div class="third"><span>JS 시도와 1차 종료</span><b>12분 23초</b></div><div class="fourth"><span>재시도 후 중단</span><b>7분 16초</b></div></div>
+<figcaption>1차 21분 40초와 2차 7분 16초를 합쳤습니다. 서버 재시작과 설정 변경 38초를 포함한 전체 경과 시간은 29분 34초입니다.</figcaption></figure>
+<div class="grid"><div class="panel"><h3>1차 · 출력 상한 도달</h3><p>온도 0.25, 응답당 최대 12,288토큰으로 시작했습니다. 세 번째 파일에 같은 상품이 거듭 등장했습니다. 쓰기 요청이 실패한 뒤 자동 재시도를 중지했습니다.</p></div>
+<div class="panel"><h3>2차 · 요청에 따라 중단</h3><p>온도 0.7, 최대 8,192토큰, DRY 반복 억제를 적용했습니다. 새 세션이 기존 두 파일을 읽었습니다. 마지막 주기 로그는 생성 5,239토큰, 초당 16.96토큰이었습니다. 저장 전에 실행을 중단해 설정 변경의 효과는 판단할 수 없습니다.</p></div></div>
+<p class="note">두 파일의 내용이 OpenCode 쓰기 기록과 일치했습니다. 사람이 쇼핑몰 코드를 수정하지 않았습니다. 검색·정렬·장바구니·배송비 계산·모의 주문은 동작을 검증하지 못했습니다.</p></section>
+<section id="speed"><span class="num">03　/　속도</span><h2>입력을 읽는 속도와 코드를 쓰는 속도</h2>
+<p>첫 요청은 시스템 지침과 도구 정의를 포함해 5,617토큰이었습니다. 이를 읽는 데 42.10초, OpenCode에서 첫 이벤트가 보이기까지 43.8초가 걸렸습니다.</p>
+<div class="table scroll" tabindex="0" role="region" aria-label="1차 시도 단계별 토큰 처리량"><table><thead><tr><th>1차 요청</th><th>새 입력 토큰</th><th>입력 토큰/초</th><th>출력 토큰</th><th>출력 토큰/초</th></tr></thead><tbody>
+<tr><td>폴더 조회</td><td>5,617</td><td>133.41</td><td>13</td><td>17.17</td></tr>
+<tr><td>파일 검색</td><td>98</td><td>67.69</td><td>11</td><td>17.34</td></tr>
+<tr><td>HTML 저장</td><td>8</td><td>33.02</td><td>2,756</td><td>17.42</td></tr>
+<tr><td>CSS 저장</td><td>2,771</td><td>120.72</td><td>5,691</td><td>17.27</td></tr>
+<tr class="bad"><td>JS 저장 실패</td><td>10</td><td>28.25</td><td>12,288</td><td>16.93</td></tr>
+<tr class="accent"><td>합계와 평균 속도</td><td>8,504</td><td>126.73</td><td>20,759</td><td>17.08</td></tr></tbody></table></div>
+<p class="note">1차 요청 5건의 서버 로그를 합산했습니다. 캐시에서 읽은 31,307토큰은 새 입력에서 제외했습니다. 출력에는 도구 호출과 반복된 내용도 포함됩니다. llama.cpp의 생성 속도 계산에 맞춰 요청당 첫 토큰을 제외한 20,754토큰을 생성 시간 1,214.79초로 나눴습니다.</p>
+<div class="panel"><h3>출력 길이에 따른 예상 대기 시간</h3><div class="meter"><label for="amount" id="amt">5,000토큰</label><input type="range" min="500" max="12000" step="500" value="5000" id="amount"><output id="estimate" for="amount">약 4분 53초</output></div><p class="note">초당 17.08토큰 기준입니다. 입력 처리, 도구 실행, 재시도 시간은 추가로 듭니다.</p></div></section>
+<section id="memory"><span class="num">04　/　메모리</span><h2>32,768토큰 설정에서 약 176GiB 할당</h2>
+<p>서버가 보고한 Metal 버퍼는 174.76GiB, 호스트 버퍼는 1.03GiB였습니다. Mac의 통합 메모리에서 함께 사용합니다. 운영체제와 OpenCode 등 다른 앱에도 여유 공간이 필요합니다.</p>
+<div class="table"><table><thead><tr><th>할당 항목</th><th>MiB</th><th>GiB</th></tr></thead><tbody>
+<tr><td>Metal 모델</td><td>175,453</td><td>171.34</td></tr><tr><td>Metal 문맥</td><td>3,000</td><td>2.93</td></tr><tr><td>Metal 계산</td><td>502</td><td>0.49</td></tr><tr><td>호스트</td><td>1,056</td><td>1.03</td></tr><tr class="accent"><td>서버 합계</td><td>180,012</td><td>175.79</td></tr></tbody></table></div>
+<p class="note">서버 종료 시 기록한 버퍼 할당량입니다. 시스템 전체 최대 사용량과 최소 필요 사양은 측정하지 않았습니다. 항목별 반올림으로 1MiB 차이가 있습니다. 1차 추론 중 약 1초 간격으로 수집한 기기 전체 GPU 사용률은 평균 98.93%였습니다.</p></section>
+<section id="method"><span class="num">05　/　측정 조건</span><h2>사용한 모델과 실행 환경</h2>
+<div class="panel"><h3>AtomicChat GLM-5.4 GSQ-RCO GGUF · IQ1_M</h3>
+<p>Apple M5 Ultra · 통합 메모리 256GB · macOS 27.2.1 · 외장 SSD에 GGUF 5개 파일 총 185GB. 서버가 보고한 모델은 743.38B MoE이며 표시 형식은 744B.A40B입니다.</p>
+<p>OpenCode CLI 1.19.6의 Build 에이전트에 로컬 모델 한 개만 연결했습니다. GLM Loop를 지원하는 llama.cpp 빌드에서 Metal로 79/79 레이어를 처리했습니다. 단일 슬롯, 문맥 32,768토큰, 사고 토큰 예산 0을 사용했습니다.</p>
+<p>이 기록은 특정 양자화판으로 한 가지 개발 과제를 수행한 사례입니다. GLM-5.4 원본이나 다른 실행 환경으로 일반화하기 어렵습니다.</p>
+<div class="links"><a href="https://huggingface.co/AtomicChat/GLM-5.4-GSQ-RCO-GGUF/tree/2779be73fd2c6dbd188cd04635d0fcd39867277a">모델 파일</a><a href="https://github.com/AtomicBot-ai/llama.cpp/commit/2f8813fff5d54c2c8fbf736daddb16d0b0650890">llama.cpp 소스</a><a href="metrics.json" download>측정값 JSON 내려받기</a></div></div>
+<details><summary>개발 과제와 판정 기준</summary><div><p>외부 라이브러리나 네트워크 없이 열리는 한국어 LP 쇼핑몰을 요청했습니다. 8개 이상의 앨범과 자체 제작 재킷, 검색·필터·정렬, 상품 상세, 새로고침 후에도 유지되는 장바구니와 수량 변경, 5만원 이상 무료 배송, 입력 검증과 모의 주문 완료까지가 범위였습니다.</p><p>유일한 개발자는 GLM이었습니다. 파일을 읽고 편집하는 도구와 제한된 셸 명령만 허용했습니다. 화면부터 주문 완료까지 동작해야 완성으로 간주했습니다.</p></div></details></section>
+<footer><a href="../../?section=text#glm-5-4-opencode">← 텍스트 모델 목록</a><a href="#top">맨 위로 ↑</a></footer>
+</main>
+<script>
+const amount=document.querySelector('#amount');
+function estimate(){
+ const n=Number(amount.value),s=Math.round(n/17.08);
+ document.querySelector('#amt').textContent=n.toLocaleString('ko-KR')+'토큰';
+ document.querySelector('#estimate').textContent='약 '+(s>=60?Math.floor(s/60)+'분 ':'')+s%60+'초';
+}
+amount.addEventListener('input',estimate);estimate();
+</script></body></html>

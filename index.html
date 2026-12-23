@@ -178,7 +178,7 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
   <div class="shell">
     <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
     <a class="music-nav" href="?section=music">음악</a>
-    <time class="date" datetime="2026-12-23">2026.12.23</time>
+    <time class="date" datetime="2026-12-24">2026.12.24</time>
   </div>
 </header>
 <section class="hero" aria-labelledby="title">
@@ -466,6 +466,57 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
       "G7",
       "LoRA"
     ]
+  },
+  {
+    "id": "glm-5-4-opencode",
+    "group": "text",
+    "model": "GLM-5.4 · OpenCode 쇼핑몰 개발",
+    "parameters": "743.38B · MoE",
+    "parameterNote": "AtomicChat GSQ-RCO IQ1_M · GGUF 185 GB",
+    "parameterSource": "https://huggingface.co/AtomicChat/GLM-5.4-GSQ-RCO-GGUF",
+    "detailPage": "text/glm-5-4-opencode/",
+    "runtime": "llama.cpp · Metal · OpenCode CLI 1.19.6",
+    "metric": "17.08",
+    "unit": "출력 토큰/초 · 1차 시도",
+    "context": "한국어 음반 쇼핑몰 개발을 맡겼습니다. HTML과 CSS는 저장했지만 상품 데이터 반복으로 JavaScript 생성에 실패했습니다. 재시도는 도중에 중단했습니다.",
+    "rows": [
+      [
+        "입력 처리",
+        "126.73토큰/초"
+      ],
+      [
+        "서버 메모리 할당",
+        "175.79 GiB · 32,768토큰 설정"
+      ],
+      [
+        "전체 경과",
+        "29분 34초 · 미완성"
+      ]
+    ],
+    "files": [
+      [
+        "속도와 메모리",
+        "text/glm-5-4-opencode/#speed"
+      ],
+      [
+        "작업 기록과 사용 후기",
+        "text/glm-5-4-opencode/#review"
+      ]
+    ],
+    "modelIds": [
+      "GLM 5.4",
+      "GLM5.4",
+      "GLM-5.4",
+      "AtomicChat",
+      "GSQ-RCO",
+      "IQ1_M",
+      "OpenCode",
+      "오픈코드",
+      "코딩",
+      "쇼핑몰",
+      "llama.cpp"
+    ],
+    "bar": 17.08
   },
   {
     "id": "muse-glimmer-1-5",
@@ -4085,6 +4136,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-24', kind: '추가', title: 'GLM-5.4 × OpenCode · 쇼핑몰 개발 미완성 · 입력 126.73, 출력 17.08토큰/초', href: 'text/glm-5-4-opencode/' },
   { date: '2026-12-23', kind: '추가', title: 'Muse Glimmer 1.5 30B 4비트·8비트 OpenCode 개발 과제', href: 'text/muse-glimmer-1-5/4bit-8bit/#opencode' },
   { date: '2026-12-23', kind: '추가', title: 'Muse Glimmer 1.5 30B · 4비트와 8비트 비교 · 용도별 추천', href: 'text/muse-glimmer-1-5/4bit-8bit/' },
   { date: '2026-12-23', kind: '추가', title: 'Meta DeFormer · Suno 음원 5곡 실측 · 4분 54초 곡을 4분 48초에 12트랙으로 분리', href: 'audio/deformer/' },

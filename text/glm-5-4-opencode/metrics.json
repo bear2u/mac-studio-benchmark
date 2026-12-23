@@ -1,0 +1,222 @@
+{
+  "model": "AtomicChat/GLM-5.4-GSQ-RCO-GGUF",
+  "revision": "2779be73fd2c6dbd188cd04635d0fcd39867277a",
+  "build": "AtomicBot-ai/llama.cpp@2f8813fff5d54c2c8fbf736daddb16d0b0650890",
+  "hardware": "Apple M5 Ultra 256 GB",
+  "opencode": "1.19.6",
+  "date": "2026-12-24",
+  "context": 32768,
+  "parallel": 1,
+  "reasoning_budget": 0,
+  "offload": "79/79",
+  "mib": {
+    "metal_model": 175453,
+    "metal_context": 3000,
+    "metal_compute": 502,
+    "metal_total": 178956,
+    "host_total": 1056
+  },
+  "elapsed_seconds": 1774,
+  "attempts": [
+    {
+      "attempt": 1,
+      "temperature": 0.25,
+      "max_tokens": 12288,
+      "dry_multiplier": 0,
+      "status": "length_limit_then_cancelled",
+      "elapsed": 1300,
+      "steps": 5,
+      "output": 20759,
+      "input_uncached": 8504,
+      "cached": 31307,
+      "first_event": 43.8,
+      "tools": [
+        {
+          "name": "bash",
+          "status": "error",
+          "elapsed": 44.4
+        },
+        {
+          "name": "glob",
+          "status": "completed",
+          "elapsed": 46.5
+        },
+        {
+          "name": "write",
+          "status": "completed",
+          "elapsed": 204.9
+        },
+        {
+          "name": "write",
+          "status": "completed",
+          "elapsed": 557.2
+        },
+        {
+          "name": "write",
+          "status": "error",
+          "elapsed": 1283.6
+        }
+      ],
+      "gpu_busy_samples": 1217,
+      "gpu_mean_pct": 98.93,
+      "gpu_decode_pct": 98.91,
+      "swap_max_mib": 4967.19,
+      "finished_requests": [
+        {
+          "task": 0,
+          "phase": "prompt eval",
+          "tokens": 5617,
+          "ms": 42103.69,
+          "tokens_per_sec": 133.41
+        },
+        {
+          "task": 0,
+          "phase": "eval",
+          "tokens": 13,
+          "ms": 698.91,
+          "tokens_per_sec": 17.17
+        },
+        {
+          "task": 28,
+          "phase": "prompt eval",
+          "tokens": 98,
+          "ms": 1447.76,
+          "tokens_per_sec": 67.69
+        },
+        {
+          "task": 28,
+          "phase": "eval",
+          "tokens": 11,
+          "ms": 576.79,
+          "tokens_per_sec": 17.34
+        },
+        {
+          "task": 42,
+          "phase": "prompt eval",
+          "tokens": 8,
+          "ms": 242.28,
+          "tokens_per_sec": 33.02
+        },
+        {
+          "task": 42,
+          "phase": "eval",
+          "tokens": 2756,
+          "ms": 158180.35,
+          "tokens_per_sec": 17.42
+        },
+        {
+          "task": 2954,
+          "phase": "prompt eval",
+          "tokens": 2771,
+          "ms": 22953.88,
+          "tokens_per_sec": 120.72
+        },
+        {
+          "task": 2954,
+          "phase": "eval",
+          "tokens": 5691,
+          "ms": 329386.29,
+          "tokens_per_sec": 17.27
+        },
+        {
+          "task": 8985,
+          "phase": "prompt eval",
+          "tokens": 10,
+          "ms": 354.04,
+          "tokens_per_sec": 28.25
+        },
+        {
+          "task": 8985,
+          "phase": "eval",
+          "tokens": 12288,
+          "ms": 725945.24,
+          "tokens_per_sec": 16.93
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "dry_multiplier": 0.5,
+      "status": "cancelled_during_generation",
+      "elapsed": 436,
+      "steps": 2,
+      "output": 94,
+      "input_uncached": 8647,
+      "cached": 5547,
+      "first_event": 41.6,
+      "tools": [
+        {
+          "name": "read",
+          "status": "completed",
+          "elapsed": 43.8
+        },
+        {
+          "name": "glob",
+          "status": "completed",
+          "elapsed": 45.4
+        },
+        {
+          "name": "read",
+          "status": "completed",
+          "elapsed": 73.2
+        }
+      ],
+      "gpu_busy_samples": 406,
+      "gpu_mean_pct": 99.0,
+      "gpu_decode_pct": 98.79,
+      "swap_max_mib": 4871.19,
+      "finished_requests": [
+        {
+          "task": 1,
+          "phase": "prompt eval",
+          "tokens": 5480,
+          "ms": 40629.13,
+          "tokens_per_sec": 134.88
+        },
+        {
+          "task": 1,
+          "phase": "eval",
+          "tokens": 68,
+          "ms": 3849.73,
+          "tokens_per_sec": 17.4
+        },
+        {
+          "task": 112,
+          "phase": "prompt eval",
+          "tokens": 3167,
+          "ms": 26315.46,
+          "tokens_per_sec": 120.35
+        },
+        {
+          "task": 112,
+          "phase": "eval",
+          "tokens": 26,
+          "ms": 1469.16,
+          "tokens_per_sec": 17.02
+        }
+      ],
+      "last_periodic_log": {
+        "output_tokens": 5239,
+        "tokens_per_second": 16.96,
+        "input_with_cache": 15163
+      }
+    }
+  ],
+  "files": [
+    {
+      "name": "index.html",
+      "bytes": 8654,
+      "sha256": "3a5cd2886c19fdc2855e828d844d4eab2f96fd7150f1d16ee7f5dd8269dbf786",
+      "exact_opencode_match": true
+    },
+    {
+      "name": "style.css",
+      "bytes": 16799,
+      "sha256": "edeb04b25334639dab8588687d11b6a19214018198e707c9d06fa38dde905bef",
+      "exact_opencode_match": true
+    }
+  ],
+  "note": "Token totals include only requests with final timings. The final partial output of attempt 2 is separate. Memory figures are rounded buffer allocations, not system peaks."
+}
