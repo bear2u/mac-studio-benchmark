@@ -1,0 +1,1116 @@
+{
+  "title": "Qwen3-TTS · 한국어 개발 해설 3호",
+  "run_date_kst": "2026-12-23",
+  "audit_date_kst": "2026-12-24",
+  "environment": {
+    "model": "Qwen3-TTS-Dev03-1.7B-MLX-v3",
+    "base": "Qwen3-TTS-12Hz-1.7B-VoiceDesign-bf16",
+    "gpu": "Apple M5 Ultra",
+    "speaker": "dev03",
+    "temperature": 0.84,
+    "sub_temperature": 0.91,
+    "seed": 45,
+    "python": "3.12.16",
+    "mlx": "0.32.5",
+    "mlx_audio": "0.6.9",
+    "mlx_whisper": "0.4.3",
+    "memory_gib": 256,
+    "os": "macOS 27.2.1",
+    "sample_rate_hz": 24000,
+    "channels": 1,
+    "pcm_bits": 16,
+    "format": "MLX BF16",
+    "hardware": "Mac Studio M5 Ultra"
+  },
+  "design": {
+    "description": "차분한 중저음의 개발자. 낮고 고른 음역으로 또렷하게 설명하는 여성 해설.",
+    "prompt": "A mature native Korean female documentary narrator in her late thirties. Low, clear, warm alto speaking register and smooth, grounded chest resonance. Standard Seoul Korean. Calm, even, matter-of-fact technical narration at a natural conversational pace. Restrained, narrow pitch range from start to end, with soft falling sentence endings. Steady volume, precise articulation and measured pauses. Clean dry studio recording.",
+    "seed": 45,
+    "temperature": 0.64,
+    "reference_seconds": 13.12,
+    "code_shape": [
+      164,
+      16
+    ],
+    "spoken": "버튼을 한 번만 클릭했는데, 에이피아이 요청이 두 번 발생했습니다. 크롬 개발자 도구에서 네트워크 탭을 열어 보겠습니다. 같은 주소로 보낸 요청이 두 개 보입니다.",
+    "context_frames_exclusive_end": {
+      "full": [
+        0,
+        162
+      ],
+      "pair": [
+        0,
+        117
+      ],
+      "late": [
+        67,
+        162
+      ]
+    },
+    "generation_temperatures": [
+      0.8,
+      0.84,
+      0.85,
+      0.88,
+      0.87,
+      0.9
+    ],
+    "generation_batch": 12
+  },
+  "selection": {
+    "candidates": {
+      "count": 337,
+      "seconds": 2132.32
+    },
+    "transcript_match": {
+      "count": 303,
+      "seconds": 1868.16
+    },
+    "selected": {
+      "count": 214,
+      "seconds": 1291.12
+    },
+    "sets": {
+      "train": {
+        "count": 171,
+        "seconds": 1002.72,
+        "frames": 11230,
+        "trimmed_seconds": 898.4
+      },
+      "validation": {
+        "count": 24,
+        "seconds": 154.08,
+        "frames": 1740,
+        "trimmed_seconds": 139.2
+      },
+      "test": {
+        "count": 19,
+        "seconds": 134.32,
+        "frames": 1548,
+        "trimmed_seconds": 123.84
+      }
+    },
+    "prefix_mix": {
+      "pair": 120,
+      "full": 181,
+      "late": 36
+    },
+    "exclusions_overlapping": {
+      "listening": 1,
+      "median_f0": 74,
+      "pitch_tails": 3,
+      "edge_silence": 34,
+      "transcript": 34,
+      "speech_rate": 2,
+      "token_limit": 1
+    },
+    "criteria": {
+      "normalized_cer": 0,
+      "pitch_median_inclusive_hz": [
+        161,
+        212
+      ],
+      "pitch_p10_above_hz": 119,
+      "pitch_p90_below_hz": 286,
+      "asr_avg_logp_above": -0.4,
+      "characters_per_span_second_exclusive": [
+        3.55,
+        9.25
+      ],
+      "leading_s_below": 1.17,
+      "trailing_s_below": 1.1,
+      "frames_below": "limit - 2",
+      "manual_exclusions": 1
+    }
+  },
+  "training": {
+    "train": 171,
+    "validation": 24,
+    "epochs": 4,
+    "batch_size": 7,
+    "steps": 100,
+    "seconds": 107.55688525000005,
+    "optimizer": "AdamW",
+    "lr_scale": 7.1e-05,
+    "seed": 948,
+    "wd": 0.01,
+    "lr_warmup_steps": 12,
+    "gradient_clip": 1,
+    "rank": 16,
+    "adapter_multiplier": 2,
+    "trainable": 5701632,
+    "projections": [
+      "q_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "stacks": [
+      "talker.model",
+      "talker.code_predictor.model"
+    ],
+    "heldout": 19,
+    "auxiliary_weight": 0.3,
+    "aux_frames_per_clip_max": 16,
+    "selected_epoch": 3,
+    "trace": [
+      {
+        "epoch": 0,
+        "step": 0,
+        "elapsed_s": 1.82,
+        "peak_mlx_gb": null,
+        "validation_loss": 2.90133,
+        "primary": 1.89131,
+        "secondary": 3.36673
+      },
+      {
+        "epoch": 1,
+        "step": 25,
+        "elapsed_s": 42.5,
+        "peak_mlx_gb": 9.89,
+        "validation_loss": 1.6662,
+        "primary": 0.80129,
+        "secondary": 2.88303
+      },
+      {
+        "epoch": 2,
+        "step": 50,
+        "elapsed_s": 67.12,
+        "peak_mlx_gb": 9.89,
+        "validation_loss": 1.63025,
+        "primary": 0.78369,
+        "secondary": 2.82188
+      },
+      {
+        "epoch": 3,
+        "step": 75,
+        "elapsed_s": 87.11,
+        "peak_mlx_gb": 9.89,
+        "validation_loss": 1.62167,
+        "primary": 0.7812,
+        "secondary": 2.80154
+      },
+      {
+        "epoch": 4,
+        "step": 100,
+        "elapsed_s": 107.56,
+        "peak_mlx_gb": 9.89,
+        "validation_loss": 1.62363,
+        "primary": 0.78614,
+        "secondary": 2.7916
+      }
+    ],
+    "lr_formula": "lr_scale * min(step/12, 1) * (0.2 + 0.8 * (1 + cos(pi * step / 100)) / 2)",
+    "tensors": 198,
+    "speaker_index": 3000,
+    "language_index": 2064,
+    "speaker_embedding_shape": [
+      1,
+      2048
+    ],
+    "frame_seconds": 0.08,
+    "codebooks": 16,
+    "candidate_generation_loops_s": [
+      29.2,
+      18.1,
+      430.7
+    ]
+  },
+  "loss_audit": {
+    "device": "Apple M5 Ultra",
+    "backend": "Device(gpu, 0)",
+    "batch": 7,
+    "seed": 710,
+    "initial": {
+      "validation": [
+        2.90133,
+        1.89131,
+        3.36673
+      ],
+      "test": [
+        2.85327,
+        1.90032,
+        3.1765
+      ]
+    },
+    "selected": {
+      "validation": [
+        1.62167,
+        0.7812,
+        2.80154
+      ],
+      "test": [
+        1.5482,
+        0.74743,
+        2.66925
+      ]
+    },
+    "fused": {
+      "validation": [
+        1.62148,
+        0.7807,
+        2.80258
+      ],
+      "test": [
+        1.54635,
+        0.74614,
+        2.66735
+      ]
+    },
+    "value_order": [
+      "total",
+      "primary",
+      "secondary"
+    ],
+    "post_selection": true
+  },
+  "samples": {
+    "script": "같은 코드를 실행해도 결과가 달라지는 이유는 뭘까요? 이번에는 네트워크 탭을 열고, 서버에 요청이 몇 번 전달되는지 함께 살펴보겠습니다.",
+    "v2": {
+      "path": "media/dev03-v2.wav",
+      "sha256": "2ee22e774d526dd058bcd3e862eb976797def78f331629ed9fbf0c81e60e5f62",
+      "pcm_s16le_sha256": "850aefad9a3aa6bbdcdfa1084945eac9a077452100893e59983353a8edd92d96",
+      "samples": 248800,
+      "seconds": 10.366667,
+      "lufs": -16.0,
+      "true_peak_dbtp": -1.7,
+      "range_lu": 1.4,
+      "f0_p10_median_p90_hz": [
+        154.2,
+        191.2,
+        237.5
+      ],
+      "quiet_spans_s": [
+        [
+          3.51,
+          3.99
+        ],
+        [
+          5.99,
+          6.31
+        ]
+      ],
+      "display_peaks": [
+        2,
+        31,
+        70,
+        58,
+        84,
+        81,
+        54,
+        94,
+        96,
+        87,
+        87,
+        91,
+        90,
+        52,
+        91,
+        93,
+        84,
+        91,
+        86,
+        88,
+        88,
+        79,
+        44,
+        81,
+        80,
+        84,
+        90,
+        84,
+        91,
+        89,
+        42,
+        74,
+        81,
+        95,
+        91,
+        79,
+        87,
+        89,
+        82,
+        80,
+        74,
+        66,
+        83,
+        71,
+        64,
+        69,
+        72,
+        60,
+        62,
+        55,
+        47,
+        69,
+        67,
+        5,
+        1,
+        1,
+        0,
+        0,
+        2,
+        13,
+        81,
+        90,
+        97,
+        92,
+        81,
+        95,
+        95,
+        75,
+        70,
+        40,
+        90,
+        95,
+        38,
+        96,
+        100,
+        81,
+        42,
+        90,
+        51,
+        67,
+        88,
+        84,
+        85,
+        89,
+        84,
+        63,
+        52,
+        71,
+        68,
+        57,
+        23,
+        5,
+        3,
+        3,
+        11,
+        33,
+        94,
+        95,
+        91,
+        89,
+        92,
+        87,
+        92,
+        92,
+        54,
+        83,
+        84,
+        85,
+        84,
+        81,
+        75,
+        73,
+        5,
+        89,
+        88,
+        83,
+        49,
+        74,
+        70,
+        96,
+        94,
+        68,
+        85,
+        67,
+        62,
+        51,
+        40,
+        76,
+        76,
+        40,
+        6,
+        30,
+        83,
+        64,
+        80,
+        86,
+        79,
+        36,
+        82,
+        45,
+        88,
+        85,
+        78,
+        79,
+        87,
+        52,
+        35,
+        49,
+        38,
+        48,
+        47,
+        34,
+        12,
+        1,
+        1,
+        1
+      ]
+    },
+    "v3": {
+      "path": "media/dev03-v3.wav",
+      "sha256": "8c152b9474d7d7613516ba006796de895985d0977db90790ac70ba12152174bb",
+      "pcm_s16le_sha256": "eea1d429667a4484d46d021a91c5cf69ba3732e17663a0734ca0fbcd4d270d70",
+      "samples": 257647,
+      "seconds": 10.735292,
+      "lufs": -16.2,
+      "true_peak_dbtp": -1.7,
+      "range_lu": 2.5,
+      "f0_p10_median_p90_hz": [
+        152.9,
+        192.1,
+        230.6
+      ],
+      "quiet_spans_s": [
+        [
+          3.53,
+          4.07
+        ],
+        [
+          5.85,
+          6.45
+        ],
+        [
+          8.65,
+          9.01
+        ]
+      ],
+      "display_peaks": [
+        0,
+        0,
+        99,
+        100,
+        36,
+        100,
+        86,
+        88,
+        89,
+        95,
+        89,
+        87,
+        51,
+        79,
+        99,
+        73,
+        73,
+        66,
+        79,
+        77,
+        69,
+        21,
+        40,
+        85,
+        86,
+        87,
+        97,
+        82,
+        87,
+        39,
+        69,
+        71,
+        80,
+        83,
+        63,
+        72,
+        67,
+        67,
+        63,
+        61,
+        60,
+        64,
+        59,
+        63,
+        65,
+        53,
+        40,
+        59,
+        55,
+        57,
+        60,
+        29,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2,
+        88,
+        87,
+        100,
+        87,
+        82,
+        77,
+        76,
+        71,
+        59,
+        82,
+        79,
+        32,
+        76,
+        75,
+        50,
+        64,
+        38,
+        68,
+        62,
+        64,
+        64,
+        57,
+        50,
+        34,
+        62,
+        53,
+        16,
+        5,
+        4,
+        3,
+        3,
+        2,
+        2,
+        2,
+        29,
+        41,
+        100,
+        79,
+        93,
+        88,
+        78,
+        76,
+        64,
+        49,
+        59,
+        61,
+        65,
+        67,
+        66,
+        71,
+        27,
+        86,
+        88,
+        71,
+        47,
+        66,
+        71,
+        74,
+        79,
+        71,
+        68,
+        60,
+        57,
+        53,
+        52,
+        53,
+        43,
+        5,
+        2,
+        2,
+        2,
+        20,
+        83,
+        86,
+        76,
+        70,
+        66,
+        50,
+        39,
+        79,
+        79,
+        63,
+        77,
+        66,
+        62,
+        61,
+        51,
+        41,
+        49,
+        48,
+        43,
+        56,
+        38,
+        14,
+        2,
+        1,
+        0
+      ]
+    },
+    "long": {
+      "path": "media/search.flac",
+      "sha256": "85aefdf54f1c79f270f42d3ae33763f08b0e6897d28f438366a422f1c8cbbf98",
+      "pcm_s16le_sha256": "ed4f452c50c4f4ff32d9ee5351df605cd1adbc55db06bdd0838a0255bbb75a6b",
+      "samples": 2019882,
+      "seconds": 84.16175,
+      "lufs": -16.1,
+      "true_peak_dbtp": -1.7,
+      "range_lu": 4.9,
+      "f0_p10_median_p90_hz": [
+        153.8,
+        193.4,
+        234.7
+      ],
+      "windows": [
+        {
+          "start": 0.0,
+          "end": 10.52,
+          "median_hz": 196.27
+        },
+        {
+          "start": 10.52,
+          "end": 21.04,
+          "median_hz": 189.16
+        },
+        {
+          "start": 21.04,
+          "end": 31.561,
+          "median_hz": 188.4
+        },
+        {
+          "start": 31.561,
+          "end": 42.081,
+          "median_hz": 196.34
+        },
+        {
+          "start": 42.081,
+          "end": 52.601,
+          "median_hz": 196.7
+        },
+        {
+          "start": 52.601,
+          "end": 63.121,
+          "median_hz": 193.92
+        },
+        {
+          "start": 63.121,
+          "end": 73.642,
+          "median_hz": 196.98
+        },
+        {
+          "start": 73.642,
+          "end": 84.162,
+          "median_hz": 192.0
+        }
+      ]
+    }
+  },
+  "long_form": {
+    "script": "검색창에 글자를 입력할 때마다 화면이 잠깐 멈춘다면, 어디부터 확인해야 할까요? 오늘은 개발자 도구를 열고, 실제로 어떤 일이 일어나는지 함께 살펴보겠습니다.\n먼저 네트워크 탭에서 기존 기록을 지워 볼게요. 이제 검색창에 짧은 단어를 입력해 보겠습니다. 화면을 보면, 글자를 하나씩 입력할 때마다 새로운 요청이 만들어지죠.\n사용자가 원하는 건 마지막에 입력한 단어의 검색 결과입니다. 그런데 그 앞에 입력한 글자까지 전부 검색하고 있었던 거예요.\n해결 방법은 간단합니다. 글자를 입력한 뒤 바로 검색하는 대신, 잠깐 기다렸다가 입력이 멈추면 그때 한 번만 요청을 보내는 겁니다. 기다리는 동안 글자가 하나 더 들어오면 어떻게 해야 할까요? 앞에서 예약한 작업을 취소하고, 지금부터 다시 시간을 재면 됩니다.\n같은 단어로 한 번 더 확인해 볼게요. 이번에는 입력이 끝난 다음에 요청이 딱 하나만 보입니다. 목록을 다시 그리는 횟수도 눈에 띄게 줄었죠.\n물론 너무 오래 기다리면 검색이 답답하게 느껴질 수 있어요. 화면의 반응을 직접 보면서, 우리 서비스에 맞는 시간을 찾아보세요. 오늘 준비한 내용은 여기까지입니다.",
+    "whisper": "검색창에 글자를 입력할 때마다 화면이 잠깐 멈춘다면 어디부터 확인해야 할까요? 오늘은 개발자 도구를 열고 실제로 어떤 일이 일어나는지 함께 살펴보겠습니다. 먼저 네트워크 탭에서 기존 기록을 지워볼게요. 이제 검색창에 짧은 단어를 입력해보겠습니다. 화면을 보면 글자를 하나씩 입력할 때마다 새로운 요청이 만들어지죠. 사용자가 원하는 건 마지막에 입력한 단어의 검색 결과입니다. 그런데 그 앞에 입력한 글자까지 전부 검색하고 있었던 거예요. 해결 방법은 간단합니다. 글자를 입력한 뒤 바로 검색하는 대신, 잠깐 기다렸다가 입력이 멈추면 그때 한 번만 요청을 보내는 겁니다. 기다리는 동안 글자가 하나 더 들어오면 어떻게 해야 할까요, 앞에서 예약한 작업을 취소하고, 지금부터 다시 시간을 재면 됩니다. 같은 단어로 한 번 더 확인해 볼게요, 이번에는 입력이 끝난 다음의 요청이 딱 하나만 보입니다. 목록을 다시 그리는 횟수도 눈에 띄게 줄었죠. 물론 너무 오래 기다리면 검색이 답답하게 느껴질 수 있어요. 화면의 반응을 직접 보면서 우리 서비스에 맞는 시간을 찾아보세요. 오늘 준비한 내용은 여기까지입니다.",
+    "characters": 567,
+    "normalized_chars": 405,
+    "normalized_edits": 1,
+    "segments": 10,
+    "seconds_to_wav": 57.3,
+    "rtf": 0.6808,
+    "runs": 1
+  },
+  "evaluation": {
+    "batch": 10,
+    "seed": 45,
+    "recognizer": "mlx-community/whisper-large-v3-turbo",
+    "method": "Korean, temperature 0. Text normalized. Separate comparison of two v3 checkpoints. Script 6 matches the initial design text. No match to the 214 selected training, validation or test examples.",
+    "summary": {
+      "epoch1": {
+        "exact": 17,
+        "total": 20,
+        "total_s": 153.68,
+        "edits": 8,
+        "reference_chars": 770
+      },
+      "epoch3": {
+        "exact": 19,
+        "total": 20,
+        "total_s": 161.2,
+        "edits": 1,
+        "reference_chars": 770
+      }
+    },
+    "scripts": [
+      {
+        "id": 1,
+        "script": "사용자가 버튼을 누르면 API 요청이 서버로 전달됩니다. 응답이 도착하면 화면을 다시 그립니다.",
+        "epoch1": {
+          "transcript": "사용자가 버튼을 누르면 API 요청이 서버로 전달됩니다. 응답이 도착하면 화면을 다시 그립니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 7.36,
+          "f0_median_hz": 199
+        },
+        "epoch3": {
+          "transcript": "사용자가 버튼을 누르면 API 요청이 서버로 전달됩니다, 응답이 도착하면 화면을 다시 그립니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.64,
+          "f0_median_hz": 203
+        }
+      },
+      {
+        "id": 2,
+        "script": "같은 페이지를 두 번째 열었을 때, 화면이 더 빨리 뜨는 경우가 있죠.",
+        "epoch1": {
+          "transcript": "같은 페이지를 두 번째 열었을 때 화면이 더 빨리 뜨는 경우가 있죠.",
+          "match": true,
+          "edits": 0,
+          "seconds": 5.12,
+          "f0_median_hz": 207
+        },
+        "epoch3": {
+          "transcript": "같은 페이지를 두 번째 열었을 때 화면이 더 빨리 뜨는 경우가 있죠.",
+          "match": true,
+          "edits": 0,
+          "seconds": 5.04,
+          "f0_median_hz": 207
+        }
+      },
+      {
+        "id": 3,
+        "script": "코드를 한 줄만 바꿨는데, 앱이 눈에 띄게 빨라졌습니다. 어떤 작업이 사라진 걸까요?",
+        "epoch1": {
+          "transcript": "코드를 한 줄만 바꿨는데 앱이 눈에 띄게 빨라졌습니다, 어떤 작업이 사라진 걸까요?",
+          "match": true,
+          "edits": 0,
+          "seconds": 6.8,
+          "f0_median_hz": 177
+        },
+        "epoch3": {
+          "transcript": "코드를 한 줄만 바꿨는데 앱이 눈에 띄게 빨라졌습니다, 어떤 작업이 사라진 걸까요?",
+          "match": true,
+          "edits": 0,
+          "seconds": 6.96,
+          "f0_median_hz": 207
+        }
+      },
+      {
+        "id": 4,
+        "script": "먼저 오류가 발생한 줄에 중단점을 걸어 보겠습니다. 여기서 변수에 어떤 값이 들어 있는지 확인할 수 있습니다.",
+        "epoch1": {
+          "transcript": "먼저 오류가 발생한 줄에 중단점을 걸어보겠습니다, 여기서 변수에 어떤 값이 들어있는지 확인할 수 있습니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.72,
+          "f0_median_hz": 204
+        },
+        "epoch3": {
+          "transcript": "먼저 오류가 발생한 줄에 중단점을 걸어보겠습니다, 여기서 변수에 어떤 값이 들어있는지 확인할 수 있습니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 9.2,
+          "f0_median_hz": 202
+        }
+      },
+      {
+        "id": 5,
+        "script": "같은 코드를 실행해도 결과가 달라지는 이유는 뭘까요? 이번에는 네트워크 탭을 열고, 서버에 요청이 몇 번 전달되는지 함께 살펴보겠습니다.",
+        "epoch1": {
+          "transcript": "같은 코드를 실행해도 결과가 달라지는 이유는 뭘까요? 이번에는 네트워크 탭을 열고 서버의 요청이 몇 번 전달되는지 함께 살펴보겠습니다.",
+          "match": false,
+          "edits": 1,
+          "seconds": 11.2,
+          "f0_median_hz": 205
+        },
+        "epoch3": {
+          "transcript": "같은 코드를 실행해도 결과가 달라지는 이유는 뭘까요, 이번에는 네트워크 탭을 열고 서버의 요청이 몇 번 전달되는지 함께 살펴보겠습니다.",
+          "match": false,
+          "edits": 1,
+          "seconds": 10.48,
+          "f0_median_hz": 205
+        }
+      },
+      {
+        "id": 6,
+        "script": "버튼을 한 번만 클릭했는데, 에이피아이 요청이 두 번 발생했습니다. 크롬 개발자 도구에서 네트워크 탭을 열어 보겠습니다. 같은 주소로 보낸 요청이 두 개 보입니다.",
+        "epoch1": {
+          "transcript": "버튼을 한 번만 클릭했는데 API 요청이 두 번 발생했습니다. 크롬 개발자 도구에서 네트워크 탭을 열어보겠습니다. 같은 주소로 보낸 요청이 두 개 보입니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 12.56,
+          "f0_median_hz": 194
+        },
+        "epoch3": {
+          "transcript": "버튼을 한 번만 클릭했는데 API 요청이 두 번 발생했습니다. 크롬 개발자 도구에서 네트워크 탭을 열어보겠습니다. 같은 주소로 보낸 요청이 두 개 보입니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 12.64,
+          "f0_median_hz": 200
+        }
+      },
+      {
+        "id": 7,
+        "script": "조금 이상하죠? 방금 전까지 잘 되던 코드인데, 왜 새로 고침을 하면 입력한 값이 사라질까요?",
+        "epoch1": {
+          "transcript": "조금 이상하죠, 방금 전까지 잘되던 코드인데 왜 새로 고침을 하면 입력한 값이 사라질까요?",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.4,
+          "f0_median_hz": 227
+        },
+        "epoch3": {
+          "transcript": "조금 이상하죠, 방금 전까지 잘되던 코드인데 왜 새로 고침을 하면 입력한 값이 사라질까요?",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.4,
+          "f0_median_hz": 218
+        }
+      },
+      {
+        "id": 8,
+        "script": "캐시에 남는 건 화면 자체가 아니라, 그 화면을 그리는 데 필요한 파일입니다. 여기서 한 가지 주의할 점이 있어요.",
+        "epoch1": {
+          "transcript": "캐시에 남는 건 화면 자체가 아니라, 그 화면을 그리는 데 필요한 파일입니다, 여기서 한 가지 주의할 점이 있어요.",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.0,
+          "f0_median_hz": 214
+        },
+        "epoch3": {
+          "transcript": "캐시에 남는 건 화면 자체가 아니라, 그 화면을 그리는 데 필요한 파일입니다, 여기서 한 가지 주의할 점이 있어요.",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.88,
+          "f0_median_hz": 215
+        }
+      },
+      {
+        "id": 9,
+        "script": "다시 실행해 보죠. 아까는 삼 초가 걸렸는데, 지금은 일 초도 채 걸리지 않습니다.",
+        "epoch1": {
+          "transcript": "다시 실행해 보죠, 아까는 3초가 걸렸는데 지금은 1초도 채 걸리지 않습니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 6.16,
+          "f0_median_hz": 187
+        },
+        "epoch3": {
+          "transcript": "다시 실행해 보죠, 아까는 3초가 걸렸는데 지금은 1초도 채 걸리지 않습니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 6.88,
+          "f0_median_hz": 205
+        }
+      },
+      {
+        "id": 10,
+        "script": "첫 화면을 띄울 때마다 같은 정보를 불러온다면, 어디부터 확인해야 할까요? 저는 먼저 네트워크 탭을 열어 봅니다. 요청이 몇 번 나가는지, 또 어느 구간에서 오래 기다리는지 살펴보는 거죠.",
+        "epoch1": {
+          "transcript": "첫 화면을 띄울 때마다 같은 정보를 불러온다면 어디부터 확인해야 할까요? 그저는 먼저 네트워크 탭을 열어봅니다. 요청이 몇 번 나가는지 또 어느 구간에서 오래 기다리는지 살펴보는 거죠.",
+          "match": false,
+          "edits": 1,
+          "seconds": 14.24,
+          "f0_median_hz": 183
+        },
+        "epoch3": {
+          "transcript": "첫 화면을 띄울 때마다 같은 정보를 불러온다면 어디부터 확인해야 할까요? 저는 먼저 네트워크 탭을 열어봅니다. 요청이 몇 번 나가는지, 또 어느 구간에서 오래 기다리는지 살펴보는 거죠.",
+          "match": true,
+          "edits": 0,
+          "seconds": 15.04,
+          "f0_median_hz": 182
+        }
+      },
+      {
+        "id": 11,
+        "script": "이 값은 매번 달라집니다. 그러니까, 딱 한 번 나온 숫자만 보고 판단하면 안 되겠죠.",
+        "epoch1": {
+          "transcript": "이 값은 매번 달라집니다, 그러니까 딱 한 번 나온 숫자만 보고 판단하면 안 되겠죠.",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.32,
+          "f0_median_hz": 201
+        },
+        "epoch3": {
+          "transcript": "이 값은 매번 달라집니다, 그러니까 딱 한 번 나온 숫자만 보고 판단하면 안 되겠죠.",
+          "match": true,
+          "edits": 0,
+          "seconds": 7.76,
+          "f0_median_hz": 199
+        }
+      },
+      {
+        "id": 12,
+        "script": "왼쪽에 작은 불빛이 보이시나요? 처음엔 저도 이게 뭔지 몰랐어요. 잠깐 마우스를 올려 볼게요.",
+        "epoch1": {
+          "transcript": "왼쪽에 작은 불빛이 보이시나요, 처음엔 저도 이게 뭔지 몰랐어요, 잠깐 마우스를 올려 볼게요.",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.0,
+          "f0_median_hz": 200
+        },
+        "epoch3": {
+          "transcript": "왼쪽에 작은 불빛이 보이시나요, 처음엔 저도 이게 뭔지 몰랐어요, 잠깐 마우스를 올려볼게요.",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.0,
+          "f0_median_hz": 206
+        }
+      },
+      {
+        "id": 13,
+        "script": "우리가 지금 보고 있는 이 화면은, 사실 어젯밤에 제가 만들어 둔 겁니다. 오늘은 이걸 여러분과 처음부터 같이 만들어 보려고 해요.",
+        "epoch1": {
+          "transcript": "우리가 지금 보고 있는 이 화면은 사실 어젯밤에 제가 만들어둔 겁니다, 오늘은 이걸 여러분과 처음부터 같이 만들어 보려고 해요.",
+          "match": true,
+          "edits": 0,
+          "seconds": 9.2,
+          "f0_median_hz": 190
+        },
+        "epoch3": {
+          "transcript": "우리가 지금 보고 있는 이 화면은 사실 어젯밤에 제가 만들어 둔 겁니다, 오늘은 이걸 여러분과 처음부터 같이 만들어 보려고 해요.",
+          "match": true,
+          "edits": 0,
+          "seconds": 10.48,
+          "f0_median_hz": 202
+        }
+      },
+      {
+        "id": 14,
+        "script": "이제 이미지를 세 장만 골라서 바탕화면으로 끌어다 놓으면 됩니다. 여기서 손을 떼 보겠습니다.",
+        "epoch1": {
+          "transcript": "이제 이미지를 세 장만 골라서 바탕화면으로 끌어다 놓으면 됩니다, 여기서 손을 떼 보겠습니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 6.72,
+          "f0_median_hz": 220
+        },
+        "epoch3": {
+          "transcript": "이제 이미지를 3장만 골라서 바탕화면으로 끌어다 놓으면 됩니다, 여기서 손을 떼 보겠습니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 7.28,
+          "f0_median_hz": 200
+        }
+      },
+      {
+        "id": 15,
+        "script": "이 부분을 고치고 나서 응답 시간이 이백오십 밀리초에서 팔십 밀리초로 줄었습니다.",
+        "epoch1": {
+          "transcript": "이 부분을 고치고 나서 응답 시간이 250mL에서 80mL로 줄었습니다.",
+          "match": false,
+          "edits": 6,
+          "seconds": 5.68,
+          "f0_median_hz": 208
+        },
+        "epoch3": {
+          "transcript": "이 부분을 고치고 나서 응답 시간이 250밀리초에서 80밀리초로 줄었습니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.4,
+          "f0_median_hz": 195
+        }
+      },
+      {
+        "id": 16,
+        "script": "일단 한 번 실행해 볼까요? 어, 이상하네요. 아까는 잘 됐는데요.",
+        "epoch1": {
+          "transcript": "일단 한번 실행해 볼까요, 어, 이상하네요, 아까는 잘 됐는데요.",
+          "match": true,
+          "edits": 0,
+          "seconds": 6.4,
+          "f0_median_hz": 199
+        },
+        "epoch3": {
+          "transcript": "일단 한번 실행해 볼까요, 어, 이상하네요, 아까는 잘 됐는데요.",
+          "match": true,
+          "edits": 0,
+          "seconds": 6.4,
+          "f0_median_hz": 197
+        }
+      },
+      {
+        "id": 17,
+        "script": "제가 이 방식을 좋아하는 이유가 있어요. 나중에 다시 코드를 열어 봐도, 어디를 고치면 될지 바로 눈에 들어오거든요.",
+        "epoch1": {
+          "transcript": "제가 이 방식을 좋아하는 이유가 있어요, 나중에 다시 코드를 열어봐도 어디를 고치면 될지 바로 눈에 들어오거든요.",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.88,
+          "f0_median_hz": 195
+        },
+        "epoch3": {
+          "transcript": "제가 이 방식을 좋아하는 이유가 있어요, 나중에 다시 코드를 열어봐도 어디를 고치면 될지 바로 눈에 들어오거든요.",
+          "match": true,
+          "edits": 0,
+          "seconds": 8.56,
+          "f0_median_hz": 203
+        }
+      },
+      {
+        "id": 18,
+        "script": "맥에서 파이썬을 실행하고, 깃허브에서 받은 프로젝트 폴더를 열어 볼게요. 오른쪽 아래에 작은 알림이 하나 뜹니다.",
+        "epoch1": {
+          "transcript": "맥에서 파이썬을 실행하고, GitHub에서 받은 프로젝트 폴더를 열어 볼게요. 오른쪽 아래에 작은 알림이 하나 뜹니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 9.2,
+          "f0_median_hz": 196
+        },
+        "epoch3": {
+          "transcript": "맥에서 파이썬을 실행하고, GitHub에서 받은 프로젝트 폴더를 열어 볼게요. 오른쪽 아래에 작은 알림이 하나 뜹니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 9.52,
+          "f0_median_hz": 204
+        }
+      },
+      {
+        "id": 19,
+        "script": "왜 그럴까요?",
+        "epoch1": {
+          "transcript": "왜 그럴까요?",
+          "match": true,
+          "edits": 0,
+          "seconds": 1.36,
+          "f0_median_hz": 201
+        },
+        "epoch3": {
+          "transcript": "왜 그럴까요?",
+          "match": true,
+          "edits": 0,
+          "seconds": 1.36,
+          "f0_median_hz": 186
+        }
+      },
+      {
+        "id": 20,
+        "script": "저장했습니다.",
+        "epoch1": {
+          "transcript": "저장했습니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 1.36,
+          "f0_median_hz": 218
+        },
+        "epoch3": {
+          "transcript": "저장했습니다.",
+          "match": true,
+          "edits": 0,
+          "seconds": 1.28,
+          "f0_median_hz": 196
+        }
+      }
+    ],
+    "also_design_script": [
+      6
+    ],
+    "excluding_design_script": {
+      "epoch1": {
+        "total": 19,
+        "exact": 16,
+        "edits": 8,
+        "reference_chars": 705
+      },
+      "epoch3": {
+        "total": 19,
+        "exact": 18,
+        "edits": 1,
+        "reference_chars": 705
+      }
+    }
+  },
+  "measurement_notes": {
+    "loss": "Mean of batch losses using teacher forcing. CE on the primary codebook and EOS + 0.30 * sampled residual CE.",
+    "f0": "Praat via parselmouth 0.4.7, 10 ms step, pitch range 95 to 420 Hz, voiced frames only. Equal windows on the full pitch track.",
+    "loudness": "FFmpeg ebur128 with true-peak detection",
+    "quiet": "Internal spans at least 0.20 s with 10 ms RMS below -39 dBFS.",
+    "asr": "Whisper large-v3-turbo, Korean, temperature 0. Details in verify.py. The short evaluation uses raw batches from epochs 1 and 3 of v3. The two listening samples are final renders of v2 and v3.",
+    "timing": "Training includes validation and checkpoint writes. Candidate generation and setup excluded. Long recording includes model load, local review and postprocessing. One run."
+  }
+}

@@ -2487,6 +2487,86 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ]
   },
   {
+    "id": "dev03",
+    "group": "audio",
+    "model": "Qwen3-TTS · 개발 해설 목소리 3호",
+    "detailPage": "audio/dev03/",
+    "runtime": "M5 Ultra · MLX BF16 · 한국어 단일 화자 LoRA",
+    "parameters": "1.7B · 학습한 매개변수 570만 개",
+    "parameterNote": "VoiceDesign으로 설계한 목소리를 전용 모델에 저장했습니다. 대본만 넣으면 같은 목소리로 읽습니다.",
+    "parameterSource": "https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-bf16",
+    "metric": "19 / 20",
+    "unit": "개발 대본 · 표기를 통일한 뒤 받아쓰기가 일치한 수",
+    "context": "후보 337개 중 171개로 학습했습니다. 처음 목소리를 설계할 때 쓴 대본을 빼면 19개 중 18개가 받아쓰기와 일치했습니다.",
+    "highlights": [
+      [
+        "학습에 쓴 음성",
+        "14분 58초 · 171개"
+      ],
+      [
+        "4회 학습과 검증·저장",
+        "107.56초 · MLX 최고 9.89 GB"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/dev03/media/dev03-v3.wav",
+        "label": "3호 최신 음성 · 10.74초",
+        "feature": "네트워크 탭 해설 · 24 kHz 모노"
+      }
+    ],
+    "rows": [
+      [
+        "선별한 음성 214개",
+        "학습 171개 · 검증 24개 · 사후 평가 19개"
+      ],
+      [
+        "검증 손실",
+        "학습 전 2.90133 → 3회차 1.62167"
+      ],
+      [
+        "긴 대본 567자",
+        "84.16초 음성 · 생성 57.3초 · RTF 0.681 (1회)"
+      ],
+      [
+        "측정일",
+        "2026.12.23 학습 · 12.24 사후 평가"
+      ]
+    ],
+    "files": [
+      [
+        "3호를 만든 과정과 이전 음성 비교",
+        "audio/dev03/"
+      ],
+      [
+        "84초 해설과 구간별 음높이",
+        "audio/dev03/#long"
+      ],
+      [
+        "선별 기록과 검산 자료",
+        "audio/dev03/#data"
+      ]
+    ],
+    "modelIds": [
+      "Dev03",
+      "3호",
+      "Qwen3-TTS",
+      "Qwen3 TTS",
+      "큐웬",
+      "TTS",
+      "VoiceDesign",
+      "CustomVoice",
+      "MLX",
+      "LoRA",
+      "파인튜닝",
+      "한국어",
+      "음성 합성",
+      "개발 해설",
+      "학습",
+      "기계음"
+    ]
+  },
+  {
     "id": "fish-drama-3",
     "group": "audio",
     "model": "Fish Audio Drama 3 · 한국어 대사와 내레이션",
@@ -4142,6 +4222,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-24', kind: '추가', title: 'Qwen3-TTS · 개발 해설 목소리 3호를 만든 과정과 같은 대본의 두 버전 듣기', href: 'audio/dev03/' },
   { date: '2026-12-24', kind: '추가', title: 'H3 V3 Turbo · CrispVAE BF16 기본 적용 · 15초 영상 전체 시간 29.4% / 10.2% 단축', href: 'video/h3-singularity-v3/#crispvae' },
   { date: '2026-12-24', kind: '추가', title: 'GLM-5.4 × OpenCode · 쇼핑몰 개발 미완성 · 입력 126.73, 출력 17.08토큰/초', href: 'text/glm-5-4-opencode/' },
   { date: '2026-12-23', kind: '추가', title: 'Muse Glimmer 1.5 30B 4비트·8비트 OpenCode 개발 과제', href: 'text/muse-glimmer-1-5/4bit-8bit/#opencode' },

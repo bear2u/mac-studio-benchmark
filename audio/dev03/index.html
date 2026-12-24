@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f6">
+  <title>Qwen3-TTS로 개발 해설 목소리 3호 만들기 · Mac AI 벤치마크</title>
+  <meta name="description" content="Mac Studio M5 Ultra에서 Qwen3-TTS로 설계한 한국어 개발 해설 음성. 13초짜리 목소리로 학습 자료를 만드는 법, MLX LoRA 학습과 검증 결과, 같은 대본의 두 버전과 84초 샘플을 공개합니다.">
+  <link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/audio/dev03/">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="player.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+  <div class="wrap mast">
+    <a href="../../" class="brand"><svg aria-hidden="true" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#086458"/><path d="M7 15v4m5-9v14m5-18v22m5-17v12m5-8v4" stroke="#b9f6cd" stroke-width="2.7" stroke-linecap="round"/></svg>Mac AI 벤치마크</a>
+    <div class="meta"><time datetime="2026-12-24">2026.12.24</time><a class="back" href="../../?section=audio#dev03"><span aria-hidden="true">←</span> 오디오 목록</a></div>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <div class="hero">
+    <div class="intro">
+      <p class="kicker"><b>Qwen3-TTS</b><span>1.7B</span><span>MLX</span></p>
+      <h1>개발 해설 목소리<br><em>‘3호’</em>를 만든 과정</h1>
+      <p class="lead">코드를 설명할 때는 차분하게, 중요한 단어에는 살짝 힘을 주도록 했습니다. 13초짜리 합성 음성에서 출발해 대본만 넣으면 같은 목소리로 읽어 주는 한국어 모델을 만들었습니다.</p>
+      <div class="machine"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3m-5 0h10"/></svg>Mac Studio M5 Ultra <span>·</span> 통합 메모리 256 GB</div>
+    </div>
+    <section class="listen" id="listen" aria-label="같은 대본으로 3호의 최신 음성과 이전 음성 비교">
+      <div class="listen-top">
+        <h2>3호 들어보기</h2>
+        <div id="versions" class="switch" role="group" aria-label="재생할 버전" hidden>
+          <button type="button" data-voice="v3" aria-pressed="true">최신 v3</button>
+          <button type="button" data-voice="v2" aria-pressed="false">이전 v2</button>
+        </div>
+      </div>
+      <div id="deck" hidden>
+        <button type="button" id="play" aria-label="최신 v3 재생">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path class="run" d="M13 8.2c0-1.1 1-1.6 2-1l19 11.7a1.3 1.3 0 0 1 0 2.2L15 32.8c-1 .6-2 .1-2-1Z"/><path class="hold" d="M11 9h6v22h-6zm12 0h6v22h-6z"/></svg>
+        </button>
+        <div class="timeline">
+          <div id="wave">
+            <svg viewBox="0 0 624 100" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="played-area"><rect width="0" height="100" id="clip"/></clipPath></defs><g data-wave="v3"><path id="shape-v3" d="M2 48.2v3.6M6 48.2v3.6M10 2.48v95.04M14 2v96M18 32.72v34.56M22 2v96M26 8.72v82.56M30 7.76v84.48M34 7.28v85.44M38 4.4v91.2M42 7.28v85.44M46 8.24v83.52M50 25.52v48.96M54 12.08v75.84M58 2.48v95.04M62 14.96v70.08M66 14.96v70.08M70 18.32v63.36M74 12.08v75.84M78 13.04v73.92M82 16.88v66.24M86 39.92v20.16M90 30.8v38.4M94 9.2v81.6M98 8.72v82.56M102 8.24v83.52M106 3.44v93.12M110 10.64v78.72M114 8.24v83.52M118 31.28v37.44M122 16.88v66.24M126 15.92v68.16M130 11.6v76.8M134 10.16v79.68M138 19.76v60.48M142 15.44v69.12M146 17.84v64.32M150 17.84v64.32M154 19.76v60.48M158 20.72v58.56M162 21.2v57.6M166 19.28v61.44M170 21.68v56.64M174 19.76v60.48M178 18.8v62.4M182 24.56v50.88M186 30.8v38.4M190 21.68v56.64M194 23.6v52.8M198 22.64v54.72M202 21.2v57.6M206 36.08v27.84M210 48.2v3.6M214 48.2v3.6M218 48.2v3.6M222 48.2v3.6M226 48.2v3.6M230 48.2v3.6M234 48.2v3.6M238 7.76v84.48M242 8.24v83.52M246 2v96M250 8.24v83.52M254 10.64v78.72M258 13.04v73.92M262 13.52v72.96M266 15.92v68.16M270 21.68v56.64M274 10.64v78.72M278 12.08v75.84M282 34.64v30.72M286 13.52v72.96M290 14v72M294 26v48M298 19.28v61.44M302 31.76v36.48M306 17.36v65.28M310 20.24v59.52M314 19.28v61.44M318 19.28v61.44M322 22.64v54.72M326 26v48M330 33.68v32.64M334 20.24v59.52M338 24.56v50.88M342 42.32v15.36M346 47.6v4.8M350 48.08v3.84M354 48.2v3.6M358 48.2v3.6M362 48.2v3.6M366 48.2v3.6M370 48.2v3.6M374 36.08v27.84M378 30.32v39.36M382 2v96M386 12.08v75.84M390 5.36v89.28M394 7.76v84.48M398 12.56v74.88M402 13.52v72.96M406 19.28v61.44M410 26.48v47.04M414 21.68v56.64M418 20.72v58.56M422 18.8v62.4M426 17.84v64.32M430 18.32v63.36M434 15.92v68.16M438 37.04v25.92M442 8.72v82.56M446 7.76v84.48M450 15.92v68.16M454 27.44v45.12M458 18.32v63.36M462 15.92v68.16M466 14.48v71.04M470 12.08v75.84M474 15.92v68.16M478 17.36v65.28M482 21.2v57.6M486 22.64v54.72M490 24.56v50.88M494 25.04v49.92M498 24.56v50.88M502 29.36v41.28M506 47.6v4.8M510 48.2v3.6M514 48.2v3.6M518 48.2v3.6M522 40.4v19.2M526 10.16v79.68M530 8.72v82.56M534 13.52v72.96M538 16.4v67.2M542 18.32v63.36M546 26v48M550 31.28v37.44M554 12.08v75.84M558 12.08v75.84M562 19.76v60.48M566 13.04v73.92M570 18.32v63.36M574 20.24v59.52M578 20.72v58.56M582 25.52v48.96M586 30.32v39.36M590 26.48v47.04M594 26.96v46.08M598 29.36v41.28M602 23.12v53.76M606 31.76v36.48M610 43.28v13.44M614 48.2v3.6M618 48.2v3.6M622 48.2v3.6"/><use href="#shape-v3" class="played" clip-path="url(#played-area)"/></g><g data-wave="v2" style="display:none"><path id="shape-v2" d="M2 48.2v3.6M6 35.12v29.76M10 16.4v67.2M14 22.16v55.68M18 9.68v80.64M22 11.12v77.76M26 24.08v51.84M30 4.88v90.24M34 3.92v92.16M38 8.24v83.52M42 8.24v83.52M46 6.32v87.36M50 6.8v86.4M54 25.04v49.92M58 6.32v87.36M62 5.36v89.28M66 9.68v80.64M70 6.32v87.36M74 8.72v82.56M78 7.76v84.48M82 7.76v84.48M86 12.08v75.84M90 28.88v42.24M94 11.12v77.76M98 11.6v76.8M102 9.68v80.64M106 6.8v86.4M110 9.68v80.64M114 6.32v87.36M118 7.28v85.44M122 29.84v40.32M126 14.48v71.04M130 11.12v77.76M134 4.4v91.2M138 6.32v87.36M142 12.08v75.84M146 8.24v83.52M150 7.28v85.44M154 10.64v78.72M158 11.6v76.8M162 14.48v71.04M166 18.32v63.36M170 10.16v79.68M174 15.92v68.16M178 19.28v61.44M182 16.88v66.24M186 15.44v69.12M190 21.2v57.6M194 20.24v59.52M198 23.6v52.8M202 27.44v45.12M206 16.88v66.24M210 17.84v64.32M214 47.6v4.8M218 48.2v3.6M222 48.2v3.6M226 48.2v3.6M230 48.2v3.6M234 48.2v3.6M238 43.76v12.48M242 11.12v77.76M246 6.8v86.4M250 3.44v93.12M254 5.84v88.32M258 11.12v77.76M262 4.4v91.2M266 4.4v91.2M270 14v72M274 16.4v67.2M278 30.8v38.4M282 6.8v86.4M286 4.4v91.2M290 31.76v36.48M294 3.92v92.16M298 2v96M302 11.12v77.76M306 29.84v40.32M310 6.8v86.4M314 25.52v48.96M318 17.84v64.32M322 7.76v84.48M326 9.68v80.64M330 9.2v81.6M334 7.28v85.44M338 9.68v80.64M342 19.76v60.48M346 25.04v49.92M350 15.92v68.16M354 17.36v65.28M358 22.64v54.72M362 38.96v22.08M366 47.6v4.8M370 48.2v3.6M374 48.2v3.6M378 44.72v10.56M382 34.16v31.68M386 4.88v90.24M390 4.4v91.2M394 6.32v87.36M398 7.28v85.44M402 5.84v88.32M406 8.24v83.52M410 5.84v88.32M414 5.84v88.32M418 24.08v51.84M422 10.16v79.68M426 9.68v80.64M430 9.2v81.6M434 9.68v80.64M438 11.12v77.76M442 14v72M446 14.96v70.08M450 47.6v4.8M454 7.28v85.44M458 7.76v84.48M462 10.16v79.68M466 26.48v47.04M470 14.48v71.04M474 16.4v67.2M478 3.92v92.16M482 4.88v90.24M486 17.36v65.28M490 9.2v81.6M494 17.84v64.32M498 20.24v59.52M502 25.52v48.96M506 30.8v38.4M510 13.52v72.96M514 13.52v72.96M518 30.8v38.4M522 47.12v5.76M526 35.6v28.8M530 10.16v79.68M534 19.28v61.44M538 11.6v76.8M542 8.72v82.56M546 12.08v75.84M550 32.72v34.56M554 10.64v78.72M558 28.4v43.2M562 7.76v84.48M566 9.2v81.6M570 12.56v74.88M574 12.08v75.84M578 8.24v83.52M582 25.04v49.92M586 33.2v33.6M590 26.48v47.04M594 31.76v36.48M598 26.96v46.08M602 27.44v45.12M606 33.68v32.64M610 44.24v11.52M614 48.2v3.6M618 48.2v3.6M622 48.2v3.6"/><use href="#shape-v2" class="played" clip-path="url(#played-area)"/></g></svg>
+            <span id="needle" aria-hidden="true"></span>
+            <input id="seek" type="range" min="0" max="10.735292" step="0.01" value="0" aria-label="재생 위치">
+          </div>
+        </div>
+      </div>
+      <div id="fallback">
+        <p>최신 v3</p><audio id="v3" preload="metadata" controls src="media/dev03-v3.wav" aria-label="3호 최신 v3"></audio>
+        <p>이전 v2</p><audio id="v2" preload="none" controls src="media/dev03-v2.wav" aria-label="3호 이전 v2"></audio>
+      </div>
+      <div class="row player-info">
+        <span class="elapsed"><span id="now">0:00</span> <span class="sep">/</span> <span id="total">0:10.74</span></span>
+        <span class="level" id="level">−16.2 LUFS</span>
+        <a id="save" class="download" href="media/dev03-v3.wav" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> <span>v3 WAV 받기</span></a>
+      </div>
+      <p id="problem" role="alert" hidden></p>
+      <p class="excerpt" id="excerpt"><span>같은 코드를 실행해도 결과가 달라지는 이유는 뭘까요?</span> <span>이번에는 네트워크 탭을 열고,</span> <span>서버에 요청이 몇 번 전달되는지</span> <span>함께 살펴보겠습니다.</span></p>
+      <div class="cue" id="cue" hidden>
+        <button id="repeat" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>‘탭을 열고’부터 듣기</button>
+        <span>재생 중에도 바꿔 들을 수 있어요.</span>
+      </div>
+      <span class="sr" id="activeVoice" role="status"></span>
+    </section>
+  </div>
+  <dl class="facts">
+    <div><dt>학습 음성</dt><dd>14<small>분</small> 58<small>초</small></dd><dd>여백을 다듬은 171개</dd></div>
+    <div><dt>미세 조정 시간</dt><dd>107.56<small>초</small></dd><dd>4회 학습 · 검증과 저장 포함</dd></div>
+    <div><dt>대본과 받아쓰기 일치</dt><dd>19 <small>/ 20개</small></dd><dd>설계 대본 제외 시 18/19개</dd></div>
+    <div><dt>84.16초 해설 생성</dt><dd>57.3<small>초</small></dd><dd>모델 로딩부터 저장까지 1회</dd></div>
+  </dl>
+  <nav class="jumps" aria-label="글 차례">
+    <a href="#changes">버전 비교</a><a href="#method">데이터 준비</a><a href="#training">학습</a><a href="#evaluation">받아쓰기</a><a href="#long">긴 해설</a><a href="#data">측정 자료</a>
+  </nav>
+  <article>
+    <section id="changes" class="chapter">
+      <div class="chapter-head"><span>01</span><h2>말끝이 기계적으로 들려서 바꾼 것</h2></div>
+      <p class="intro-text">처음에는 문장마다 목소리가 높아지는 걸 막으려고 음높이를 촘촘하게 보정했습니다. 톤은 고르게 들렸지만, 실제로 들어 보니 짧은 강조와 말끝까지 평평하게 느껴졌습니다. 그래서 보정 범위와 학습 재료를 차례로 바꿔 봤습니다.</p>
+      <div class="versions">
+        <div><h3><b>v1</b> 음높이 보정</h3><p>음높이를 보정한 합성 음성 669개를 다시 음성 코드로 바꿔 Qwen3-TTS Base를 두 번 학습시켰습니다. 재생용 파일에도 음절 단위로 보정을 걸었습니다.</p></div>
+        <div><h3><b>v2</b> 문장 안의 억양 살리기</h3><p>v1의 학습 결과를 그대로 쓰고, 합성할 때 음절별 보정을 걷어 냈습니다. 짧은 숨을 남기고, 문장 전체의 높이가 벗어날 때만 조절했습니다.</p></div>
+        <div class="current"><h3><b>v3</b> 원래 음성 코드로 학습</h3><p>VoiceDesign이 소리를 만들기 직전에 내놓는 숫자열을 저장했습니다. 그중 조건에 맞는 예시를 골라 같은 VoiceDesign 모델에 3호의 말투를 학습시켰습니다.</p></div>
+      </div>
+      <div class="audition">
+        <div>
+          <h3>‘탭을 열고’ 뒤를 들어 보세요</h3>
+          <p>이 대목에서 쉬는 시간은 0.32초에서 0.60초로 늘었습니다. 반면 전체 음높이 중앙값은 두 버전이 1 Hz 안팎으로 비슷합니다. 쉼이 어울리는지, 그 뒤의 ‘서버에’와 문장 끝이 자연스럽게 이어지는지 들어 보세요.</p>
+          <a class="inline" href="#listen">같은 대본 비교하기 ↑</a>
+        </div>
+        <table class="compare">
+          <caption class="sr">최종 처리한 두 비교 파일의 실측값</caption>
+          <thead><tr><th scope="col">실측값</th><th scope="col">이전 v2</th><th scope="col">최신 v3</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">길이</th><td>10.37초</td><td>10.74초</td></tr>
+            <tr><th scope="row">해당 구간의 쉼</th><td>0.32초</td><td>0.60초</td></tr>
+            <tr><th scope="row">음높이 중앙값</th><td>191.2 Hz</td><td>192.1 Hz</td></tr>
+            <tr><th scope="row">평균 음량</th><td>−16.0 LUFS</td><td>−16.2 LUFS</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="note"><strong>아직 남은 기계음</strong> 최신 버전에서도 합성음 특유의 질감이 들리는 구간이 있습니다. 두 버전은 학습 자료와 모델, 합성 설정이 함께 달라졌습니다. 어느 한 가지 변경이 얼마나 효과적이었는지, 사람에게 더 자연스럽게 들리는지는 이 실험만으로 판단하기 어렵습니다.</aside>
+    </section>
+
+    <section id="method" class="chapter">
+      <div class="chapter-head"><span>02</span><h2>13초짜리 목소리로 학습 자료 만들기</h2></div>
+      <p class="intro-text">첫 목소리부터 합성했습니다. Qwen3-TTS VoiceDesign에 “옆자리 동료에게 코드를 설명하는 듯한 차분한 중저음”을 목표로 말투를 지정하고, 개발자 도구에 관한 세 문장을 읽혔습니다. 실제 사람의 녹음은 쓰지 않았습니다.</p>
+      <details>
+        <summary>처음 사용한 목소리 지시문과 대본</summary>
+        <div class="inside">
+          <p class="label">VoiceDesign · 시드 45 · 온도 0.64</p>
+          <blockquote lang="en">A mature native Korean female documentary narrator in her late thirties. Low, clear, warm alto speaking register and smooth, grounded chest resonance. Standard Seoul Korean. Calm, even, matter-of-fact technical narration at a natural conversational pace. Restrained, narrow pitch range from start to end, with soft falling sentence endings. Steady volume, precise articulation and measured pauses. Clean dry studio recording.</blockquote>
+          <p class="label">처음 읽힌 세 문장 · 13.12초</p>
+          <blockquote>버튼을 한 번만 클릭했는데, 에이피아이 요청이 두 번 발생했습니다. 크롬 개발자 도구에서 네트워크 탭을 열어 보겠습니다. 같은 주소로 보낸 요청이 두 개 보입니다.</blockquote>
+        </div>
+      </details>
+      <div class="steps">
+        <div><h3>같은 음색에 말투만 조금씩 다르게</h3><p>첫 음성에서 전체 세 문장, 앞 두 문장, 뒤 두 문장 중 하나를 골랐습니다. 그 구간의 대본과 음성 코드를 새 대본 앞에 붙여 음색의 기준으로 삼았습니다. 여기에 질문, 시연, 동료와의 대화처럼 호흡과 강조가 다른 지시문 여섯 가지를 섞었습니다.</p></div>
+        <div><h3>들을 파일과 학습할 숫자열을 따로 저장</h3><p>모델은 80밀리초마다 16개의 숫자로 소리를 표현합니다. 이 숫자열이 음성 코드입니다. 새로 읽은 부분의 코드를 그대로 보관하고, 같은 코드로 만든 WAV는 받아쓰기와 음높이 검사에 썼습니다. 이 방식으로 보정한 WAV를 다시 부호화하는 단계를 없앴습니다.</p></div>
+        <div><h3>대본이 맞아도 목소리가 튀면 제외</h3><p>Whisper로 한국어를 받아쓰고 숫자·약어·띄어쓰기를 정리해 대본과 비교했습니다. 이어서 음높이, 말하는 속도, 앞뒤 여백과 잘림을 확인했습니다. 받아쓰기에 잡히지 않은 군말 ‘음’이 들린 예시도 직접 한 개 제외했습니다.</p></div>
+      </div>
+      <figure class="funnel">
+        <figcaption>후보에서 학습 자료까지 <small>개수 기준</small></figcaption>
+        <div class="frow"><span>생성한 후보</span><div><i style="width:100%"></i></div><b>337개</b></div>
+        <div class="frow"><span>받아쓰기 일치</span><div><i style="width:89.91%"></i></div><b>303개</b></div>
+        <div class="frow"><span>모든 조건 통과</span><div><i style="width:63.50%"></i></div><b>214개</b></div>
+        <div class="split"><span><b>171</b> 학습</span><span><b>24</b> 검증</span><span><b>19</b> 사후 평가</span></div>
+        <p class="fine">통과한 214개를 대본 주제에 따라 나눴습니다. 검증용 24개는 학습을 몇 회까지 반영할지 정하는 데 썼고, 별도로 남긴 19개는 선택을 마친 뒤에 평가했습니다.</p>
+      </figure>
+      <details>
+        <summary>후보를 만든 설정과 선별 기준</summary>
+        <div class="inside">
+          <dl class="spec">
+            <div><dt>첫 음성 코드</dt><dd>164프레임 × 16개 코드. 대본에 맞춰 전체 세 문장 0–161, 앞 두 문장 0–116, 뒤 두 문장 67–161을 문맥으로 사용했습니다. 인덱스는 0부터 셉니다.</dd></div>
+            <div><dt>후보 생성</dt><dd>한 번에 최대 12개씩, 온도 0.80~0.90, 반복 패널티 1.05. 세 문장을 쓴 후보 181개, 앞 두 문장 120개, 뒤 두 문장 36개입니다.</dd></div>
+            <div><dt>전사</dt><dd>16 kHz, Whisper large-v3-turbo, 한국어, 온도 0. 글자 오류율이 0이고 평균 로그 확률이 −0.40보다 높은 음성만 통과시켰습니다.</dd></div>
+            <div><dt>음높이</dt><dd>소리가 주기적으로 울리는 유성 구간 기준입니다. 중앙값은 161~212 Hz, 하위 10% 지점은 119 Hz 초과, 상위 10% 지점은 286 Hz 미만으로 제한했습니다.</dd></div>
+            <div><dt>속도와 여백</dt><dd>발화 구간 1초당 3.55자 초과, 9.25자 미만. 앞 여백 1.17초 미만, 뒤 여백 1.10초 미만. 생성된 프레임 수가 상한보다 최소 3개 적어야 합니다.</dd></div>
+            <div><dt>구간 계산</dt><dd>최대 진폭의 0.9%를 처음과 마지막으로 넘은 위치를 찾아 발화 길이를 계산했습니다. 가장자리에는 앞 0.16초, 뒤 0.26초 정도를 남기고 80밀리초 단위로 코드를 잘랐습니다.</dd></div>
+          </dl>
+          <p class="fine">전체 후보 중 음높이 중앙값 조건을 벗어난 사례는 74개, 앞뒤 여백 초과는 34개였습니다. 한 사례가 여러 조건에 걸릴 수 있습니다. 이 기준은 3호의 말투에 맞춰 정했습니다.</p>
+          <a class="inline" href="selection.csv" download>337개 선별 기록 받기 ↓</a>
+        </div>
+      </details>
+      <details>
+        <summary>학습·검증·사후 평가에 쓴 분량</summary>
+        <div class="inside">
+          <table><thead><tr><th>용도</th><th>개수</th><th>원본</th><th>여백 정리 후</th></tr></thead><tbody><tr><th scope="row">학습</th><td>171</td><td>1,002.72초</td><td>898.40초</td></tr><tr><th scope="row">검증</th><td>24</td><td>154.08초</td><td>139.20초</td></tr><tr><th scope="row">사후 평가</th><td>19</td><td>134.32초</td><td>123.84초</td></tr></tbody></table>
+          <p class="fine">후보 337개를 모두 합치면 35분 32.32초입니다. 학습에 들어간 분량은 11,230프레임, 총 898.40초입니다.</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="training" class="chapter">
+      <div class="chapter-head"><span>03</span><h2>네 번 학습하고 세 번째 결과를 고른 이유</h2></div>
+      <p class="intro-text">첫 합성 음성에서 목소리의 특징을 숫자 2,048개로 뽑아 <code>dev03</code>이라는 화자에 연결했습니다. 그다음 원래 모델의 가중치를 고정하고, 말투를 조정할 작은 행렬만 학습했습니다. 이 방법을 LoRA라고 합니다.</p>
+      <div class="training">
+        <figure class="chart">
+          <figcaption>회차별 검증 손실 <small>학습 후 구간 확대</small></figcaption>
+          <svg class="lossgraph" viewBox="0 0 398 188" role="img" aria-label="검증 손실이 1회차 1.66620에서 3회차 1.62167까지 감소하고 4회차 1.62363으로 소폭 상승했습니다."><path class="gridline" d="M54 17.00H376"/><text x="43" y="21.50" text-anchor="end">1.67</text><path class="gridline" d="M54 61.33H376"/><text x="43" y="65.83" text-anchor="end">1.65</text><path class="gridline" d="M54 105.67H376"/><text x="43" y="110.17" text-anchor="end">1.63</text><path class="gridline" d="M54 150.00H376"/><text x="43" y="154.50" text-anchor="end">1.61</text><polygon class="tint" points="71,25.42 167,105.11 263,124.13 359,119.79 359,150 71,150"/><polyline points="71,25.42 167,105.11 263,124.13 359,119.79" class="line"/><text text-anchor="middle" x="71" y="177">1회</text><circle class="node" cx="71" cy="25.42" r="5"/><text text-anchor="middle" x="167" y="177">2회</text><circle class="node" cx="167" cy="105.11" r="5"/><text text-anchor="middle" x="263" y="177">3회</text><circle class="halo" cx="263" cy="124.13" r="11"/><rect class="selected" x="214" y="66.13" width="98" height="31" rx="7"/><path class="selected" d="M257 96.13h12l-6 7Z"/><text text-anchor="middle" class="value" x="263" y="87.13">1.62167</text><circle class="node chosen" cx="263" cy="124.13" r="5"/><text text-anchor="middle" x="359" y="177">4회</text><circle class="node" cx="359" cy="119.79" r="5"/></svg>
+        </figure>
+        <table class="loss">
+          <caption class="sr">학습 전과 각 회차의 검증 손실과 누적 시간</caption>
+          <thead><tr><th>회차</th><th>누적 단계</th><th>검증 손실</th><th>경과 시간</th></tr></thead>
+          <tbody><tr><th scope="row">학습 전</th><td>0</td><td>2.90133</td><td>1.82초</td></tr><tr><th scope="row">1회</th><td>25</td><td>1.66620</td><td>42.50초</td></tr><tr><th scope="row">2회</th><td>50</td><td>1.63025</td><td>67.12초</td></tr><tr class="best"><th scope="row">3회 <span>선택</span></th><td>75</td><td>1.62167</td><td>87.11초</td></tr><tr><th scope="row">4회</th><td>100</td><td>1.62363</td><td>107.56초</td></tr></tbody>
+        </table>
+      </div>
+      <p>한 회차마다 검증용 24개를 넣고 다음 음성 코드를 얼마나 잘 예측하는지 확인했습니다. 손실은 낮을수록 좋습니다. 3회차에서 <strong>1.62167</strong>로 가장 낮았고, 4회차에서는 1.62363으로 조금 올랐습니다. 이 기준으로 75단계에서 저장한 결과를 선택했습니다. 두 값의 차이가 작아 청감에도 차이가 있다고 단정할 수는 없습니다.</p>
+      <aside class="audit">
+        <div><h3>따로 남긴 19개로 다시 측정</h3><p>12월 24일, 선택이 끝난 뒤 학습과 검증에 쓰지 않은 주제의 음성 19개를 같은 조건으로 평가했습니다. 세 경우 모두 같은 화자 벡터를 사용했습니다.</p></div>
+        <dl><div><dt>학습 전</dt><dd>2.85327</dd></div><div><dt>3회차</dt><dd>1.54820</dd></div><div><dt>BF16 병합 후</dt><dd>1.54635</dd></div></dl>
+      </aside>
+      <p>선택한 LoRA를 원래 가중치에 합치고 화자와 음성 토크나이저를 함께 저장했습니다. 완성한 <strong>CustomVoice</strong> 모델은 새 대본과 화자 이름만 있으면 읽을 수 있습니다. 처음 목소리를 만들 때 쓴 13초 파일은 다시 입력할 필요가 없습니다.</p>
+      <details>
+        <summary>모델 구성과 MLX 학습 설정</summary>
+        <div class="inside">
+          <p>Qwen의 <a href="https://github.com/QwenLM/Qwen3-TTS/blob/main/finetuning/README.md">단일 화자 학습 예제</a>는 Base 모델에서 시작합니다. 여기서는 MLX용 학습 코드를 따로 작성해 VoiceDesign을 직접 미세 조정했습니다.</p>
+          <dl class="spec">
+            <div><dt>화자 고정</dt><dd>Base의 화자 인코더로 보정 전 첫 WAV에서 1 × 2,048 벡터를 추출했습니다. VoiceDesign의 입력 임베딩 3000번에 넣었습니다. 한국어 코드는 2064입니다.</dd></div>
+            <div><dt>학습 부위</dt><dd><code>talker.model</code>과 <code>talker.code_predictor.model</code> 양쪽의 모든 자기 주의층에서 <code>q_proj</code>, <code>v_proj</code>, <code>o_proj</code>에 LoRA를 붙였습니다. 랭크 16, 배율 2로 설정해 텐서 198개, 매개변수 5,701,632개를 갱신했습니다.</dd></div>
+            <div><dt>배치와 최적화</dt><dd>배치 7, 회차당 25단계, 총 100단계. 시드 948, AdamW, 가중치 감쇠 0.01, 기울기 노름 상한 1.0을 사용했습니다.</dd></div>
+            <div><dt>학습률</dt><dd>기준값 0.000071에 처음 12단계의 선형 증가와 100단계 전체의 코사인 감쇠를 함께 적용했습니다. 마지막 학습률은 기준값의 20%입니다.</dd></div>
+            <div><dt>손실 계산</dt><dd>정답의 앞부분을 주고 다음 코드를 맞히게 했습니다. 첫 코드북과 종료 토큰의 교차 엔트로피에 나머지 15개 코드북의 교차 엔트로피를 0.3배 해서 더했습니다. 뒤쪽 코드북은 음성마다 최대 16프레임을 뽑아 계산했습니다.</dd></div>
+            <div><dt>검증과 사후 평가</dt><dd>배치 7, 추출 시드 710으로 고정했습니다. 각 배치의 손실에 같은 가중치를 주어 평균을 냈습니다. 모델 병합 후에는 BF16 가중치로 다시 측정했습니다.</dd></div>
+          </dl>
+        </div>
+      </details>
+      <details>
+        <summary>학습 입력부터 모델 병합까지 의사 코드로 보기</summary>
+        <div class="inside">
+          <p>핵심은 합성 직후의 음성 코드를 학습 정답으로 두고, 그 코드에서 복원한 소리를 검사용으로 쓰는 것입니다. 아래는 실험 순서를 요약한 의사 코드입니다.</p>
+          <pre aria-label="후보 생성과 학습 절차"><code># 처음 만든 3호 음성으로 화자를 고정
+speaker = Base.speaker_encoder(first_wav)
+model = VoiceDesign
+model.codec_embedding[3000] = speaker
+
+# 새로 생성한 구간만 저장
+for text in scripts:
+    codes = predict(text, context, style)
+    wav = decode(codes)
+    if passes_checks(wav, text):
+        keep(text, trim_edges(codes, wav))
+
+# 주제별로 나눈 뒤 학습용 자료만 업데이트에 사용
+train, valid, test = split_by_topic()
+freeze(model)
+attach_lora(model, rank=16, scale=2)
+for epoch in range(1, 5):
+    for batch in batches(train, size=7):
+        main, aux = teacher_forced_loss(model, batch)
+        update_lora(main + 0.3 * aux)
+    save(epoch, evaluate(model, valid))
+
+# 선택한 회차의 각 어댑터를 원래 가중치에 병합
+W_final = bf16(fp32(W) + 2 * (A @ B).T)</code></pre>
+          <p class="fine">여기서 A와 B는 LoRA로 학습한 두 행렬입니다. 3호에서는 3회차를 골라 병합한 뒤 <code>tts_model_type</code>을 <code>custom_voice</code>로, 화자 <code>dev03</code>의 번호를 3000으로 저장했습니다.</p>
+        </div>
+      </details>
+      <details>
+        <summary>학습 시간 107.56초에 포함된 작업</summary>
+        <div class="inside">
+          <p>모델과 데이터를 불러온 뒤 첫 검증 직전부터 마지막 체크포인트를 저장할 때까지 쟀습니다. 네 번의 학습, 검증, 파일 저장이 포함됩니다. 이때 MLX가 기록한 최대 메모리는 9.89 GB였습니다.</p>
+          <p>후보 337개를 만드는 세 차례의 합성에는 각각 29.2초, 18.1초, 430.7초가 걸렸습니다. 합계 478초는 각 생성 루프만 더한 값입니다. 대본 작성, 모델 준비, 음성 인식, 선별, 병합과 청취까지 포함한 전체 제작 시간은 따로 재지 않았습니다.</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="evaluation" class="chapter">
+      <div class="chapter-head"><span>04</span><h2>평가 대본 20개를 얼마나 정확히 읽었나</h2></div>
+      <p class="intro-text">앞서 나눈 214개와 별도로 개발 해설 대본 20개를 준비했습니다. 최신 v3의 1회차와 3회차 모델에 같은 글을 읽히고 Whisper의 받아쓰기를 대본과 대조했습니다. 두 회차 모두 후처리 전 일괄 합성본을 사용했습니다.</p>
+      <div class="eval-grid">
+        <figure class="matrix">
+          <figcaption>대본별 받아쓰기 결과 <small>왼쪽부터 1~20번</small></figcaption>
+          <div class="checklist"><strong>1회차</strong><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="no"></i><i></i><i></i><i></i><i></i><i class="no"></i><i></i><i></i><i></i><i></i><i class="no"></i><i></i><i></i><i></i><i></i><i></i></span><b>17/20</b><span class="sr">차이가 난 대본 5, 10, 15번</span></div><div class="checklist"><strong>3회차</strong><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="no"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>19/20</b><span class="sr">차이가 난 대본 5번</span></div>
+          <div class="legend"><i></i>일치 <i class="no"></i>차이 있음</div>
+        </figure>
+        <div class="case">
+          <h3>3회차에서 차이가 난 5번 대본</h3>
+          <p><span>대본</span>서버<mark>에</mark> 요청이 몇 번 …</p>
+          <p><span>받아쓰기</span>서버<mark class="mistake">의</mark> 요청이 몇 번 …</p>
+          <a href="#listen" class="inline">5번 대본의 최종 음성 듣기 ↑</a>
+        </div>
+      </div>
+      <p>표기를 정리한 뒤 대본 전체가 일치한 건 1회차 17개, 3회차 <strong>19개</strong>였습니다. 총 770자에서 삽입·삭제·대치가 필요한 글자는 8자에서 1자로 줄었습니다. ‘서버에’가 ‘서버의’로 인식된 이유는 합성 발음일 수도, 받아쓰기 오류일 수도 있습니다.</p>
+      <p>평가 대본이 선별된 214개와 겹치는 경우는 없었습니다. 다만 6번은 처음 목소리를 설계할 때 읽힌 세 문장입니다. 이 대본을 빼면 1회차는 19개 중 16개, 3회차는 <strong>19개 중 18개</strong>가 일치합니다. 이 비교에 쓴 19개 대본은 앞에서 손실을 측정한 사후 평가용 음성 19개와 별개입니다.</p>
+      <p class="fine">이 수치는 대본 전달 여부를 확인하는 참고값입니다. 음색이나 자연스러움을 평가하는 청취 점수로 해석할 수 없습니다. 위 플레이어는 같은 5번 대본을 최종 설정으로 만든 v2와 v3의 비교용 파일입니다.</p>
+      <details>
+        <summary>20개 대본과 두 회차의 전사 확인</summary>
+        <div class="inside">
+          <div class="row list-filter"><span id="count" role="status">대본 20개</span><label id="filter" hidden><input type="checkbox" id="different"> 차이가 있는 대본만</label></div>
+          <ol id="texts"><li data-diff="0" value="1"><p>사용자가 버튼을 누르면 API 요청이 서버로 전달됩니다. 응답이 도착하면 화면을 다시 그립니다.</p><p><span class="flag good">1회차 · 일치</span> 사용자가 버튼을 누르면 API 요청이 서버로 전달됩니다. 응답이 도착하면 화면을 다시 그립니다.</p><p><span class="flag good">3회차 · 일치</span> 사용자가 버튼을 누르면 API 요청이 서버로 전달됩니다, 응답이 도착하면 화면을 다시 그립니다.</p></li>
+<li data-diff="0" value="2"><p>같은 페이지를 두 번째 열었을 때, 화면이 더 빨리 뜨는 경우가 있죠.</p><p><span class="flag good">1회차 · 일치</span> 같은 페이지를 두 번째 열었을 때 화면이 더 빨리 뜨는 경우가 있죠.</p><p><span class="flag good">3회차 · 일치</span> 같은 페이지를 두 번째 열었을 때 화면이 더 빨리 뜨는 경우가 있죠.</p></li>
+<li data-diff="0" value="3"><p>코드를 한 줄만 바꿨는데, 앱이 눈에 띄게 빨라졌습니다. 어떤 작업이 사라진 걸까요?</p><p><span class="flag good">1회차 · 일치</span> 코드를 한 줄만 바꿨는데 앱이 눈에 띄게 빨라졌습니다, 어떤 작업이 사라진 걸까요?</p><p><span class="flag good">3회차 · 일치</span> 코드를 한 줄만 바꿨는데 앱이 눈에 띄게 빨라졌습니다, 어떤 작업이 사라진 걸까요?</p></li>
+<li data-diff="0" value="4"><p>먼저 오류가 발생한 줄에 중단점을 걸어 보겠습니다. 여기서 변수에 어떤 값이 들어 있는지 확인할 수 있습니다.</p><p><span class="flag good">1회차 · 일치</span> 먼저 오류가 발생한 줄에 중단점을 걸어보겠습니다, 여기서 변수에 어떤 값이 들어있는지 확인할 수 있습니다.</p><p><span class="flag good">3회차 · 일치</span> 먼저 오류가 발생한 줄에 중단점을 걸어보겠습니다, 여기서 변수에 어떤 값이 들어있는지 확인할 수 있습니다.</p></li>
+<li data-diff="1" value="5"><p>같은 코드를 실행해도 결과가 달라지는 이유는 뭘까요? 이번에는 네트워크 탭을 열고, 서버에 요청이 몇 번 전달되는지 함께 살펴보겠습니다.</p><p><span class="flag">1회차 · 1자 차이</span> 같은 코드를 실행해도 결과가 달라지는 이유는 뭘까요? 이번에는 네트워크 탭을 열고 서버의 요청이 몇 번 전달되는지 함께 살펴보겠습니다.</p><p><span class="flag">3회차 · 1자 차이</span> 같은 코드를 실행해도 결과가 달라지는 이유는 뭘까요, 이번에는 네트워크 탭을 열고 서버의 요청이 몇 번 전달되는지 함께 살펴보겠습니다.</p></li>
+<li data-diff="0" value="6"><p><span class="ref-text">첫 목소리 설계 대본</span> 버튼을 한 번만 클릭했는데, 에이피아이 요청이 두 번 발생했습니다. 크롬 개발자 도구에서 네트워크 탭을 열어 보겠습니다. 같은 주소로 보낸 요청이 두 개 보입니다.</p><p><span class="flag good">1회차 · 일치</span> 버튼을 한 번만 클릭했는데 API 요청이 두 번 발생했습니다. 크롬 개발자 도구에서 네트워크 탭을 열어보겠습니다. 같은 주소로 보낸 요청이 두 개 보입니다.</p><p><span class="flag good">3회차 · 일치</span> 버튼을 한 번만 클릭했는데 API 요청이 두 번 발생했습니다. 크롬 개발자 도구에서 네트워크 탭을 열어보겠습니다. 같은 주소로 보낸 요청이 두 개 보입니다.</p></li>
+<li data-diff="0" value="7"><p>조금 이상하죠? 방금 전까지 잘 되던 코드인데, 왜 새로 고침을 하면 입력한 값이 사라질까요?</p><p><span class="flag good">1회차 · 일치</span> 조금 이상하죠, 방금 전까지 잘되던 코드인데 왜 새로 고침을 하면 입력한 값이 사라질까요?</p><p><span class="flag good">3회차 · 일치</span> 조금 이상하죠, 방금 전까지 잘되던 코드인데 왜 새로 고침을 하면 입력한 값이 사라질까요?</p></li>
+<li data-diff="0" value="8"><p>캐시에 남는 건 화면 자체가 아니라, 그 화면을 그리는 데 필요한 파일입니다. 여기서 한 가지 주의할 점이 있어요.</p><p><span class="flag good">1회차 · 일치</span> 캐시에 남는 건 화면 자체가 아니라, 그 화면을 그리는 데 필요한 파일입니다, 여기서 한 가지 주의할 점이 있어요.</p><p><span class="flag good">3회차 · 일치</span> 캐시에 남는 건 화면 자체가 아니라, 그 화면을 그리는 데 필요한 파일입니다, 여기서 한 가지 주의할 점이 있어요.</p></li>
+<li data-diff="0" value="9"><p>다시 실행해 보죠. 아까는 삼 초가 걸렸는데, 지금은 일 초도 채 걸리지 않습니다.</p><p><span class="flag good">1회차 · 일치</span> 다시 실행해 보죠, 아까는 3초가 걸렸는데 지금은 1초도 채 걸리지 않습니다.</p><p><span class="flag good">3회차 · 일치</span> 다시 실행해 보죠, 아까는 3초가 걸렸는데 지금은 1초도 채 걸리지 않습니다.</p></li>
+<li data-diff="1" value="10"><p>첫 화면을 띄울 때마다 같은 정보를 불러온다면, 어디부터 확인해야 할까요? 저는 먼저 네트워크 탭을 열어 봅니다. 요청이 몇 번 나가는지, 또 어느 구간에서 오래 기다리는지 살펴보는 거죠.</p><p><span class="flag">1회차 · 1자 차이</span> 첫 화면을 띄울 때마다 같은 정보를 불러온다면 어디부터 확인해야 할까요? 그저는 먼저 네트워크 탭을 열어봅니다. 요청이 몇 번 나가는지 또 어느 구간에서 오래 기다리는지 살펴보는 거죠.</p><p><span class="flag good">3회차 · 일치</span> 첫 화면을 띄울 때마다 같은 정보를 불러온다면 어디부터 확인해야 할까요? 저는 먼저 네트워크 탭을 열어봅니다. 요청이 몇 번 나가는지, 또 어느 구간에서 오래 기다리는지 살펴보는 거죠.</p></li>
+<li data-diff="0" value="11"><p>이 값은 매번 달라집니다. 그러니까, 딱 한 번 나온 숫자만 보고 판단하면 안 되겠죠.</p><p><span class="flag good">1회차 · 일치</span> 이 값은 매번 달라집니다, 그러니까 딱 한 번 나온 숫자만 보고 판단하면 안 되겠죠.</p><p><span class="flag good">3회차 · 일치</span> 이 값은 매번 달라집니다, 그러니까 딱 한 번 나온 숫자만 보고 판단하면 안 되겠죠.</p></li>
+<li data-diff="0" value="12"><p>왼쪽에 작은 불빛이 보이시나요? 처음엔 저도 이게 뭔지 몰랐어요. 잠깐 마우스를 올려 볼게요.</p><p><span class="flag good">1회차 · 일치</span> 왼쪽에 작은 불빛이 보이시나요, 처음엔 저도 이게 뭔지 몰랐어요, 잠깐 마우스를 올려 볼게요.</p><p><span class="flag good">3회차 · 일치</span> 왼쪽에 작은 불빛이 보이시나요, 처음엔 저도 이게 뭔지 몰랐어요, 잠깐 마우스를 올려볼게요.</p></li>
+<li data-diff="0" value="13"><p>우리가 지금 보고 있는 이 화면은, 사실 어젯밤에 제가 만들어 둔 겁니다. 오늘은 이걸 여러분과 처음부터 같이 만들어 보려고 해요.</p><p><span class="flag good">1회차 · 일치</span> 우리가 지금 보고 있는 이 화면은 사실 어젯밤에 제가 만들어둔 겁니다, 오늘은 이걸 여러분과 처음부터 같이 만들어 보려고 해요.</p><p><span class="flag good">3회차 · 일치</span> 우리가 지금 보고 있는 이 화면은 사실 어젯밤에 제가 만들어 둔 겁니다, 오늘은 이걸 여러분과 처음부터 같이 만들어 보려고 해요.</p></li>
+<li data-diff="0" value="14"><p>이제 이미지를 세 장만 골라서 바탕화면으로 끌어다 놓으면 됩니다. 여기서 손을 떼 보겠습니다.</p><p><span class="flag good">1회차 · 일치</span> 이제 이미지를 세 장만 골라서 바탕화면으로 끌어다 놓으면 됩니다, 여기서 손을 떼 보겠습니다.</p><p><span class="flag good">3회차 · 일치</span> 이제 이미지를 3장만 골라서 바탕화면으로 끌어다 놓으면 됩니다, 여기서 손을 떼 보겠습니다.</p></li>
+<li data-diff="1" value="15"><p>이 부분을 고치고 나서 응답 시간이 이백오십 밀리초에서 팔십 밀리초로 줄었습니다.</p><p><span class="flag">1회차 · 6자 차이</span> 이 부분을 고치고 나서 응답 시간이 250mL에서 80mL로 줄었습니다.</p><p><span class="flag good">3회차 · 일치</span> 이 부분을 고치고 나서 응답 시간이 250밀리초에서 80밀리초로 줄었습니다.</p></li>
+<li data-diff="0" value="16"><p>일단 한 번 실행해 볼까요? 어, 이상하네요. 아까는 잘 됐는데요.</p><p><span class="flag good">1회차 · 일치</span> 일단 한번 실행해 볼까요, 어, 이상하네요, 아까는 잘 됐는데요.</p><p><span class="flag good">3회차 · 일치</span> 일단 한번 실행해 볼까요, 어, 이상하네요, 아까는 잘 됐는데요.</p></li>
+<li data-diff="0" value="17"><p>제가 이 방식을 좋아하는 이유가 있어요. 나중에 다시 코드를 열어 봐도, 어디를 고치면 될지 바로 눈에 들어오거든요.</p><p><span class="flag good">1회차 · 일치</span> 제가 이 방식을 좋아하는 이유가 있어요, 나중에 다시 코드를 열어봐도 어디를 고치면 될지 바로 눈에 들어오거든요.</p><p><span class="flag good">3회차 · 일치</span> 제가 이 방식을 좋아하는 이유가 있어요, 나중에 다시 코드를 열어봐도 어디를 고치면 될지 바로 눈에 들어오거든요.</p></li>
+<li data-diff="0" value="18"><p>맥에서 파이썬을 실행하고, 깃허브에서 받은 프로젝트 폴더를 열어 볼게요. 오른쪽 아래에 작은 알림이 하나 뜹니다.</p><p><span class="flag good">1회차 · 일치</span> 맥에서 파이썬을 실행하고, GitHub에서 받은 프로젝트 폴더를 열어 볼게요. 오른쪽 아래에 작은 알림이 하나 뜹니다.</p><p><span class="flag good">3회차 · 일치</span> 맥에서 파이썬을 실행하고, GitHub에서 받은 프로젝트 폴더를 열어 볼게요. 오른쪽 아래에 작은 알림이 하나 뜹니다.</p></li>
+<li data-diff="0" value="19"><p>왜 그럴까요?</p><p><span class="flag good">1회차 · 일치</span> 왜 그럴까요?</p><p><span class="flag good">3회차 · 일치</span> 왜 그럴까요?</p></li>
+<li data-diff="0" value="20"><p>저장했습니다.</p><p><span class="flag good">1회차 · 일치</span> 저장했습니다.</p><p><span class="flag good">3회차 · 일치</span> 저장했습니다.</p></li></ol>
+          <a class="inline" href="transcripts.csv" download>전사 비교표 받기 ↓</a>
+        </div>
+      </details>
+      <details>
+        <summary>숫자와 개발 용어를 비교한 방법</summary>
+        <div class="inside">
+          <p>시드 45로 길이가 비슷한 대본을 10개씩 묶어 두 번 합성했습니다. Whisper의 한국어 모드로 받아쓰고 대소문자, 공백, 문장부호를 정리했습니다. API는 ‘에이피아이’, 250은 ‘이백오십’으로 풀었습니다. 인식된 숫자는 한자어와 고유어 두 방식으로 읽고 차이가 더 작은 쪽을 골랐습니다.</p>
+          <p>띄어쓰기나 숫자 표기 차이를 허용하므로 원문 그대로의 일치율과 다를 수 있습니다. 예를 들어 15번 대본에서 1회차의 ‘250mL’는 ‘이백오십 밀리초’와 다르게 집계했고, 3회차의 ‘250밀리초’는 같게 집계했습니다. 공개한 검산 코드에 전체 치환 규칙을 담았습니다.</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="long" class="chapter">
+      <div class="chapter-head"><span>05</span><h2>84초 동안 목소리의 높이가 유지될까</h2></div>
+      <p class="intro-text">검색창에서 사용자가 입력을 멈출 때까지 기다렸다가 요청을 보내는 방법을 설명했습니다. 567자를 열 덩어리로 나누어 읽고 한 파일로 이었습니다. 첫 문장과 마지막 문장에서 말투가 얼마나 달라지는지 비교해 보세요.</p>
+      <div class="long-box">
+        <div class="row">
+          <h3>검색 요청 줄이기 <small>1분 24초</small></h3>
+          <a class="download" href="media/search.flac" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> FLAC 받기</a>
+        </div>
+        <audio id="long-audio" aria-label="검색 요청 줄이기 해설 전체" controls preload="metadata" src="media/search.flac"></audio>
+        <figure class="pitch">
+          <figcaption>구간별 음높이 중앙값 <small>Hz · 약 10.5초씩 8구간</small></figcaption>
+          <div class="windows"><button type="button" disabled data-at="0.0" aria-label="1번째 구간, 0:00부터 듣기, 음높이 중앙값 196 헤르츠"><span class="bar" style="--high:72.69%"><b>196</b></span><time datetime="PT0.0S">0:00</time></button><button type="button" disabled data-at="10.52" aria-label="2번째 구간, 0:11부터 듣기, 음높이 중앙값 189 헤르츠"><span class="bar" style="--high:70.06%"><b>189</b></span><time datetime="PT10.52S">0:11</time></button><button type="button" disabled data-at="21.04" aria-label="3번째 구간, 0:21부터 듣기, 음높이 중앙값 188 헤르츠"><span class="bar" style="--high:69.78%"><b>188</b></span><time datetime="PT21.04S">0:21</time></button><button type="button" disabled data-at="31.561" aria-label="4번째 구간, 0:32부터 듣기, 음높이 중앙값 196 헤르츠"><span class="bar" style="--high:72.72%"><b>196</b></span><time datetime="PT31.561S">0:32</time></button><button type="button" disabled data-at="42.081" aria-label="5번째 구간, 0:42부터 듣기, 음높이 중앙값 197 헤르츠"><span class="bar" style="--high:72.85%"><b>197</b></span><time datetime="PT42.081S">0:42</time></button><button type="button" disabled data-at="52.601" aria-label="6번째 구간, 0:53부터 듣기, 음높이 중앙값 194 헤르츠"><span class="bar" style="--high:71.82%"><b>194</b></span><time datetime="PT52.601S">0:53</time></button><button type="button" disabled data-at="63.121" aria-label="7번째 구간, 1:03부터 듣기, 음높이 중앙값 197 헤르츠"><span class="bar" style="--high:72.96%"><b>197</b></span><time datetime="PT63.121S">1:03</time></button><button type="button" disabled data-at="73.642" aria-label="8번째 구간, 1:14부터 듣기, 음높이 중앙값 192 헤르츠"><span class="bar" style="--high:71.11%"><b>192</b></span><time datetime="PT73.642S">1:14</time></button></div>
+          <p class="fine" id="howToJump" hidden>막대를 누르면 해당 구간부터 재생합니다.</p>
+          <p role="alert" id="long-error" hidden></p>
+        </figure>
+      </div>
+      <p>전체 음높이 중앙값은 193.4 Hz입니다. 구간별 중앙값은 반올림하면 <strong>188~197 Hz</strong>에 모였습니다. 이 범위에도 문장 안에서 순간적으로 높아지는 소리는 있을 수 있습니다. 여덟 구간은 시간으로 똑같이 나눴기 때문에 합성할 때 나눈 열 덩어리와 경계가 다릅니다.</p>
+      <p>모델을 읽어 들이고 긴 구절의 누락을 검사한 뒤 WAV로 저장하기까지 한 번에 <strong>57.3초</strong>가 걸렸습니다. 생성 시간을 음성 길이 84.16초로 나눈 실시간 계수는 0.681입니다. 파일을 완성한 뒤 별도로 받아쓴 결과 405자 중 한 글자, ‘다음에’가 ‘다음의’로 인식됐습니다.</p>
+      <details>
+        <summary>긴 해설 대본 전문과 받아쓰기</summary>
+        <div class="inside longtext">
+          <h3>읽힌 대본</h3><p>검색창에 글자를 입력할 때마다 화면이 잠깐 멈춘다면, 어디부터 확인해야 할까요? 오늘은 개발자 도구를 열고, 실제로 어떤 일이 일어나는지 함께 살펴보겠습니다.</p><p>먼저 네트워크 탭에서 기존 기록을 지워 볼게요. 이제 검색창에 짧은 단어를 입력해 보겠습니다. 화면을 보면, 글자를 하나씩 입력할 때마다 새로운 요청이 만들어지죠.</p><p>사용자가 원하는 건 마지막에 입력한 단어의 검색 결과입니다. 그런데 그 앞에 입력한 글자까지 전부 검색하고 있었던 거예요.</p><p>해결 방법은 간단합니다. 글자를 입력한 뒤 바로 검색하는 대신, 잠깐 기다렸다가 입력이 멈추면 그때 한 번만 요청을 보내는 겁니다. 기다리는 동안 글자가 하나 더 들어오면 어떻게 해야 할까요? 앞에서 예약한 작업을 취소하고, 지금부터 다시 시간을 재면 됩니다.</p><p>같은 단어로 한 번 더 확인해 볼게요. 이번에는 입력이 끝난 <mark>다음에</mark> 요청이 딱 하나만 보입니다. 목록을 다시 그리는 횟수도 눈에 띄게 줄었죠.</p><p>물론 너무 오래 기다리면 검색이 답답하게 느껴질 수 있어요. 화면의 반응을 직접 보면서, 우리 서비스에 맞는 시간을 찾아보세요. 오늘 준비한 내용은 여기까지입니다.</p>
+          <h3>Whisper가 받아쓴 결과</h3><p>검색창에 글자를 입력할 때마다 화면이 잠깐 멈춘다면 어디부터 확인해야 할까요? 오늘은 개발자 도구를 열고 실제로 어떤 일이 일어나는지 함께 살펴보겠습니다. 먼저 네트워크 탭에서 기존 기록을 지워볼게요. 이제 검색창에 짧은 단어를 입력해보겠습니다. 화면을 보면 글자를 하나씩 입력할 때마다 새로운 요청이 만들어지죠. 사용자가 원하는 건 마지막에 입력한 단어의 검색 결과입니다. 그런데 그 앞에 입력한 글자까지 전부 검색하고 있었던 거예요. 해결 방법은 간단합니다. 글자를 입력한 뒤 바로 검색하는 대신, 잠깐 기다렸다가 입력이 멈추면 그때 한 번만 요청을 보내는 겁니다. 기다리는 동안 글자가 하나 더 들어오면 어떻게 해야 할까요, 앞에서 예약한 작업을 취소하고, 지금부터 다시 시간을 재면 됩니다. 같은 단어로 한 번 더 확인해 볼게요, 이번에는 입력이 끝난 <mark class="mistake">다음의</mark> 요청이 딱 하나만 보입니다. 목록을 다시 그리는 횟수도 눈에 띄게 줄었죠. 물론 너무 오래 기다리면 검색이 답답하게 느껴질 수 있어요. 화면의 반응을 직접 보면서 우리 서비스에 맞는 시간을 찾아보세요. 오늘 준비한 내용은 여기까지입니다.</p>
+        </div>
+      </details>
+      <details>
+        <summary>대본 분할, 누락 검사, 톤과 음량 조절</summary>
+        <div class="inside">
+          <dl class="spec">
+            <div><dt>문장 묶기</dt><dd>줄바꿈을 지키면서 한 번에 최대 두 문장, 88자까지 묶습니다. 한 문장이 너무 길면 띄어쓰기 경계를 먼저 찾습니다.</dd></div>
+            <div><dt>합성 설정</dt><dd>한국어, 화자 <code>dev03</code>, 시드 45. 첫 코드북의 온도는 0.84, 나머지는 0.91입니다. 화자 정보는 모델 안에 들어 있습니다.</dd></div>
+            <div><dt>누락 검사</dt><dd>여러 문장이 있거나 긴 부분을 로컬 Whisper로 다시 듣습니다. 긴 구절이 빠진 흔적이 있으면 그 부분만 더 잘게 나눠 한 번 다시 합성합니다. 조사 한 글자 같은 작은 차이는 놓칠 수 있습니다.</dd></div>
+            <div><dt>음높이</dt><dd>각 덩어리의 유성 구간 중앙값이 186~192 Hz를 벗어나면 전체 재생 속도를 0.945~1.03배 안에서만 바꿉니다. 분석이 불안정한 조각은 건너뜁니다. 이 방식은 길이에도 영향을 줍니다.</dd></div>
+            <div><dt>쉼과 음량</dt><dd>구간 안에서 0.66초 이상 이어지는 무음의 가운데만 줄이고 조각 사이는 0.20초 띄웁니다. 높은 대역의 치찰음을 조금 줄이고 목표 음량을 −16 LUFS로 맞췄습니다. 최종 파일은 −16.1 LUFS, 최대 트루 피크는 −1.7 dBTP였습니다.</dd></div>
+          </dl>
+        </div>
+      </details>
+    </section>
+
+    <section id="data" class="chapter">
+      <div class="chapter-head"><span>06</span><h2>측정 자료와 검산 방법</h2></div>
+      <p class="intro-text">합성 샘플 세 개와 수치, 평가 대본, 검산 코드를 공개합니다. 모델 가중치와 화자 벡터, 전체 학습 음성은 배포하지 않습니다.</p>
+      <div class="downloads">
+        <a href="dev03-results.zip" download class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span><strong>측정 자료 한 번에 받기</strong><small>ZIP · 아래 네 파일 · 음성 제외</small></span></a>
+        <div class="files">
+          <a href="results.json"><span>설정과 전체 측정값</span><b>JSON ↗</b></a>
+          <a href="selection.csv" download><span>후보 337개 선별 기록</span><b>CSV ↓</b></a>
+          <a href="transcripts.csv" download><span>평가 대본 20개와 전사</span><b>CSV ↓</b></a>
+          <a href="verify.py" download><span>결과 검산 코드</span><b>Python ↓</b></a>
+        </div>
+      </div>
+      <p>압축을 풀고 같은 폴더에서 <code>python3 verify.py</code>를 실행하면 선별 수와 분량, 회차 선택, 저장된 전사의 일치 수와 실시간 계수를 다시 계산합니다. Python 표준 라이브러리만 사용합니다. 학습이나 음성 인식을 다시 실행하는 과정은 포함하지 않습니다.</p>
+      <details>
+        <summary>실행 환경, 음성 측정 방법과 파일 확인</summary>
+        <div class="inside">
+          <dl class="spec">
+            <div><dt>실험 날짜</dt><dd>2026년 12월 23일 학습 및 합성, 24일 사후 평가 및 자료 검산. 한국 시간 기준입니다.</dd></div>
+            <div><dt>장비</dt><dd>Mac Studio M5 Ultra, 통합 메모리 256 GB, macOS 27.2.1. MLX의 Metal GPU 장치에서 학습했습니다.</dd></div>
+            <div><dt>소프트웨어</dt><dd>Python 3.12.16, MLX 0.32.5, mlx-audio 0.6.9, mlx-whisper 0.4.3, praat-parselmouth 0.4.7을 사용했습니다.</dd></div>
+            <div><dt>음높이와 쉼</dt><dd>Praat로 10밀리초마다 95~420 Hz 범위에서 기본 주파수를 구하고 유성 구간만 집계했습니다. 비교 파일의 쉼은 10밀리초 단위 RMS가 −39 dBFS 미만으로 0.20초 이상 이어진 내부 구간으로 정의했습니다.</dd></div>
+            <div><dt>파일과 음량</dt><dd>모두 24 kHz, 모노, 16비트입니다. 비교용 두 파일은 WAV, 긴 해설은 원본 PCM을 그대로 복원할 수 있는 FLAC입니다. 음량과 트루 피크는 FFmpeg의 ebur128 필터로 측정했습니다. 긴 해설의 시간 측정에서는 Python 시작과 웹용 FLAC 변환을 제외했습니다.</dd></div>
+          </dl>
+          <p class="fine">아래 파일을 압축을 푼 곳의 <code>media</code> 폴더에 그대로 저장해 두면 검산 코드가 SHA-256도 확인합니다.</p>
+          <div class="file-links"><a href="media/dev03-v3.wav" download>dev03-v3.wav ↓</a><a href="media/dev03-v2.wav" download>dev03-v2.wav ↓</a><a href="media/search.flac" download>search.flac ↓</a></div>
+        </div>
+      </details>
+      <h3 class="sources">사용한 모델과 도구</h3>
+      <div class="links">
+        <a href="https://github.com/QwenLM/Qwen3-TTS">Qwen3-TTS ↗</a>
+        <a href="https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-bf16">VoiceDesign 1.7B BF16 ↗</a>
+        <a href="https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16">Base 1.7B BF16 ↗</a>
+        <a href="https://github.com/Blaizzy/mlx-audio">MLX Audio ↗</a>
+        <a href="https://huggingface.co/mlx-community/whisper-large-v3-turbo">Whisper large-v3-turbo ↗</a>
+      </div>
+    </section>
+  </article>
+</main>
+<footer><div class="wrap row"><a href="../../?section=audio#dev03">← 오디오 벤치마크</a><a href="#top">맨 위로 ↑</a></div></footer>
+<script id="sample-info" type="application/json">{"v3":{"seconds":10.735292,"level":-16.2,"points":[0,3.53,4.07,5.21,5.85,6.45,8.65,9.01,10.735292]},"v2":{"seconds":10.366667,"level":-16.0,"points":[0,3.51,3.99,5.22,5.99,6.31,8.37,8.6,10.366667]}}</script>
+</body>
+</html>
