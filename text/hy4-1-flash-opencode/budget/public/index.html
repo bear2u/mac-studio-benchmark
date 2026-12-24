@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>가계부</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>가계부</h1>
+        <div class="month-nav">
+          <button type="button" id="prev-month" aria-label="이전 달">‹</button>
+          <span id="month-label" aria-live="polite"></span>
+          <button type="button" id="next-month" aria-label="다음 달">›</button>
+          <button type="button" id="this-month" class="today-button">이번 달</button>
+        </div>
+      </header>
+
+      <section class="cards" aria-label="월 요약">
+        <div class="card income">
+          <h2>수입</h2>
+          <p id="sum-income">0원</p>
+        </div>
+        <div class="card expense">
+          <h2>지출</h2>
+          <p id="sum-expense">0원</p>
+        </div>
+        <div class="card balance">
+          <h2>잔액</h2>
+          <p id="sum-balance">0원</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>카테고리별 지출</h2>
+        <ul id="category-bars" class="bars"></ul>
+        <p id="chart-empty" class="empty">이 달의 지출 내역이 없습니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2 id="form-title">내역 입력</h2>
+        <form id="entry-form" novalidate>
+          <div class="form-grid">
+            <label>날짜
+              <input type="date" id="field-date" required>
+            </label>
+            <label>유형
+              <select id="field-type">
+                <option value="expense">지출</option>
+                <option value="income">수입</option>
+              </select>
+            </label>
+            <label>카테고리
+              <input type="text" id="field-category" list="category-options" maxlength="50" required placeholder="예: 식비">
+              <datalist id="category-options">
+                <option value="식비"></option>
+                <option value="교통"></option>
+                <option value="주거"></option>
+                <option value="쇼핑"></option>
+                <option value="월급"></option>
+                <option value="기타"></option>
+              </datalist>
+            </label>
+            <label>금액
+              <input type="number" id="field-amount" min="1" step="1" required placeholder="0">
+            </label>
+            <label class="full">메모
+              <input type="text" id="field-memo" maxlength="200" placeholder="선택 사항">
+            </label>
+          </div>
+          <p id="form-error" class="error" role="alert"></p>
+          <div class="form-actions">
+            <button type="submit" id="submit-button">저장</button>
+            <button type="button" id="cancel-edit" class="secondary" hidden>수정 취소</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>내역</h2>
+        <ul id="entry-list" class="entries"></ul>
+        <p id="list-empty" class="empty">이 달의 내역이 없습니다.</p>
+      </section>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

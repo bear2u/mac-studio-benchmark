@@ -3,7 +3,7 @@
 <title>Hy4.1-flash로 쇼핑몰 만들기 · GLM-5.4와 비교 | Mac AI 벤치마크</title>
 <meta name="description" content="M5 Ultra 256GB에서 Hy4.1-flash Q4_K_M과 OpenCode로 한국어 쇼핑몰을 완성한 기록. GLM-5.4와 같은 과제, 실제 양자화 구성, 입력 길이별 속도, 메모리, 이미지와 영상 입력 결과.">
 <link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/text/hy4-1-flash-opencode/">
-<link rel="stylesheet" href="../muse-glimmer-1-5/site.css"><style>.lead{grid-template-columns:1.32fr 1fr;gap:5%}.lead h1{font-size:clamp(2rem,3.7vw,3.05rem)}.probe .mono{margin-bottom:17px;gap:8px}.probe ol{list-style:none;margin:0;padding:0}.probe li{display:flex;justify-content:space-between;border-top:1px solid #ffffff25;padding:12px 0;gap:12px}.probe li:last-child{padding-bottom:0}.probe li span{color:#b0eedf;font-size:.89rem}.probe code{color:white}section{padding-top:40px}section p{max-width:875px}.scroll{overflow-x:auto}.scroll.wide table{min-width:575px}.grid .panel{min-width:0}.links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px}footer{margin:36px 0 0;padding:24px 0 38px;border-top:1px solid var(--line)}.caveat{border-left:4px solid #c65320;padding-left:17px;margin-top:20px}.stats small{display:block}.stats dd{line-height:1.45}.pic{margin:20px 0}.pic img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:640px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.demo{display:inline-block;background:var(--teal);color:white;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:700;margin-top:14px}
+<link rel="stylesheet" href="../muse-glimmer-1-5/site.css"><style>.lead{grid-template-columns:1.32fr 1fr;gap:5%}.lead h1{font-size:clamp(2rem,3.7vw,3.05rem)}.probe .mono{margin-bottom:17px;gap:8px}.probe ol{list-style:none;margin:0;padding:0}.probe li{display:flex;justify-content:space-between;border-top:1px solid #ffffff25;padding:12px 0;gap:12px}.probe li:last-child{padding-bottom:0}.probe li span{color:#b0eedf;font-size:.89rem}.probe code{color:white}section{padding-top:40px}section p{max-width:875px}.scroll{overflow-x:auto}.scroll.wide table{min-width:575px}.grid .panel{min-width:0}.links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px}footer{margin:36px 0 0;padding:24px 0 38px;border-top:1px solid var(--line)}.caveat{border-left:4px solid #c65320;padding-left:17px;margin-top:20px}.stats small{display:block}.stats dd{line-height:1.45}.pic{margin:20px 0}.pic img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:640px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.cmd{overflow-x:auto;background:#0f2136;color:#e4eef8;border-radius:10px;padding:16px 18px;font-size:.85rem;line-height:1.65;margin:16px 0}.cmd code{font-size:1em;color:inherit}.demo{display:inline-block;background:var(--teal);color:white;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:700;margin-top:14px}
 @media(max-width:780px){.lead{grid-template-columns:1fr;gap:24px}.probe li{padding:8px 0}.stats dd{text-align:right}.duo{grid-template-columns:1fr}.pair{gap:12px}section{padding-top:30px}nav .wrap{gap:17px;overflow-x:auto}}
 @media(max-width:440px){.scroll:not(.wide) td,.scroll:not(.wide) th{padding:10px 8px;font-size:.8rem;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.stats small{display:inline;font-size:.75rem}.stats dd{font-size:1.12rem}.lead h1{font-size:1.95rem}.probe li span{font-size:.82rem}}</style></head>
 <body id="top"><header><div class="wrap top"><a href="../../?section=text#hy4-1-flash-opencode">← Mac AI 벤치마크</a><time datetime="2026-12-24">2026.12.24</time></div></header>
@@ -12,13 +12,14 @@
 <p><b>19분 36초 만에 주문까지 되는 쇼핑몰이 나왔습니다.</b> GLM-5.4가 완성하지 못한 과제를 같은 문구로 맡겼습니다. 첫 결과에는 모바일 화면 결함이 있었고, 증상을 알려주자 모델이 직접 고쳤습니다.</p></div>
 <div class="probe"><div class="mono">SIDE B RECORDS <span>완성</span></div><ol><li><code>index.html</code><span>3분 13초에 저장</span></li><li><code>style.css</code><span>9분 7초에 저장</span></li><li><code>app.js</code><span>18분 24초에 저장</span></li></ol></div></div>
 <dl class="stats"><div><dt>코딩 중 출력 생성</dt><dd>25.47 <small>토큰/초</small></dd></div><div><dt>짧은 입력에서 출력 생성</dt><dd>50.7 <small>토큰/초</small></dd></div><div><dt>서버 메모리 할당</dt><dd>143.58 <small>GiB · 128K 문맥</small></dd></div></dl></div></div>
-<nav><div class="wrap"><a href="#compare">GLM-5.4 비교</a><a href="#shop">쇼핑몰</a><a href="#budget">가계부</a><a href="#quant">양자화</a><a href="#speed">속도</a><a href="#vision">이미지·영상</a><a href="#memory">메모리</a><a href="#method">측정 조건</a></div></nav>
+<nav><div class="wrap"><a href="#compare">GLM-5.4 비교</a><a href="#shop">쇼핑몰</a><a href="#budget">가계부</a><a href="#quant">양자화</a><a href="#speed">속도</a><a href="#vision">이미지·영상</a><a href="#memory">메모리</a><a href="#basic">기본 테스트</a><a href="#run">실행 방법</a><a href="#method">측정 조건</a></div></nav>
 <main class="wrap">
 <section id="compare"><span class="num">01　/　비교</span><h2>같은 과제, 다른 결과</h2>
 <div class="table scroll" tabindex="0" role="region" aria-label="Hy4.1-flash와 GLM-5.4 비교"><table><thead><tr><th>항목</th><th>Hy4.1-flash</th><th>GLM-5.4</th></tr></thead><tbody><tr><td>쇼핑몰 1차 결과</td><td>완성 · 주문까지 동작</td><td>미완성 · app.js 없음</td></tr><tr><td>1차 실행 시간</td><td>19분 36초</td><td>21분 40초</td></tr><tr><td>출력 생성</td><td>25.47토큰/초</td><td>17.08토큰/초</td></tr><tr><td>새 입력 처리</td><td>759.73토큰/초</td><td>126.73토큰/초</td></tr><tr><td>1차 출력 토큰</td><td>28,290</td><td>20,759</td></tr><tr><td>양자화</td><td>Q4_K_M · 평균 5.03비트</td><td>GSQ-RCO IQ1_M</td></tr><tr><td>모델 파일</td><td>137.7GB</td><td>185GB</td></tr><tr><td>전체 파라미터</td><td>218.94B</td><td>743.38B</td></tr><tr><td>문맥 설정</td><td>131,072토큰</td><td>32,768토큰</td></tr><tr><td>사고 모드</td><td>켜짐 (모델 기본값)</td><td>꺼짐 (예산 0)</td></tr></tbody></table></div>
 <p class="caveat"><strong>모델의 순위로 읽지 마세요.</strong> 과제 문구와 OpenCode 버전, Mac은 같지만 양자화, 문맥 길이, 사고 모드, OpenCode 설정이 다릅니다. GLM-5.4는 1비트급으로 압축한 판이었습니다. 각각 한 번씩 맡긴 결과입니다. <a href="../glm-5-4-opencode/">GLM-5.4</a> 기록에서 원래 수치를 볼 수 있습니다.</p></section>
 <section id="shop"><span class="num">02　/　쇼핑몰</span><h2>검색부터 모의 주문까지 동작합니다</h2>
 <p>앨범 10장과 재킷 SVG, 검색, 장르 필터, 가격 정렬, 상세 창, 장바구니, 배송비 계산, 주문서까지 파일 세 개로 만들었습니다. 사람이 고친 코드는 없습니다.</p><a class="demo" href="shop/index.html">완성된 쇼핑몰 열어보기</a>
+<div class="links"><a href="shop-prompt.txt">맡긴 과제 원문</a><a href="fix-prompt.txt">수정 요청 원문</a></div>
 <figure class="pic"><img src="shots/shop-desktop.jpg" width="1280" height="880" loading="lazy" alt="크림색 배경에 LP판과 앨범 재킷이 놓인 SIDE B RECORDS 첫 화면"><figcaption>수정까지 마친 첫 화면 · 1440px</figcaption></figure>
 <div class="table scroll" tabindex="0" role="region" aria-label="단계별 검증 결과"><table><thead><tr><th>단계</th><th>걸린 시간</th><th>데스크톱 1440px</th><th>모바일 390px</th></tr></thead><tbody><tr><td>1차 결과</td><td>19분 36초</td><td>26/27</td><td>결함 있음</td></tr><tr><td>화면 폭 수정</td><td>9분 20초</td><td>27/27</td><td>27/27</td></tr><tr><td>전화번호 검증 추가</td><td>2분 15초</td><td>27/27</td><td>27/27</td></tr></tbody></table></div>
 <p class="note">검색, 필터, 정렬, 장바구니 합산과 유지, 배송비, 필수 입력, 주문 완료, 개인정보 미저장 등 27개 항목을 브라우저 자동화로 확인했습니다. 화면 폭 수정은 저희가 건 560초 제한에 걸려 끊겼고, 남은 전화번호 검증은 이어서 맡겼습니다.</p>
@@ -27,7 +28,8 @@
 <section id="budget"><span class="num">03　/　가계부</span><h2>서버가 있는 앱도 한 번에 통과했습니다</h2>
 <p>외부 패키지 없이 Node.js로 가계부 웹앱을 만들게 했습니다. <strong>12분 19초</strong>가 걸렸고, 스스로 작성한 테스트 11개를 통과한 뒤 끝냈습니다.</p>
 <p>모델에게 보여주지 않은 API 검증 <strong>30개도 모두 통과</strong>했습니다. 없는 날짜 거부, 동시 추가 60건, 재시작 후 데이터 유지, 폴더 밖 파일 접근 차단이 들어 있습니다.</p>
-<figure class="pic"><img src="shots/budget.jpg" width="1280" height="1241" loading="lazy" alt="수입, 지출, 잔액과 카테고리별 막대가 있는 가계부 화면"><figcaption>검증용 내역을 넣은 화면입니다. HTML 태그를 입력해도 글자로만 표시됩니다.</figcaption></figure></section>
+<figure class="pic"><img src="shots/budget.jpg" width="1280" height="1241" loading="lazy" alt="수입, 지출, 잔액과 카테고리별 막대가 있는 가계부 화면"><figcaption>검증용 내역을 넣은 화면입니다. HTML 태그를 입력해도 글자로만 표시됩니다.</figcaption></figure>
+<div class="links"><a href="budget/SPEC.md">과제 사양</a><a href="budget/src/server.js">server.js</a><a href="budget/src/store.js">store.js</a><a href="budget/public/app.js">app.js</a><a href="budget/test/api.test.js">모델이 쓴 테스트</a></div></section>
 <section id="quant"><span class="num">04　/　양자화</span><h2>이름은 4비트, 실제 평균은 5.03비트</h2>
 <p>완성된 GGUF 파일의 텐서를 직접 집계했습니다. 파라미터의 약 40%는 5비트나 6비트로 저장됐습니다.</p>
 <div class="table scroll" tabindex="0" role="region" aria-label="형식별 파라미터와 용량"><table><thead><tr><th>형식</th><th>파라미터</th><th>비중</th><th>용량</th></tr></thead><tbody><tr><td>Q4_K</td><td>130.62B</td><td>59.7%</td><td>73.47GB</td></tr><tr><td>Q5_0</td><td>63.59B</td><td>29.0%</td><td>43.72GB</td></tr><tr><td>Q6_K</td><td>24.67B</td><td>11.3%</td><td>20.23GB</td></tr><tr><td>F32</td><td>0.07B</td><td>0.03%</td><td>0.26GB</td></tr><tr class=accent><td>합계</td><td>218.94B</td><td>100%</td><td>137.69GB</td></tr></tbody></table></div>
@@ -46,7 +48,58 @@
 <section id="memory"><span class="num">07　/　메모리</span><h2>128K 문맥에서 약 144GiB 할당</h2>
 <div class="table scroll" tabindex="0" role="region" aria-label="메모리 할당"><table><thead><tr><th>할당 항목</th><th>MiB</th><th>GiB</th></tr></thead><tbody><tr><td>모델</td><td>131,307</td><td>128.23</td></tr><tr><td>문맥</td><td>6,816</td><td>6.66</td></tr><tr><td>계산</td><td>7,597</td><td>7.42</td></tr><tr><td>이미지 인코더</td><td>1,309</td><td>1.28</td></tr><tr class=accent><td>합계</td><td>147,028</td><td>143.58</td></tr></tbody></table></div>
 <p class="note">이미지와 영상까지 켠 최종 설정입니다. 서버가 보고한 버퍼에 이미지 인코더 파일 크기를 더했습니다. 모델은 필요한 부분만 읽어 올리므로 실제 상주량은 이보다 작을 수 있습니다. 코딩 때는 이미지 기능 없이 더 작은 설정으로 돌렸습니다.</p></section>
-<section id="method"><span class="num">08　/　측정 조건</span><h2>사용한 모델과 실행 환경</h2>
+<section id="basic"><span class="num">08　/　기본 테스트</span><h2>한국어, 추론, 코드, 도구 호출</h2>
+<div class="table scroll" tabindex="0" role="region" aria-label="기본 테스트 결과"><table><thead><tr><th>과제</th><th>결과</th><th>시간</th></tr></thead><tbody><tr><td>김치찌개와 된장찌개 비교</td><td>자연스러운 한국어 네 문장</td><td>4.9초</td></tr><tr><td>사과 개수 추론 · 사고 켜짐</td><td>정답 · 1,210토큰 사용</td><td>24.5초</td></tr><tr><td>구간 병합 함수</td><td>요구 조건 충족 · 코드 읽기로 확인</td><td>2.8초</td></tr><tr><td>날씨 도구 호출</td><td>함수 이름과 인자 정확</td><td>0.7초</td></tr><tr><td>8,859토큰에서 암호 찾기</td><td>정답</td><td>10.6초</td></tr></tbody></table></div>
+<p class="note">문맥 32,768토큰, 온도 0.9, seed 1로 한 번씩 실행했습니다. 사고 모드는 추론 문제에서만 켰습니다. 쉬운 문제에도 사고가 긴 편이었습니다.</p></section>
+<section id="run"><span class="num">09　/　직접 돌려보기</span><h2>원본에서 4비트 파일을 만드는 순서</h2>
+<p>측정할 때는 공개된 GGUF가 없어 원본을 직접 변환했습니다. 원본 440GB와 중간 파일 439GB, 결과 138GB를 합쳐 디스크에 약 1TB가 필요합니다. 중간 파일은 끝난 뒤 지워도 됩니다.</p>
+<div class="table scroll" tabindex="0" role="region" aria-label="변환 단계별 시간"><table><thead><tr><th>단계</th><th>걸린 시간</th><th>결과</th></tr></thead><tbody><tr><td>BF16 GGUF 변환</td><td>12분 13초</td><td>439GB</td></tr><tr><td>Q4_K_M 양자화</td><td>5분 16초</td><td>137.7GB</td></tr><tr><td>첫 로딩</td><td>약 20초</td><td>외장 SSD에서 읽음</td></tr></tbody></table></div>
+<pre class="cmd"><code>python convert_hf_to_gguf.py Hy4.1-flash-HF --outtype bf16 \
+  --split-max-size 50G --outfile bf16/Hy4.1-flash-BF16.gguf
+llama-quantize bf16/Hy4.1-flash-BF16-00001-of-00008.gguf \
+  Hy4.1-flash-Q4_K_M.gguf Q4_K_M
+python convert_hf_to_gguf.py Hy4.1-flash-HF --mmproj \
+  --outtype bf16 --outfile mmproj-Hy4.1-flash-BF16.gguf
+
+llama-server -m Hy4.1-flash-Q4_K_M.gguf \
+  --mmproj mmproj-Hy4.1-flash-BF16.gguf \
+  --video-fps 2 --swa-full -c 131072 -b 4096 -ub 4096 \
+  -np 1 --jinja --alias hy4.1-flash --port 18951</code></pre>
+<p class="note">변환에는 transformers 5 이상이 필요했습니다. 4.57.6에서는 토크나이저를 읽지 못했습니다. 영상 입력에는 ffmpeg와 ffprobe가 필요하고, 4.4 버전 ffprobe는 그대로 쓰면 실패했습니다.</p>
+<h3>OpenCode 연결 설정</h3>
+<pre class="cmd"><code>{
+  "local-hy41": {
+    "npm": "@ai-sdk/openai-compatible",
+    "name": "Local Hy4.1",
+    "options": {
+      "baseURL": "http://127.0.0.1:18951/v1",
+      "timeout": 900000
+    },
+    "models": {
+      "hy4.1-flash": {
+        "name": "Hy4.1-flash Q4_K_M",
+        "tool_call": true,
+        "reasoning": true,
+        "attachment": true,
+        "modalities": {
+          "input": [
+            "text",
+            "image"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limit": {
+          "context": 131072,
+          "output": 16384
+        }
+      }
+    }
+  }
+}</code></pre>
+<p class="note"><code>opencode.json</code>의 <code>provider</code> 안에 넣습니다. OpenCode에서 영수증 이미지를 첨부해 합계와 승인번호를 맞히는 것까지 확인했습니다.</p></section>
+<section id="method"><span class="num">10　/　측정 조건</span><h2>사용한 모델과 실행 환경</h2>
 <div class="panel"><h3>tencent/Hy4.1-flash · Q4_K_M GGUF</h3><p>Apple M5 Ultra · 통합 메모리 256GB · macOS 27.2.1 · 외장 SSD. 공개 원본 440GB를 llama.cpp로 직접 변환하고 양자화했습니다. 중요도 행렬은 쓰지 않았습니다.</p>
 <p>llama.cpp b344b48, Metal, 43/43 레이어, 단일 슬롯. OpenCode CLI 1.19.6에서 문맥 131,072토큰, 응답당 최대 16,384토큰으로 연결했습니다. 쇼핑몰은 파일 편집과 <code>node --check</code>, 가계부는 <code>node --test</code>까지 허용했습니다.</p>
 <p>쇼핑몰 첫 실행은 OpenCode가 모델을 부르기 전에 멈춰 다시 시작했고, 그 대기 시간은 기록에서 뺐습니다. 과제마다 한 번씩 맡긴 결과라 성공률은 알 수 없습니다.</p>

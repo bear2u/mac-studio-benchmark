@@ -137,6 +137,17 @@
   },
   "human_code_edits": 0
  },
+ "conversion_seconds": {
+  "bf16_gguf": 733,
+  "q4_k_m": 316
+ },
+ "basic_tests": {
+  "korean": 4.9,
+  "reasoning": 24.5,
+  "code": 2.8,
+  "tool_call": 0.7,
+  "needle_8859_tokens": 10.6
+ },
  "budget_app": {
   "seconds": 739,
   "requests": 18,
