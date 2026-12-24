@@ -1457,6 +1457,76 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ]
   },
   {
+    "id": "hy4-1-flash-opencode",
+    "group": "text",
+    "model": "Hy4.1-flash · OpenCode 쇼핑몰 개발",
+    "parameters": "218.94B · MoE · 활성 약 12B",
+    "parameterNote": "Q4_K_M GGUF 137.7 GB · 실제 평균 5.03비트. 이미지 인코더와 DFly 제외",
+    "parameterSource": "https://huggingface.co/tencent/Hy4.1-flash",
+    "detailPage": "text/hy4-1-flash-opencode/",
+    "runtime": "llama.cpp · Metal · OpenCode CLI 1.19.6",
+    "metric": "25.47",
+    "unit": "출력 토큰/초 · 코딩 중",
+    "context": "GLM-5.4와 같은 쇼핑몰 과제를 19분 36초에 완성했습니다. 모바일 화면 결함은 증상을 알려주자 모델이 직접 고쳤습니다.",
+    "rows": [
+      [
+        "짧은 입력 출력 속도",
+        "50.7토큰/초 · 512토큰 입력"
+      ],
+      [
+        "새 입력 처리",
+        "759.73토큰/초 · 코딩 중"
+      ],
+      [
+        "서버 메모리 할당",
+        "143.58 GiB · 131,072토큰 설정"
+      ],
+      [
+        "쇼핑몰 최종 검증",
+        "27/27 · 데스크톱과 모바일"
+      ],
+      [
+        "가계부 API 검증",
+        "30/30 · 12분 19초"
+      ],
+      [
+        "이미지·짧은 영상 입력",
+        "동작 확인"
+      ]
+    ],
+    "files": [
+      [
+        "GLM-5.4와 비교",
+        "text/hy4-1-flash-opencode/#compare"
+      ],
+      [
+        "완성된 쇼핑몰",
+        "text/hy4-1-flash-opencode/shop/index.html"
+      ],
+      [
+        "양자화 구성",
+        "text/hy4-1-flash-opencode/#quant"
+      ]
+    ],
+    "modelIds": [
+      "Hy4.1-flash",
+      "Hy4.1 flash",
+      "Hy4.1",
+      "HY 4.1",
+      "Hunyuan",
+      "훈위안",
+      "Tencent",
+      "텐센트",
+      "Q4_K_M",
+      "OpenCode",
+      "오픈코드",
+      "코딩",
+      "쇼핑몰",
+      "llama.cpp"
+    ],
+    "bar": 25.47
+  },
+  {
     "id": "ideogram-46",
     "detailPage": "image/ideogram-46/",
     "group": "image",
@@ -4222,6 +4292,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-24', kind: '추가', title: 'Hy4.1-flash OpenCode 쇼핑몰 개발 실측 · GLM-5.4 비교', href: '?section=text#hy4-1-flash-opencode' },
   { date: '2026-12-24', kind: '추가', title: 'Qwen3-TTS · 개발 해설 목소리 3호를 만든 과정과 같은 대본의 두 버전 듣기', href: 'audio/dev03/' },
   { date: '2026-12-24', kind: '추가', title: 'H3 V3 Turbo · CrispVAE BF16 기본 적용 · 15초 영상 전체 시간 29.4% / 10.2% 단축', href: 'video/h3-singularity-v3/#crispvae' },
   { date: '2026-12-24', kind: '추가', title: 'GLM-5.4 × OpenCode · 쇼핑몰 개발 미완성 · 입력 126.73, 출력 17.08토큰/초', href: 'text/glm-5-4-opencode/' },

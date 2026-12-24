@@ -1,0 +1,168 @@
+{
+ "model": "tencent/Hy4.1-flash",
+ "revision": "0db369642c550cab91645d0c4a6bc1739da2ac0c",
+ "date": "2026-12-24",
+ "hardware": "Apple M5 Ultra 256 GB",
+ "macos": "27.2.1",
+ "opencode": "1.19.6",
+ "runtime": "llama.cpp b344b48 · Metal · 43/43 layers",
+ "quantization": {
+  "name": "Q4_K_M (converted from the original BF16 weights, no imatrix)",
+  "file_bytes": 137690683104,
+  "parameters": 218938353741,
+  "average_bpw": 5.031,
+  "by_type": {
+   "Q4_K": {
+    "params_b": 130.618,
+    "gb": 73.47
+   },
+   "Q5_0": {
+    "params_b": 63.588,
+    "gb": 43.72
+   },
+   "Q6_K": {
+    "params_b": 24.667,
+    "gb": 20.23
+   },
+   "F32": {
+    "params_b": 0.065,
+    "gb": 0.26
+   }
+  },
+  "by_part": {
+   "moe_experts": {
+    "params_b": 148.58,
+    "gb": 89.8,
+    "bpw": 4.84
+   },
+   "engram_table": {
+    "params_b": 63.36,
+    "gb": 43.56,
+    "bpw": 5.5
+   },
+   "other": {
+    "params_b": 7.0,
+    "gb": 4.32,
+    "bpw": 4.94
+   }
+  },
+  "mmproj_bytes": 1044397792
+ },
+ "speed_by_prompt": {
+  "settings": "ctx 131072, batch/ubatch 4096, 128 generated tokens, temperature 0, no cache",
+  "rows": [
+   {
+    "prompt": 512,
+    "prompt_tps": [
+     885.8,
+     1010.3
+    ],
+    "gen_tps": [
+     50.7,
+     50.7
+    ]
+   },
+   {
+    "prompt": 4096,
+    "prompt_tps": [
+     1121.0,
+     1141.3
+    ],
+    "gen_tps": [
+     44.5,
+     44.4
+    ]
+   },
+   {
+    "prompt": 16384,
+    "prompt_tps": [
+     1082.8,
+     1093.8
+    ],
+    "gen_tps": [
+     33.7,
+     33.7
+    ]
+   },
+   {
+    "prompt": 32768,
+    "prompt_tps": [
+     1055.2
+    ],
+    "gen_tps": [
+     25.8
+    ]
+   }
+  ],
+  "after_long_coding_session_512_gen_tps": [
+   34.7,
+   33.3
+  ]
+ },
+ "coding_settings": {
+  "context": 131072,
+  "parallel": 1,
+  "thinking": "high (model default)",
+  "mmproj": false
+ },
+ "shop": {
+  "first_attempt": {
+   "seconds": 1176,
+   "html_saved": 193.4,
+   "css_saved": 546.5,
+   "js_saved": 1104.0,
+   "requests": 10,
+   "input_uncached": 47836,
+   "input_tps": 759.73,
+   "output": 28290,
+   "output_tps": 25.47,
+   "checks": {
+    "1440": "26/27",
+    "390": "14/17 (run stopped early in two groups)"
+   }
+  },
+  "fix": [
+   {
+    "seconds": 560,
+    "note": "stopped by our time limit; layout fixed"
+   },
+   {
+    "seconds": 135,
+    "note": "phone validation added"
+   }
+  ],
+  "final_checks": {
+   "1440": "27/27",
+   "390": "27/27"
+  },
+  "human_code_edits": 0
+ },
+ "budget_app": {
+  "seconds": 739,
+  "requests": 18,
+  "output": 18013,
+  "output_tps": 26.41,
+  "input_uncached": 37174,
+  "input_tps": 711.37,
+  "own_tests": "11/11",
+  "independent_api_checks": "30/30"
+ },
+ "memory_mib": {
+  "settings": "ctx 131072, ubatch 4096, swa-full, mmproj",
+  "model": 131306.74,
+  "kv": 6816.0,
+  "compute": 7596.56,
+  "vision_compute": 312.54,
+  "mmproj_file": 996.02,
+  "output": 0.46,
+  "total": 147028.3
+ },
+ "vision": {
+  "receipt": "pass",
+  "shapes": "pass",
+  "chart": "pass",
+  "shop_screenshot": "minor misreads",
+  "video_ball_4s": "pass",
+  "video_words_4s": "pass"
+ }
+}

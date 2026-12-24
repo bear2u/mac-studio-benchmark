@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIDE B RECORDS — 독립 레코드 상점</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <div class="topbar">
+      <div class="wrap topbar-inner">
+        <span>ISSUE NO. 07 — SEOUL, 2026</span>
+        <span class="topbar-mid">INDEPENDENT SOUND &amp; PRINT</span>
+        <span>5만원 이상 무료배송 / 매주 수요일 신입고</span>
+      </div>
+    </div>
+
+    <div class="wrap masthead">
+      <a class="brand" href="#top" aria-label="SIDE B RECORDS 홈">
+        <span class="brand-line">SIDE <span class="brand-b">B</span> RECORDS</span>
+        <span class="brand-sub">독립 음반 상점 · LP / VINYL ONLY</span>
+      </a>
+      <div class="header-actions">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+          <input type="search" id="searchInput" placeholder="앨범명 · 아티스트 검색" autocomplete="off" aria-label="앨범명 또는 아티스트 검색">
+          <button type="button" id="clearSearch" class="search-clear" aria-label="검색어 지우기" hidden>×</button>
+        </div>
+        <button type="button" id="cartBtn" class="cart-btn">
+          <span>장바구니</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-strip" aria-label="주요 메뉴">
+      <div class="wrap nav-inner">
+        <a href="#featured">금주의 추천</a>
+        <a href="#collection">전체 컬렉션</a>
+        <a href="#journal">매거진 노트</a>
+        <span class="nav-note">ALL PRESSINGS 180g / ANALOGUE</span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="featured">
+      <div class="hero-topline">
+        <span class="tag-orange">FEATURED / 금주의 추천</span>
+        <span>VOL. 07 — SIDE A</span>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker">EDITOR'S PICK · 01</p>
+          <h1 class="hero-title">밤의 <span>끝</span>에서</h1>
+          <p class="hero-artist">이선율 <span class="dot">·</span> Jazz / 2024 <span class="dot">·</span> 180g LP</p>
+          <p class="hero-desc">새벽 2시의 공기, 꺼져가는 가로등, 그리고 한 번 더 돌려야 하는 A면 마지막 트랙. 서울의 밤을 느리게 재편한 다섯 개의 즉흥을 담았습니다.</p>
+          <div class="hero-buy">
+            <div class="hero-price"><span class="won">₩</span>38,000</div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-dark" id="heroDetail">앨범 자세히 보기</button>
+              <button type="button" class="btn btn-orange" id="heroAdd">장바구니 담기</button>
+            </div>
+          </div>
+          <p class="hero-caption">LIMITED EDITION 500매 · 재킷 + 가사 삽화 포함</p>
+        </div>
+
+        <div class="hero-visual" id="heroVisual" aria-label="금주의 추천 앨범 재킷 및 LP 판"></div>
+      </div>
+
+      <div class="hero-rule">
+        <span>01 / 10 RELEASES</span>
+        <span class="hero-rule-center">“좋은 음반은 표지부터 소리가 난다.”</span>
+        <span>SCROLL FOR COLLECTION ↓</span>
+      </div>
+    </section>
+
+    <section class="collection wrap" id="collection">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">SIDE B / THE COLLECTION</p>
+          <h2>수록 음반 <span class="head-count" id="resultCount">10</span></h2>
+        </div>
+        <p class="section-note">선별된 10장의 독립 발매 음반. 모든 재킷은 자체 디자인으로 제작되었습니다.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="genre-list" id="genreList" role="group" aria-label="장르 필터"></div>
+        <div class="toolbar-right">
+          <label class="sort-wrap" for="sortSelect">
+            <span>정렬</span>
+            <select id="sortSelect">
+              <option value="default">추천순</option>
+              <option value="price-asc">가격 낮은순</option>
+              <option value="price-desc">가격 높은순</option>
+            </select>
+          </label>
+          <button type="button" class="reset-btn" id="resetBtn" hidden>초기화 ×</button>
+        </div>
+      </div>
+
+      <div class="grid" id="albumGrid"></div>
+
+      <div class="empty" id="emptyState" hidden>
+        <p class="empty-mark">∅</p>
+        <h3>조건에 맞는 음반이 없습니다</h3>
+        <p>검색어나 장르, 정렬 조건을 바꿔 다시 찾아보세요.</p>
+        <button type="button" class="btn btn-dark" id="emptyReset">필터 초기화</button>
+      </div>
+    </section>
+
+    <section class="journal wrap" id="journal">
+      <div class="journal-head">
+        <p class="section-kicker">LINER NOTES / 매거진 노트</p>
+        <h2>음반을 고르는 일은<br>하루를 고르는 일</h2>
+      </div>
+      <div class="journal-grid">
+        <article class="journal-card">
+          <span class="journal-num">01</span>
+          <h3>재킷을 먼저 읽고, 소리를 듣는다</h3>
+          <p>손에 쥐었을 때의 무게, 인쇄의 결, 타이포의 간격. 디지털 파일이 지워버린 감각을 다시 꺼내 놓습니다.</p>
+        </article>
+        <article class="journal-card">
+          <span class="journal-num">02</span>
+          <h3>180g 프레싱의 이유</h3>
+          <p>두툼한 판은 회전 중 떨림이 적고 저역의 여운이 또렷합니다. 턴테이블에 올리는 순간이 달라집니다.</p>
+        </article>
+        <article class="journal-card">
+          <span class="journal-num">03</span>
+          <h3>작은 레이블, 큰 목소리</h3>
+          <p>거대한 유통망을 지나지 않은 소리들. 이 상점은 이름 없는 아티스트의 첫 음반을 가장 앞에 놓습니다.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">SIDE <span>B</span> RECORDS</div>
+      <div class="footer-meta">
+        <p>서울 성수동 · 수요일—일요일 12:00—20:00</p>
+        <p>데모 상점 · 실제 결제 및 개인정보 전송은 이루어지지 않습니다</p>
+      </div>
+      <div class="footer-mark">© 2026 SIDE B RECORDS / ALL RIGHTS RESERVED</div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <span id="modalEyebrow">SIDE B RECORDS</span>
+        <button type="button" class="modal-close" id="modalClose" aria-label="모달 닫기">닫기 ×</button>
+      </div>
+      <h2 class="sr-only" id="modalTitle">상점 대화상자</h2>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
