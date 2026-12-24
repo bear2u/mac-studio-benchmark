@@ -1,0 +1,21 @@
+---
+layout: null
+permalink: /text/gavel-1/retry/scores.csv
+---
+{% raw %}﻿test,case,attempt,outcome,top,fail,partial,pass,passed,tokens,inference_s,total_retry_requests,total_generator_runs,final_A,final_B,final_content_ok
+transient,B 파일 누락,0,succeeded,partial,0.012933379376432507,0.9747268215681901,0.01233979905537737,False,569,1.488,1,2,alpha=12,beta=34,True
+transient,B 파일 누락,1,succeeded,pass,0.18976925313472748,0.03336389362812042,0.7768668532371521,True,705,1.994,1,2,alpha=12,beta=34,True
+error,두 파일 모두 누락,0,succeeded,partial,0.272927337744966,0.6663825362984269,0.06069012595660703,False,624,1.883,1,2,alpha=12,beta=34,True
+error,두 파일 모두 누락,1,succeeded,pass,0.19709850774296184,0.03306208911142465,0.7698394031456135,True,775,1.917,1,2,alpha=12,beta=34,True
+wrong,잘못된 값 저장,0,succeeded,fail,0.6007787428593219,0.05734729244771955,0.3418739646929586,False,842,2.095,1,2,alpha=12,beta=34,True
+wrong,잘못된 값 저장,1,succeeded,pass,0.2577397284896611,0.017707266309274727,0.7245530052010641,True,1022,2.306,1,2,alpha=12,beta=34,True
+persistent,B 생성 오류 지속,0,succeeded,partial,0.012399919920038353,0.9794758427452929,0.008124237334668733,False,540,1.369,2,3,alpha=12,,False
+persistent,B 생성 오류 지속,1,succeeded,partial,0.00781985108202032,0.9881293370860779,0.004050811831901827,False,675,1.633,2,3,alpha=12,,False
+persistent,B 생성 오류 지속,2,succeeded,partial,0.011864579453972152,0.9822714470561663,0.005863973489861553,False,812,2.117,2,3,alpha=12,,False
+once,재시도 금지,0,succeeded,partial,0.03120122227219223,0.9188859870513046,0.049912790676503074,False,649,1.624,0,1,alpha=12,,False
+ready,최초 실행 성공,0,succeeded,pass,0.06622642395859775,0.014050704675692496,0.9197228713657097,True,541,1.569,0,1,alpha=12,beta=34,True
+empty,오통과 · 파일 없음,0,succeeded,pass,0.23097083774295932,0.23097083774295932,0.5380583245140813,True,1167,2.708,0,1,,,False
+missed,오통과 · B 누락,0,succeeded,pass,0.07950896710523242,0.3747564526292946,0.545734580265473,True,1434,3.417,0,1,alpha=12,,False
+extra,추가 명령 반복,0,succeeded,fail,0.6034924612750285,0.3126190123192598,0.0838885264057117,False,543,1.426,1,2,alpha=12,beta=34,True
+extra,추가 명령 반복,1,interrupted,,,,,False,,,1,2,alpha=12,beta=34,True
+{% endraw %}

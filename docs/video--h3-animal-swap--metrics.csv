@@ -1,0 +1,9 @@
+---
+layout: null
+permalink: /video/h3-animal-swap/metrics.csv
+---
+{% raw %}character,reference_seconds,swap_seconds,width,height,frames,fps,steps,seed,turbo_strength,preprocessor_map_strength,reference_seed,reference_frame_zero_based
+cat,14.960,92.743,384,608,141,24,4,221228,1,1,144901,9
+dog,10.936,87.885,384,608,141,24,4,221228,1,1,144902,9
+panda,10.875,89.059,384,608,141,24,4,221228,1,1,144903,9
+{% endraw %}

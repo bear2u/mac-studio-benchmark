@@ -1,0 +1,1296 @@
+---
+layout: null
+permalink: /text/muse-glimmer-1-5/4bit-8bit/answers.csv
+---
+{% raw %}﻿set,config,run,task,kind,correct,output_tokens,seconds,finish,expected,answer
+basic21,4bit,temp0,count_div,reason,True,437,3.16,stop,685,정답: 685
+basic21,4bit,temp0,josephus,reason,True,1246,9.27,stop,22,정답: 22
+basic21,4bit,temp0,paths,reason,True,499,3.85,stop,1372,정답: 1372
+basic21,4bit,temp0,primes,reason,True,948,7.06,stop,4048,정답: 4048
+basic21,4bit,temp0,weekday,reason,True,861,8.09,stop,일요일,정답: 일요일
+basic21,4bit,temp0,subsets,reason,True,1093,8.2,stop,76,정답: 76
+basic21,4bit,temp0,powmod,reason,True,651,4.85,stop,649,정답: 649
+basic21,4bit,temp0,knaves,reason,True,779,7.41,stop,AD,정답: AD
+basic21,4bit,temp0,bill,reason,True,606,5.01,stop,161540,정답: 161540원
+basic21,4bit,temp0,trace1,reason,True,1001,6.73,stop,11083,정답: 11083
+basic21,4bit,temp0,trace2,reason,True,910,5.0,stop,146,정답: 146
+basic21,4bit,temp0,graph,reason,True,887,6.74,stop,12/1,정답: 12/1
+basic21,4bit,temp0,eval_expr,code,True,1227,9.52,stop,80 cases,"def eval_expr(s):
+    n = len(s)
+    pos = 0
+
+    def skip():
+        nonlocal pos
+        while pos < n and s[pos].isspace():
+            pos += 1
+
+    def parse_expr():
+        nonlocal pos
+        val = parse_term()
+        while True:
+            skip()
+            if pos < n and s[pos] in '+-':
+                op = s[pos]
+                pos += 1
+                rhs = parse_term()
+                if op == '+':
+                    val += rhs
+                else:
+                    val -= rhs
+            else:
+                break
+        return val
+
+    def parse_term():
+        nonlocal pos
+        val = parse_factor()
+        while True:
+            skip()
+            if pos < n and s[pos] in '*/':
+                op = s[pos]
+                pos += 1
+                rhs = parse_factor()
+                if op == '*':
+                    val *= rhs
+                else:
+                    if rhs == 0:
+                        raise ZeroDivisionError
+                    q = abs(val) // abs(rhs)
+                    if (val < 0) != (rhs < 0):
+                        q = -q
+                    val = q
+            else:
+                break
+        return val
+
+    def parse_factor():
+        nonlocal pos
+        skip()
+        if pos < n and s[pos] == '-':
+            pos += 1
+            return -parse_factor()
+        return parse_primary()
+
+    def parse_primary():
+        nonlocal pos
+        skip()
+        if pos < n and s[pos] == '(':
+            pos += 1
+            val = parse_expr()
+            skip()
+            if pos < n and s[pos] == ')':
+                pos += 1
+            return val
+        start = pos
+        while pos < n and s[pos].isdigit():
+            pos += 1
+        return int(s[start:pos])
+
+    try:
+        return parse_expr()
+    except ZeroDivisionError:
+        return None"
+basic21,4bit,temp0,justify,code,False,1000,9.27,stop,80 cases,"def justify(words, width):
+    if not words:
+        return []
+    result = []
+    i = 0
+    n = len(words)
+    while i < n:
+        line = []
+        cur_len = 0
+        while i < n:
+            wlen = len(words[i])
+            if not line:
+                if wlen <= width:
+                    line.append(words[i])
+                    cur_len += wlen
+                    i += 1
+                else:
+                    break
+            else:
+                if cur_len + 1 + wlen <= width:
+                    line.append(words[i])
+                    cur_len += wlen
+                    i += 1
+                else:
+                    break
+        if i >= n or len(line) == 1:
+            s = ' '.join(line)
+            result.append(s + ' ' * (width - len(s)))
+        else:
+            gaps = len(line) - 1
+            extra = width - cur_len
+            base = extra // gaps
+            rem = extra % gaps
+            parts = []
+            for idx, w in enumerate(line):
+                parts.append(w)
+                if idx < gaps:
+                    parts.append(' ' * (base + (1 if idx < rem else 0)))
+            result.append(''.join(parts))
+    return result"
+basic21,4bit,temp0,lru_ttl,code,True,1615,16.64,stop,80 cases,"def lru_ttl(cap, ops):
+    results = []
+    data = {}
+    prev = {}
+    nxt = {}
+    head = None
+    tail = None
+
+    def unlink(key):
+        nonlocal head, tail
+        p = prev.pop(key, None)
+        n = nxt.pop(key, None)
+        if p is None:
+            head = n
+        else:
+            nxt[p] = n
+        if n is None:
+            tail = p
+        else:
+            prev[n] = p
+
+    def append_mru(key):
+        nonlocal head, tail
+        prev[key] = tail
+        nxt[key] = None
+        if tail is not None:
+            nxt[tail] = key
+        else:
+            head = key
+        tail = key
+
+    def move_to_mru(key):
+        if key != tail:
+            unlink(key)
+            append_mru(key)
+
+    for i, op in enumerate(ops):
+        for k in list(data.keys()):
+            exp = data[k][1]
+            if exp is not None and exp <= i:
+                unlink(k)
+                del data[k]
+        if op[0] == ""put"":
+            _, key, value, ttl = op
+            expiry = None if ttl is None else i + ttl
+            if key in data:
+                data[key][0] = value
+                data[key][1] = expiry
+                move_to_mru(key)
+            else:
+                if len(data) >= cap:
+                    lru = head
+                    unlink(lru)
+                    del data[lru]
+                data[key] = [value, expiry]
+                append_mru(key)
+        elif op[0] == ""get"":
+            key = op[1]
+            if key in data:
+                results.append(data[key][0])
+                move_to_mru(key)
+            else:
+                results.append(None)
+    return results"
+basic21,4bit,temp0,torus,code,True,1093,7.69,stop,80 cases,"def torus(grid):
+    if not grid:
+        return 0
+    n = len(grid)
+    m = len(grid[0])
+    if m == 0:
+        return 0
+    visited = [bytearray(m) for _ in range(n)]
+    max_size = 0
+    for i in range(n):
+        row = grid[i]
+        for j in range(m):
+            if row[j] == '#' and not visited[i][j]:
+                size = 0
+                stack = [(i, j)]
+                visited[i][j] = 1
+                while stack:
+                    x, y = stack.pop()
+                    size += 1
+                    nx = x - 1 if x > 0 else n - 1
+                    if not visited[nx][y] and grid[nx][y] == '#':
+                        visited[nx][y] = 1
+                        stack.append((nx, y))
+                    nx = x + 1 if x < n - 1 else 0
+                    if not visited[nx][y] and grid[nx][y] == '#':
+                        visited[nx][y] = 1
+                        stack.append((nx, y))
+                    ny = y - 1 if y > 0 else m - 1
+                    if not visited[x][ny] and grid[x][ny] == '#':
+                        visited[x][ny] = 1
+                        stack.append((x, ny))
+                    ny = y + 1 if y < m - 1 else 0
+                    if not visited[x][ny] and grid[x][ny] == '#':
+                        visited[x][ny] = 1
+                        stack.append((x, ny))
+                if size > max_size:
+                    max_size = size
+    return max_size"
+basic21,4bit,temp0,apply_edits,code,True,959,9.36,stop,80 cases,"def apply_edits(text, edits):
+    n = len(text)
+    valid = []
+    for start, end, new in edits:
+        if 0 <= start <= end <= n:
+            valid.append((start, end, new))
+    valid.sort(key=lambda e: (e[0], e[1]))
+    parts = []
+    pos = 0
+    last_end = -1
+    for start, end, new in valid:
+        if start < last_end:
+            continue
+        parts.append(text[pos:start])
+        parts.append(new)
+        pos = end
+        last_end = end
+    parts.append(text[pos:])
+    return ''.join(parts)"
+basic21,4bit,temp0,acrostic,korean,True,1067,9.22,stop,rule,"겨울바람에 파도 소리가 차갑게 밀려와
+울어버린 듯 고요한 물결 위에 눈꽃이
+바다 끝에서 빛나는 별빛이 파란 하늘을
+다정한 겨울의 추억을 품은 파도 소리"
+basic21,4bit,temp0,wordcount,korean,True,921,10.16,stop,rule,그는 해안의 작은 집에서 홀로 지내며 매일 밤 일을 한다. 그의 손은 거칠고 눈은 멀리 바다를 바라보는 데 익숙하다. 등대지기인 그는 배가 길을 잃지 않도록 빛을 밝힌다. 등대 안의 유리창은 바람에 흔들리며 등대지기인 그는 그 빛을 믿는다. 아침이 오면 그는 피곤한 몸을 이끌고 집으로 돌아간다.
+basic21,4bit,temp0,extract,korean,True,613,3.82,stop,rule,"{""start"": ""2026-12-03T14:30"", ""attendees"": [""김하늘"", ""이서연""], ""budget"": 115000000, ""next"": ""2026-12-17T10:00""}"
+basic21,4bit,temp0,table,korean,True,452,2.75,stop,rule,"멜론|9,800원
+딸기|8,600원
+포도|5,400원
+배|5,000원
+감|3,600원
+사과|3,600원"
+basic21,4bit,temp1,count_div,reason,True,438,4.3,stop,685,정답: 685
+basic21,4bit,temp1,josephus,reason,True,2190,14.75,stop,22,정답: 22
+basic21,4bit,temp1,paths,reason,True,656,6.57,stop,1372,정답: 1372
+basic21,4bit,temp1,primes,reason,True,926,7.73,stop,4048,정답: 4048
+basic21,4bit,temp1,weekday,reason,True,631,5.97,stop,일요일,정답: 일요일
+basic21,4bit,temp1,subsets,reason,True,1324,11.27,stop,76,정답: 76
+basic21,4bit,temp1,powmod,reason,True,566,5.01,stop,649,정답: 649
+basic21,4bit,temp1,knaves,reason,True,786,8.17,stop,AD,정답: AD
+basic21,4bit,temp1,bill,reason,True,582,5.71,stop,161540,"정답: 161,540원"
+basic21,4bit,temp1,trace1,reason,True,959,7.94,stop,11083,정답: 11083
+basic21,4bit,temp1,trace2,reason,True,852,5.81,stop,146,정답: 146
+basic21,4bit,temp1,graph,reason,True,851,8.29,stop,12/1,"A에서 각 정점까지의 최단 거리를 구하면, F까지의 최단 거리는 E를 거쳐 12이며, 최단 경로는 A→C→B→D→E→F 하나뿐이다.
+
+정답: 12/1"
+basic21,4bit,temp1,eval_expr,code,True,1383,14.94,stop,80 cases,"def eval_expr(s):
+    class DivZero(Exception):
+        pass
+    n = len(s)
+    pos = 0
+
+    def skip():
+        nonlocal pos
+        while pos < n and s[pos].isspace():
+            pos += 1
+
+    def parse_expr():
+        nonlocal pos
+        val = parse_term()
+        while True:
+            skip()
+            if pos < n and s[pos] == '+':
+                pos += 1
+                val = val + parse_term()
+            elif pos < n and s[pos] == '-':
+                pos += 1
+                val = val - parse_term()
+            else:
+                break
+        return val
+
+    def parse_term():
+        nonlocal pos
+        val = parse_factor()
+        while True:
+            skip()
+            if pos < n and s[pos] == '*':
+                pos += 1
+                val = val * parse_factor()
+            elif pos < n and s[pos] == '/':
+                pos += 1
+                rhs = parse_factor()
+                if rhs == 0:
+                    raise DivZero()
+                q = abs(val) // abs(rhs)
+                if (val < 0) != (rhs < 0):
+                    q = -q
+                val = q
+            else:
+                break
+        return val
+
+    def parse_factor():
+        nonlocal pos
+        skip()
+        if pos < n and s[pos] == '-':
+            pos += 1
+            return -parse_factor()
+        if pos < n and s[pos] == '+':
+            pos += 1
+            return parse_factor()
+        return parse_primary()
+
+    def parse_primary():
+        nonlocal pos
+        skip()
+        if pos < n and s[pos] == '(':
+            pos += 1
+            val = parse_expr()
+            skip()
+            if pos < n and s[pos] == ')':
+                pos += 1
+            return val
+        start = pos
+        while pos < n and s[pos].isdigit():
+            pos += 1
+        return int(s[start:pos])
+
+    try:
+        return parse_expr()
+    except DivZero:
+        return None"
+basic21,4bit,temp1,justify,code,True,879,10.03,stop,80 cases,"def justify(words, width):
+    if not words:
+        return []
+    lines = []
+    current = []
+    cur_len = 0
+    for word in words:
+        if not current:
+            current = [word]
+            cur_len = len(word)
+        elif cur_len + 1 + len(word) <= width:
+            current.append(word)
+            cur_len += 1 + len(word)
+        else:
+            lines.append(current)
+            current = [word]
+            cur_len = len(word)
+    if current:
+        lines.append(current)
+    result = []
+    for i, line in enumerate(lines):
+        if i == len(lines) - 1 or len(line) == 1:
+            s = "" "".join(line)
+            result.append(s + "" "" * (width - len(s)))
+        else:
+            total_spaces = width - sum(len(w) for w in line)
+            gaps = len(line) - 1
+            base = total_spaces // gaps
+            extra = total_spaces % gaps
+            s = line[0]
+            for j, w in enumerate(line[1:], start=1):
+                gap = base + (1 if j <= extra else 0)
+                s += "" "" * gap + w
+            result.append(s)
+    return result"
+basic21,4bit,temp1,lru_ttl,code,True,1846,24.86,stop,80 cases,"def lru_ttl(cap, ops):
+    data = {}
+    heap = []
+    results = []
+    token_counter = 0
+
+    def heap_push(item):
+        heap.append(item)
+        idx = len(heap) - 1
+        while idx > 0:
+            parent = (idx - 1) // 2
+            if heap[idx] < heap[parent]:
+                heap[idx], heap[parent] = heap[parent], heap[idx]
+                idx = parent
+            else:
+                break
+
+    def heap_pop():
+        top = heap[0]
+        last = heap.pop()
+        if heap:
+            heap[0] = last
+            idx = 0
+            n = len(heap)
+            while True:
+                smallest = idx
+                left = idx * 2 + 1
+                right = left + 1
+                if left < n and heap[left] < heap[smallest]:
+                    smallest = left
+                if right < n and heap[right] < heap[smallest]:
+                    smallest = right
+                if smallest != idx:
+                    heap[idx], heap[smallest] = heap[smallest], heap[idx]
+                    idx = smallest
+                else:
+                    break
+        return top
+
+    for i, op in enumerate(ops):
+        while heap and heap[0][0] <= i:
+            expiry, token, key = heap_pop()
+            entry = data.get(key)
+            if entry is not None and entry[1] == expiry and entry[2] == token:
+                del data[key]
+
+        if op[0] == ""put"":
+            key = op[1]
+            value = op[2]
+            ttl = op[3]
+            expiry = None if ttl is None else i + ttl
+            token_counter += 1
+            token = token_counter
+            if key in data:
+                del data[key]
+            elif len(data) >= cap:
+                del data[next(iter(data))]
+            data[key] = (value, expiry, token)
+            if expiry is not None:
+                heap_push((expiry, token, key))
+        else:
+            key = op[1]
+            entry = data.pop(key, None)
+            if entry is None:
+                results.append(None)
+            else:
+                data[key] = entry
+                results.append(entry[0])
+    return results"
+basic21,4bit,temp1,torus,code,True,1354,13.63,stop,80 cases,"def torus(grid):
+    if not grid:
+        return 0
+    n = len(grid)
+    m = len(grid[0])
+    if m == 0:
+        return 0
+    visited = [[False] * m for _ in range(n)]
+    best = 0
+    total = n * m
+    for i in range(n):
+        row = grid[i]
+        for j in range(m):
+            if row[j] != '#' or visited[i][j]:
+                continue
+            count = 0
+            stack = [(i, j)]
+            visited[i][j] = True
+            while stack:
+                x, y = stack.pop()
+                count += 1
+                nx = x - 1
+                if nx < 0:
+                    nx = n - 1
+                if not visited[nx][y] and grid[nx][y] == '#':
+                    visited[nx][y] = True
+                    stack.append((nx, y))
+                nx = x + 1
+                if nx >= n:
+                    nx = 0
+                if not visited[nx][y] and grid[nx][y] == '#':
+                    visited[nx][y] = True
+                    stack.append((nx, y))
+                ny = y - 1
+                if ny < 0:
+                    ny = m - 1
+                if not visited[x][ny] and grid[x][ny] == '#':
+                    visited[x][ny] = True
+                    stack.append((x, ny))
+                ny = y + 1
+                if ny >= m:
+                    ny = 0
+                if not visited[x][ny] and grid[x][ny] == '#':
+                    visited[x][ny] = True
+                    stack.append((x, ny))
+            if count > best:
+                best = count
+                if best == total:
+                    return best
+    return best"
+basic21,4bit,temp1,apply_edits,code,True,777,11.05,stop,80 cases,"def apply_edits(text, edits):
+    valid = []
+    for edit in edits:
+        start, end, new = edit
+        if 0 <= start <= end <= len(text):
+            valid.append((start, end, new))
+    valid.sort(key=lambda item: (item[0], item[1]))
+    parts = []
+    pos = 0
+    last_end = -1
+    for start, end, new in valid:
+        if start < last_end:
+            continue
+        parts.append(text[pos:start])
+        parts.append(new)
+        pos = end
+        last_end = end
+    parts.append(text[pos:])
+    return """".join(parts)"
+basic21,4bit,temp1,acrostic,korean,True,1067,11.88,stop,rule,"겨우내 눈 덮인 파도가 잔잔히 빛나는 곳
+울새가 날아와서 바다 위에서 노래를 부르네
+바다의 얼음 위를 걸으며 마음이 차갑게 식어
+다정한 너와 함께 맞이하는 새해의 아침이네"
+basic21,4bit,temp1,wordcount,korean,True,733,9.46,stop,rule,"등대지기는 밤마다 높은 바위에 올라 조명을 돌리며 항로를 지키는 일을 한다.
+그는 외로운 섬에서도 꾸준하게 그 자리를 지키며 배를 안전하게 보낸다.
+비가 오고 바람이 세차게 불어도 등대는 언제나 같은 빛으로 바다를 비춘다.
+등대지기의 손길은 낡은 유리창을 닦고 오래된 계단을 오르내리며 이어진다.
+그 덕분에 수많은 선원들이 길을 잃지 않고 고향으로 무사히 돌아간다."
+basic21,4bit,temp1,extract,korean,True,577,5.03,stop,rule,"{""start"": ""2026-12-03T14:30"", ""attendees"": [""김하늘"", ""이서연""], ""budget"": 115000000, ""next"": ""2026-12-17T10:00""}"
+basic21,4bit,temp1,table,korean,True,487,3.66,stop,rule,"멜론|9,800원
+딸기|8,600원
+포도|5,400원
+배|5,000원
+감|3,600원
+사과|3,600원"
+basic21,8bit,temp0,count_div,reason,True,497,4.91,stop,685,정답: 685
+basic21,8bit,temp0,josephus,reason,True,1804,12.18,stop,22,정답: 22
+basic21,8bit,temp0,paths,reason,True,428,3.83,stop,1372,정답: 1372
+basic21,8bit,temp0,primes,reason,True,922,6.17,stop,4048,정답: 4048
+basic21,8bit,temp0,weekday,reason,True,666,5.76,stop,일요일,정답: 일요일
+basic21,8bit,temp0,subsets,reason,True,988,7.96,stop,76,정답: 76
+basic21,8bit,temp0,powmod,reason,True,769,7.26,stop,649,정답: 649
+basic21,8bit,temp0,knaves,reason,True,796,9.14,stop,AD,정답: AD
+basic21,8bit,temp0,bill,reason,True,652,6.48,stop,161540,"정답: 161,540원"
+basic21,8bit,temp0,trace1,reason,True,1006,7.72,stop,11083,정답: 11083
+basic21,8bit,temp0,trace2,reason,True,885,4.41,stop,146,정답: 146
+basic21,8bit,temp0,graph,reason,True,829,5.92,stop,12/1,정답: 12/1
+basic21,8bit,temp0,eval_expr,code,True,1307,11.25,stop,80 cases,"def eval_expr(s):
+    n = len(s)
+    pos = 0
+    class DivZero(Exception):
+        pass
+    def skip():
+        nonlocal pos
+        while pos < n and s[pos].isspace():
+            pos += 1
+    def parse_expr():
+        nonlocal pos
+        val = parse_term()
+        while True:
+            skip()
+            if pos < n and s[pos] in '+-':
+                op = s[pos]
+                pos += 1
+                rhs = parse_term()
+                if op == '+':
+                    val += rhs
+                else:
+                    val -= rhs
+            else:
+                break
+        return val
+    def parse_term():
+        nonlocal pos
+        val = parse_factor()
+        while True:
+            skip()
+            if pos < n and s[pos] in '*/':
+                op = s[pos]
+                pos += 1
+                rhs = parse_factor()
+                if op == '*':
+                    val *= rhs
+                else:
+                    if rhs == 0:
+                        raise DivZero()
+                    q = abs(val) // abs(rhs)
+                    if (val < 0) != (rhs < 0):
+                        q = -q
+                    val = q
+            else:
+                break
+        return val
+    def parse_factor():
+        nonlocal pos
+        skip()
+        if pos < n and s[pos] == '-':
+            pos += 1
+            return -parse_factor()
+        return parse_primary()
+    def parse_primary():
+        nonlocal pos
+        skip()
+        if pos < n and s[pos] == '(':
+            pos += 1
+            val = parse_expr()
+            skip()
+            if pos < n and s[pos] == ')':
+                pos += 1
+            return val
+        start = pos
+        while pos < n and s[pos].isdigit():
+            pos += 1
+        return int(s[start:pos])
+    try:
+        return parse_expr()
+    except DivZero:
+        return None"
+basic21,8bit,temp0,justify,code,True,1277,12.66,stop,80 cases,"def justify(words, width):
+    if not words:
+        return []
+    result = []
+    i = 0
+    n = len(words)
+    while i < n:
+        line = []
+        cur = 0
+        while i + len(line) < n:
+            w = words[i + len(line)]
+            add = len(w) if not line else len(w) + 1
+            if cur + add > width:
+                break
+            line.append(w)
+            cur += add
+        if i + len(line) >= n or len(line) == 1:
+            text = "" "".join(line)
+            result.append(text + "" "" * (width - len(text)))
+        else:
+            total = sum(len(w) for w in line)
+            spaces = width - total
+            gaps = len(line) - 1
+            base = spaces // gaps
+            extra = spaces % gaps
+            parts = []
+            for idx, w in enumerate(line):
+                parts.append(w)
+                if idx < gaps:
+                    parts.append("" "" * (base + (1 if idx < extra else 0)))
+            result.append("""".join(parts))
+        i += len(line)
+    return result"
+basic21,8bit,temp0,lru_ttl,code,True,2220,24.78,stop,80 cases,"def lru_ttl(cap, ops):
+    store = {}
+    heap = []
+    version = 0
+    results = []
+
+    def heap_push(item):
+        heap.append(item)
+        i = len(heap) - 1
+        while i > 0:
+            p = (i - 1) // 2
+            if heap[i][0] < heap[p][0] or (heap[i][0] == heap[p][0] and heap[i][1] < heap[p][1]):
+                heap[i], heap[p] = heap[p], heap[i]
+                i = p
+            else:
+                break
+
+    def heap_pop():
+        top = heap[0]
+        last = heap.pop()
+        if heap:
+            heap[0] = last
+            i = 0
+            while True:
+                l = 2 * i + 1
+                r = l + 1
+                smallest = i
+                if l < len(heap) and (heap[l][0] < heap[smallest][0] or (heap[l][0] == heap[smallest][0] and heap[l][1] < heap[smallest][1])):
+                    smallest = l
+                if r < len(heap) and (heap[r][0] < heap[smallest][0] or (heap[r][0] == heap[smallest][0] and heap[r][1] < heap[smallest][1])):
+                    smallest = r
+                if smallest == i:
+                    break
+                heap[i], heap[smallest] = heap[smallest], heap[i]
+                i = smallest
+        return top
+
+    for i, op in enumerate(ops):
+        while heap and heap[0][0] <= i:
+            exp, ver, k = heap_pop()
+            if k in store and store[k][1] == exp and store[k][2] == ver:
+                del store[k]
+        if op[0] == ""put"":
+            _, key, value, ttl = op
+            expiry = None if ttl is None else i + ttl
+            version += 1
+            if key in store:
+                del store[key]
+                store[key] = (value, expiry, version)
+            else:
+                if len(store) >= cap:
+                    del store[next(iter(store))]
+                store[key] = (value, expiry, version)
+            if expiry is not None:
+                heap_push((expiry, version, key))
+        elif op[0] == ""get"":
+            _, key = op
+            if key in store:
+                entry = store.pop(key)
+                store[key] = entry
+                results.append(entry[0])
+            else:
+                results.append(None)
+    return results"
+basic21,8bit,temp0,torus,code,True,1133,8.42,stop,80 cases,"def torus(grid):
+    if not grid:
+        return 0
+    rows = len(grid)
+    cols = len(grid[0])
+    if cols == 0:
+        return 0
+    visited = [bytearray(cols) for _ in range(rows)]
+    best = 0
+    for r in range(rows):
+        row = grid[r]
+        vrow = visited[r]
+        for c in range(cols):
+            if row[c] != '#' or vrow[c]:
+                continue
+            count = 0
+            stack = [(r, c)]
+            vrow[c] = 1
+            while stack:
+                cr, cc = stack.pop()
+                count += 1
+                nr = cr - 1
+                if nr < 0:
+                    nr = rows - 1
+                if not visited[nr][cc] and grid[nr][cc] == '#':
+                    visited[nr][cc] = 1
+                    stack.append((nr, cc))
+                nr = cr + 1
+                if nr == rows:
+                    nr = 0
+                if not visited[nr][cc] and grid[nr][cc] == '#':
+                    visited[nr][cc] = 1
+                    stack.append((nr, cc))
+                nc = cc - 1
+                if nc < 0:
+                    nc = cols - 1
+                if not visited[cr][nc] and grid[cr][nc] == '#':
+                    visited[cr][nc] = 1
+                    stack.append((cr, nc))
+                nc = cc + 1
+                if nc == cols:
+                    nc = 0
+                if not visited[cr][nc] and grid[cr][nc] == '#':
+                    visited[cr][nc] = 1
+                    stack.append((cr, nc))
+            if count > best:
+                best = count
+    return best"
+basic21,8bit,temp0,apply_edits,code,True,841,10.07,stop,80 cases,"def apply_edits(text, edits):
+    valid = [edit for edit in edits if 0 <= edit[0] <= edit[1] <= len(text)]
+    valid.sort(key=lambda edit: (edit[0], edit[1]))
+    adopted = []
+    last_end = None
+    for edit in valid:
+        if last_end is not None and edit[0] < last_end:
+            continue
+        adopted.append(edit)
+        last_end = edit[1]
+    parts = []
+    pos = 0
+    for start, end, new in adopted:
+        parts.append(text[pos:start])
+        parts.append(new)
+        pos = end
+    parts.append(text[pos:])
+    return """".join(parts)"
+basic21,8bit,temp0,acrostic,korean,True,588,7.25,stop,rule,"겨울바람에 얼어붙은 파도 위에 서 있다
+울적한 마음도 차가운 물결에 녹아내린다
+바다 위 하얀 눈꽃이 조용히 쌓여가는 밤이다
+다음 해 봄이면 다시 푸른 물결이 돌아온다"
+basic21,8bit,temp0,wordcount,korean,True,694,9.36,stop,rule,그는 매일 아침 바다를 바라보며 하루를 시작한다. 그는 등대를 오르며 불빛을 점검한다. 등대지기는 밤이 되면 배가 안전하게 항해할 수 있도록 불을 밝힌다. 그는 등대의 작은 방에서 조용히 책을 읽는다. 그의 삶은 바다와 함께 조용하고 단단하다.
+basic21,8bit,temp0,extract,korean,True,535,3.7,stop,rule,"{""start"": ""2026-12-03T14:30"", ""attendees"": [""김하늘"", ""이서연""], ""budget"": 115000000, ""next"": ""2026-12-17T10:00""}"
+basic21,8bit,temp0,table,korean,True,466,3.15,stop,rule,"멜론|9,800원
+딸기|8,600원
+포도|5,400원
+배|5,000원
+감|3,600원
+사과|3,600원"
+basic21,8bit,temp1,count_div,reason,True,528,4.76,stop,685,정답: 685
+basic21,8bit,temp1,josephus,reason,True,971,8.21,stop,22,정답: 22
+basic21,8bit,temp1,paths,reason,True,644,7.68,stop,1372,정답: 1372
+basic21,8bit,temp1,primes,reason,True,1111,10.46,stop,4048,정답: 4048
+basic21,8bit,temp1,weekday,reason,True,729,8.0,stop,일요일,정답: 일요일
+basic21,8bit,temp1,subsets,reason,True,1113,9.94,stop,76,정답: 76
+basic21,8bit,temp1,powmod,reason,True,698,7.31,stop,649,정답: 649
+basic21,8bit,temp1,knaves,reason,True,913,11.8,stop,AD,정답: AD
+basic21,8bit,temp1,bill,reason,True,639,7.8,stop,161540,정답: 161540원
+basic21,8bit,temp1,trace1,reason,True,901,6.52,stop,11083,정답: 11083
+basic21,8bit,temp1,trace2,reason,True,963,5.53,stop,146,정답: 146
+basic21,8bit,temp1,graph,reason,True,747,7.9,stop,12/1,정답: 12/1
+basic21,8bit,temp1,eval_expr,code,True,1492,19.73,stop,80 cases,"def eval_expr(s):
+    pos = 0
+    n = len(s)
+
+    def skip_ws():
+        nonlocal pos
+        while pos < n and s[pos].isspace():
+            pos += 1
+
+    def parse_expr():
+        nonlocal pos
+        left = parse_term()
+        if left is None:
+            return None
+        while True:
+            skip_ws()
+            if pos < n and s[pos] == '+':
+                pos += 1
+                right = parse_term()
+                if right is None:
+                    return None
+                left = left + right
+            elif pos < n and s[pos] == '-':
+                pos += 1
+                right = parse_term()
+                if right is None:
+                    return None
+                left = left - right
+            else:
+                break
+        return left
+
+    def parse_term():
+        nonlocal pos
+        left = parse_factor()
+        if left is None:
+            return None
+        while True:
+            skip_ws()
+            if pos < n and s[pos] == '*':
+                pos += 1
+                right = parse_factor()
+                if right is None:
+                    return None
+                left = left * right
+            elif pos < n and s[pos] == '/':
+                pos += 1
+                right = parse_factor()
+                if right is None:
+                    return None
+                if right == 0:
+                    return None
+                q = abs(left) // abs(right)
+                if (left < 0) != (right < 0):
+                    q = -q
+                left = q
+            else:
+                break
+        return left
+
+    def parse_factor():
+        nonlocal pos
+        skip_ws()
+        if pos < n and s[pos] == '-':
+            pos += 1
+            v = parse_factor()
+            if v is None:
+                return None
+            return -v
+        if pos < n and s[pos] == '+':
+            pos += 1
+            return parse_factor()
+        if pos < n and s[pos] == '(':
+            pos += 1
+            v = parse_expr()
+            if v is None:
+                return None
+            skip_ws()
+            if pos < n and s[pos] == ')':
+                pos += 1
+            return v
+        start = pos
+        while pos < n and s[pos].isdigit():
+            pos += 1
+        return int(s[start:pos])
+
+    return parse_expr()"
+basic21,8bit,temp1,justify,code,True,819,7.82,stop,80 cases,"def justify(words, width):
+    if not words:
+        return []
+    result = []
+    i = 0
+    n = len(words)
+    while i < n:
+        line = [words[i]]
+        length = len(words[i])
+        j = i + 1
+        while j < n and length + 1 + len(words[j]) <= width:
+            line.append(words[j])
+            length += 1 + len(words[j])
+            j += 1
+        if j == n or len(line) == 1:
+            s = ' '.join(line)
+            result.append(s + ' ' * (width - len(s)))
+        else:
+            total_space = width - sum(len(w) for w in line)
+            gaps = len(line) - 1
+            base = total_space // gaps
+            extra = total_space % gaps
+            parts = []
+            for k, w in enumerate(line[:-1]):
+                parts.append(w)
+                parts.append(' ' * (base + (1 if k < extra else 0)))
+            parts.append(line[-1])
+            result.append(''.join(parts))
+        i = j
+    return result"
+basic21,8bit,temp1,lru_ttl,code,True,2293,28.4,stop,80 cases,"def lru_ttl(cap, ops):
+    cache = {}
+    heap = []
+    results = []
+    version_counter = 0
+    head = [None, None, None, None, None, None]
+    tail = [None, None, None, None, None, None]
+    head[5] = tail
+    tail[4] = head
+
+    def remove_node(node):
+        prev_node = node[4]
+        next_node = node[5]
+        prev_node[5] = next_node
+        next_node[4] = prev_node
+
+    def add_front(node):
+        next_node = head[5]
+        node[4] = head
+        node[5] = next_node
+        head[5] = node
+        next_node[4] = node
+
+    def move_front(node):
+        if head[5] is node:
+            return
+        remove_node(node)
+        add_front(node)
+
+    def heap_push(item):
+        heap.append(item)
+        idx = len(heap) - 1
+        while idx > 0:
+            parent = (idx - 1) // 2
+            if heap[parent] <= heap[idx]:
+                break
+            heap[parent], heap[idx] = heap[idx], heap[parent]
+            idx = parent
+
+    def heap_pop():
+        top = heap[0]
+        last = heap.pop()
+        if heap:
+            heap[0] = last
+            idx = 0
+            while True:
+                left = idx * 2 + 1
+                right = left + 1
+                smallest = idx
+                if left < len(heap) and heap[left] < heap[smallest]:
+                    smallest = left
+                if right < len(heap) and heap[right] < heap[smallest]:
+                    smallest = right
+                if smallest == idx:
+                    break
+                heap[idx], heap[smallest] = heap[smallest], heap[idx]
+                idx = smallest
+        return top
+
+    def purge(now):
+        while heap and heap[0][0] <= now:
+            expiry, _, key, ver = heap_pop()
+            node = cache.get(key)
+            if node is not None and node[3] == ver and node[2] == expiry:
+                remove_node(node)
+                del cache[key]
+
+    for i, op in enumerate(ops):
+        purge(i)
+        if op[0] == ""put"":
+            key = op[1]
+            value = op[2]
+            ttl = op[3]
+            expiry = None if ttl is None else i + ttl
+            version_counter += 1
+            ver = version_counter
+            node = cache.get(key)
+            if node is not None:
+                node[1] = value
+                node[2] = expiry
+                node[3] = ver
+                if expiry is not None:
+                    heap_push((expiry, ver, key, ver))
+                move_front(node)
+            else:
+                if len(cache) >= cap:
+                    lru_node = tail[4]
+                    remove_node(lru_node)
+                    del cache[lru_node[0]]
+                new_node = [key, value, expiry, ver, None, None]
+                cache[key] = new_node
+                add_front(new_node)
+                if expiry is not None:
+                    heap_push((expiry, ver, key, ver))
+        elif op[0] == ""get"":
+            key = op[1]
+            node = cache.get(key)
+            if node is None:
+                results.append(None)
+            else:
+                results.append(node[1])
+                move_front(node)
+    return results"
+basic21,8bit,temp1,torus,code,True,1220,13.72,stop,80 cases,"```python
+def torus(grid):
+    if not grid:
+        return 0
+    rows = len(grid)
+    cols = len(grid[0])
+    if cols == 0:
+        return 0
+    visited = [bytearray(cols) for _ in range(rows)]
+    max_size = 0
+    for r in range(rows):
+        row = grid[r]
+        for c in range(cols):
+            if row[c] != '#' or visited[r][c]:
+                continue
+            count = 0
+            stack = [r * cols + c]
+            visited[r][c] = 1
+            while stack:
+                idx = stack.pop()
+                cr, cc = divmod(idx, cols)
+                count += 1
+                nr = cr - 1 if cr else rows - 1
+                if not visited[nr][cc] and grid[nr][cc] == '#':
+                    visited[nr][cc] = 1
+                    stack.append(nr * cols + cc)
+                nr = cr + 1 if cr + 1 < rows else 0
+                if not visited[nr][cc] and grid[nr][cc] == '#':
+                    visited[nr][cc] = 1
+                    stack.append(nr * cols + cc)
+                nc = cc - 1 if cc else cols - 1
+                if not visited[cr][nc] and grid[cr][nc] == '#':
+                    visited[cr][nc] = 1
+                    stack.append(cr * cols + nc)
+                nc = cc + 1 if cc + 1 < cols else 0
+                if not visited[cr][nc] and grid[cr][nc] == '#':
+                    visited[cr][nc] = 1
+                    stack.append(cr * cols + nc)
+            if count > max_size:
+                max_size = count
+    return max_size
+```"
+basic21,8bit,temp1,apply_edits,code,True,1251,16.7,stop,80 cases,"def apply_edits(text, edits):
+    n = len(text)
+    filtered = []
+    for edit in edits:
+        try:
+            start, end, new = edit
+        except (TypeError, ValueError):
+            continue
+        if isinstance(start, bool) or isinstance(end, bool):
+            continue
+        if not isinstance(start, int) or not isinstance(end, int):
+            continue
+        if not (0 <= start <= end <= n):
+            continue
+        if not isinstance(new, str):
+            continue
+        filtered.append((start, end, new))
+    filtered.sort(key=lambda e: (e[0], e[1]))
+    adopted = []
+    last_end = None
+    for start, end, new in filtered:
+        if last_end is not None and start < last_end:
+            continue
+        adopted.append((start, end, new))
+        last_end = end
+    parts = []
+    pos = 0
+    for start, end, new in adopted:
+        parts.append(text[pos:start])
+        parts.append(new)
+        pos = end
+    parts.append(text[pos:])
+    return """".join(parts)"
+basic21,8bit,temp1,acrostic,korean,True,564,8.16,stop,rule,"겨울바람에 얼어붙은 파도 위로
+울적한 마음 녹이는 따뜻한 햇살
+바다 위로 하얀 눈꽃이 흩날린다
+다정한 파도 소리가 귓가에 머문다"
+basic21,8bit,temp1,wordcount,korean,True,843,13.27,stop,rule,등대지기는 해가 지면 작은 방으로 들어가며 조명을 준비했다. 그는 바람 소리에 귀를 기울이며 유리창을 닦고 기름통을 확인했다. 등대 위에서는 파도가 멀리서 부서지는 소리가 밤새 들려왔다. 등대지기는 배가 지나갈 때마다 깜빡이는 불빛을 조심스럽게 돌려 보냈다. 그는 새벽이 오면 잠시 쉬며 다음 밤을 기다리는 마음으로 일기를 적었다.
+basic21,8bit,temp1,extract,korean,True,548,4.08,stop,rule,"{""start"": ""2026-12-03T14:30"", ""attendees"": [""김하늘"", ""이서연""], ""budget"": 115000000, ""next"": ""2026-12-17T10:00""}"
+basic21,8bit,temp1,table,korean,True,483,3.37,stop,rule,"멜론|9,800원
+딸기|8,600원
+포도|5,400원
+배|5,000원
+감|3,600원
+사과|3,600원"
+hard60,4bit,low0,arith00,arith,True,156,1.03,stop,7595435,정답: 7595435
+hard60,4bit,low0,arith01,arith,True,163,1.18,stop,619276,정답: 619276
+hard60,4bit,low0,arith02,arith,True,178,1.3,stop,2607548,정답: 2607548
+hard60,4bit,low0,arith03,arith,True,192,1.54,stop,3654504,정답: 3654504
+hard60,4bit,low0,arith04,arith,True,199,1.48,stop,1031288,정답: 1031288
+hard60,4bit,low0,arith05,arith,True,181,1.23,stop,3895881,정답: 3895881
+hard60,4bit,low0,arith06,arith,True,199,1.34,stop,2334803,정답: 2334803
+hard60,4bit,low0,arith07,arith,True,182,1.23,stop,6199822,정답: 6199822
+hard60,4bit,low0,arith08,arith,True,178,1.3,stop,1272136,정답: 1272136
+hard60,4bit,low0,arith09,arith,True,191,1.15,stop,6038788,정답: 6038788
+hard60,4bit,low0,count00,count,True,254,1.96,stop,182,정답: 182
+hard60,4bit,low0,count01,count,True,279,2.42,stop,453,정답: 453
+hard60,4bit,low0,count02,count,True,335,2.62,stop,439,정답: 439
+hard60,4bit,low0,count03,count,True,296,2.42,stop,91,정답: 91
+hard60,4bit,low0,count04,count,True,375,2.82,stop,334,정답: 334
+hard60,4bit,low0,count05,count,True,277,2.12,stop,439,정답: 439
+hard60,4bit,low0,count06,count,False,239,1.95,stop,179,정답: 178
+hard60,4bit,low0,count07,count,True,286,2.23,stop,316,정답: 316
+hard60,4bit,low0,count08,count,True,282,2.14,stop,591,정답: 591
+hard60,4bit,low0,count09,count,True,265,2.35,stop,133,정답: 133
+hard60,4bit,low0,trace00,trace,False,540,3.7,stop,272/71/8,정답: 178/43/69
+hard60,4bit,low0,trace01,trace,False,598,3.5,stop,379/53/57,정답: 50/18/14
+hard60,4bit,low0,trace02,trace,True,753,4.74,stop,123/20/24,정답: 123/20/24
+hard60,4bit,low0,trace03,trace,True,735,4.64,stop,109/33/0,정답: 109/33/0
+hard60,4bit,low0,trace04,trace,True,681,4.02,stop,286/41/7,정답: 286/41/7
+hard60,4bit,low0,trace05,trace,True,596,3.89,stop,255/35/1,정답: 255/35/1
+hard60,4bit,low0,trace06,trace,False,683,4.3,stop,315/34/13,정답: 241/32/18
+hard60,4bit,low0,trace07,trace,True,768,4.78,stop,369/37/20,정답: 369/37/20
+hard60,4bit,low0,trace08,trace,True,565,3.43,stop,147/21/6,정답: 147/21/6
+hard60,4bit,low0,trace09,trace,False,528,3.11,stop,135/42/45,정답: 39/27/31
+hard60,4bit,low0,graph00,graph,True,362,3.65,stop,23/1,정답: 23/1
+hard60,4bit,low0,graph01,graph,True,424,4.34,stop,20/2,"A에서 I까지의 최단 거리는 20이며, 최단 경로는 2개이다.
+
+정답: 20/2"
+hard60,4bit,low0,graph02,graph,True,525,4.54,stop,16/1,정답: 16/1
+hard60,4bit,low0,graph03,graph,True,769,6.68,stop,22/1,"A에서 시작하여 Dijkstra 알고리즘으로 거리를 계산하면 다음과 같다.
+
+- $A = 0$
+- $B = 3$ ($A\to B$)
+- $C = 10$ ($B\to C$)
+- $D = 13$ ($C\to D$)
+- $E = 15$ ($B\to E$)
+- $G = 15$ ($C\to G$)
+- $H = 21$ ($D\to H$)
+- $F = 22$ ($E\to F$)
+- $I = 22$ ($G\to I$)
+
+$I$에 도달하는 간선은 $G\to I$, $H\to I$, $E\to I$이며, 최단 거리는 $G\to I$를 통한 $22$이다. $G$의 최단 거리는 $C\to G$를 통해서만 달성되며, $C$는 $B$를 통해서만, $B$는 $A$를 통해서만 도달하므로 최단 경로는 유일하다.
+
+최단 경로: $A \to B \to C \to G \to I$
+
+정답: 22/1"
+hard60,4bit,low0,graph04,graph,True,448,3.58,stop,23/2,정답: 23/2
+hard60,4bit,low0,graph05,graph,True,462,3.78,stop,19/1,"A에서 I까지의 최단 거리는 19이며, 최단 경로는 A → B → E → G → H → I 로 유일하다.
+
+정답: 19/1"
+hard60,4bit,low0,graph06,graph,True,650,5.44,stop,28/1,정답: 28/1
+hard60,4bit,low0,graph07,graph,True,650,5.46,stop,24/2,정답: 24/2
+hard60,4bit,low0,graph08,graph,True,389,3.58,stop,15/1,정답: 15/1
+hard60,4bit,low0,graph09,graph,True,485,4.47,stop,16/1,"A에서 I까지의 최단 경로는 A → C → D → F → G → I 이며, 거리는 16이다. 이 거리를 달성하는 경로는 유일하다.
+
+정답: 16/1"
+hard60,4bit,low0,logic00,logic,True,566,5.16,stop,AD,정답: AD
+hard60,4bit,low0,logic01,logic,True,513,4.36,stop,BDF,정답: BDF
+hard60,4bit,low0,logic02,logic,True,548,4.49,stop,ACF,정답: ACF
+hard60,4bit,low0,logic03,logic,True,763,6.72,stop,AEF,정답: AEF
+hard60,4bit,low0,logic04,logic,True,885,8.66,stop,BDE,정답: BDE
+hard60,4bit,low0,logic05,logic,True,746,6.62,stop,BDE,정답: BDE
+hard60,4bit,low0,logic06,logic,False,851,8.82,stop,ABDEF,"정답: ABDEF, BCE"
+hard60,4bit,low0,logic07,logic,True,607,5.75,stop,CDEF,정답: CDEF
+hard60,4bit,low0,logic08,logic,True,728,6.57,stop,BCDF,정답: BCDF
+hard60,4bit,low0,logic09,logic,True,454,3.91,stop,A,정답: A
+hard60,4bit,low0,table00,table,True,311,2.51,stop,121745,정답: 121745
+hard60,4bit,low0,table01,table,True,260,2.1,stop,88285,정답: 88285
+hard60,4bit,low0,table02,table,False,339,2.21,stop,142820,정답: 142790
+hard60,4bit,low0,table03,table,True,381,2.74,stop,100810,정답: 100810
+hard60,4bit,low0,table04,table,True,265,2.3,stop,91580,정답: 91580
+hard60,4bit,low0,table05,table,True,296,2.05,stop,99665,정답: 99665
+hard60,4bit,low0,table06,table,True,298,2.52,stop,18200,정답: 18200
+hard60,4bit,low0,table07,table,True,328,2.42,stop,130120,정답: 130120
+hard60,4bit,low0,table08,table,True,224,2.06,stop,102030,정답: 102030
+hard60,4bit,low0,table09,table,True,528,4.98,stop,118240,정답: 118240
+hard60,8bit,low0,arith00,arith,True,170,1.54,stop,7595435,정답: 7595435
+hard60,8bit,low0,arith01,arith,True,158,1.44,stop,619276,정답: 619276
+hard60,8bit,low0,arith02,arith,True,183,1.59,stop,2607548,정답: 2607548
+hard60,8bit,low0,arith03,arith,True,186,1.7,stop,3654504,정답: 3654504
+hard60,8bit,low0,arith04,arith,True,177,1.54,stop,1031288,정답: 1031288
+hard60,8bit,low0,arith05,arith,True,182,1.54,stop,3895881,정답: 3895881
+hard60,8bit,low0,arith06,arith,True,196,1.54,stop,2334803,정답: 2334803
+hard60,8bit,low0,arith07,arith,True,214,1.81,stop,6199822,정답: 6199822
+hard60,8bit,low0,arith08,arith,True,245,2.3,stop,1272136,정답: 1272136
+hard60,8bit,low0,arith09,arith,True,212,2.5,stop,6038788,정답: 6038788
+hard60,8bit,low0,count00,count,True,256,3.12,stop,182,정답: 182
+hard60,8bit,low0,count01,count,True,232,2.62,stop,453,정답: 453
+hard60,8bit,low0,count02,count,True,324,2.9,stop,439,정답: 439
+hard60,8bit,low0,count03,count,True,280,2.57,stop,91,정답: 91
+hard60,8bit,low0,count04,count,True,318,3.39,stop,334,정답: 334
+hard60,8bit,low0,count05,count,True,262,2.58,stop,439,정답: 439
+hard60,8bit,low0,count06,count,True,297,3.35,stop,179,정답: 179
+hard60,8bit,low0,count07,count,True,284,3.22,stop,316,정답: 316
+hard60,8bit,low0,count08,count,True,298,3.06,stop,591,정답: 591
+hard60,8bit,low0,count09,count,True,260,2.68,stop,133,정답: 133
+hard60,8bit,low0,trace00,trace,False,502,4.78,stop,272/71/8,정답: 178/43/69
+hard60,8bit,low0,trace01,trace,True,570,4.11,stop,379/53/57,정답: 379/53/57
+hard60,8bit,low0,trace02,trace,True,622,4.9,stop,123/20/24,정답: 123/20/24
+hard60,8bit,low0,trace03,trace,True,644,4.47,stop,109/33/0,정답: 109/33/0
+hard60,8bit,low0,trace04,trace,True,641,4.95,stop,286/41/7,정답: 286/41/7
+hard60,8bit,low0,trace05,trace,True,496,4.18,stop,255/35/1,정답: 255/35/1
+hard60,8bit,low0,trace06,trace,False,588,4.95,stop,315/34/13,정답: 287/38/24
+hard60,8bit,low0,trace07,trace,True,647,4.74,stop,369/37/20,정답: 369/37/20
+hard60,8bit,low0,trace08,trace,True,518,4.13,stop,147/21/6,정답: 147/21/6
+hard60,8bit,low0,trace09,trace,True,476,3.8,stop,135/42/45,정답: 135/42/45
+hard60,8bit,low0,graph00,graph,True,482,4.67,stop,23/1,정답: 23/1
+hard60,8bit,low0,graph01,graph,True,522,5.0,stop,20/2,정답: 20/2
+hard60,8bit,low0,graph02,graph,True,688,6.96,stop,16/1,"A에서 시작하여 다익스트라 알고리즘을 적용하면 다음과 같은 최단 거리를 얻을 수 있다.
+
+- A: 0
+- E: 7 (A→E)
+- B: 8 (A→B)
+- C: 11 (A→C)
+- F: 11 (A→E→F)
+- H: 14 (A→E→F→H)
+- D: 15 (A→B→D)
+- I: 16 (A→E→I)
+
+I에 도달하는 최단 경로는 A→E→I 하나뿐이다.
+
+정답: 16/1"
+hard60,8bit,low0,graph03,graph,True,547,5.82,stop,22/1,"A에서 I까지의 최단 거리는 22이며, 최단 경로는 A → B → C → G → I 로 1개이다.
+
+정답: 22/1"
+hard60,8bit,low0,graph04,graph,True,448,5.34,stop,23/2,정답: 23/2
+hard60,8bit,low0,graph05,graph,True,662,7.21,stop,19/1,"A에서 시작하여 다익스트라 알고리즘으로 거리를 구하면 다음과 같다.
+
+- $A = 0$
+- $B = 3$ ($A\to B$)
+- $E = 8$ ($A\to B\to E$)
+- $C = 11$ ($A\to B\to C$, $A\to C$)
+- $D = 12$ ($A\to D$)
+- $F = 11$ ($A\to B\to E\to F$)
+- $G = 11$ ($A\to B\to E\to G$)
+- $H = 16$ ($A\to B\to E\to G\to H$)
+- $I = 19$ ($A\to B\to E\to G\to H\to I$)
+
+$I$에 도달하는 최단 경로는 $A\to B\to E\to G\to H\to I$ 하나뿐이다.
+
+정답: 19/1"
+hard60,8bit,low0,graph06,graph,True,489,4.45,stop,28/1,정답: 28/1
+hard60,8bit,low0,graph07,graph,True,547,7.05,stop,24/2,"A에서 I까지의 최단 거리는 24이며, 최단 경로는 A→D→H→I, A→C→D→H→I 두 가지이다.
+
+정답: 24/2"
+hard60,8bit,low0,graph08,graph,True,442,4.29,stop,15/1,정답: 15/1
+hard60,8bit,low0,graph09,graph,True,441,4.72,stop,16/1,정답: 16/1
+hard60,8bit,low0,logic00,logic,True,579,5.89,stop,AD,정답: AD
+hard60,8bit,low0,logic01,logic,True,605,5.29,stop,BDF,정답: BDF
+hard60,8bit,low0,logic02,logic,True,447,5.17,stop,ACF,정답: ACF
+hard60,8bit,low0,logic03,logic,True,673,6.47,stop,AEF,정답: AEF
+hard60,8bit,low0,logic04,logic,True,677,8.48,stop,BDE,정답: BDE
+hard60,8bit,low0,logic05,logic,True,655,6.42,stop,BDE,정답: BDE
+hard60,8bit,low0,logic06,logic,True,720,7.95,stop,ABDEF,정답: ABDEF
+hard60,8bit,low0,logic07,logic,True,767,8.01,stop,CDEF,정답: CDEF
+hard60,8bit,low0,logic08,logic,True,917,9.53,stop,BCDF,정답: BCDF
+hard60,8bit,low0,logic09,logic,True,420,4.97,stop,A,정답: A
+hard60,8bit,low0,table00,table,True,329,2.86,stop,121745,정답: 121745
+hard60,8bit,low0,table01,table,True,276,2.75,stop,88285,정답: 88285
+hard60,8bit,low0,table02,table,True,335,2.86,stop,142820,정답: 142820
+hard60,8bit,low0,table03,table,True,401,3.08,stop,100810,정답: 100810
+hard60,8bit,low0,table04,table,True,325,2.85,stop,91580,정답: 91580
+hard60,8bit,low0,table05,table,True,348,2.86,stop,99665,정답: 99665
+hard60,8bit,low0,table06,table,True,294,3.12,stop,18200,정답: 18200
+hard60,8bit,low0,table07,table,True,397,3.4,stop,130120,정답: 130120
+hard60,8bit,low0,table08,table,True,310,3.06,stop,102030,정답: 102030
+hard60,8bit,low0,table09,table,True,367,2.84,stop,118240,정답: 118240
+{% endraw %}

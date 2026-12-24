@@ -1,0 +1,9 @@
+---
+layout: null
+permalink: /text/muse-glimmer-1-5/writing.csv
+---
+{% raw %}﻿stage,effort,chars,seconds,input_tokens,output_tokens,standalone_last_sentence
+station,low,1112,23.201,320,1018,True
+revised,medium,1237,44.595,1755,1857,False
+final,medium,866,27.593,1875,1744,True
+{% endraw %}
