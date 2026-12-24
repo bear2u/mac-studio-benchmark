@@ -1,0 +1,115 @@
+---
+layout: null
+permalink: /video/sensenova-realita/
+---
+{% raw %}<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SenseNova-Realita V1.0 · 사진 한 장으로 말하는 영상과 음성 생성</title><meta name="description" content="참조 사진 한 장으로 말하는 사람 영상을 만드는 디지털 휴먼 모델입니다. 영상과 음성을 따로 만들어 붙이지 않고 함께 생성합니다. 원본 bf16 가중치(134GB)를 PyTorch MPS로 옮겨 세 가지 모드를 한 번씩 돌렸습니다. "><link rel="stylesheet" href="../../reader.css"></head>
+<body class="paper"><nav class="paper-nav" aria-label="벤치마크 바로가기"><div><a href="../../">Mac AI 벤치마크</a><span> / </span><a href="../../?section=video">비디오</a><span class="paper-end"></span><a class="shelf" href="../../archive/?q=video%2Fsensenova-realita%2F">원본 파일 목록</a></div></nav><div class="paper-content" id="top"><header class="top"><div class="wrap"><time datetime="2026-12-11">2026.12.11</time></div></header>
+<main class="wrap">
+<h1>SenseNova-Realita V1.0</h1><p>참조 사진 한 장으로 말하는 사람 영상을 만드는 디지털 휴먼 모델입니다. 영상과 음성을 따로 만들어 붙이지 않고 함께 생성합니다. 원본 bf16 가중치(134GB)를 PyTorch MPS로 옮겨 세 가지 모드를 한 번씩 돌렸습니다. 공식 예제에 없는 한국어 대사로 짧은 영상 1건과 반 고흐 자화상이 35초 동안 말하는 영상도 만들었습니다.</p>
+<dl class="metrics">
+  <div><dt>6.6초 영상 생성</dt><dd>2분 21초–2분 28초</dd></div>
+  <div><dt>영상 1초당 생성 시간</dt><dd>21.4–22.5초</dd></div>
+  <div><dt>최대 메모리 사용량</dt><dd>174–191GB</dd></div>
+</dl>
+<details class="conditions"><summary>실행 환경과 측정 방법</summary>
+<p>Mac Studio M5 Ultra, 통합 메모리 256GB. PyTorch 2.13.0 MPS, diffusers 0.40.0, Python 3.11. 가중치는 <code>lightx2v/SenseNova-Realita-V1.0</code> 원본 bf16 134GB입니다. 영상 트랜스포머(MiniMaxH3Transformer3DModel) 33.1B, 텍스트 인코더 33.4B, 영상 VAE 9.7GB, 음성 VAE 0.6GB로 구성됩니다. 양자화는 하지 않았습니다.</p>
+<p>공식 코드는 CUDA와 FlashAttention-3 전용이라 6개 파일을 고쳤습니다. NCCL 없이 프로세스 하나로 MPS에서 돌도록 했고(<code>sp_size=1</code>), FlashAttention-3 자리에 PyTorch SDPA를 넣되 쿼리를 2048개씩 나눠 계산합니다. MPS가 float64를 지원하지 않아 위치 인덱스는 float32로 바꿨습니다. 계산 방식은 공식 코드를 그대로 따랐습니다.</p>
+<p>입력은 공식 저장소 <code>examples/examples.json</code>의 예제 3개를 2구간(0–84, 85–169프레임)으로 줄이고, 해상도만 544×960 세로로 바꿔 썼습니다. 설정은 4 step, seed 42, video_flow_shift 5.0, audio_flow_shift 3.0입니다. 출력은 24fps, 158프레임(6.6초)이고 음성 32kHz 스테레오가 들어 있습니다. 한국어 케이스는 3번 예제에서 대사만 한국어로 바꿨습니다.</p>
+<p>생성 시간은 진행 표시줄 기준으로, 첫 구간 생성부터 마지막 구간까지입니다. 10구간을 이어 생성합니다. 모델 로딩, 참조 이미지 인코딩, mp4 저장은 빠져 있습니다. 모델 로딩은 다운로드 직후 첫 실행에서 약 11분, 파일이 메모리 캐시에 남아 있을 때 약 30초였습니다. 영어 3건은 한 프로세스에서 이어서 돌렸고 전체 8분 1초(최대 메모리 180.1GB), 한국어 1건은 따로 돌렸고 3분 5초(최대 174.1GB)였습니다. 반 고흐 35초 영상은 704×768로 따로 돌렸고 전체 14분 0초(최대 191.4GB)였습니다. 영어 3건을 돌릴 때는 다른 모델 서버를 모두 껐습니다.</p>
+<p>음성은 mlx-whisper(whisper-large-v3-turbo)로 받아 적어 대본과 비교했습니다. 케이스마다 한 번씩만 실행했습니다.</p>
+<p><a href="https://huggingface.co/lightx2v/SenseNova-Realita-V1.0">모델 페이지</a> · <a href="https://github.com/OpenSenseNova/SenseNova-Realita">공식 코드</a></p></details>
+
+<h2>모델 특징</h2>
+<p>아래는 공식 README에 나온 설명입니다. 실시간 수치는 NVIDIA GPU 기준이라 이 Mac에서는 재지 않았습니다.</p>
+<ul class="feat">
+<li><strong>영상과 음성을 함께 생성.</strong> MiniMax-H3를 기반으로 입 모양과 목소리를 처음부터 함께 만듭니다.</li>
+<li><strong>17프레임 단위 스트리밍.</strong> 영상을 17프레임(24fps에서 약 0.71초)씩 이어 붙여 만듭니다. 그래서 생성 시간이 영상 길이에 비례합니다. 이번 측정에서도 구간마다 약 14–16초로 일정했습니다.</li>
+<li><strong>구간마다 동작 지시.</strong> 전체 프롬프트로 인물과 장면을 고정하고, 구간별 동작 프롬프트로 행동을 바꿉니다. 0.71초마다 바꿀 수 있고, 대부분 한 구간 안에 반응한다고 합니다.</li>
+<li><strong>긴 영상에서도 인물 유지.</strong> 처음에 인물을 한 번 정하면 최대 24시간 연속 생성에서도 얼굴과 장면이 유지된다고 합니다.</li>
+<li><strong>실시간 목표.</strong> 4 step으로 줄인 모델입니다. LightX2V로 RTX 5090 4장(544p)이나 8장(768p)에서 초당 24프레임을 낸다고 합니다. FP8 가중치를 쓰면 RTX 5090 한 장(32GB)에서도 돌아갑니다.</li>
+</ul>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table class="stages"><thead><tr><th>모드</th><th>입력</th><th>출력</th></tr></thead><tbody>
+<tr><td>Ref2VA</td><td>사진 + 대본 (목소리는 글로 묘사)</td><td>영상 + 새 음성</td></tr>
+<tr><td>RefA2V</td><td>사진 + 음성</td><td>음성에 맞춘 영상 (음성은 입력 그대로)</td></tr>
+<tr><td>RefA2VA</td><td>사진 + 대본 + 목소리 샘플</td><td>영상 + 샘플 음색의 새 음성</td></tr>
+</tbody></table></div>
+
+<h2>케이스별 결과</h2><nav class="questions" aria-label="바로가기"><a href="#ref2va">Ref2VA</a><a href="#refa2v">RefA2V</a><a href="#refa2va">RefA2VA</a><a href="#refa2va-ko">RefA2VA 한국어</a><a href="#vangogh-ko">반 고흐 35초</a></nav>
+
+<article id="ref2va"><header><span>ref2va</span><strong>2분 21초</strong></header>
+<h3>Ref2VA · 사진과 대본으로 영상과 음성 생성</h3>
+<p>목소리 묘사: 밝고 통통 튀는 높은 만화 캐릭터 목소리, 뒤에 잔잔한 만화풍 배경음악. 1구간: 휴대폰을 같은 손으로 쥔 채 카메라 쪽으로 들어 올린다. 2구간: 눈과 얼굴을 화면 위쪽으로 든다.</p>
+<div class="pair"><figure class="ref"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/input-04_ref2va.jpg" class="paper-file" rel="noopener noreferrer" target="_blank">Ref2VA 참조 사진: 카페 테이블에서 휴대폰을 든 여성 · JPG · 69 KB ↗</a><figcaption>참조 사진</figcaption></figure>
+<figure class="clip"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/ref2va.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">ref2va.mp4 · MP4 · 755 KB ↗</a><figcaption>생성 영상 (소리 있음)</figcaption></figure></div>
+<a class="shot" href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/ref2va-sheet.jpg" rel="noopener noreferrer" target="_blank">Ref2VA 생성 영상의 프레임 6장 ↗</a>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table class="stages talk"><tbody>
+<tr><td>대본</td><td>I can easily imagine dear M the look of large wonder / which gleams from your astonished eyes when they fall upon the date</td></tr>
+<tr><td>Whisper</td><td>I can easily imagine, dear M, the look of large wonder, / which gleams from your astonished eyes when they fall upon you. <span class="v part">마지막 단어만 다름</span></td></tr></tbody></table></div>
+<p>인물, 흰 티셔츠, 카페 배경, 휴대폰이 참조 사진 그대로입니다. 1구간에는 휴대폰을 카메라 쪽으로 들어 보입니다. 2구간에 눈과 얼굴을 위로 드는 동작은 약했고, 고개를 옆으로 돌리는 정도였습니다. 대사는 마지막 "the date"가 "you"로 들렸습니다.</p>
+<dl class="metrics small"><div><dt>생성 시간</dt><dd>2분 21초</dd></div><div><dt>구간당</dt><dd>14.2초</dd></div></dl>
+</article>
+
+<article id="refa2v"><header><span>refa2v</span><strong>2분 26초</strong></header>
+<h3>RefA2V · 주어진 음성에 맞춘 영상 생성</h3>
+<p>입력 음성: 공식 예제의 99.4초 영어 음성 중 앞 6.6초. 1구간: 진지한 표정으로 펼친 왼손을 옆으로 뻗어 어딘가를 가리킨다. 2구간: 쓴웃음을 지으며 고개를 좌우로 젓는다.</p>
+<div class="pair"><figure class="ref"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/input-02_refa2v.jpg" class="paper-file" rel="noopener noreferrer" target="_blank">RefA2V 참조 사진: 어두운 배경에서 한쪽 빛을 받은 여성 · JPG · 30 KB ↗</a><figcaption>참조 사진</figcaption></figure>
+<figure class="clip"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/refa2v.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">refa2v.mp4 · MP4 · 806 KB ↗</a><figcaption>생성 영상 (소리는 입력 음성)</figcaption></figure></div>
+<a class="shot" href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/refa2v-sheet.jpg" rel="noopener noreferrer" target="_blank">RefA2V 생성 영상의 프레임 6장 ↗</a>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table class="stages talk"><tbody>
+<tr><td>Whisper</td><td>firmly that you will. Of course you must make it up firmly. I'm not going to think about going back to the asylum while <span class="v ok">입력 음성 그대로</span></td></tr></tbody></table></div>
+<p>어두운 배경과 한쪽에서 들어오는 강한 빛이 참조 사진처럼 유지됩니다. 입 모양은 입력 음성을 따라 움직입니다. 처음에는 참조 사진처럼 손을 머리 위에 얹고 있다가 내리고, 2구간에는 웃으며 고개를 움직입니다. 1구간의 손을 옆으로 뻗어 가리키는 동작은 뚜렷하지 않았습니다. 음성 트랙은 입력 음성을 6.6초에서 자른 것이라 문장 중간에 끊깁니다.</p>
+<dl class="metrics small"><div><dt>생성 시간</dt><dd>2분 26초</dd></div><div><dt>구간당</dt><dd>14.6초</dd></div></dl>
+</article>
+
+<article id="refa2va"><header><span>refa2va</span><strong>2분 24초</strong></header>
+<h3>RefA2VA · 대본과 목소리 샘플로 영상과 음성 생성</h3>
+<p>목소리 샘플: 공식 예제의 3.0초 영어 음성(음색만 참고). 1구간: 펼친 손을 어깨 높이로 들어 카메라에 흔든다. 2구간: 한 손을 위로 높이 뻗고 눈으로 따라간다.</p>
+<div class="pair"><figure class="ref"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/input-03_refa2va.jpg" class="paper-file" rel="noopener noreferrer" target="_blank">RefA2VA 참조 사진: 창가 책상 옆에 앉은 여성 · JPG · 89 KB ↗</a><figcaption>참조 사진</figcaption></figure>
+<figure class="clip"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/refa2va.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">refa2va.mp4 · MP4 · 1.2 MB ↗</a><figcaption>생성 영상 (소리 있음)</figcaption></figure></div>
+<a class="shot" href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/refa2va-sheet.jpg" rel="noopener noreferrer" target="_blank">RefA2VA 생성 영상의 프레임 6장 ↗</a>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table class="stages talk"><tbody>
+<tr><td>대본</td><td>Which borders not only on the Eastern Sea but on the Southern / as well which we have already mentioned as being</td></tr>
+<tr><td>Whisper</td><td>which borders not only on the Eastern Sea, but on the Southern basins, as already mentioned as being... <span class="v part">2구간 일부 틀림</span></td></tr></tbody></table></div>
+<p>인물, 분홍 블라우스, 램프, 액자, 창밖 나무가 참조 사진 그대로입니다. 손 흔들기와 손을 위로 뻗는 동작이 대본 순서대로 나옵니다. 음성은 1구간은 맞았지만, 2구간의 "as well which we have"가 "basins, as"로 들렸습니다.</p>
+<dl class="metrics small"><div><dt>생성 시간</dt><dd>2분 24초</dd></div><div><dt>구간당</dt><dd>14.5초</dd></div></dl>
+</article>
+
+<article id="refa2va-ko"><header><span>refa2va-ko</span><strong>2분 28초</strong></header>
+<h3>RefA2VA 한국어 · 영어 목소리 샘플로 한국어 대사</h3>
+<p>위 RefA2VA 케이스와 같은 사진, 같은 영어 목소리 샘플, 같은 동작 지시에 대사만 한국어로 바꿨습니다(<code>&lt;d&gt;[Korean] …&lt;/d&gt;</code>). 공식 예제에는 영어, 중국어, 폴란드어만 있습니다.</p>
+<div class="pair"><figure class="ref"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/input-03_refa2va.jpg" class="paper-file" rel="noopener noreferrer" target="_blank">RefA2VA 한국어 참조 사진: 창가 책상 옆에 앉은 여성 · JPG · 89 KB ↗</a><figcaption>참조 사진</figcaption></figure>
+<figure class="clip"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/refa2va-ko.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">refa2va-ko.mp4 · MP4 · 1.2 MB ↗</a><figcaption>생성 영상 (소리 있음)</figcaption></figure></div>
+<a class="shot" href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/refa2va-ko-sheet.jpg" rel="noopener noreferrer" target="_blank">RefA2VA 한국어 생성 영상의 프레임 6장 ↗</a>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table class="stages talk"><tbody>
+<tr><td>대본</td><td>안녕하세요, 오늘 날씨가 정말 좋네요. / 저 위를 보세요, 하늘이 정말 맑아요.</td></tr>
+<tr><td>Whisper</td><td>0.0–2.9초 안녕하세요. 오늘 날씨가 정말 좋네요. / 3.8–6.0초 저 위를 보세요. 하늘이 정말 맑아요. <span class="v ok">대본과 일치</span></td></tr></tbody></table></div>
+<p>Whisper가 언어를 한국어로 판별했고, 두 문장 모두 대본과 글자 그대로 같습니다. 목소리 샘플은 영어였지만 한국어 발음이 무너지지 않았습니다. 첫 문장에서 손을 흔들고, 두 번째 문장에서 손을 위로 뻗으며 위를 봅니다. 같은 seed의 영어 케이스와 동작 흐름이 비슷합니다.</p>
+<dl class="metrics small"><div><dt>생성 시간</dt><dd>2분 28초</dd></div><div><dt>구간당</dt><dd>14.9초</dd></div><div><dt>최대 메모리</dt><dd>174GB</dd></div></dl>
+</article>
+<article id="vangogh-ko"><header><span>vangogh-ko</span><strong>13분 20초</strong></header>
+<h3>반 고흐 자화상 · 35초 한국어 독백 (Ref2VA)</h3>
+<p>입력은 반 고흐의 「귀에 붕대를 감은 자화상」(1889) 이미지 한 장(421×475)과 한국어 대본 여섯 문장입니다. 목소리 샘플 없이 "차분하고 낮으며 약간 쉰, 지친 남성 목소리"로 글로 묘사했습니다. 두꺼운 유화 붓질과 털모자, 붕대, 녹색 외투를 유지하라고 지시했고, 손이 화면에 없어서 동작은 고개와 표정만 넣었습니다(인사하며 끄덕이기, 시선 내리기, 위를 보며 미소 등). 704×768, seed 42.</p>
+<div class="pair"><figure class="ref"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/input-vangogh.jpg" class="paper-file" rel="noopener noreferrer" target="_blank">반 고흐 「귀에 붕대를 감은 자화상」 · JPG · 49 KB ↗</a><figcaption>입력 이미지</figcaption></figure>
+<figure class="clip"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/vangogh-ko.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">vangogh-ko.mp4 · MP4 · 7.9 MB ↗</a><figcaption>생성 영상 34.9초 (소리 있음)</figcaption></figure></div>
+<a class="shot" href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/vangogh-ko-sheet.jpg" rel="noopener noreferrer" target="_blank">반 고흐 생성 영상의 프레임 6장 ↗</a>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table class="stages talk"><tbody>
+<tr><td>0.0–2.8초</td><td>안녕하세요. 저는 빈센트 반 고흐입니다.</td></tr>
+<tr><td>4.1–9.2초</td><td>지금은 1889년, 프랑스 아를의 어느 추운 겨울입니다.</td></tr>
+<tr><td>10.4–13.6초</td><td>몸도 마음도 지쳐 있었지만, 저는 다시 붓을 들었습니다.</td></tr>
+<tr><td>14.9–20.4초</td><td>세상이 제 그림을 알아주지 않아도, 저는 세상의 아름다움을 그리고 싶었습니다.</td></tr>
+<tr><td>21.8–27.4초</td><td>밤하늘의 별도, 들판의 해바라기도, 제게는 모두 살아 있는 색이었죠.</td></tr>
+<tr><td>27.4–34.1초</td><td>먼 훗날, 누군가 제 그림을 보며 작은 위로를 얻는다면, 그것으로 충분합니다. <span class="v ok">여섯 문장 모두 대본과 일치</span></td></tr></tbody></table></div>
+<p>시간은 Whisper가 받아 적은 구간입니다. 고유명사는 Whisper가 "방고호", "아르레의"로 적었고 나머지는 대본과 같습니다. 유화 붓질, 털모자, 붕대, 녹색 외투, 뒤쪽 일본 판화가 끝까지 유지되고, 끄덕임, 시선 내리기, 위를 보며 웃는 동작이 대사 순서대로 나옵니다. 다만 얼굴이 원작보다 통통하고 현대적인 인상으로 바뀌어, 반 고흐 본인과 닮은 정도는 약합니다.</p>
+<h4>같은 대본을 세 번 만든 과정</h4>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table class="stages"><thead><tr><th>시도</th><th>구간 나누기</th><th>결과</th></tr></thead><tbody>
+<tr><td>1차</td><td>한 문장에 한 구간 (6구간, 문장당 22–31음절)</td><td>1–3문장은 맞음. 4–6문장은 중간이 빠지고 서로 섞였으며, 마지막 문장은 대부분 사라짐 <span class="v bad">실패</span></td></tr>
+<tr><td>2차</td><td>긴 문장 세 개를 구 단위로 나눔 (9구간, 구간당 약 3.5초·17음절 이하)</td><td>4–6문장이 대본과 일치. 둘째 문장에서 "천팔백팔십구 년, 프랑스"가 빠짐 <span class="v part">일부</span></td></tr>
+<tr><td>3차</td><td>둘째 문장도 둘로 나눔 (10구간)</td><td>여섯 문장 모두 대본과 일치 <span class="v ok">성공</span></td></tr>
+</tbody></table></div>
+<p>한 구간에 25–30음절이 넘는 긴 문장을 넣으면 대사가 빠지거나 다음 구간과 섞였습니다. 공식 가이드가 대화 장면에 권하는 5구간(약 3.5초) 길이로, 쉼표 단위의 짧은 구를 넣었을 때 대본대로 나왔습니다. 대본의 1889는 "천팔백팔십구 년"처럼 한글로 풀어 썼습니다. 세 번 모두 영상 1초당 약 23초가 걸렸고, 최대 메모리는 189–191GB였습니다.</p>
+<dl class="metrics small"><div><dt>생성 시간 (34.9초 영상)</dt><dd>13분 20초</dd></div><div><dt>구간당</dt><dd>16.0초</dd></div><div><dt>최대 메모리</dt><dd>191GB</dd></div></dl>
+</article>
+</main>
+</div><footer class="paper-notes"><div><a href="../../">벤치마크 목록</a> · <a class="shelf" href="../../archive/?q=video%2Fsensenova-realita%2F">원본 파일 목록</a> · <a href="https://github.com/bear2u/mac-studio-benchmark/tree/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita" rel="noopener">GitHub 원본 폴더 ↗</a></div></footer></body></html>
+{% endraw %}

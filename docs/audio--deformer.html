@@ -1,0 +1,224 @@
+---
+layout: null
+permalink: /audio/deformer/
+---
+{% raw %}<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meta DeFormer · Suno 음원 12트랙 분리 | Mac AI 벤치마크</title>
+<meta name="description" content="Mac Studio M5 Ultra에서 DeFormer-S와 M으로 Suno 음원 5곡을 분리했습니다. 곡별 소요 시간, MLX 최대 메모리, 12개 트랙의 신호 크기와 Suno 기준 트랙 비교를 확인하세요.">
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/audio/deformer/">
+<meta name="theme-color" content="#0d2336">
+
+<style>:root{--ink:#0d2336;--muted:#486175;--line:#d5e1e8;--teal:#006f61;--mint:#68e4c0;--soft:#f2f7f9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.68 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:var(--ink);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.wrap{width:min(1080px,92%);margin:auto}
+a{color:var(--teal);text-underline-offset:4px;font-weight:650}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #ef9638;outline-offset:3px}
+header{background:radial-gradient(ellipse at 94% 80%,#173f51,transparent 65%),var(--ink);color:white}
+header a{color:white;text-decoration:none}
+nav,footer,.pair,.controls,.links{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav,footer{font-size:14px;padding:20px 0;border-bottom:1px solid #ffffff30}
+time{color:#c7d8e4}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:7%;padding:52px 0 58px;align-items:center}
+.tag{color:var(--teal);font:700 13px/1.6 ui-monospace,SFMono-Regular,monospace;letter-spacing:.055em;margin:0}
+header .tag,header b{color:var(--mint)}
+h1,h2,h3,dl,p{margin:0}
+h1{font-size:clamp(54px,7vw,80px);line-height:1.2;letter-spacing:-.045em;margin:5px 0 12px}
+h2{font-size:clamp(24px,3.2vw,32px);line-height:1.35;letter-spacing:-.04em;margin:8px 0 12px}
+.hero h2{font-size:clamp(23px,2.6vw,29px)}
+p{color:var(--muted)}
+.hero p:not(.tag){color:#d3e2eb;font-size:17px}
+.links{justify-content:start;flex-wrap:wrap;margin-top:24px;gap:10px}
+.links a,button,select{border-radius:8px;padding:10px 15px;font:inherit;font-weight:650;font-size:15px;text-decoration:none;color:var(--ink);border:1px solid #bfd1da;background:white;cursor:pointer}
+header .links a{background:transparent;border-color:#ffffff55;color:white}
+header .links a:first-child{color:var(--ink);background:var(--mint);border-color:var(--mint)}
+.links a:hover,button:hover{box-shadow:inset 0 0 0 2px #379281}
+aside{background:#ffffff08;border:1px solid #ffffff40;border-radius:16px;padding:28px}
+.pair{font-size:14px;color:#d0dfea;margin-top:7px}
+.pair b,.pair strong{font-size:18px;color:var(--mint)}
+.rail{border-radius:6px;background:#ffffff33;height:9px;overflow:hidden;margin:8px 0 14px}
+i{background:var(--mint);display:block;height:100%;border-radius:6px}
+.foot{border-top:1px solid #ffffff38;padding-top:14px;margin-top:18px;font-size:13px}
+section{padding:44px 0;border-bottom:1px solid var(--line);scroll-margin-top:2px}
+table{border-collapse:collapse;width:100%;text-align:right;margin-top:22px}
+th,td{padding:13px 16px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+thead{background:var(--soft);color:var(--muted);font-size:14px}
+td:last-child{font-weight:750;color:var(--teal)}
+.note{font-size:14px;margin-top:14px}
+.panel{border-radius:14px;border:1px solid #c7d8e1;overflow:hidden;margin-top:14px}
+.controls{background:var(--soft);padding:16px 24px;font-size:15px;font-weight:650}
+select{flex:1;text-overflow:ellipsis;width:0}
+dl>div{display:grid;grid-template-columns:140px 1fr;padding:16px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:bold}dd{margin:0;color:var(--muted)}
+footer.wrap{padding:24px 0 40px}
+@media(max-width:760px){
+.hero{grid-template-columns:1fr;gap:24px}
+.hero,section{padding:30px 0}
+aside{padding:18px}
+th,td{font-size:14px;padding:11px 4px}
+.controls{padding:10px;gap:6px}
+dl>div{display:block}dt{margin-bottom:6px}
+}
+@media(max-width:400px){th,td{font-size:12px;padding:11px 2px}.links a{padding:9px;font-size:14px}.foot{font-size:12px}}
+.finding{margin-top:18px;padding:14px 18px;background:var(--soft);border-left:3px solid var(--teal);font-size:15px}.finding a{display:inline-block}
+aside h3{font-size:21px;line-height:1.4;margin:12px 0 24px}
+.blue{background:#95b9ff}
+.rail+.pair strong,.rail+.pair b{color:#bdd3ff}
+small{font-size:13px;display:block;font-weight:500;color:var(--muted)}
+.controls select{max-width:420px}
+#chart{padding:18px 26px 24px}
+#chart .bar{display:grid;grid-template-columns:116px 1fr 60px;align-items:center;gap:14px;font-size:15px;padding:6px 0}
+#chart .bar b:last-child{text-align:right}
+#chart .bar i{height:11px;border-radius:2px;background:var(--teal)}
+#chart .bar div{background:#e6eff2;border-radius:2px}
+#chart .summary{font-size:14px;padding:0 0 12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.legend{display:flex;align-items:center;gap:16px;font-size:14px;margin:24px 0 12px;flex-wrap:wrap}
+.legend span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--teal);margin-right:6px}
+.legend span+span:before{background:#4268b2}
+.legend small{margin-left:auto}
+#compare{border-block:1px solid var(--line);padding:10px 0}
+#compare>div{display:grid;grid-template-columns:78px 1fr;align-items:center;padding:9px 0}
+#compare span{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--teal);font-weight:650}
+#compare span+span{color:#365a9f}
+#compare span:before{content:"";height:12px;border-radius:0 3px 3px 0;background:var(--teal);width:calc((100% - 54px)*var(--n)/18)}
+#compare span+span:before{background:#4268b2}
+@media(max-width:650px){
+ .hero{padding-top:24px}h1{font-size:49px}nav,footer{font-size:13px}
+ #chart{padding:14px}#chart .bar{grid-template-columns:94px 1fr 44px;gap:8px;font-size:13px}
+ .controls{display:block;padding:12px}.controls select{width:100%;max-width:none;padding:8px;font-size:15px}.controls label{display:block;margin-bottom:6px;font-size:13px}
+ .legend{gap:8px 15px}.legend small{margin:0;width:100%}
+ #compare>div{grid-template-columns:58px 1fr}
+ th,td{font-size:12px;padding:11px 2px}
+ th:first-child{width:28%}th span{display:block;font-size:11px}small{font-size:12px}
+ .pair.foot{flex-wrap:wrap;gap:3px}
+}
+</style>
+
+<style>.paper-source-end{display:flex;flex-wrap:wrap;gap:.45rem 1.4rem;justify-content:space-between;margin:2rem auto;max-width:66rem;width:92%;padding:1.05rem 0;font:600 .91rem system-ui;border-top:1px solid #c5d3e5}.paper-source-end a{color:inherit;text-decoration:underline;text-underline-offset:.2em}.paper-file{display:inline-block;max-width:100%;background:#eef4ff;color:#164988!important;border-radius:6px;text-decoration:underline;text-underline-offset:3px;font-size:.9rem;padding:.45rem .6rem;line-height:1.65;overflow-wrap:anywhere}</style></head>
+<body id="top">
+<header>
+<nav class="wrap"><a href="../../?section=audio#deformer">← Mac AI 벤치마크</a><time datetime="2026-12-23">2026.12.23 실측</time></nav>
+<div class="wrap hero">
+  <div>
+    <p class="tag">META FAIR &nbsp; / &nbsp; MLX FP16</p>
+    <h1>DeFormer</h1>
+    <h2>4분 54초짜리 곡을 12트랙으로</h2>
+    <p>Mac Studio M5 Ultra에서 DeFormer-S로 〈봄이 오면 다시〉 전곡(294.4초)을 분리하고 WAV로 저장하는 데 <b>4분 47.54초</b>가 걸렸습니다. 곡을 한 번 재생하는 시간보다 6.86초 짧았습니다.</p>
+    <div class="links"><a href="#timing">5곡 실측 보기 ↓</a><a href="#reference">S와 M 비교</a></div>
+  </div>
+  <aside aria-label="같은 13초 구간의 처리 시간과 메모리">
+    <div class="tag">NEON LANE RUSH &nbsp; / &nbsp; 1:36–1:49</div>
+    <h3>같은 13초를 분리하는 데 걸린 시간</h3>
+    <div class="pair"><strong>DeFormer-S</strong><b>9.20초</b></div>
+    <div class="rail"><i style="width:24.62%"></i></div>
+    <div class="pair"><strong>DeFormer-M</strong><b>37.38초</b></div>
+    <div class="rail"><i class="blue" style="width:100%"></i></div>
+    <div class="pair foot"><span>MLX 최대 메모리</span><span>S 7.39 GB &nbsp;·&nbsp; M 11.23 GB</span></div>
+  </aside>
+</div>
+</header>
+<main class="wrap">
+<section id="timing">
+<p class="tag">01 &nbsp; / &nbsp; 처리 시간</p>
+<h2>두 곡은 전곡, 네 구간은 따로 분리했습니다</h2>
+<p>같은 13초 구간에서 M은 S보다 4.06배 오래 걸렸습니다. 두 모델을 각각 한 번씩 측정했으므로 다른 곡이나 실행 환경에서는 차이가 달라질 수 있습니다.</p>
+<table>
+<thead><tr><th scope="col">Suno 음원</th><th scope="col">모델</th><th scope="col">길이<span> (초)</span></th><th scope="col">처리<span> (초)</span></th><th scope="col">메모리<span> (GB)</span></th><th scope="col">RTF</th></tr></thead>
+<tbody>
+<tr><th scope="row">봄이 오면 다시<small>전곡</small></th><td>S</td><td>294.4</td><td>287.54</td><td>7.40</td><td>0.977</td></tr>
+<tr><th scope="row">방울이 울리면<small>전곡</small></th><td>S</td><td>35.6</td><td>41.09</td><td>7.39</td><td>1.154</td></tr>
+<tr><th scope="row">내일, 너를 잊어도<small>3:18–3:40</small></th><td>S</td><td>22.0</td><td>29.54</td><td>7.39</td><td>1.343</td></tr>
+<tr><th scope="row">지금처럼만<small>3:28–3:50</small></th><td>S</td><td>22.0</td><td>21.80</td><td>7.39</td><td>0.991</td></tr>
+<tr><th scope="row">봄이 오면 다시<small>4:01–4:23</small></th><td>S</td><td>22.0</td><td>15.45</td><td>7.59</td><td>0.702</td></tr>
+<tr><th scope="row">Neon Lane Rush<small>1:36–1:49</small></th><td>S</td><td>13.0</td><td>9.20</td><td>7.39</td><td>0.708</td></tr>
+<tr><th scope="row">Neon Lane Rush<small>1:36–1:49</small></th><td>M</td><td>13.0</td><td>37.38</td><td>11.23</td><td>2.875</td></tr>
+</tbody>
+</table>
+<p class="note">RTF는 처리 시간을 음원 길이로 나눈 값입니다. 1보다 작으면 재생 시간보다 빨리 끝난 경우입니다. 메모리는 MLX가 기록한 최대 할당량입니다. 같은 길이의 세 구간에서도 시간이 달랐습니다. 다른 작업의 GPU 사용량은 통제하지 않았습니다.</p>
+</section>
+<section id="tracks">
+<p class="tag">02 &nbsp; / &nbsp; 트랙별 신호</p>
+<h2>어떤 트랙에 소리가 많이 남았을까?</h2>
+<p>〈봄이 오면 다시〉 전곡에서는 보컬이 가장 컸고 드럼과 베이스가 뒤를 이었습니다. 곡을 바꿔 12개 트랙의 평균 신호 크기(RMS)를 비교해 보세요.</p>
+<div class="panel">
+<div class="controls"><label for="run">측정 구간</label><select id="run" disabled=""><option>측정값 불러오는 중</option></select></div>
+<div id="chart" aria-live="polite"></div>
+</div>
+<p class="note">단위는 dBFS입니다. 막대는 −90에서 0까지 같은 눈금을 사용하며, 0에 가까울수록 신호가 큽니다. 트랙 이름은 모델이 지정한 분류입니다. 작은 신호가 검출돼도 실제로 그 악기가 연주됐는지, 얼마나 정확히 분리됐는지는 알 수 없습니다.</p>
+</section>
+<section id="reference">
+<p class="tag">03 &nbsp; / &nbsp; 기준 트랙 비교</p>
+<h2>드럼과 베이스는 수노 트랙과 얼마나 비슷할까?</h2>
+<p>〈Neon Lane Rush〉의 수노 MP3 9개를 합친 뒤 1분 36초부터 13초를 분리했습니다. 수노 기준 트랙과의 일치도는 두 모델 간에 드럼 0.09 dB, 베이스 0.44 dB 차이가 났습니다. 보컬을 제외한 반주(MR)는 S가 수노 기준에 5.44 dB 더 가까웠습니다.</p>
+<div class="legend"><span>DeFormer-S</span><span>DeFormer-M</span><small>단위 dB · 높을수록 일치</small></div>
+<div id="compare">
+<div><strong>드럼</strong><div><span style="--n:12.37">12.37</span><span style="--n:12.46">12.46</span></div></div>
+<div><strong>베이스</strong><div><span style="--n:15.63">15.63</span><span style="--n:15.19">15.19</span></div></div>
+<div><strong>보컬</strong><div><span style="--n:2.73">2.73</span><span style="--n:1.88">1.88</span></div></div>
+<div><strong>반주</strong><div><span style="--n:17.14">17.14</span><span style="--n:11.7">11.70</span></div></div>
+</div>
+<div class="finding"><strong>수노가 분리해 둔 트랙을 기준으로 삼았습니다.</strong> 수노의 보컬 트랙에는 신시사이저처럼 들리는 소리도 섞여 있었습니다. 이 결과만으로 실제 목소리를 얼마나 잘 복원했는지 판단하기 어렵습니다.</div>
+<p class="note">기준 신호 에너지를 두 신호의 차이 에너지로 나누고, 상용로그에 10을 곱했습니다. 수노 트랙과의 파형 일치도를 나타내며 논문의 cSDR과 직접 비교할 수 없습니다. 수노 반주는 8개, DeFormer 반주는 11개 비보컬 트랙을 합산했습니다.</p>
+</section>
+<section id="method">
+<p class="tag">04 &nbsp; / &nbsp; 측정 조건</p>
+<h2>측정 범위와 자료</h2>
+<dl>
+<div><dt>실행 환경</dt><dd>Mac Studio · Apple M5 Ultra · 80코어 GPU · 통합 메모리 256 GB. MLX 0.33.0의 FP16 연산으로 Metal GPU에서 모델을 실행했습니다. 리샘플링, FFT 등 오디오 전후 처리는 CPU에서 수행했습니다.</dd></div>
+<div><dt>모델</dt><dd><a href="https://huggingface.co/facebook/DeFormer">Meta FAIR 공식 가중치</a> S 46.0M, M 152.5M의 체크섬을 확인하고 <a href="https://github.com/jake-101/deformer-stems/tree/ff7d9ac8ac1a6b92933f052a05ddd4b7a7cf5fbf">비공식 MLX 구현</a>으로 변환했습니다. <a href="https://github.com/facebookresearch/DeFormer">원본 코드</a>와 가중치의 라이선스는 CC BY-NC 4.0입니다.</dd></div>
+<div><dt>시간 측정</dt><dd>모델과 입력 파일을 읽은 직후부터 리샘플링, 분리, 12트랙과 반주 및 입력 사본의 WAV 저장까지 측정했습니다. 44.1 kHz에서 4초씩 25% 겹쳐 처리하고 48 kHz 스테레오 32비트 부동소수점으로 저장했습니다.</dd></div>
+<div><dt>검증</dt><dd>7회에 걸쳐 분리한 WAV 84개의 길이와 채널, 샘플레이트, 유효한 신호값을 확인했습니다. 각 반주 파일이 보컬을 제외한 11개 트랙의 합과 일치하는지도 검사했습니다.</dd></div>
+</dl>
+<div class="links"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/deformer/metrics.json" rel="noopener noreferrer" target="_blank">측정값 JSON 받기</a></div>
+</section>
+</main>
+<footer class="wrap"><a href="../../?section=audio#deformer">← 오디오 벤치마크</a><a href="#top">맨 위로 ↑</a></footer>
+
+
+<script>const dropdown = document.getElementById('run');
+const chart = document.getElementById('chart');
+const names = {
+  vocals: '보컬', drums: '드럼', bass: '베이스', piano: '피아노',
+  ac_guitar: '어쿠스틱 기타', e_guitar: '일렉 기타', wind: '관악기',
+  pitched_perc: '유율 타악기', keys: '키보드', sitar: '시타르', sfx: '효과음', strings: '현악기'
+};
+const time = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2,'0');
+function render(run) {
+  const values = run.rms_dbfs;
+  const summary = document.createElement('p');
+  summary.className = 'summary';
+  summary.textContent = '입력 ' + values.input.toFixed(1) + ' dBFS　·　반주 ' + values.MR.toFixed(1) + ' dBFS';
+  chart.replaceChildren(summary);
+  for (const [key,name] of Object.entries(names).sort(([a],[b]) => values[b] - values[a])) {
+    const line = document.createElement('div');
+    line.className = 'bar';
+    const label = document.createElement('b');
+    label.textContent = name;
+    const bar = document.createElement('div');
+    const fill = document.createElement('i');
+    fill.style.width = Math.max(0, 100 * (values[key] + 90) / 90) + '%';
+    bar.append(fill);
+    const level = document.createElement('b');
+    level.textContent = values[key].toFixed(1);
+    line.append(label, bar, level);
+    chart.append(line);
+  }
+}
+Promise.resolve({"hardware":"Mac Studio M5 Ultra, 80 GPU cores, 256 GB","runtime":"MLX 0.33.0 FP16","window_s":4,"overlap":0.25,"sample_rate_hz":48000,"model_rate_hz":44100,"elapsed_scope":"After loading model and reading input, through WAV export","comparison_db":"10 log10(sum(reference^2) / sum((reference - estimate)^2)), Suno stem references","runs":[{"song":"봄이 오면 다시","model":"S","start_s":0,"duration_s":294.4,"elapsed_s":287.538,"mlx_peak_gb":7.395,"rtf":0.977,"rms_dbfs":{"drums":-29,"bass":-29.3,"vocals":-22.3,"piano":-39.4,"ac_guitar":-42.6,"e_guitar":-56.6,"wind":-46,"pitched_perc":-65.3,"keys":-34,"sitar":-57.6,"sfx":-51.1,"strings":-34.1,"input":-19.4,"MR":-22.6},"comparison_db":{}},{"song":"방울이 울리면","model":"S","start_s":0,"duration_s":35.6,"elapsed_s":41.086,"mlx_peak_gb":7.394,"rtf":1.154,"rms_dbfs":{"drums":-29.7,"bass":-32.6,"vocals":-21.9,"piano":-46.6,"ac_guitar":-46.2,"e_guitar":-39.6,"wind":-53.4,"pitched_perc":-57.7,"keys":-35.4,"sitar":-54.2,"sfx":-52.2,"strings":-29.3,"input":-18.8,"MR":-22.1},"comparison_db":{}},{"song":"내일, 너를 잊어도","model":"S","start_s":198,"duration_s":22,"elapsed_s":29.536,"mlx_peak_gb":7.394,"rtf":1.343,"rms_dbfs":{"drums":-24.5,"bass":-22.4,"vocals":-20.3,"piano":-56.3,"ac_guitar":-58.3,"e_guitar":-41.8,"wind":-58.1,"pitched_perc":-65.6,"keys":-25.7,"sitar":-51.8,"sfx":-52,"strings":-52.6,"input":-15.9,"MR":-18.2},"comparison_db":{}},{"song":"지금처럼만","model":"S","start_s":208,"duration_s":22,"elapsed_s":21.802,"mlx_peak_gb":7.394,"rtf":0.991,"rms_dbfs":{"drums":-24.7,"bass":-24.8,"vocals":-18.5,"piano":-44.1,"ac_guitar":-56,"e_guitar":-52.7,"wind":-51.1,"pitched_perc":-60,"keys":-28.3,"sitar":-56.9,"sfx":-52,"strings":-38.9,"input":-15.8,"MR":-19.5},"comparison_db":{}},{"song":"봄이 오면 다시","model":"S","start_s":241,"duration_s":22,"elapsed_s":15.445,"mlx_peak_gb":7.593,"rtf":0.702,"rms_dbfs":{"drums":-23.1,"bass":-25.6,"vocals":-18.8,"piano":-45.3,"ac_guitar":-55.4,"e_guitar":-60.8,"wind":-53.9,"pitched_perc":-65.7,"keys":-33,"sitar":-51.4,"sfx":-56.5,"strings":-42.4,"input":-16,"MR":-19.6},"comparison_db":{}},{"song":"Neon Lane Rush","model":"S","start_s":96,"duration_s":13,"elapsed_s":9.201,"mlx_peak_gb":7.394,"rtf":0.708,"rms_dbfs":{"drums":-21.3,"bass":-23.7,"vocals":-35.3,"piano":-62.6,"ac_guitar":-73.6,"e_guitar":-70.3,"wind":-44.7,"pitched_perc":-71.2,"keys":-22.9,"sitar":-68.9,"sfx":-62.4,"strings":-62.7,"input":-17,"MR":-17.3},"comparison_db":{"drums":12.37,"bass":15.63,"vocals":2.73,"MR":17.14}},{"song":"Neon Lane Rush","model":"M","start_s":96,"duration_s":13,"elapsed_s":37.376,"mlx_peak_gb":11.233,"rtf":2.875,"rms_dbfs":{"drums":-21.3,"bass":-23.6,"vocals":-34.7,"piano":-60.8,"ac_guitar":-73.1,"e_guitar":-64.2,"wind":-63.2,"pitched_perc":-67.3,"keys":-22,"sitar":-63.7,"sfx":-60.9,"strings":-33.7,"input":-17,"MR":-16.6},"comparison_db":{"drums":12.46,"bass":15.19,"vocals":1.88,"MR":11.7}}]}).then(({runs}) => {
+  dropdown.replaceChildren();
+  runs.forEach((run,i) => {
+    const range = run.start_s ? time(run.start_s) + '–' + time(run.start_s + run.duration_s) : '전곡';
+    dropdown.add(new Option(run.song + ' · ' + range + ' · ' + run.model, i));
+  });
+  dropdown.disabled = false;
+  dropdown.onchange = () => render(runs[dropdown.value]);
+  render(runs[0]);
+}).catch(() => {
+  dropdown.replaceChildren(new Option('불러오기 실패'));
+  chart.textContent = '페이지를 다시 열거나 아래 측정값 JSON을 확인해 주세요.';
+});
+</script><footer class="paper-source-end"><a href="../../">벤치마크 목록</a><a class="shelf" href="../../archive/?q=audio%2Fdeformer%2F">원본 파일 목록</a><a href="https://github.com/bear2u/mac-studio-benchmark/tree/4a369ccf965b1212267b50e5100ec706ed979436/audio/deformer">GitHub 원본 폴더 ↗</a></footer></body></html>{% endraw %}

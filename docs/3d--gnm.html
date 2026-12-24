@@ -1,0 +1,65 @@
+---
+layout: null
+permalink: /3d/gnm/
+---
+{% raw %}<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Google GNM v4 · 사진 한 장에 영상 속 표정 입히기 | Mac AI 벤치마크</title><meta name="description" content="사진 한 장에서 3D 얼굴을 만들고 다른 영상의 표정을 옮겼습니다. 10초 영상의 CPU·Metal 처리 시간과 메모리, 100프레임 3D 뷰어와 OpenXR 데이터까지 확인하세요."><link rel="stylesheet" href="../../reader.css"></head>
+<body class="paper"><nav class="paper-nav" aria-label="벤치마크 바로가기"><div><a href="../../">Mac AI 벤치마크</a><span> / </span><a href="../../?section=other">3D</a><span class="paper-end"></span><a class="shelf" href="../../archive/?q=3d%2Fgnm%2F">원본 파일 목록</a></div></nav><div class="paper-content" id="top">
+<header><div class="wrap"><a href="../../?section=other#google-gnm">← Mac AI 벤치마크</a><time datetime="2026-12-20">2026.12.20</time></div></header>
+<main>
+<div class="hero">
+<div class="wrap">
+<div class="eyebrow">GOOGLE GNM v4　 /　 M5 ULTRA</div>
+<h1>사진 한 장에 영상 속 표정 입히기</h1>
+<p>Google GNM은 사진이나 영상에서 얼굴의 입체적인 형태와 표정을 추정하는 모델입니다.<br>왼쪽 인물이 눈을 크게 뜨거나 입을 벌릴 때 맨 오른쪽 3D 얼굴이 어떻게 움직이는지 보세요.</p>
+<figure id="demo">
+<a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/demo.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">왼쪽부터 표정 원본 영상, 얼굴 추적, 참조 사진, 표정을 옮긴 3D 얼굴 · MP4 · 2.9 MB ↗</a>
+<figcaption>Google GNM 팀 합성 샘플 · 10초 · 100프레임 · 무음</figcaption>
+</figure>
+<nav><a class="primary" href="viewer.html">3D 얼굴 복원 방식 ↗</a><a href="#timing">실측 결과 ↓</a><a href="#data">데이터 ↓</a></nav>
+</div>
+</div>
+<div class="wrap">
+<section id="timing">
+<h2>10초 영상을 처리하는 데 얼마나 걸렸을까?</h2>
+<p>가장 빠른 설정은 <strong>38.20초</strong>로, 초당 약 2.62프레임을 처리했습니다. 같은 Edge XXS 설정에서 CPU로 실행한 기록보다 15.07초 짧았습니다. 원본이 초당 10프레임이어서 이 구성으로는 실시간 변환이 어렵습니다.</p>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table>
+<caption>측정한 설정별 전체 소요 시간과 프로세스 최대 메모리</caption>
+<thead><tr><th scope="col">입력 · 추론 장치</th><th scope="col">보정 횟수</th><th scope="col">전체 시간</th><th scope="col">최대 메모리</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/cpu.mp4" rel="noopener noreferrer" target="_blank">영상 · CPU</a><small>Edge XXS · 8스레드</small></th><td>160</td><td>53.27초<i></i></td><td>10.38 GB</td></tr>
+<tr class="best"><th scope="row"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/metal.mp4" rel="noopener noreferrer" target="_blank">영상 · Metal</a><small>Edge XXS</small></th><td>160</td><td>38.20초<i></i></td><td>9.88 GB</td></tr>
+<tr><th scope="row"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/large.mp4" rel="noopener noreferrer" target="_blank">영상 · Metal</a><small>ViT Large</small></th><td>640</td><td>127.59초<i></i></td><td>13.13 GB</td></tr>
+<tr><th scope="row"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/portrait.png" rel="noopener noreferrer" target="_blank">사진 · CPU</a><small>ViT Large</small></th><td>2,000</td><td>47.28초</td><td>10.96 GB</td></tr>
+</tbody>
+</table></div>
+<p class="note">첫 열을 누르면 각 설정의 결과물이 열립니다. 막대는 세 영상의 처리 시간을 비교합니다. 설정마다 한 번씩 측정했고 일부 실행은 다른 작업과 겹쳤습니다.</p>
+<details open=""><summary>측정 조건과 주의점</summary>
+<ul>
+<li>Apple M5 Ultra에서 384×480 사진 한 장과 같은 해상도의 10초 영상을 사용했습니다. 사진과 영상 모두 3D 얼굴 추정에 GMR ViT Large를 사용했고, 표의 모델명은 특징점 추출기인 GLR을 가리킵니다.</li>
+<li>Metal은 GLR과 GMR 추론에 적용했습니다. 모든 실험에서 JAX 보정과 LLVM 렌더링은 CPU로 실행했습니다.</li>
+<li>기본 CPU 영상 실행은 추적 도중 중단했습니다. 완료한 세 영상은 초기 보정과 각 추적 구간의 반복 횟수를 표에 적힌 값으로 줄이고 학습률 일정도 조정했습니다. ViT Large 영상과 경량 영상은 보정 횟수도 달라 모델 크기의 영향만 따로 비교할 수 없습니다.</li>
+<li>모델 캐시 약 3.55 GB를 준비한 뒤 프로세스 시작부터 렌더링과 파일 저장을 마치고 종료할 때까지 측정했습니다. 최대 메모리는 macOS <code>/usr/bin/time -l</code>의 peak memory footprint를 GB로 환산했습니다. 이후의 3D 내보내기와 비교 영상 편집 시간은 제외했습니다.</li>
+</ul></details>
+</section>
+<section id="data">
+<h2>얼굴 형태는 그대로 두고 표정만 바꾸는 방법</h2>
+<p>GNM(Generative aNthropometric Model)은 얼굴 생김새와 표정을 따로 표현합니다. 사진에서 얻은 얼굴 형태 계수 253개를 고정하고, 영상에서 매 프레임 추정한 표정 계수 383개와 목·머리·양쪽 눈의 회전을 적용했습니다. 얼굴이 화면 중앙에 머물도록 위치 이동은 제외했습니다.</p>
+<p><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/portrait.png" rel="noopener noreferrer" target="_blank">사진 결과</a>에서는 3D 메시가 얼굴 윤곽과 눈, 입에 얼마나 잘 맞는지 볼 수 있습니다. 위 비교 영상과 <a href="viewer.html">3D 뷰어</a>에는 ViT Large로 추적한 결과를 사용했습니다. 사진 얼굴과 표정을 적용한 결과를 같은 각도에서 비교하면 입과 눈 주위의 변화가 보입니다.</p>
+<dl>
+<div><dt>얼굴 메시</dt><dd>17,821개 정점</dd></div>
+<div><dt>Blender 5.3</dt><dd>100프레임</dd></div>
+<div><dt>OpenXR</dt><dd>68개 채널</dd></div>
+</dl>
+<p>Blender에서는 5개 프레임의 정점 좌표를 원본 계산값과 대조했습니다. OpenXR 값은 같은 영상에서 별도로 변환했고 68개 중 62개 채널에서 최댓값과 최솟값의 차이가 0.001을 넘었습니다. CSV의 프레임 번호는 0부터, 뷰어의 표시 번호는 1부터 시작합니다.</p>
+<p class="note">피부색과 눈 색은 구분하기 위해 입혔습니다. 실제 피부 질감과 머리카락은 복원하지 않았습니다. 원본 뷰어는 미리 계산한 결과를 사용했습니다. 실제 얼굴과의 3D 오차나 음성 립싱크, 실시간 대화는 검증하지 않았습니다.</p>
+<nav><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/results.json" rel="noopener noreferrer" target="_blank">실측 원본 JSON ↓</a><a href="openxr.csv" download="">OpenXR 100프레임 CSV ↓</a><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/photo.jpg" rel="noopener noreferrer" target="_blank">참조 사진</a><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/source.mp4" rel="noopener noreferrer" target="_blank">표정 원본 영상</a></nav>
+</section>
+<footer>Google LLC · GNM Team의 <a href="https://github.com/google/GNM/blob/90ba15b0d4ab97c32414a363463f66e8e9215b18/gnm/prediction/fitter/sample_data/README.md">Veo 합성 샘플</a> 사진 04와 영상 01을 3D로 변환해 비교 영상으로 편집했습니다.<br>
+<a href="https://github.com/google/GNM/tree/90ba15b0d4ab97c32414a363463f66e8e9215b18/gnm/prediction">GNM Prediction</a> · <a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/LICENSE.txt" rel="noopener noreferrer" target="_blank">Apache 2.0</a>　/　<a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/three-license.txt" rel="noopener noreferrer" target="_blank">Three.js · MIT</a></footer>
+</div>
+</main>
+
+
+</div><footer class="paper-notes"><div><a href="../../">벤치마크 목록</a> · <a class="shelf" href="../../archive/?q=3d%2Fgnm%2F">원본 파일 목록</a> · <a href="https://github.com/bear2u/mac-studio-benchmark/tree/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm" rel="noopener">GitHub 원본 폴더 ↗</a></div></footer></body></html>
+{% endraw %}

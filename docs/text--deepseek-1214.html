@@ -1,0 +1,132 @@
+---
+layout: null
+permalink: /text/deepseek-1214/
+---
+{% raw %}<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSeek V4.1 Flash 1214 · AtomicChat 8K와 128K 실측 | Mac AI 벤치마크</title>
+<meta name="description" content="Mac Studio M5 Ultra에서 DeepSeek V4.1 Flash 1214의 8K와 128K 메모리, 130,537토큰 조회, OpenCode 파일 생성과 1017·1214 모델 4종의 실측 결과를 확인하세요.">
+<style>
+:root {color-scheme:light;--ink:#19233a;--dim:#53617a;--blue:#264bbb;--line:#dbe2ee;--good:#1f7a4d;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}
+* {box-sizing:border-box}
+body {margin:0;background:#f3f5fa;color:var(--ink);line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.wrap {max-width:1040px;width:calc(100% - 2.5rem);margin:auto}
+header {background:white;border-bottom:1px solid var(--line)}
+header .wrap {display:flex;align-items:center;justify-content:space-between;padding:.9rem 0;gap:1rem}
+a {color:var(--blue);text-underline-offset:.2em}
+header a {font-weight:700;text-decoration:none}
+header time, .note {color:var(--dim);font-size:.9rem}
+.hero {background:#121c38;color:white;padding:2.6rem 0}
+h1 {font-size:clamp(1.8rem,4vw,2.9rem);letter-spacing:-.045em;line-height:1.2;margin:0 0 .65rem}
+.hero p {margin:0;color:#d3ddf3}
+nav {display:flex;gap:1.1rem;flex-wrap:wrap;margin:1.25rem 0}
+section {background:white;border:1px solid var(--line);border-radius:.7rem;margin:1rem 0;padding:clamp(1rem,3vw,2rem);scroll-margin-top:1rem}
+h2,h3 {line-height:1.35;letter-spacing:-.035em}
+h2 {margin:0 0 .5rem} h3 {font-size:1.1rem;margin:1.5rem 0 .4rem} p {margin:.6rem 0 1rem}
+.scroll {overflow-x:auto;margin:.6rem 0 1rem}
+table {width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td {padding:.48rem .7rem;text-align:right;border-bottom:1px solid var(--line)}
+thead th {background:#eff3fb;color:#324361} th:first-child {text-align:left}
+tbody th {font-weight:550} small {color:var(--dim);font-weight:400}
+.cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;margin:1rem 0}
+.card {border:1px solid var(--line);border-radius:.6rem;padding:1rem}
+.card.pick {border-color:var(--good);box-shadow:inset 0 3px 0 var(--good)}
+.card b {display:block;font-size:1.05rem} .card .big {font-size:1.7rem;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.card p {margin:.3rem 0 0;font-size:.92rem;color:var(--dim)}
+pre {background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:.5rem;overflow-x:auto;font-size:.85rem;line-height:1.5}
+details {border-top:1px solid var(--line);padding-top:.8rem;margin-top:1rem}
+summary {cursor:pointer;color:var(--blue);font-weight:650} li+li {margin-top:.35rem}
+figure {margin:1rem 0} figure img {display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.5rem}
+figcaption {color:var(--dim);font-size:.9rem;margin-top:.4rem}
+.shots {display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem;margin:1rem 0} .shots figure {margin:0}
+main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-offset:2px}
+
+.chart{margin:1.5rem 0 1rem 3rem;position:relative;color:var(--dim);font-size:.84rem}.chart svg{display:block;width:100%;height:175px;border-bottom:1px solid var(--line)}.axis{position:absolute;right:calc(100% + .5rem);transform:translateY(-50%);white-space:nowrap}.ticks{display:flex;justify-content:space-between;margin-top:.35rem}.chip{font-size:.82rem;letter-spacing:.08em;color:#a6d9ff;font-weight:bold;margin-bottom:.65rem}
+@media(max-width:600px){.ticks span:nth-child(even){display:none}.ticks{font-size:.75rem} small{word-break:break-all}.wrap{width:calc(100% - 1.5rem)} th,td{padding:.55rem .25rem;font-size:.8rem;white-space:normal} .cards{grid-template-columns:1fr}.hero{padding:1.8rem 0}}
+.identity{display:block;font:500 .87rem/1.55 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--blue);user-select:all}
+.hero .identity{color:#bee3ff;margin:.8rem 0 0}
+#models li{padding:.6rem 0;border-top:1px solid var(--line)}
+#models ul{list-style:none;padding:0;margin:.7rem 0}
+#models p{margin:.25rem 0;font-size:.91rem}
+#context .chart svg{height:150px}
+#context .ticks span{display:inline}
+@media(max-width:600px){.identity{font-size:.79rem}nav{gap:.6rem 1rem}#context th,#context td{font-size:.79rem}#context table{table-layout:fixed}}
+</style><style>.paper-source-end{display:flex;flex-wrap:wrap;gap:.45rem 1.4rem;justify-content:space-between;margin:2rem auto;max-width:66rem;width:92%;padding:1.05rem 0;font:600 .91rem system-ui;border-top:1px solid #c5d3e5}.paper-source-end a{color:inherit;text-decoration:underline;text-underline-offset:.2em}.paper-file{display:inline-block;max-width:100%;background:#eef4ff;color:#164988!important;border-radius:6px;text-decoration:underline;text-underline-offset:3px;font-size:.9rem;padding:.45rem .6rem;line-height:1.65;overflow-wrap:anywhere}</style></head><body>
+<header><div class="wrap"><a href="../../?section=text#deepseek-1214">← Mac AI 벤치마크</a><time datetime="2026-12-16">2026.12.16</time></div></header>
+<div class="hero"><div class="wrap"><div class="chip">ATOMICCHAT · IQ2_XXS / ENGRAM Q3_K</div><h1>DeepSeek V4.1 Flash 1214 · 8K와 128K</h1><p>Mac Studio M5 Ultra · 통합 메모리 256GiB · 외장 SSD · MLX-Serve 26.12.2</p><code class="identity">AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K</code></div></div>
+<main class="wrap"><nav aria-label="목차"><a href="#context">8K와 128K</a><a href="#opencode">OpenCode</a><a href="computer-use/">DS4 Q2 컴퓨터 유즈 ↗</a><a href="#models">모델 전체 이름</a><a href="#memory">8K 메모리</a><a href="#compare">DS4 Q2 비교</a><a href="#accuracy">문항별 결과</a><a href="#speed">응답 속도</a></nav>
+<section id="context"><h2>128K에서 13만 토큰을 읽고 세 값을 모두 찾았습니다</h2>
+<p>AtomicChat 1214에 도서 목록 16,308행을 한 번에 입력했습니다. 모델이 목록의 앞·중간·끝에서 보관함 번호 세 개를 순서대로 찾았습니다. 첫 답변까지 <strong>4분 26초</strong>가 걸렸습니다.</p>
+<div class="cards">
+<div class="card pick"><b>128K 실제 입력</b><span class="big">130,537</span> 토큰<p>입력 캐시 0토큰 · 출력 10토큰</p></div>
+<div class="card"><b>최대 관측 RSS</b><span class="big">199.3</span> GiB<p>OpenCode 시험까지 포함한 최댓값</p></div>
+<div class="card"><b>짧은 글 생성 속도</b><span class="big">52.1</span> 토큰/초<p>입력 64토큰 · 출력 256토큰 · 1회</p></div></div>
+<table><thead><tr><th>AtomicChat 1214</th><th>8K</th><th>128K</th></tr></thead><tbody>
+<tr><th>컨텍스트 한도</th><td>8,192</td><td>131,072</td></tr>
+<tr><th>최대 관측 RSS</th><td>138.8 GiB</td><td>199.3 GiB</td></tr>
+<tr><th>스왑 증가량</th><td>0 MiB</td><td>0 MiB</td></tr>
+<tr><th>캐시 지역성 안내문</th><td>50.79 토큰/초</td><td>52.07 토큰/초</td></tr>
+<tr><th>도서 목록 입력</th><td>7,680 토큰</td><td>130,537 토큰</td></tr>
+<tr><th>보관함 번호 정답</th><td>1/1</td><td>3/3</td></tr>
+<tr><th>조회 첫 텍스트</th><td>14.31초</td><td>265.65초</td></tr>
+<tr><th>조회 완료</th><td>14.43초</td><td>266.00초</td></tr></tbody></table>
+<p class="note">안내문은 같은 짧은 질문을 설정별로 한 번씩 실행했습니다. 8K의 안내문 3종 중앙값은 50.82토큰/초입니다. 도서 조회는 입력 길이와 질문 수가 달라 시간 차이를 컨텍스트 설정 하나로 설명할 수 없습니다.</p>
+<h3>128K 서버의 상주 메모리 변화 · GiB</h3>
+<div class="chart"><span class="axis" style="top:0">210</span><span class="axis" style="top:75px">175</span><span class="axis" style="top:150px">140</span>
+<svg role="img" aria-label="모델 로드 후 첫 표본 150.7GiB에서 13만 토큰 조회를 마칠 때 약 196.4GiB, OpenCode 작업 후 199.3GiB로 증가" viewBox="0 0 800 140" preserveAspectRatio="none"><path d="M0 1H800 M0 70H800" stroke="#dbe2ee" stroke-dasharray="5 4"></path><polygon points="0,140 0.0,118.6 9.8,118.6 19.5,118.6 29.3,118.6 39.0,118.2 48.8,116.5 58.5,113.9 68.3,111.6 78.0,108.8 87.8,106.6 97.6,104.6 107.3,102.1 117.1,100.1 126.8,97.7 136.6,95.8 146.3,94.0 156.1,92.1 165.9,90.2 175.6,88.1 185.4,86.4 195.1,84.7 204.9,83.0 214.6,81.4 224.4,79.6 234.1,78.1 243.9,76.5 253.7,74.9 263.4,73.3 273.2,71.5 282.9,70.4 292.7,68.9 302.4,67.5 312.2,66.1 322.0,64.7 331.7,63.3 341.5,61.9 351.2,60.6 361.0,59.3 370.7,58.3 380.5,57.0 390.2,55.7 400.0,54.5 409.8,53.6 419.5,52.3 429.3,51.1 439.0,50.0 448.8,49.1 458.5,47.9 468.3,47.1 478.0,46.0 487.8,44.8 497.6,44.0 507.3,42.9 517.1,41.9 526.8,41.1 536.6,40.1 546.3,39.3 556.1,38.3 565.9,37.5 575.6,36.5 585.4,35.8 595.1,34.8 604.9,34.1 614.6,33.2 624.4,32.5 634.1,31.8 643.9,30.9 653.7,30.2 663.4,29.3 673.2,28.6 682.9,28.0 692.7,27.1 702.4,27.1 712.2,26.4 722.0,25.3 731.7,24.3 741.5,23.4 751.2,22.7 761.0,22.1 770.7,21.4 780.5,21.4 790.2,21.4 800.0,21.4 800,140" fill="#ddf4ed"></polygon><polyline points="0.0,118.6 9.8,118.6 19.5,118.6 29.3,118.6 39.0,118.2 48.8,116.5 58.5,113.9 68.3,111.6 78.0,108.8 87.8,106.6 97.6,104.6 107.3,102.1 117.1,100.1 126.8,97.7 136.6,95.8 146.3,94.0 156.1,92.1 165.9,90.2 175.6,88.1 185.4,86.4 195.1,84.7 204.9,83.0 214.6,81.4 224.4,79.6 234.1,78.1 243.9,76.5 253.7,74.9 263.4,73.3 273.2,71.5 282.9,70.4 292.7,68.9 302.4,67.5 312.2,66.1 322.0,64.7 331.7,63.3 341.5,61.9 351.2,60.6 361.0,59.3 370.7,58.3 380.5,57.0 390.2,55.7 400.0,54.5 409.8,53.6 419.5,52.3 429.3,51.1 439.0,50.0 448.8,49.1 458.5,47.9 468.3,47.1 478.0,46.0 487.8,44.8 497.6,44.0 507.3,42.9 517.1,41.9 526.8,41.1 536.6,40.1 546.3,39.3 556.1,38.3 565.9,37.5 575.6,36.5 585.4,35.8 595.1,34.8 604.9,34.1 614.6,33.2 624.4,32.5 634.1,31.8 643.9,30.9 653.7,30.2 663.4,29.3 673.2,28.6 682.9,28.0 692.7,27.1 702.4,27.1 712.2,26.4 722.0,25.3 731.7,24.3 741.5,23.4 751.2,22.7 761.0,22.1 770.7,21.4 780.5,21.4 790.2,21.4 800.0,21.4" stroke="#167452" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"></polyline></svg>
+<div class="ticks"><span>로드 후</span><span>1분 22초</span><span>2분 44초</span><span>4분 06초</span><span>5분 28초</span></div></div>
+<p class="note">0.5초 간격으로 측정한 프로세스 RSS에는 파일 매핑이 포함됩니다. 관측 시작 시 150.7GiB, 도서 조회 직후 약 196.4GiB였습니다. 8K와 128K는 작업과 관측 구간이 다릅니다. 두 최댓값의 차이를 컨텍스트 확장에 필요한 메모리로 해석하기 어렵습니다.</p>
+<details><summary>128K 실행 조건과 정답 확인</summary><p>llama 엔진 · 4개 시퀀스 · KV F16 · MTP 및 추론 끔 · 온도 0. 첫 텍스트부터 마지막 텍스트까지 측정한 속도는 28.3토큰/초였습니다. 답변이 10토큰으로 짧아 장문 생성 속도를 대표하기 어렵습니다.</p><p>정답과 실제 출력이 모두 <code>640907, 954509, 159849</code>였습니다. 한 번의 조회로 장문 전반의 정확도를 판단할 수는 없습니다.</p></details>
+<p><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/text/deepseek-1214/measurements.json" rel="noopener noreferrer" target="_blank">측정 결과 JSON</a> · <a href="rss-128k.csv" download="">128K 초별 RSS CSV</a></p></section>
+<section id="opencode"><h2>OpenCode에서 확인한 두 가지 작업</h2>
+<p>OpenCode 1.19.6에서 로컬 AtomicChat 1214를 사용했습니다. 아래 두 시험은 서로 다른 작업입니다.</p>
+<h3>128K 설정 · 가격표 파일 생성</h3>
+<p>상품 2,010개의 코드와 가격을 입력하고 지정한 상품 세 개의 단가를 <code>prices.json</code>에 저장하도록 했습니다. <strong>34.6초</strong> 만에 파일을 만들었고 세 값이 모두 맞았습니다.</p>
+<table><thead><tr><th>상품 코드</th><th>기대 단가</th><th>저장한 단가</th></tr></thead><tbody>
+<tr><th>P0103</th><td>404,076원</td><td>404,076원</td></tr><tr><th>P1080</th><td>145,074원</td><td>145,074원</td></tr><tr><th>P1970</th><td>926,000원</td><td>926,000원</td></tr></tbody></table>
+<p class="note">도구 호출 전후의 요청별 입력은 16,353 → 16,462 → 16,588토큰이었습니다. 위의 130,537토큰 조회는 MLX-Serve API로 별도 실행했습니다.</p>
+<h3>8K 설정 · FOLIO 쇼핑몰 개발</h3><p>OpenCode와 DeepSeek가 포스터 8종, 프론트엔드, Node.js 서버, SQLite 주문 처리와 테스트를 작성하고 수정했습니다. Codex가 작업을 나눠 지시하고 설정과 검증을 맡았습니다.</p>
+<p>상품 목록, 잘못된 주문 거부, 재고 부족 시 롤백, 금액·배송비·영수증과 재고 차감 검증을 포함한 자동 테스트 <strong>4개가 모두 통과</strong>했습니다. 데모 주문으로 확인했으며 실제 결제와 배송은 제외했습니다.</p></section>
+<section id="computer-use"><h2>DS4 Q2 · 컴퓨터 유즈</h2>
+<p>비전 인코더를 연결한 1214 DS4 Q2는 추론 low에서 화면만 보고 보고서의 코드와 상품 재고를 찾았습니다. 장바구니 수량 변경은 화면 좌표만으로 완료하지 못했습니다. OpenCode에서 브라우저 도구를 사용하자 두 개를 담고 결제 예정 금액 84,000원을 확인했습니다.</p>
+<a href="computer-use/"><strong>화면 조작 9회와 장바구니 성공 기록 보기 →</strong></a></section>
+<section id="models"><h2>DeepSeek V4.1 Flash 모델 4종 전체 이름</h2>
+<p>각 시험의 실행 ID를 서버 기록과 벤치마크 스크립트에서 확인했습니다. 1017과 1214는 서로 다른 체크포인트입니다.</p>
+<ul><li><strong>1214 · AtomicChat · 8K 및 128K</strong><code class="identity">AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K</code>
+<p>배포 저장소 <a class="identity" href="https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/tree/e2e4eec844c4bf7bbc13df532b7a037b7fdb020e">AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF</a></p>
+<p>GGUF 7개 · IQ2_XXS · Engram Q3_K · llama 엔진</p><details><summary>실측한 분할 파일 7개</summary><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00001-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00002-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00003-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00004-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00005-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00006-of-00007.gguf</code><code class="identity">DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Engram-Q3_K-00007-of-00007.gguf</code></details></li>
+<li><strong>1214 · DS4 Q2 · 128K 설정</strong><code class="identity">DeepSeek-V4.1-Flash-1214-DS4-Q2</code><p>공식 가중치를 변환한 파일 <code class="identity">DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K.gguf</code>mlx-gguf 엔진으로 측정했습니다. 이 구성에서 13만 토큰 조회는 실행하지 않았습니다. <a href="computer-use/">비전 인코더를 연결한 화면 조작 시험</a>도 진행했습니다.</p></li>
+<li><strong>1017 · AtomicChat · 128K 설정</strong><code class="identity">AtomicChat-DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-IQ2_XS</code><p>mlx-gguf 엔진에서 같은 안내문 세 편을 생성한 중앙값은 71.5토큰/초, 첫 텍스트는 233ms였습니다. 추론을 끄면 5/12, low에서는 12/12를 맞혔습니다.</p></li>
+<li><strong>1017 · iQ MLX · 9만 토큰 시험</strong><code class="identity">DeepSeek-V4.1-Flash-1017-iQ-MLX-3.0bpw</code><p>90,000토큰 입력과 256토큰 출력에서 첫 토큰까지 23.57초, 생성 속도는 65.51토큰/초였습니다. <a href="../../?section=text#deepseek">기존 9만 토큰 결과</a></p></li></ul>
+<p class="note">입력 내용과 길이, 엔진, 양자화 방식, 측정 방법이 달라 네 구성의 수치를 단일 순위로 비교하기 어렵습니다.</p></section>
+<section id="memory"><h2>8K · 단독 구동 시 메모리 사용량</h2>
+<p>AtomicChat의 GGUF 파일 7개는 디스크에서 207.57GiB를 차지했습니다. 컨텍스트를 8,192토큰으로 설정하고 DSpark를 끈 상태에서 모델을 불러오는 데 73.5초 걸렸습니다.</p>
+<div class="cards">
+<div class="card pick"><b>최대 관측 RSS</b><span class="big">138.8</span> GiB<p>서버 프로세스의 상주 메모리</p></div>
+<div class="card"><b>한국어 생성 속도</b><span class="big">50.8</span> 토큰/초<p>안내문 3종의 중앙값</p></div>
+<div class="card"><b>추론 low 정답 수</b><span class="big">12 / 12</span><p>응답 완료 중앙값 5.4초</p></div></div>
+<h3>로딩 중부터 긴 입력 시험 종료까지 · GiB</h3>
+<div class="chart"><span class="axis" style="top:0">160</span><span class="axis" style="top:87px">80</span><span class="axis" style="top:175px">0</span>
+<svg role="img" aria-label="첫 관측 36.2GiB에서 로딩 직후 약 129GiB, 마지막에 138.8GiB로 증가" viewBox="0 0 800 160" preserveAspectRatio="none"><path d="M0 1H800 M0 80H800" stroke="#dbe2ee" stroke-dasharray="5 4"></path><polygon points="0,160 0.0,123.8 3.1,121.8 6.1,119.8 9.2,117.8 12.2,115.9 15.3,114.0 18.3,112.0 21.4,110.1 24.4,108.3 27.5,106.8 30.5,104.9 33.6,103.0 36.6,100.9 39.7,99.0 42.7,97.2 45.8,96.2 48.9,94.4 51.9,92.9 55.0,91.1 58.0,89.1 61.1,87.0 64.1,85.1 67.2,83.6 70.2,81.9 73.3,80.1 76.3,78.1 79.4,76.1 82.4,74.1 85.5,72.2 88.5,70.3 91.6,68.4 94.7,67.5 97.7,65.5 100.8,63.5 103.8,61.5 106.9,59.5 109.9,57.5 113.0,55.6 116.0,53.5 119.1,51.5 122.1,49.3 125.2,47.3 128.2,45.1 131.3,42.9 134.4,40.9 137.4,39.0 140.5,37.0 143.5,36.0 146.6,33.9 149.6,32.9 152.7,31.5 155.7,31.4 158.8,31.4 161.8,31.4 164.9,31.4 167.9,31.3 171.0,31.3 174.0,31.3 177.1,31.2 180.2,31.2 183.2,31.2 186.3,31.1 189.3,31.1 192.4,31.1 195.4,31.1 198.5,31.0 201.5,31.0 204.6,31.0 207.6,30.2 210.7,29.9 213.7,29.6 216.8,29.4 219.8,29.1 222.9,28.8 226.0,28.7 229.0,28.2 232.1,27.9 235.1,27.7 238.2,27.6 241.2,27.5 244.3,27.4 247.3,27.4 250.4,27.4 253.4,27.3 256.5,27.3 259.5,27.2 262.6,27.2 265.6,27.1 268.7,27.1 271.8,27.0 274.8,27.0 277.9,27.0 280.9,27.0 284.0,27.0 287.0,27.0 290.1,27.0 293.1,27.0 296.2,27.0 299.2,27.0 302.3,27.0 305.3,26.9 308.4,26.9 311.5,26.9 314.5,26.9 317.6,26.9 320.6,26.9 323.7,26.9 326.7,26.9 329.8,26.9 332.8,26.9 335.9,26.9 338.9,26.8 342.0,26.8 345.0,26.8 348.1,26.8 351.1,26.8 354.2,26.8 357.3,26.8 360.3,26.7 363.4,26.7 366.4,26.7 369.5,26.7 372.5,26.6 375.6,26.6 378.6,26.6 381.7,26.6 384.7,26.6 387.8,26.5 390.8,26.5 393.9,26.5 396.9,26.5 400.0,26.4 403.1,26.4 406.1,26.4 409.2,26.3 412.2,26.3 415.3,26.3 418.3,26.3 421.4,26.2 424.4,26.2 427.5,26.2 430.5,26.2 433.6,26.2 436.6,26.1 439.7,26.1 442.7,26.1 445.8,26.1 448.9,26.0 451.9,26.0 455.0,26.0 458.0,26.0 461.1,25.9 464.1,25.9 467.2,25.9 470.2,25.9 473.3,25.9 476.3,25.9 479.4,25.8 482.4,25.8 485.5,25.8 488.5,25.8 491.6,25.8 494.7,25.8 497.7,25.7 500.8,25.7 503.8,25.7 506.9,25.7 509.9,25.7 513.0,25.7 516.0,25.7 519.1,25.7 522.1,25.7 525.2,25.7 528.2,25.7 531.3,25.7 534.4,25.7 537.4,25.7 540.5,25.7 543.5,25.7 546.6,25.6 549.6,25.6 552.7,25.6 555.7,25.6 558.8,25.6 561.8,25.6 564.9,25.6 567.9,25.6 571.0,25.6 574.0,25.6 577.1,25.5 580.2,25.5 583.2,25.5 586.3,25.5 589.3,25.5 592.4,25.5 595.4,25.5 598.5,25.5 601.5,25.4 604.6,25.4 607.6,25.4 610.7,25.4 613.7,25.4 616.8,25.3 619.8,25.3 622.9,25.3 626.0,25.3 629.0,25.3 632.1,25.2 635.1,25.2 638.2,25.2 641.2,25.2 644.3,25.2 647.3,25.2 650.4,25.2 653.4,25.1 656.5,25.1 659.5,25.1 662.6,25.1 665.6,25.1 668.7,25.0 671.8,25.0 674.8,25.0 677.9,25.0 680.9,25.0 684.0,25.0 687.0,25.0 690.1,25.0 693.1,25.0 696.2,25.0 699.2,25.0 702.3,25.0 705.3,24.9 708.4,24.9 711.5,24.9 714.5,24.9 717.6,24.9 720.6,24.9 723.7,24.9 726.7,24.9 729.8,24.9 732.8,24.9 735.9,24.9 738.9,24.9 742.0,24.7 745.0,24.4 748.1,24.2 751.1,24.0 754.2,23.8 757.3,23.5 760.3,23.3 763.4,23.0 766.4,22.7 769.5,22.5 772.5,22.2 775.6,22.0 778.6,21.7 781.7,21.5 784.7,21.2 787.8,21.2 790.8,21.2 793.9,21.2 796.9,21.2 800.0,21.2 800,160" fill="#e4edff"></polygon><polyline points="0.0,123.8 3.1,121.8 6.1,119.8 9.2,117.8 12.2,115.9 15.3,114.0 18.3,112.0 21.4,110.1 24.4,108.3 27.5,106.8 30.5,104.9 33.6,103.0 36.6,100.9 39.7,99.0 42.7,97.2 45.8,96.2 48.9,94.4 51.9,92.9 55.0,91.1 58.0,89.1 61.1,87.0 64.1,85.1 67.2,83.6 70.2,81.9 73.3,80.1 76.3,78.1 79.4,76.1 82.4,74.1 85.5,72.2 88.5,70.3 91.6,68.4 94.7,67.5 97.7,65.5 100.8,63.5 103.8,61.5 106.9,59.5 109.9,57.5 113.0,55.6 116.0,53.5 119.1,51.5 122.1,49.3 125.2,47.3 128.2,45.1 131.3,42.9 134.4,40.9 137.4,39.0 140.5,37.0 143.5,36.0 146.6,33.9 149.6,32.9 152.7,31.5 155.7,31.4 158.8,31.4 161.8,31.4 164.9,31.4 167.9,31.3 171.0,31.3 174.0,31.3 177.1,31.2 180.2,31.2 183.2,31.2 186.3,31.1 189.3,31.1 192.4,31.1 195.4,31.1 198.5,31.0 201.5,31.0 204.6,31.0 207.6,30.2 210.7,29.9 213.7,29.6 216.8,29.4 219.8,29.1 222.9,28.8 226.0,28.7 229.0,28.2 232.1,27.9 235.1,27.7 238.2,27.6 241.2,27.5 244.3,27.4 247.3,27.4 250.4,27.4 253.4,27.3 256.5,27.3 259.5,27.2 262.6,27.2 265.6,27.1 268.7,27.1 271.8,27.0 274.8,27.0 277.9,27.0 280.9,27.0 284.0,27.0 287.0,27.0 290.1,27.0 293.1,27.0 296.2,27.0 299.2,27.0 302.3,27.0 305.3,26.9 308.4,26.9 311.5,26.9 314.5,26.9 317.6,26.9 320.6,26.9 323.7,26.9 326.7,26.9 329.8,26.9 332.8,26.9 335.9,26.9 338.9,26.8 342.0,26.8 345.0,26.8 348.1,26.8 351.1,26.8 354.2,26.8 357.3,26.8 360.3,26.7 363.4,26.7 366.4,26.7 369.5,26.7 372.5,26.6 375.6,26.6 378.6,26.6 381.7,26.6 384.7,26.6 387.8,26.5 390.8,26.5 393.9,26.5 396.9,26.5 400.0,26.4 403.1,26.4 406.1,26.4 409.2,26.3 412.2,26.3 415.3,26.3 418.3,26.3 421.4,26.2 424.4,26.2 427.5,26.2 430.5,26.2 433.6,26.2 436.6,26.1 439.7,26.1 442.7,26.1 445.8,26.1 448.9,26.0 451.9,26.0 455.0,26.0 458.0,26.0 461.1,25.9 464.1,25.9 467.2,25.9 470.2,25.9 473.3,25.9 476.3,25.9 479.4,25.8 482.4,25.8 485.5,25.8 488.5,25.8 491.6,25.8 494.7,25.8 497.7,25.7 500.8,25.7 503.8,25.7 506.9,25.7 509.9,25.7 513.0,25.7 516.0,25.7 519.1,25.7 522.1,25.7 525.2,25.7 528.2,25.7 531.3,25.7 534.4,25.7 537.4,25.7 540.5,25.7 543.5,25.7 546.6,25.6 549.6,25.6 552.7,25.6 555.7,25.6 558.8,25.6 561.8,25.6 564.9,25.6 567.9,25.6 571.0,25.6 574.0,25.6 577.1,25.5 580.2,25.5 583.2,25.5 586.3,25.5 589.3,25.5 592.4,25.5 595.4,25.5 598.5,25.5 601.5,25.4 604.6,25.4 607.6,25.4 610.7,25.4 613.7,25.4 616.8,25.3 619.8,25.3 622.9,25.3 626.0,25.3 629.0,25.3 632.1,25.2 635.1,25.2 638.2,25.2 641.2,25.2 644.3,25.2 647.3,25.2 650.4,25.2 653.4,25.1 656.5,25.1 659.5,25.1 662.6,25.1 665.6,25.1 668.7,25.0 671.8,25.0 674.8,25.0 677.9,25.0 680.9,25.0 684.0,25.0 687.0,25.0 690.1,25.0 693.1,25.0 696.2,25.0 699.2,25.0 702.3,25.0 705.3,24.9 708.4,24.9 711.5,24.9 714.5,24.9 717.6,24.9 720.6,24.9 723.7,24.9 726.7,24.9 729.8,24.9 732.8,24.9 735.9,24.9 738.9,24.9 742.0,24.7 745.0,24.4 748.1,24.2 751.1,24.0 754.2,23.8 757.3,23.5 760.3,23.3 763.4,23.0 766.4,22.7 769.5,22.5 772.5,22.2 775.6,22.0 778.6,21.7 781.7,21.5 784.7,21.2 787.8,21.2 790.8,21.2 793.9,21.2 796.9,21.2 800.0,21.2" stroke="#264bbb" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"></polyline></svg>
+<div class="ticks"><span>관측 시작</span><span>1분 06초</span><span>2분 11초</span><span>3분 17초</span><span>4분 22초</span></div></div>
+<p>시스템 미사용 메모리는 가장 적을 때 약 87GiB였고 스왑 사용량은 338.94MiB로 유지됐습니다. 첫 번째 분할 파일 크기만 표시한 서버 수치 대신 macOS에서 약 0.5초 간격으로 RSS를 측정했습니다.</p>
+<p class="note">RSS에는 메모리에 올라온 파일 매핑이 포함됩니다. 로딩 도중부터 관측했고 표본 사이에 더 높은 순간값이 있었을 수 있습니다. 그래프는 매초 마지막 표본을 사용했습니다.</p></section>
+<section id="compare"><h2>1214 비교 · AtomicChat 8K와 DS4 Q2 128K</h2>
+<div class="scroll"><table><thead><tr><th>측정 항목</th><th>AtomicChat<br>12월 16일</th><th>DS4 Q2<br>12월 15일</th></tr></thead>
+<tbody><tr><th>엔진</th><td>llama</td><td>mlx-gguf</td></tr><tr><th>컨텍스트 설정</th><td>8,192</td><td>131,072</td></tr>
+<tr><th>생성 속도</th><td>50.8토큰/초</td><td>60.4토큰/초</td></tr><tr><th>첫 텍스트</th><td>301ms</td><td>285ms</td></tr>
+<tr><th>추론 끔</th><td>5/12</td><td>3/12</td></tr><tr><th>추론 low</th><td><strong>12/12</strong></td><td>8/12</td></tr><tr><th>low + 시스템 지시</th><td>12/12</td><td>12/12</td></tr></tbody></table></div>
+<p>DS4 Q2가 한국어 안내문을 더 빠르게 생성했습니다. 별도 시스템 지시 없이 low로 답했을 때는 AtomicChat이 네 문제를 더 맞혔습니다. DS4 Q2에서 최종 답변이 비었던 네 문항은 시스템 지시를 추가하자 모두 정답이 나왔습니다.</p>
+<p class="note">엔진과 컨텍스트 설정도 달라 양자화만의 효과를 분리하기 어렵습니다. DS4 Q2의 152.4GiB는 서버 보고값이므로 macOS에서 측정한 RSS와 직접 비교하지 않았습니다.</p></section>
+<section id="accuracy"><h2>AtomicChat 8K · 추론 설정에 따른 정답 수</h2><p>이번 AtomicChat 시험에서는 논리와 코드 실행 결과를 묻는 문제에서 차이가 가장 컸습니다.</p>
+<table><thead><tr><th>유형</th><th>추론 끔</th><th>low</th><th>low + 지시</th></tr></thead><tbody>
+<tr><th>자료 검색</th><td>3/3</td><td>3/3</td><td>3/3</td></tr><tr><th>한국어 지시</th><td>2/3</td><td>3/3</td><td>3/3</td></tr><tr><th>논리</th><td>0/3</td><td>3/3</td><td>3/3</td></tr><tr><th>코드 실행 결과 예측</th><td>0/3</td><td>3/3</td><td>3/3</td></tr></tbody></table>
+<p>추론을 끄면 출력 한도는 문항별 32~128토큰, low에서는 최대 2,048토큰이었습니다. 시간과 출력 길이에 여유가 있는 논리·코드 질문에는 low를 권합니다.</p>
+<details><summary>채점 방식과 시스템 지시 보기</summary><p>온도는 0으로 고정했습니다. 문자열은 앞뒤 공백을 제외하고 일치해야 하며 JSON은 파싱한 값을 비교했습니다. 최종 답변이 없거나 잘린 경우는 오답으로 처리했습니다.</p>
+<p>마지막 열은 비스트리밍 요청에 다음 문장을 추가했습니다. “요청한 형식을 지켜 최종 답변을 반드시 작성하세요. 설명이 필요하지 않으면 정답만 출력하세요.”</p><p>이 지시는 앞선 시험 문항을 보고 조정했습니다. 12문항의 결과를 일반적인 정확도로 해석하기는 어렵습니다.</p></details></section>
+<section id="speed"><h2>AtomicChat 8K · 한국어 응답 속도</h2><p>예열 후 추론을 끄고 안내문 세 편을 각각 256토큰까지 생성했습니다. 첫 텍스트부터 마지막 텍스트까지 걸린 시간으로 디코딩 속도를 계산했습니다.</p>
+<table><thead><tr><th>안내문 주제</th><th>입력 토큰</th><th>첫 텍스트</th><th>토큰/초</th></tr></thead><tbody><tr><th>캐시 지역성</th><td>64</td><td>503ms</td><td>50.79</td></tr><tr><th>로그 분석</th><td>63</td><td>285ms</td><td>50.82</td></tr><tr><th>DB 인덱스</th><td>69</td><td>301ms</td><td>50.89</td></tr></tbody></table>
+<h3>긴 입력에서 보관함 번호 찾기</h3><p>별도 시험에서 954행의 합성 도서 목록을 입력했습니다. 7,680토큰을 처리한 뒤 지정한 도서의 보관함 번호를 정확히 답했습니다. 첫 텍스트까지 14.31초가 걸렸습니다.</p>
+<p class="note">이전 <a href="../../?section=text#deepseek">DeepSeek 9만 토큰 시험</a>과는 입력 길이와 시험 과제가 다릅니다.</p>
+<h3>측정 자료</h3><p><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/text/deepseek-1214/measurements.json" rel="noopener noreferrer" target="_blank">측정값과 문항별 판정 (JSON)</a> · <a download="" href="rss.csv">8K 초별 RSS (CSV)</a> · <a download="" href="rss-128k.csv">128K 초별 RSS (CSV)</a> · <a href="https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF">AtomicChat 배포본</a></p>
+<small>AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K</small></section></main><footer class="paper-source-end"><a href="../../">벤치마크 목록</a><a class="shelf" href="../../archive/?q=text%2Fdeepseek-1214%2F">원본 파일 목록</a><a href="https://github.com/bear2u/mac-studio-benchmark/tree/4a369ccf965b1212267b50e5100ec706ed979436/text/deepseek-1214">GitHub 원본 폴더 ↗</a></footer></body></html>{% endraw %}

@@ -1,0 +1,55 @@
+---
+layout: null
+permalink: /video/h3-animal-swap/
+---
+{% raw %}<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>H3 V3 Turbo × RGB MoCap · 동물 캐릭터 스왑 | Mac AI 벤치마크</title><meta name="description" content="고양이, 골든 리트리버, 판다에게 같은 안무를 옮겼습니다. 원본과 세 동물을 4분할로 보고 M5 Ultra의 실행 시간을 비교하세요."><link rel="stylesheet" href="../../reader.css"></head>
+<body class="paper"><nav class="paper-nav" aria-label="벤치마크 바로가기"><div><a href="../../">Mac AI 벤치마크</a><span> / </span><a href="../../?section=video">비디오</a><span class="paper-end"></span><a class="shelf" href="../../archive/?q=video%2Fh3-animal-swap%2F">원본 파일 목록</a></div></nav><div class="paper-content" id="top">
+<nav class="wrap"><a href="../../?section=video#h3-animal-swap">비디오</a><a href="../../?section=h3#h3-animal-swap">H3 패밀리</a><time datetime="2026-12-22">2026.12.22</time></nav>
+<header><div class="wrap">
+<small>MiniMax H3 V3 Turbo × RGB MoCap</small>
+<h1>같은 춤을 추는 고양이, 리트리버, 판다</h1>
+<p class="intro">한 사람의 안무를 두 발로 서는 동물 세 마리에게 옮겼습니다. 회전할 때 꼬리가 어떻게 움직이는지, 점프할 때 세 캐릭터의 발이 동시에 뜨는지 비교해 보세요.</p>
+<a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-animal-swap/compare.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">왼쪽부터 원본 애니메이션, 치즈 고양이, 골든 리트리버, 판다를 나란히 보여주는 동물 캐릭터 스왑 4분할 영상 · MP4 · 6.3 MB ↗</a>
+
+<div class="scrub"><label for="scrubber">프레임</label></div>
+</div></header>
+<main class="wrap">
+<section>
+<h2>캐릭터 한 마리당 평균 89.90초</h2>
+<p class="note">Mac Studio M5 Ultra 256GB에서 각 캐릭터의 참조 영상과 5.88초짜리 춤 영상을 한 번씩 만들었습니다. 원본의 관절 가이드와 시드 221228은 세 번 모두 같았습니다.</p>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table>
+<thead><tr><th scope="col">캐릭터</th><th scope="col">참조 영상 생성</th><th scope="col">동작 전이</th></tr></thead>
+<tbody>
+<tr><th scope="row">치즈 고양이</th><td>14.960초</td><td>92.743초</td></tr>
+<tr><th scope="row">골든 리트리버</th><td>10.936초</td><td>87.885초</td></tr>
+<tr><th scope="row">판다</th><td>10.875초</td><td>89.059초</td></tr>
+</tbody>
+</table></div>
+<p class="note">ComfyUI에서 각 작업을 시작한 시점부터 성공까지 측정했습니다. 평균은 동작 전이 세 건만으로 계산했으며, 참조 영상 생성과 원본의 관절 추적, 합본 편집 시간은 제외했습니다. 한 번씩 측정한 결과라 동물 종류에 따른 속도 차이는 판단하기 어렵습니다. <a href="metrics.csv" download="">측정값과 설정 CSV</a></p>
+</section>
+<section>
+<h2>세 캐릭터의 참조 이미지</h2>
+<p class="note">H3로 만든 22프레임짜리 참조 영상에서 각각 열 번째 프레임을 골랐습니다. 원본 파일에서 프레임을 확인할 수 있습니다.</p>
+<div class="refs">
+<figure><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-animal-swap/cat.jpg" rel="noopener noreferrer" target="_blank">민트색 재킷을 입은 치즈 고양이 ↗</a><figcaption>치즈 고양이</figcaption></figure>
+<figure><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-animal-swap/dog.jpg" rel="noopener noreferrer" target="_blank">빨간 야구 점퍼를 입은 골든 리트리버 ↗</a><figcaption>골든 리트리버</figcaption></figure>
+<figure><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-animal-swap/panda.jpg" rel="noopener noreferrer" target="_blank">보라색 후드티를 입은 판다 ↗</a><figcaption>판다</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>사람의 관절 가이드로 옮길 수 있는 동작</h2>
+<ul>
+<li>RGB MoCap의 ViTPose-H로 원본의 관절 17개를 추적하고 양 어깨의 중점을 목으로 추가했습니다. 두 발로 서는 캐릭터 세 마리가 사람의 회전과 점프, 착지를 따라갑니다. 네 발로 걷는 동물은 이번 실험에 포함하지 않았습니다.</li>
+<li>관절 가이드에 없는 귀와 꼬리의 움직임은 H3가 생성했습니다. 점프 최고점에서는 원본의 손과 캐릭터의 앞발이 화면 위로 잠시 나갑니다.</li>
+<li>MiniMax H3 Singularity V3 Ref2VA Pruned INT8에 Turbo 4-step v0.1과 Character Swap Preprocessor Map v1.0 LoRA를 각각 강도 1.0으로 적용했습니다. 동물 전용 LoRA는 사용하지 않았습니다.</li>
+<li>Apple MPS에서 4스텝으로 생성했습니다. 각 영상은 384×608, 합본은 1608×848이며 모두 24fps, 141프레임, 무음입니다.</li>
+</ul>
+<div class="links"><a href="../h3-rgb-mocap/">같은 안무를 댄서와 기사에게 옮긴 결과</a><a href="../h3-face-motion/">얼굴 표정 전이 비교</a><a href="https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/blob/main/docs/character-swap-preprocessor-map.md">Alissonerdx Preprocessor Map</a></div>
+</section>
+</main>
+
+
+
+</div><footer class="paper-notes"><div><a href="../../">벤치마크 목록</a> · <a class="shelf" href="../../archive/?q=video%2Fh3-animal-swap%2F">원본 파일 목록</a> · <a href="https://github.com/bear2u/mac-studio-benchmark/tree/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-animal-swap" rel="noopener">GitHub 원본 폴더 ↗</a></div></footer></body></html>
+{% endraw %}

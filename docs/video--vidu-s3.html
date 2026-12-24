@@ -1,0 +1,165 @@
+---
+layout: null
+permalink: /video/vidu-s3/
+---
+{% raw %}<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vidu S3 Mini와 Pro · 한국어 아바타 비교와 영상 편집</title><meta name="description" content="Mac Studio M5 Ultra에서 Avatar Mini와 Pro로 한국어 영상을 만들고, 표정과 손짓, 생성 시간을 비교했습니다."><link rel="stylesheet" href="../../reader.css"></head>
+<body class="paper"><nav class="paper-nav" aria-label="벤치마크 바로가기"><div><a href="../../">Mac AI 벤치마크</a><span> / </span><a href="../../?section=video">비디오</a><span class="paper-end"></span><a class="shelf" href="../../archive/?q=video%2Fvidu-s3%2F">원본 파일 목록</a></div></nav><div class="paper-content" id="top"><header class="top"><div class="wrap"><time datetime="2026-12-15">2026.12.15</time></div></header>
+<main class="wrap">
+<h1>Vidu S3 Mini와 Pro</h1>
+<p>Mac Studio M5 Ultra에서 Avatar Mini와 Pro로 한국어 영상을 만들고, 표정과 손짓, 생성 시간을 비교했습니다.</p>
+<nav class="questions" aria-label="바로가기"><a href="#avatar-pro">Mini와 Pro 비교</a><a href="#editing-mini">Editing Mini</a><a href="#avatar-mini">Avatar Mini</a><a href="#avatar-korean">Avatar Mini · 한국어</a><a href="#realtime">실시간 여부</a></nav>
+
+<article id="avatar-pro" aria-labelledby="compare-title">
+  <header><span>Avatar · 한국어 30초</span><strong>Mini vs Pro</strong></header>
+  <h2 id="compare-title">Pro는 Mini보다 1분 7초 더 걸렸습니다</h2>
+  <p>같은 인물 사진과 한국어 음성으로 만든 두 영상입니다. 왼쪽은 Mini, 오른쪽은 Pro입니다. <strong>19초</strong>에 두 모델 모두 손으로 하트를 만들지만, Mini는 카메라를 보고 Pro는 손을 내려다봅니다.</p>
+  <div class="comparison">
+    <figure>
+      <div class="viewer">
+        <a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/avatar-mini-vs-pro.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">왼쪽 Avatar Mini와 오른쪽 Avatar Pro 한국어 비교 영상 · MP4 · 12.6 MB ↗</a>
+        <a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/avatar-pro-korean.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">Avatar Pro 한국어 단독 영상 · MP4 · 10.3 MB ↗</a>
+      </div>
+      <div id="clip-tools" hidden="">
+        
+        
+      </div>
+      <figcaption>한국어 자막과 구간별 비교 기록을 함께 남겼습니다.</figcaption>
+    </figure>
+    <section class="measure" aria-labelledby="time-title">
+      <h3 id="time-title">30초 영상 생성 시간</h3>
+      <div class="runtime"><span>Mini</span><b>8분 02초</b></div>
+      <div class="runtime pro"><span>Pro</span><b>9분 09초</b></div>
+      <p>Mini는 482초, Pro는 548.77초로 Pro가 <strong>13.9%</strong> 더 걸렸습니다. 이 Mac에서는 두 모델 모두 실시간 대화 속도를 따라가지 못했습니다.</p>
+      <div class="paper-shift" tabindex="0" role="region" aria-label="Avatar Mini와 Pro의 백본과 실행 환경 비교"><table aria-label="Avatar Mini와 Pro의 백본과 실행 환경 비교">
+        <thead><tr><th scope="col">항목</th><th scope="col">Mini</th><th scope="col">Pro</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">백본 구조</th><td>Dense</td><td>MoE</td></tr>
+          <tr><th scope="row">전체 매개변수</th><td>19.2B</td><td>132.8B</td></tr>
+          <tr><th scope="row">활성 매개변수</th><td>19.2B</td><td>23.6B</td></tr>
+          <tr><th scope="row">배포 가중치</th><td>INT8</td><td>W4A8</td></tr>
+          <tr><th scope="row">백본 파일 크기</th><td>26.3 GB</td><td>88.9 GB</td></tr>
+          <tr><th scope="row">Mac 실행 방식</th><td>MPS</td><td>MLX + MPS</td></tr>
+          <tr><th scope="row">영상 길이 대비</th><td>16.1배</td><td>18.3배</td></tr>
+        </tbody>
+      </table></div>
+      <p>Mini는 매번 백본 전체를 사용합니다. Pro는 입력에 따라 일부 전문가만 선택하므로 전체 1,328억 개 중 토큰당 236억 개를 사용합니다. 두 모델은 같은 12.9B 리파이너로 해상도를 높입니다.</p>
+    </section>
+  </div>
+  <p class="compare-note">두 실행 모두 동작 지시 10개, 시드 42, 해상도 프리셋 512를 사용하고 프롬프트 임베딩을 재사용했습니다. 출력은 768×1376, 24fps, 721프레임입니다. 모델별로 한 번씩 측정했습니다. 코드 버전과 실행 방식도 달라 모델 크기만으로 시간 차이를 설명하기는 어렵습니다. 입 모양과 발음의 일치도는 따로 측정하지 않았습니다.</p>
+  <details class="conditions">
+    <summary>Pro 실행 환경과 단계별 시간 · 최대 메모리 156.2 GiB</summary>
+    <p>2026년 12월 15일, Mac Studio M5 Ultra 256GB에서 Vidu S3 <a href="https://github.com/shengshu-ai/Vidu-S3/tree/c03189aacaf4aed85d3cb26ef35ddae150c3086f">c03189a</a>를 바탕으로 실행했습니다. MLX 0.32.5로 백본과 리파이너를, PyTorch 2.15.0의 MPS로 업스케일러와 영상 인코더·디코더를 실행했습니다.</p>
+    <p>공개 W4A8 가중치 중 전문가 가중치는 그룹별 배율을 반영한 8비트 값으로, 나머지 밀집 가중치와 INT8 리파이너는 BF16으로 풀었습니다. CUDA의 활성값 INT8 양자화는 적용하지 않았습니다. 메모리 압축을 줄이기 위해 백본 프로세스의 MLX 메모리 고정 한도를 156 GiB로 설정했습니다.</p>
+    <div class="paper-shift" tabindex="0" role="region" aria-label="Avatar Pro 단계별 측정 시간"><table class="stages" aria-label="Avatar Pro 단계별 측정 시간">
+      <thead><tr><th scope="col">실행 단계</th><th scope="col">시간</th></tr></thead>
+      <tbody>
+        <tr><td>한국어 음성 인코딩</td><td>12.09초</td></tr>
+        <tr><td>사진 인코딩과 복원 확인</td><td>1.85초</td></tr>
+        <tr><td>백본 로딩과 추론</td><td>294.82초</td></tr>
+        <tr><td>고해상도 보정, 디코딩, MP4 저장</td><td>240.01초</td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row">전체</th><td>548.77초</td></tr></tfoot>
+    </table></div>
+    <p>각 단계를 별도 프로세스로 순차 실행하고 <code>/usr/bin/time -l</code>의 경과 시간을 합산했습니다. 최대 메모리는 네 프로세스 중 가장 큰 값입니다. 한국어 Mini 실행 기록에는 최대 메모리 수치가 없습니다. 아래 Mini의 51.2 GB는 영어 예제 수치입니다.</p>
+    <p>다운로드, 음성 합성, 프롬프트 캐시 생성, 사후 음성 정렬, 비교본 제작과 웹용 재압축 시간은 제외했습니다. Pro의 순수 백본 추론은 229.72초였습니다. 처음 10개 구간을 제외한 50개 구간에서 영상 0.5초를 생성하고 보정해 출력하는 데 평균 7.60초가 걸렸습니다.</p>
+    <p><a href="https://github.com/shengshu-ai/Vidu-S3#model-specifications">공식 모델 사양</a> · <a href="https://huggingface.co/GensPI/Vidu-S3#checkpoints">배포 가중치</a></p>
+  </details>
+  <nav class="files" aria-label="한국어 영상 파일">
+    <a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/avatar-mini-vs-pro.mp4" rel="noopener noreferrer" target="_blank">비교 영상 원본 보기</a>
+    <a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/avatar-pro-korean.mp4" rel="noopener noreferrer" target="_blank">Pro 단독 영상 원본 보기</a>
+    <a href="#avatar-korean">Mini 영상과 한국어 대본</a>
+  </nav>
+</article>
+
+<h2>Mini 공식 예제와 한국어 테스트</h2>
+<p>Vidu S3는 영상 편집(Editing)과 말하는 아바타(Avatar) 두 가지 모델로 이루어져 있습니다. 공개 코드는 NVIDIA GPU 4~8장이 필요해서, Mini 백본과 리파이너를 Apple Silicon GPU 한 개에서 돌도록 포팅한 뒤 저장소에 들어 있는 공식 예제 두 개를 30초 길이로 한 번씩 생성했습니다.</p>
+<dl class="metrics">
+  <div><dt>Editing Mini · 30초 영상</dt><dd>9분 09초</dd></div>
+  <div><dt>Avatar Mini · 30초 영상</dt><dd>8분 37초</dd></div>
+  <div><dt>실시간 대비</dt><dd>18배 / 17배 느림</dd></div>
+</dl>
+<details class="conditions"><summary>Mini 실행 환경과 측정 방법 · 2026.12.08</summary>
+<p>Mac Studio M5 Ultra, 통합 메모리 256GB. PyTorch 2.15.0, MPS, 프로세스 한 개. Vidu-S3 저장소 8bbc0e7(2026-12-07)에 Mac용 수정을 더했습니다. 가중치는 GensPI/Vidu-S3의 INT8 양자화본(Editing Mini 백본 18.0GB, Avatar Mini 백본 26.3GB, Editing 리파이너 8.5GB, Avatar 리파이너 16.7GB)이고, 텍스트 인코더는 T5Gemma 9B-9B, VAE는 Wan2.2와 LightVAE 디코더입니다.</p>
+<p>포팅에서 바꾼 점: CUDA/Triton 커널(INT8 GEMM, RoPE, 리파이너 연산)과 FlashAttention·SageAttention을 PyTorch 연산으로 대체했습니다. INT8 가중치는 로딩할 때 BF16으로 풀어서 씁니다(W8A16). 원본은 GPU 여러 장에서 백본과 리파이너가 동시에 스트리밍하지만, 여기서는 텍스트 인코더 → VAE 인코드 → 백본 전체 → 리파이너와 디코드 순서로 한 모델씩 올렸다 내립니다. 따라서 원본과 수치가 완전히 같지 않을 수 있습니다.</p>
+<p>해상도 프리셋 512(출력은 2배), 시드 42, 24fps. 각 예제를 텍스트 임베딩 캐시가 없는 상태에서 1회 실행했고, 다른 생성 작업은 동시에 돌리지 않았습니다. 전체 시간은 <code>/usr/bin/time</code>으로 잰 프로세스 시작부터 종료까지이며 모델 로딩과 MP4 저장을 포함합니다. 최대 메모리는 같은 도구가 보고한 peak memory footprint입니다. 가중치는 이미 디스크에 있는 상태였습니다.</p>
+<p>Editing Pro와 실시간 스트리밍(S3-Studio)은 시험하지 않았습니다. <a href="#avatar-pro">Avatar Pro</a>는 12월 15일에 따로 측정했습니다.</p>
+<p><a href="https://huggingface.co/GensPI/Vidu-S3">모델 페이지</a> · <a href="https://github.com/shengshu-ai/Vidu-S3">코드 저장소</a></p></details>
+
+
+<article id="editing-mini"><header><span>editing-mini</span><strong>9분 09초</strong></header>
+<h3>Editing Mini · 인물과 배경 교체</h3><p>원본 영상의 움직임은 그대로 두고 글과 참고 이미지로 지시한 내용을 바꾸는 모델입니다. 입력은 정원에서 말하는 남성의 30초 영상, 참고 이미지 두 장(바꿀 인물, 바꿀 배경), 편집 프롬프트 3,325자입니다.</p>
+<div class="inputs"><figure><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/editing-ref-subject.jpg" class="paper-file" rel="noopener noreferrer" target="_blank">참고 이미지 1: 검은 단발의 3D 캐릭터 · JPG · 12 KB ↗</a><figcaption>참고 이미지 1 · 인물</figcaption></figure><figure><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/editing-ref-background.jpg" class="paper-file" rel="noopener noreferrer" target="_blank">참고 이미지 2: 해변 · JPG · 9 KB ↗</a><figcaption>참고 이미지 2 · 배경</figcaption></figure></div>
+<div class="clip"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/editing-compare.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">editing-compare.mp4 · MP4 · 1.5 MB ↗</a></div>
+<p>왼쪽이 원본, 오른쪽이 결과입니다(사이트용으로 축소·재압축). 서 있다가 앉는 동작, 손 위치, 말하는 입 움직임은 원본을 따라가고, 인물은 참고 이미지의 캐릭터로, 배경은 해변으로 바뀌었습니다. 결과에는 음성이 없습니다. 오른쪽 아래의 "AI-generated" 표시는 저장소 코드가 넣는 워터마크입니다. 프레임 4장을 뽑아 확인했고 전 구간을 프레임 단위로 검수하지는 않았습니다.</p>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table class="stages"><tbody><tr><th>단계</th><th>시간</th></tr>
+<tr><td>T5Gemma 로딩과 프롬프트 인코딩 (674토큰)</td><td>14초</td></tr>
+<tr><td>원본 영상 VAE 인코드 (720프레임 → 잠재 181프레임)</td><td>12초</td></tr>
+<tr><td>백본 로딩 (INT8 → BF16)</td><td>21초</td></tr>
+<tr><td>백본 생성 · 181청크 × 1.02초</td><td>185초</td></tr>
+<tr><td>리파이너와 LightVAE 로딩</td><td>10초</td></tr>
+<tr><td>리파이너 + 디코드 · 181청크 × 1.63초</td><td>295초</td></tr>
+<tr><td>전체 (MP4 저장 포함)</td><td>549초</td></tr></tbody></table></div>
+<dl class="metrics small"><div><dt>출력</dt><dd>832×1248 · 720프레임</dd></div><div><dt>최대 메모리</dt><dd>50.5 GB</dd></div><div><dt>청크 하나</dt><dd>4프레임(1/6초)</dd></div></dl>
+<details class="prompt"><summary>편집 프롬프트 원문</summary><pre># Multimodal Input Description
+&lt;Video1&gt;: The reference source video.
+&lt;Image1&gt;: A stylized female character for &lt;Subject1&gt;, with a softly shaded peach complexion, a tapered chin, large dark almond-shaped eyes, sharply winged black eyeliner, thick arched brows, and muted coral lips. Her short black bob has a deep side part, chin-length blunt ends, and loose strands sweeping across one side of her face. She wears a plain black crew-neck top, rendered in stylized 3D character portraiture with smooth skin shading and softly modeled forms.
+&lt;Image2&gt;: A sandy beach for &lt;Scene1&gt;, with a broad expanse of pale beige sand in the foreground, a thin band of white foam tracing the shore, and clear turquoise shallows deepening to blue farther out beneath a level horizon and cloudless blue sky, rendered in naturalistic coastal landscape photography.
+
+# Visual Style
+Render &lt;Subject1&gt; in the stylized 3D character portraiture style of &lt;Image1&gt; with smooth skin shading and softly modeled forms, and render &lt;Scene1&gt; in the naturalistic coastal landscape photography style of &lt;Image2&gt;. Coordinate the target character and background through compatible lighting, shadows, occlusion, and edge blending.
+
+# Static Description
+&lt;Subject1&gt;: A stylized female character with a softly shaded peach complexion, a tapered chin, large dark almond-shaped eyes, sharply winged black eyeliner, thick arched brows, and muted coral lips. Her short black bob has a deep side part, chin-length blunt ends, and loose strands sweeping across one side of her face. She wears a plain black crew-neck top.
+&lt;Scene1&gt;: A sandy beach with a broad expanse of pale beige sand in the foreground. A thin band of white foam traces the shore. Clear turquoise shallows deepen to blue farther out, meeting a straight, level horizon below a cloudless blue sky.
+
+# Retention Analysis
+&lt;Image1&gt;: attribute_transfer for visible target character identity and appearance only; not background, static pose or camera view.
+&lt;Image2&gt;: attribute_transfer for the visible target background environment and appearance; not reference people, foreground poses or camera view.
+&lt;Subject1&gt;: fully_preserved for the specified target character identity and appearance; replace the main character in &lt;Video1&gt; with &lt;Subject1&gt;, preserving source position, pose, orientation, motion, trajectory, interaction relationships and timing.
+&lt;Scene1&gt;: fully_preserved for the specified target environment content and appearance; replace the selected original background in &lt;Video1&gt; with &lt;Scene1&gt;, without requiring the original background geometry or layout to remain unchanged.
+&lt;Video1&gt;: fully_preserved for source motion, interaction relationships, camera movement, framing, action order and timing; the selected original character identity, character appearance and background are replaced. Preserve non-target subjects and objects outside the declared edit scope, allowing necessary local contour, occlusion, contact-shadow and edge-blending adjustments.
+
+# Shot Overview
+Replace the main character in &lt;Video1&gt; with &lt;Subject1&gt; from &lt;Image1&gt; and the background with &lt;Scene1&gt; from &lt;Image2&gt;. Outside the explicitly edited attributes, preserve original identities, other appearance, scene, motion, camera and timing.
+
+# Frame Overlays
+Preserve existing screen overlays outside the declared edit scope.</pre></details>
+</article>
+
+<article id="avatar-mini"><header><span>avatar-mini</span><strong>8분 37초</strong></header>
+<h3>Avatar Mini · 사진 한 장과 음성으로 말하는 영상</h3><p>인물 사진을 첫 프레임으로 삼아, 주어진 음성에 맞춰 입모양·표정·손짓을 만드는 모델입니다. 입력은 인물 사진 한 장, 30초 음성(24kHz 모노), 3초 단위로 동작을 적은 프롬프트 타임라인 10개 구간입니다. 참고 이미지 기능은 쓰지 않았습니다.</p>
+<div class="inputs"><figure><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/avatar-portrait.jpg" class="paper-file" rel="noopener noreferrer" target="_blank">입력 인물 사진 · JPG · 47 KB ↗</a><figcaption>입력 사진 (첫 프레임)</figcaption></figure></div>
+<div class="clip tall"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/avatar.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">avatar.mp4 · MP4 · 2.8 MB ↗</a></div>
+<p>결과 영상입니다(사이트용으로 480픽셀 폭으로 축소, 음성 포함). 아래는 2초부터 30초 사이에서 뽑은 프레임 8장입니다. 손 흔들기, V 사인, 손가락 들기, 손바닥 펴기, OK 사인이 타임라인 순서대로 나오고, 얼굴·의상·배경은 30초 동안 유지됩니다. 입모양과 음성의 일치 정도는 수치로 재지 않았습니다.</p>
+<a class="shot" href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/avatar-frames.jpg" rel="noopener noreferrer" target="_blank">Avatar Mini 결과에서 뽑은 프레임 8장 ↗</a>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table class="stages"><tbody><tr><th>단계</th><th>시간</th></tr>
+<tr><td>T5Gemma 로딩과 프롬프트 10개 인코딩 (567~631토큰)</td><td>16초</td></tr>
+<tr><td>음성 인코딩 · DAC + Wav2Vec, CPU</td><td>29초</td></tr>
+<tr><td>백본 로딩 (INT8 → BF16)</td><td>32초</td></tr>
+<tr><td>백본 생성 · 61청크 × 2.70초</td><td>165초</td></tr>
+<tr><td>리파이너와 LightVAE 로딩</td><td>23초</td></tr>
+<tr><td>리파이너 + 디코드 · 60청크 × 4.07초</td><td>244초</td></tr>
+<tr><td>전체 (음성 합치기와 MP4 저장 포함)</td><td>517초</td></tr></tbody></table></div>
+<dl class="metrics small"><div><dt>출력</dt><dd>768×1376 · 721프레임 + 음성</dd></div><div><dt>최대 메모리</dt><dd>51.2 GB</dd></div><div><dt>청크 하나</dt><dd>12프레임(0.5초)</dd></div></dl>
+<details class="prompt"><summary>프롬프트 타임라인 요약 (구간별 Shot Overview)</summary><div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table class="stages shots"><tbody><tr><td>0–3초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; greets the camera with a natural right-hand wave, a warm smile, and a gentle head tilt.</td></tr><tr><td>3–6초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; performs one pronounced look-back over her left shoulder and returns cleanly to the camera with an open left-palm gesture.</td></tr><tr><td>6–9초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; shares a cozy crescent-eye smile and soft blink as she opens both palms warmly at chest level.</td></tr><tr><td>9–12초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; flashes a cheeky grin with a subtle brow lift and holds a steady right-hand V sign beside her cheek.</td></tr><tr><td>12–15초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; shifts from a brief cute pout into an encouraging grin with bouncing double thumbs-up.</td></tr><tr><td>15–18초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; tilts her head inquisitively with a brief thoughtful lip-purse and raises her right index finger near her cheek.</td></tr><tr><td>18–21초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; glances down tenderly as she forms a two-hand heart at chest level, then looks back up shyly at the camera.</td></tr><tr><td>21–24초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; offers a warm dimpled smile and extends a comforting open left palm forward toward the camera.</td></tr><tr><td>24–27초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; transitions from a playful reluctant lip-press into a bright nod and a cute right-hand OK sign beside her cheek.</td></tr><tr><td>27–30초</td><td>In &lt;Scene1&gt;, &lt;Subject1&gt; gives a radiant crescent-eye farewell smile with a lively multi-beat left-hand wave.</td></tr></tbody></table></div></details>
+</article>
+
+<article id="avatar-korean"><header><span>avatar-korean</span><strong>8분 02초</strong></header>
+<h3>Avatar Mini · 한국어 음성</h3><p>같은 인물 사진과 같은 프롬프트 타임라인에 음성만 한국어로 바꿔 30초 영상을 한 번 더 만들었습니다. 음성은 OmniVoice(k2-fsa, 0.2.1)로 생성했습니다: PyTorch 2.8 · MPS · FP32, 디코딩 64스텝, 언어 한국어, 목소리 지정 "female, young adult, moderate pitch". 30.1초 분량(24kHz 모노)이 9.1초에 나왔습니다(모델 로딩 제외).</p>
+<details class="prompt"><summary>한국어 대본</summary><pre>안녕하세요, 여러분! 오늘도 제 방송에 와 주셔서 정말 감사합니다. 저기 뒤에 있는 인형들 보이시나요? 하나하나 제가 직접 골라서 모은 친구들이에요. 이 방에 있으면 마음이 참 편안해져요. 오늘은 제가 요즘 가장 좋아하는 것들을 하나씩 소개해 드릴게요. 첫 번째는 바로 이 분홍색 원피스예요. 정말 예쁘죠? 궁금한 게 있으면 댓글로 편하게 물어봐 주세요. 그럼 끝까지 함께해 주세요. 좋아요와 구독도 잊지 마세요!</pre></details>
+<div class="clip tall"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/avatar-korean.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">avatar-korean.mp4 · MP4 · 2.8 MB ↗</a></div>
+<p>결과 영상입니다(사이트용으로 480픽셀 폭으로 축소, 음성 포함). 생성된 음성을 Whisper large-v3-turbo로 받아쓴 결과는 대본과 같았고, 차이는 띄어쓰기와 "원피스예요 → 원피스에요" 표기뿐이었습니다. 영상에서는 말하는 동안 입모양이 계속 바뀌고, 손 흔들기·V 사인·OK 사인이 영어 음성 때와 같은 순서로 나옵니다. 입모양과 한국어 발음이 얼마나 정확히 맞는지는 수치로 재지 않았습니다. 이 모델이 음성 특징을 뽑는 데 쓰는 wav2vec2-base-960h는 영어 음성으로 학습된 모델입니다.</p>
+<a class="shot" href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/avatar-korean-frames.jpg" rel="noopener noreferrer" target="_blank">한국어 음성 결과에서 뽑은 프레임 8장 ↗</a>
+<p>이 실행은 프롬프트 임베딩이 캐시된 상태여서 T5Gemma 단계(영어 예제에서 16초)가 빠졌습니다. 단계별 시간은 기록하지 않았고 전체 시간만 쟀습니다.</p>
+<dl class="metrics small"><div><dt>전체 실행</dt><dd>482초</dd></div><div><dt>출력</dt><dd>768×1376 · 721프레임 + 음성</dd></div><div><dt>음성 생성</dt><dd>9.1초</dd></div></dl>
+</article>
+
+<article id="realtime"><header><span>realtime</span><strong>불가</strong></header>
+<h3>이 Mac에서 실시간이 되는가</h3><p>이 포팅으로는 되지 않습니다. 30초 영상에 Editing Mini는 549초, Avatar Mini는 517초가 걸려 각각 실시간의 약 18배, 17배입니다. 영어 예제의 Avatar Mini는 0.5초 분량 한 청크에 백본 2.70초와 리파이너·디코드 4.07초가 듭니다.</p>
+<p>원본은 NVIDIA GPU 8장(백본 4장, 리파이너 4장)에 INT8 커널과 CUDA 그래프를 써서 1080p 실시간 스트리밍을 하도록 만들어졌습니다. 이 Mac에서는 GPU 한 개로 백본과 리파이너를 순서대로 실행했습니다. <a href="#avatar-pro">한국어 30초 비교</a>에서 Mini는 영상 길이의 16.1배, Pro는 18.3배가 걸렸습니다. Pro는 모델 로딩을 제외해도 0.5초 분량을 처리하는 데 평균 7.60초가 걸렸습니다(마지막 50개 구간).</p></article>
+</main>
+
+
+</div><footer class="paper-notes"><div><a href="../../">벤치마크 목록</a> · <a class="shelf" href="../../archive/?q=video%2Fvidu-s3%2F">원본 파일 목록</a> · <a href="https://github.com/bear2u/mac-studio-benchmark/tree/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3" rel="noopener">GitHub 원본 폴더 ↗</a></div></footer></body></html>
+{% endraw %}

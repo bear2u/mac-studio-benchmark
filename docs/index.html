@@ -1,0 +1,5294 @@
+---
+layout: null
+permalink: /
+---
+{% raw %}<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Apple M5 Ultra Mac에서 실행한 텍스트·이미지·영상·음성·노래 생성 및 소리 분리, 이미지·영상 업스케일 모델의 실측 기록.">
+<title>Mac AI 벤치마크</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f3f5fa;
+  --paper: #fff;
+  --ink: #19233a;
+  --muted: #59667d;
+  --line: #dbe2ee;
+  --focus: #204ec7;
+  --blue: #3157c8;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-size: 1rem; line-height: 1.55; }
+a { color: inherit; }
+button, input { font: inherit; }
+button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.shell { max-width: 1232px; width: calc(100% - 6rem); margin: auto; }
+.top { border-bottom: 1px solid var(--line); background: #fafbfe; }
+.top .shell { min-height: 3.85rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; font-weight: 750; letter-spacing: -.025em; text-decoration: none; }
+.brand-icon { position: relative; width: 1.45rem; height: 1.05rem; border: 1.5px solid currentColor; border-radius: .22rem; }
+.brand-icon::before { content: ""; inset: .24rem; position: absolute; border: 1.5px solid currentColor; border-radius: .08rem; }
+.brand-icon::after { content: ""; position: absolute; width: .6rem; height: 1.5px; bottom: -.26rem; left: 50%; transform: translateX(-50%); background: currentColor; }
+.music-nav { margin-inline-start: auto; color: var(--focus); font-weight: 650; text-underline-offset: .2em; }
+.date { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.hero { color: #f8faff; background: #121c38; }
+.hero .shell { position: relative; padding: 3.4rem 0 2.9rem; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(15rem, .8fr); align-items: end; gap: 2.7rem; isolation: isolate; }
+.hero .shell::after { content: ""; position: absolute; inset: 0 0 0 48%; z-index: -1; background: repeating-linear-gradient(127deg, transparent 0 18px, #91b4ff11 18px 19px), radial-gradient(ellipse at 75% 50%, #445fb766, transparent 68%); mask-image: linear-gradient(90deg, transparent, black 45%, black); }
+h1 { font-size: clamp(2.4rem, 6.6vw, 4.85rem); font-weight: 820; line-height: 1.07; letter-spacing: -.087em; margin: 0; }
+.hero p { color: #cbd8f6; margin: 1rem 0 0; }
+.specs { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 1.3rem; margin: 0; padding: .95rem 0 .2rem 1.4rem; border-left: 1px solid #99b1ed54; }
+.specs dt { color: #bfcdef; font-size: .875rem; }
+.specs dd { margin: .1rem 0 0; font-weight: 750; font-variant-numeric: tabular-nums; }
+.specs .chip { grid-column: 1 / -1; }
+.specs .chip dd { font-size: 1.32rem; }
+main { padding-block: 2rem 4.2rem; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.1rem; }
+.filters { display: flex; flex-wrap: wrap; gap: .3rem; border: 1px solid var(--line); background: #e9edf6; padding: .25rem; border-radius: .65rem; }
+.filters button { border: 1px solid transparent; background: transparent; border-radius: .43rem; color: #44526e; padding: .4rem .95rem; cursor: pointer; font-weight: 650; white-space: nowrap; }
+.filters button[aria-pressed="true"] { background: var(--paper); color: #173789; border-color: #d9e1f1; box-shadow: 0 1px 2px #132c5711; }
+.jumps { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .85rem; font-size: .875rem; color: var(--muted); }
+.jumps a:hover, .permalink:hover { color: var(--focus); }
+.permalink { display: inline-block; padding-inline: .35em; font-size: .85em; color: var(--muted); text-decoration: none; }
+:target { scroll-margin-top: 1rem; }
+.search { width: min(100%, 19.5rem); display: flex; align-items: center; gap: .65rem; border: 1px solid var(--line); background: var(--paper); border-radius: .58rem; padding: .44rem .78rem; }
+.search-icon { flex: 0 0 .84rem; width: .84rem; height: .84rem; border: 1.5px solid #64748e; border-radius: 50%; position: relative; }
+.search-icon::after { content: ""; position: absolute; background: #64748e; width: .36rem; height: 1.5px; top: .65rem; left: .6rem; transform: rotate(45deg); }
+.search input { color: var(--ink); border: 0; width: 100%; background: transparent; padding: .08rem .2rem; }
+.search input::placeholder { color: #596881; }
+.group { margin-top: 2.45rem; --accent: #345dd4; --tint: #eaf0ff; }
+.group[data-group="image"] { --accent: #5b42ae; --tint: #f0ebfc; }
+.group[data-group="video"] { --accent: #087263; --tint: #e4f5ef; }
+.group[data-group="audio"] { --accent: #a3325f; --tint: #fbeaf1; }
+.group[data-group="other"] { --accent: #8a511b; --tint: #fbf0df; }
+.group-head { display: flex; gap: 1.1rem; justify-content: space-between; align-items: baseline; margin-bottom: .75rem; flex-wrap: wrap; }
+.group-head h2 { margin: 0; font-size: clamp(1.4rem, 4vw, 1.8rem); letter-spacing: -.055em; line-height: 1.2; }
+.group-head p { margin: 0; color: var(--muted); font-size: .875rem; }
+.card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; align-items: start; }
+.card { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-top: 2px solid var(--accent); border-radius: .65rem; overflow: hidden; box-shadow: 0 3px 10px #20335a08; }
+.card-main { padding: 1.2rem 1.25rem 1rem; }
+.card-head { display: flex; gap: .6rem; align-items: start; justify-content: space-between; }
+.card-head h3 { font-size: 1.21rem; line-height: 1.28; margin: 0; font-weight: 760; letter-spacing: -.026em; overflow-wrap: anywhere; }
+.runtime { margin: .3rem 0 0; color: var(--muted); font-size: .875rem; }
+.parameters { margin: .3rem 0 0; font-size: .875rem; font-weight: 650; }
+.parameters span:first-child { color: var(--muted); font-weight: 500; }
+.status { flex-shrink: 0; display: inline-flex; align-items: center; padding: .16rem .49rem; border-radius: .35rem; background: var(--tint); color: var(--accent); font-size: .875rem; font-weight: 700; }
+.status.pending { background: #fff0d5; color: #754b10; }
+.metric { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; margin: .93rem 0 .12rem; }
+.metric-value { line-height: 1; font-weight: 805; letter-spacing: -.065em; font-size: clamp(1.87rem, 4vw, 2.58rem); font-variant-numeric: tabular-nums; }
+.metric-note { font-size: .875rem; color: var(--muted); }
+.card-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .65rem 1rem; border-top: 1px solid var(--line); margin: .8rem 0 0; padding-top: .7rem; }
+.card-facts dt { color: var(--muted); font-size: .8rem; }
+.card-facts dd { margin: .1rem 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.primary-context { min-height: 1.4rem; color: #46556e; margin: .33rem 0 0; font-size: .9rem; }
+.family-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .85rem; padding: 0; margin: 0; list-style: none; }
+.family-list li { padding: 1rem 1.2rem; }
+.family-list h3 { margin: 0; font-size: 1.05rem; }
+.family-list p { margin: .45rem 0 .7rem; }
+.family-list a { color: var(--accent); }
+#swap-result h4 { margin: 1rem 0 .25rem; }
+#swap-result .sample { margin-top: 0; }
+.sample { margin: .85rem 0 0; }
+.sample figcaption { color: var(--muted); font-size: .875rem; }
+[aria-labelledby="kandinsky-video-sr"] .sample video { max-height: 32rem; }
+.sample img { display: block; max-width: 100%; max-height: 32rem; margin: .28rem auto 0; object-fit: contain; }
+.sample video { display: block; width: 100%; margin-top: .28rem; }
+.sample audio { display: block; width: 100%; margin-top: .28rem; }
+.scale { height: .25rem; border-radius: 1rem; background: var(--tint); margin-top: .85rem; overflow: hidden; }
+.scale span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.card details { padding: 0 1.25rem; border-top: 1px solid #e7ebf4; }
+summary { cursor: pointer; font-size: .875rem; font-weight: 650; color: #3e5070; padding: .66rem .1rem; }
+.measurements { margin: .08rem 0 .8rem; padding: 0; }
+.measurements div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem 1rem; align-items: baseline; padding: .58rem 0; border-bottom: 1px solid #edf0f6; }
+.measurements dt { font-size: .875rem; }
+.measurements dd { margin: 0; font-size: .88rem; font-weight: 730; text-align: right; font-variant-numeric: tabular-nums; }
+.sources { font-size: .8125rem; overflow-wrap: anywhere; color: var(--muted); margin: 0 0 .95rem; }
+.comparison { margin-top: 1.25rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--paper); }
+.comparison summary { padding: .85rem 1.2rem; font-size: 1rem; }
+.comparison-inner { padding: 0 1.2rem 1rem; }
+.comparison-inner p { margin: .15rem 0 .75rem; color: var(--muted); font-size: .875rem; }
+.table-scroll { overflow-x: auto; }
+.comparison table { border-collapse: collapse; width: 100%; min-width: 32rem; font-variant-numeric: tabular-nums; }
+.comparison th, .comparison td { padding: .58rem .7rem; text-align: right; border-bottom: 1px solid var(--line); }
+.comparison th:first-child { text-align: left; padding-left: 0; }
+.comparison thead th { color: var(--muted); font-size: .875rem; }
+.comparison td { font-weight: 720; }
+.comparison tbody th { font-size: .9rem; font-weight: 550; }
+.note { margin-top: 2.45rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 1rem; font-size: .875rem; }
+.note h2 { color: #354764; font-size: .98rem; margin: 0 0 .15rem; }
+.note p { margin: .16rem 0; }
+.empty { padding: 2rem; border: 1px dashed var(--line); border-radius: .65rem; color: var(--muted); margin-top: 2rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+[hidden] { display: none !important; }
+@media (max-width: 740px) {
+  .shell { width: calc(100% - 2.1rem); }
+  .hero .shell { grid-template-columns: 1fr; gap: 1.45rem; padding: 2.5rem 0 1.8rem; }
+  .specs { grid-template-columns: auto 1fr 1fr; padding: .9rem 0 0; border-left: 0; border-top: 1px solid #99b1ed54; }
+  .specs .chip { grid-column: auto; }
+  .specs .chip dd { font-size: 1rem; }
+  .card-grid { grid-template-columns: 1fr; }
+  .group { margin-top: 1.85rem; }
+}
+@media (max-width: 425px) {
+  .filters, .search { width: 100%; }
+  .filters button { flex: 1; padding-inline: .45rem; }
+  .card-head h3 { font-size: 1.12rem; }
+  .status { font-size: .81rem; }
+  .top .shell { min-height: 3.25rem; }
+}
+.workflow-guide { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; margin: .8rem 0 1rem; padding: .9rem 1.1rem; background: var(--paper); border: 1px solid var(--line); border-radius: .6rem; }
+.workflow-guide a { color: var(--accent); text-underline-offset: .17em; }
+.workflow-guide .workflow-title { font-weight: 750; }
+.workflow-guide p { margin: .16rem 0 0; color: var(--muted); font-size: .9rem; }
+.workflow-guide .topics { display: flex; flex-wrap: wrap; gap: .34rem; margin-top: .65rem; }
+.workflow-guide .topics a { font-size: .81rem; background: var(--tint); border-radius: .35rem; padding: .14rem .46rem; text-decoration: none; }
+.workflow-guide .topics a:hover { text-decoration: underline; }
+.updates { margin-top: 1.55rem; background: var(--paper); border: 1px solid var(--line); border-radius: .65rem; overflow: hidden; }
+.updates-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .6rem 1.15rem; background: #f8faff; }
+.updates h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.035em; }
+.update-tabs { display: flex; padding: .2rem; gap: .15rem; border-radius: .6rem; background: #e9edf6; }
+.update-tabs button { cursor: pointer; border: 1px solid transparent; background: transparent; color: #44526e; border-radius: .45rem; font-size: .9rem; font-weight: 650; padding: .38rem .8rem; }
+.update-tabs button:hover { color: var(--focus); }
+.update-tabs [aria-selected="true"] { background: var(--paper); color: #173789; border-color: #d9e1f1; box-shadow: 0 1px 2px #132c5711; }
+.update-count { display: inline-block; margin-left: .25rem; color: var(--focus); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.updates [aria-labelledby="updates-all"] .update-title { white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
+.updates [aria-labelledby="updates-all"] a { padding-block: .65rem; align-items: baseline; }
+.updates ul { list-style: none; padding: 0; margin: 0; }
+.updates li { border-top: 1px solid var(--line); }
+.updates a { display: grid; grid-template-columns: 6rem 2.7rem minmax(0, 1fr); align-items: center; gap: .6rem; min-height: 2.6rem; padding: .35rem 1.15rem; text-decoration: none; }
+.updates a:hover, .updates a:focus-visible { background: #f1f5ff; color: var(--focus); }
+.updates a:focus-visible { outline-offset: -3px; }
+.updates time { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.update-kind { font-size: .85rem; font-weight: 700; color: #32559b; }
+.update-kind[data-kind="수정"] { color: #7c501a; }
+.update-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px) {
+  .updates a { grid-template-columns: 2.9rem 1.9rem minmax(0, 1fr); gap: .35rem; padding-inline: .7rem; min-height: 2.75rem; }
+  .updates-header { padding-inline: .7rem; }
+  .update-tabs button { min-height: 2.45rem; padding-inline: .55rem; }
+  .updates [aria-labelledby="updates-latest"] .update-title { word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
+  .updates .year { display: none; }
+  .update-title { font-size: .92rem; }
+}
+article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-wrap: anywhere; }
+</style>
+<style>.shell{min-width:0}.hero p{max-width:58ch}.brand{margin-right:auto}.top .shell{flex-wrap:wrap}.origin-nav{margin-left:auto;white-space:nowrap}.card,.card-main,.samples,.card-head>div{min-width:0;overflow-wrap:anywhere}.card .files-fold{border:0;padding:0;margin:.7rem 0 .3rem}.card .files-fold>summary{color:#2751ac;padding:.28rem 0;min-height:2rem;font-weight:650;font-size:.88rem}.samples figure{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;padding:.55rem 0;margin:0;border-top:1px solid var(--line)}
+.sample figcaption{flex:1 1 12rem}.samples .sample>a{margin-left:auto;font-size:.8rem;text-decoration:none;font-weight:630;white-space:nowrap}.sample a:hover{text-decoration:underline}.samples .related-links{margin-top:.55rem;font-size:.88rem;line-height:1.7}.samples .related-links a{overflow-wrap:anywhere}.shell .note a,.samples .sample a{color:#244eaf}#swap-result{margin-top:1rem}#swap-result h4{margin:0 0 .25rem}
+@media (max-width:530px){.top .shell{gap:.6rem;min-height:3.3rem}.top time{display:none}.search input{min-width:0}.filters button{white-space:nowrap}.workflow-guide,.topics,.group-head{min-width:0;overflow-wrap:anywhere}.top .brand{font-size:.97rem}.top .origin-nav{font-size:.86rem}}</style></head>
+<body>
+<header class="top">
+  <div class="shell">
+    <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
+    <a class="music-nav origin-nav" href="./archive/">원본 자료 ↗</a>
+    <time class="date" datetime="2026-12-24">2026.12.24</time>
+  </div>
+</header>
+<section class="hero" aria-labelledby="title">
+  <div class="shell">
+    <div>
+      <h1 id="title">Mac AI 벤치마크</h1>
+      <p>이 Mac에서 실행한 텍스트·이미지·영상·음성·노래 생성 및 소리 분리, 이미지·영상 업스케일 모델의 실측 기록</p>
+    </div>
+    <dl class="specs">
+      <div class="chip"><dt>칩</dt><dd>Apple M5 Ultra</dd></div>
+      <div><dt>통합 메모리</dt><dd>256 GB</dd></div>
+      <div><dt>GPU</dt><dd>80코어</dd></div>
+    </dl>
+  </div>
+</section>
+<main class="shell">
+  <div class="controls">
+    <div class="filters" role="group" aria-label="모델 유형">
+      <button type="button" data-filter="all" aria-pressed="true">전체</button>
+      <button type="button" data-filter="text" aria-pressed="false">텍스트</button>
+      <button type="button" data-filter="image" aria-pressed="false">이미지</button>
+      <button type="button" data-filter="video" aria-pressed="false">비디오</button>
+      <button type="button" data-filter="audio" aria-pressed="false">오디오</button>
+      <button type="button" data-filter="music" aria-pressed="false">음악</button>
+      <button type="button" data-filter="upscale" aria-pressed="false">업스케일</button>
+      <button type="button" data-filter="wemm" aria-pressed="false">상품 사진</button>
+      <button type="button" data-filter="h3" aria-pressed="false">H3 패밀리</button>
+      <button type="button" data-filter="game" aria-pressed="false">게임</button>
+      <button type="button" data-filter="other" aria-pressed="false">기타</button>
+    </div>
+    <label class="search">
+      <span class="search-icon" aria-hidden="true"></span>
+      <span class="sr-only">모델 검색</span>
+      <input id="search" type="search" placeholder="모델 검색" autocomplete="off">
+    </label>
+  </div>
+  <nav class="jumps" aria-label="섹션 바로가기">
+    <span>바로가기</span>
+    <a href="#group-text">텍스트</a><a href="#group-image">이미지</a>
+    <a href="#group-video">비디오</a><a href="#group-audio">오디오</a><a href="#group-music">음악</a><a href="#group-upscale">업스케일</a><a href="?section=wemm">상품 사진</a><a href="?section=h3">H3 패밀리</a><a href="?section=game">게임</a><a href="#group-other">기타</a><a href="#metric-guide">측정 기준</a>
+  </nav>
+  <section class="updates" id="recent-updates" aria-labelledby="updates-title" hidden="">
+    <div class="updates-header">
+      <h2 id="updates-title">업데이트</h2>
+      <div class="update-tabs" role="tablist" aria-label="업데이트 표시 범위">
+        <button type="button" role="tab" id="updates-latest" aria-selected="true" aria-controls="update-feed">최근 <span id="latest-count"></span>건</button>
+        <button type="button" role="tab" id="updates-all" aria-selected="false" aria-controls="update-feed" tabindex="-1">전체보기 <span class="update-count"></span></button>
+      </div>
+    </div>
+    <div id="update-feed" role="tabpanel" aria-labelledby="updates-latest"><ul></ul></div>
+  </section>
+  <p id="results" class="sr-only" role="status" aria-live="polite"></p>
+  <div id="models"></div>
+  <template id="comparison-template">
+    <details class="comparison" open="">
+      <summary></summary>
+      <div class="comparison-inner">
+        <p></p>
+        <div class="table-scroll" tabindex="0" role="region">
+          <table>
+            <thead><tr><th scope="col">측정 항목</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </template>
+  <p id="empty" class="empty" hidden="">검색에 맞는 모델이 없습니다.</p>
+  <noscript><p class="empty">모델 기록을 보려면 JavaScript를 켜 주세요.</p></noscript>
+  <section class="note" aria-labelledby="metric-guide">
+    <h2 id="metric-guide">측정 기준</h2>
+    <p>텍스트의 출력 속도는 첫 토큰 이후의 디코딩 기준입니다. 입력 길이와 소프트웨어가 다른 기록은 각 카드에 조건을 표시했습니다.</p>
+    <p>이미지와 영상의 초 단위 수치는 해상도, 샘플링 단계, 모델 로딩과 파일 저장 포함 여부에 따라 달라집니다.</p>
+    <p>파라미터 1B는 10억 개입니다. 이미지와 비디오의 수치는 생성기(DiT) 기준이며 인코더와 VAE는 별도입니다.</p>
+  <p><a href="./archive/">원본 자료와 문서 목록</a>에서 보고서, 측정 데이터, 영상과 이미지를 찾을 수 있습니다.</p></section>
+</main>
+<template id="upscale-workflow">
+  <aside class="workflow-guide" aria-label="Kandinsky SR 업스케일 문서">
+    <div><a class="workflow-title" href="upscale/kandinsky-sr/index.html">Kandinsky SR 2.0 로컬 설치와 이미지·영상 업스케일 가이드</a>
+    <p>Mac 설치 명령, 이미지 2배 확대, 원음이 있는 영상 구간 복원과 화질 비교</p></div>
+    <a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/upscale/kandinsky-sr/Kandinsky-SR-2.0.docx" aria-label="Kandinsky SR 가이드 Word 다운로드" target="_blank" rel="noopener noreferrer">Word 다운로드</a>
+  </aside>
+  <aside class="workflow-guide" aria-label="캐릭터 스왑 작업 문서">
+    <div><a class="workflow-title" href="upscale/neon-swap/index.html">NEON 영상 캐릭터 스왑 가이드</a>
+    <p>세 사람의 참조 사진 연결부터 회전 장면의 짧은 머리 보정, 원음 동기화까지</p></div>
+    <a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/upscale/neon-swap/NEON-workflow.docx" target="_blank" rel="noopener noreferrer">Word 다운로드</a>
+  </aside>
+</template>
+<template id="video-menu">
+  <nav class="workflow-guide" aria-label="비디오 메뉴">
+    <div><a class="workflow-title" href="video/h3-lora/">LoRA</a>
+      <p>MiniMax H3 LoRA와 확장 모델 62종의 용도, 설정, 원저자 실측 기록</p></div>
+  </nav>
+</template>
+<template id="h3-guides">
+  <section class="group" data-group="video" aria-labelledby="h3-guides-title">
+    <div class="group-head"><h2 id="h3-guides-title">가이드 문서</h2><p>H3 제작 방법과 공개 워크플로 분석</p></div>
+    <aside class="workflow-guide" aria-label="Singularity V3 비교 실험" data-keywords="CrispVAE BF16 크리스프 VAE 디코더 LiteCa 라이트카 라이트캐시 특징 캐시 추론 가속 H3 패밀리 싱귤래리티 V3 MPS Pruned INT8 4스텝 20스텝 ComfyUI ref2v_turbo_4step">
+      <div><a class="workflow-title" href="video/h3-singularity-v3/">MiniMax H3 Singularity V3 · 원본과 Turbo 비교</a>
+      <p>같은 원화와 시드로 수상비행기 이륙과 인물 클로즈업을 만들었습니다. 장면별 시간과 구도, 표정 변화를 정리했습니다.</p>
+      <nav class="topics" aria-label="Singularity V3 실험">
+        <a href="video/h3-singularity-v3/#liteca">LiteCa 속도와 구도 비교</a>
+        <a href="video/h3-singularity-v3/#crispvae">CrispVAE 비교 실측</a>
+        <a href="video/h3-singularity-v3/blind.html">블라인드 비교 방법</a>
+        <a href="video/h3-singularity-v3/#timings">M5 Ultra 실측</a>
+        <a href="video/h3-singularity-v3/#motion">Ref2VA · V3 · Turbo LoRA</a>
+      </nav></div>
+    </aside>
+    <aside class="workflow-guide" aria-label="PixelAIGC 저장소 분석" data-keywords="실측 M5 Ultra 한국어 2스텝 4스텝 SDPA MediaPipe ComfyUI-MiniMax-H3-pi-H3-Workflow ai-short-drama-pipeline ComfyUI-piFlow comfy-remote-console-skill pi h3 pih3 pih315 qimage zimage H3 패밀리 가이드 문서 숏폼 숏 드라마 영상 생성 첫 프레임 마지막 프레임 이미지 투 비디오 어댑터 프롬프트 자막 음량 정규화 faster-whisper 에이전트 자동화 API 키 시크릿 security safetensors Spark-Attn">
+      <div><a class="workflow-title" href="video/h3-pixelaigc/">pi-H3 1.5와 AI 숏드라마 제작 파이프라인 · 연동과 보안 점검</a>
+      <p>M5 Ultra에서 “비가 그쳤네”를 2·4스텝으로 네 번 생성했습니다. PixelAIGC의 첫 프레임 설정, 한국어 대사 검수, 원격 서버 연동과 토큰 관리 방법을 정리했습니다.</p>
+      <nav class="topics" aria-label="주제 태그">
+        <a href="video/h3-pixelaigc/#workflow">#MiniMax H3</a>
+        <a href="video/h3-pixelaigc/#workflow">#pi-H3 1.0</a>
+        <a href="video/h3-pixelaigc/#workflow">#pi-H3 1.5</a>
+        <a href="video/h3-pixelaigc/#workflow">#ComfyUI</a>
+        <a href="video/h3-pixelaigc/#workflow">#piFlow</a>
+        <a href="video/h3-pixelaigc/#workflow">#FL2VA</a>
+        <a href="video/h3-pixelaigc/#workflow">#I2V</a>
+        <a href="video/h3-pixelaigc/#workflow">#DWD</a>
+        <a href="video/h3-pixelaigc/#workflow">#LoRA</a>
+        <a href="video/h3-pixelaigc/#workflow">#Sol-Attn</a>
+        <a href="video/h3-pixelaigc/#timings">#RTX 3060</a>
+        <a href="video/h3-pixelaigc/#timings">#RTX 4070</a>
+        <a href="video/h3-pixelaigc/#timings">#M5 Ultra</a>
+        <a href="video/h3-pixelaigc/#drama">#AI 숏드라마</a>
+        <a href="video/h3-pixelaigc/#drama">#에이전트 스킬</a>
+        <a href="video/h3-pixelaigc/#drama">#C20f</a>
+        <a href="video/h3-pixelaigc/#drama">#레퍼런스</a>
+        <a href="video/h3-pixelaigc/#drama">#ASR</a>
+        <a href="video/h3-pixelaigc/#drama">#Whisper</a>
+        <a href="video/h3-pixelaigc/#drama">#FFmpeg</a>
+        <a href="video/h3-pixelaigc/#drama">#LUFS</a>
+        <a href="video/h3-pixelaigc/#integration">#원격 API</a>
+        <a href="video/h3-pixelaigc/#integration">#워크플로 연동</a>
+        <a href="video/h3-pixelaigc/#security">#보안 점검</a>
+        <a href="video/h3-pixelaigc/#security">#토큰 관리</a>
+        <a href="video/h3-pixelaigc/#security">#메타데이터</a>
+        <a href="video/h3-pixelaigc/#security">#Cloudflare Tunnel</a>
+        <a href="video/h3-pixelaigc/#sources">#PixelAIGC</a>
+        <a href="video/h3-pixelaigc/#sources">#GitHub</a>
+      </nav></div>
+    </aside>
+    <aside class="workflow-guide" aria-label="H3 이어 만들기 문서" data-keywords="H3 패밀리 가이드 문서">
+      <div><a class="workflow-title" href="video/h3-continuity/index.html">H3로 끊김 없이 이어지는 긴 영상 만들기</a>
+      <p>앞 구간의 마지막 22프레임과 소리를 이어받아 10초 구간 6개를 60초 롱테이크로 잇는 방법, 레퍼런스 인물 고정, 검수와 주의할 점</p></div>
+    </aside>
+  </section>
+</template>
+<template id="group-template">
+  <section class="group">
+    <div class="group-head"><h2></h2><p></p></div>
+    <div class="card-grid"></div>
+  </section>
+</template>
+<template id="swap-result-template">
+  <section id="swap-result" aria-labelledby="swap-result-title">
+    <h4 id="swap-result-title">스왑 비교 자료</h4>
+    <figure class="sample">
+      <figcaption>왼쪽부터 원본, H3 Ref2VA 교체본, Wan 2.2 Animate 교체본</figcaption>
+      
+    </figure>
+    <a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/character-swap/compare-final.mp4" target="_blank" rel="noopener noreferrer">비교 영상 원본 ↗</a>
+  </section>
+</template>
+<template id="card-template">
+  <article class="card">
+    <div class="card-main">
+      <div class="card-head"><div><h3></h3><p class="runtime"></p><p class="parameters"><span>파라미터</span> <span class="parameter-value"></span></p></div><span class="status"></span></div>
+      <p class="metric"><span class="metric-value"></span><span class="metric-note"></span></p>
+      <p class="primary-context"></p>
+      <div class="samples"></div>
+      <div class="scale" aria-hidden="true" hidden=""><span></span></div>
+    </div>
+    <details>
+      <summary>측정 조건과 기록</summary>
+      <dl class="measurements"></dl>
+      <p class="sources"><span class="parameter-note"></span> <a class="parameter-source" target="_blank" rel="noopener noreferrer">모델 출처</a></p>
+    </details>
+  </article>
+</template>
+<template id="sample-template">
+  <figure class="sample">
+    <figcaption></figcaption>
+    
+  </figure>
+</template>
+<script id="benchmarks" type="application/json">
+[
+  {
+    "id": "clef-2",
+    "group": "text",
+    "model": "Cloudflare Clef-2 · 한국어 도구 선택",
+    "parameters": "Qwen4-35B-A3B · MoE",
+    "parameterNote": "Q8_0 본체와 이미지 프로젝터 합계 49.73 GB",
+    "parameterSource": "https://huggingface.co/Cloudflare/clef-2",
+    "detailPage": "text/clef-2/",
+    "runtime": "llama.cpp b13604 · Metal · GGUF Q8_0",
+    "metric": "130.70",
+    "unit": "ms · 도구 선택 14건 응답 중앙값",
+    "context": "영상 생성과 편집, 메일 검색과 문구 작성 등 한국어 요청마다 후보 7개 중 하나를 골랐습니다. 같은 35문항을 두 번 풀어 모두 맞혔습니다.",
+    "rows": [
+      [
+        "도구 선택 · 1차 / 2차",
+        "130.94 / 130.70 ms"
+      ],
+      [
+        "청구서 4건 · 2차",
+        "12/12 · 137.49 ms"
+      ],
+      [
+        "포스터 3장 · 2차",
+        "6/6 · 172.49 ms"
+      ],
+      [
+        "장애 대응 1건 · 2차",
+        "3/3 · 222.66 ms"
+      ]
+    ],
+    "files": [
+      [
+        "두 번의 실측 비교",
+        "text/clef-2/#timing"
+      ],
+      [
+        "22개 요청과 선택지별 확률",
+        "text/clef-2/#cases"
+      ],
+      [
+        "측정 조건과 결과 JSON",
+        "text/clef-2/#method"
+      ]
+    ],
+    "modelIds": [
+      "Clef2",
+      "클레프",
+      "클라우드플레어",
+      "Qwen4",
+      "의사결정",
+      "에이전트",
+      "도구 라우팅",
+      "systemone"
+    ]
+  },
+  {
+    "id": "muse4wonder",
+    "group": "text",
+    "model": "Muse4Wonder · 뮤즈 4인 협업",
+    "parameters": "Muse Glimmer 1.5 30B · Dense",
+    "parameterNote": "4비트 본체 16.18GiB와 DFlash 2 제안기 1.74GiB를 한 번씩 로드",
+    "parameterSource": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "detailPage": "text/muse4wonder/",
+    "runtime": "MLX-VLM · INT4 + DFlash 2 · 공용 게시판",
+    "metric": "29.42",
+    "unit": "GiB · 추론 프로세스 최대 메모리",
+    "context": "모델 한 벌에 대화 네 개를 묶어 게임 코드를 작성했습니다. 동료의 반례를 읽고 수정한 과정과 개인별 학습 기록, 단독·독립·협업 결과를 비교했습니다.",
+    "rows": [
+      [
+        "실습 473회 동시 실행",
+        "1,892배치 · 7,566개 요청"
+      ],
+      [
+        "공통 어댑터 학습",
+        "357문제 · 1,000건"
+      ],
+      [
+        "최종 24문제 · 협업",
+        "82/96 → 87/96"
+      ]
+    ],
+    "files": [
+      [
+        "그누보드 기능군 84개 · 본평가 전 329건 추가 학습",
+        "text/muse4wonder/gnuboard/"
+      ],
+      [
+        "시간순 게시판 재생",
+        "text/muse4wonder/#replay"
+      ],
+      [
+        "메모리 측정 그래프",
+        "text/muse4wonder/#memory"
+      ],
+      [
+        "반례를 보여 줬을 때의 차이",
+        "text/muse4wonder/#evidence"
+      ],
+      [
+        "학습 전후 비교와 자료",
+        "text/muse4wonder/#scores"
+      ]
+    ],
+    "modelIds": [
+      "Muse4Wonder",
+      "Muse Glimmer 1.5",
+      "Muse 4 Swarm",
+      "muse4swarm",
+      "메타",
+      "뮤즈",
+      "글리머",
+      "뮤즈원더",
+      "스웜",
+      "SmolSwarm",
+      "자기 증류",
+      "멀티 에이전트",
+      "학습",
+      "코딩",
+      "협업",
+      "병렬",
+      "메모리",
+      "DFlash2",
+      "4비트",
+      "QLoRA",
+      "그누보드",
+      "그누보드7",
+      "Gnuboard",
+      "G7",
+      "LoRA"
+    ]
+  },
+  {
+    "id": "glm-5-4-opencode",
+    "group": "text",
+    "model": "GLM-5.4 · OpenCode 쇼핑몰 개발",
+    "parameters": "743.38B · MoE",
+    "parameterNote": "AtomicChat GSQ-RCO IQ1_M · GGUF 185 GB",
+    "parameterSource": "https://huggingface.co/AtomicChat/GLM-5.4-GSQ-RCO-GGUF",
+    "detailPage": "text/glm-5-4-opencode/",
+    "runtime": "llama.cpp · Metal · OpenCode CLI 1.19.6",
+    "metric": "17.08",
+    "unit": "출력 토큰/초 · 1차 시도",
+    "context": "한국어 음반 쇼핑몰 개발을 맡겼습니다. HTML과 CSS는 저장했지만 상품 데이터 반복으로 JavaScript 생성에 실패했습니다. 재시도는 도중에 중단했습니다.",
+    "rows": [
+      [
+        "입력 처리",
+        "126.73토큰/초"
+      ],
+      [
+        "서버 메모리 할당",
+        "175.79 GiB · 32,768토큰 설정"
+      ],
+      [
+        "전체 경과",
+        "29분 34초 · 미완성"
+      ]
+    ],
+    "files": [
+      [
+        "속도와 메모리",
+        "text/glm-5-4-opencode/#speed"
+      ],
+      [
+        "작업 기록과 사용 후기",
+        "text/glm-5-4-opencode/#review"
+      ]
+    ],
+    "modelIds": [
+      "GLM 5.4",
+      "GLM5.4",
+      "GLM-5.4",
+      "AtomicChat",
+      "GSQ-RCO",
+      "IQ1_M",
+      "OpenCode",
+      "오픈코드",
+      "코딩",
+      "쇼핑몰",
+      "llama.cpp"
+    ],
+    "bar": 17.08
+  },
+  {
+    "id": "muse-glimmer-1-5",
+    "group": "text",
+    "model": "Meta Muse Glimmer 1.5 30B",
+    "parameters": "29.78B · Dense",
+    "parameterNote": "텍스트 27.85B · Metal INT4 16.24GB · BF16 원본 59.55GB",
+    "parameterSource": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "detailPage": "text/muse-glimmer-1-5/",
+    "runtime": "Muse Inference · INT4 + DFlash 2 · MLX-VLM BF16",
+    "metric": "49.33",
+    "unit": "토큰/초 · INT4 + DFlash 2 평균",
+    "context": "한국어 216토큰 입력, 384토큰 생성, 각 3회. 100만 토큰 검색과 PNG·MP4 입력, 웹소설 퇴고와 결제 함수 생성을 시험했습니다.",
+    "rows": [
+      [
+        "INT4 단독 / BF16",
+        "44.01 / 9.66토큰/초"
+      ],
+      [
+        "1,000,142토큰 검색",
+        "3개 일치 · 30분 33초"
+      ],
+      [
+        "OpenCode 결제 함수",
+        "228개 검사 통과"
+      ]
+    ],
+    "files": [
+      [
+        "이미지와 영상 입력 비교",
+        "text/muse-glimmer-1-5/#media"
+      ],
+      [
+        "속도와 100만 토큰 검증",
+        "text/muse-glimmer-1-5/#speed"
+      ],
+      [
+        "InkOS 단편 · 초고부터 최종본까지",
+        "text/muse-glimmer-1-5/#inkos"
+      ],
+      [
+        "OpenCode 코드와 검증 파일",
+        "text/muse-glimmer-1-5/#coding"
+      ]
+    ],
+    "modelIds": [
+      "Muse Glimmer",
+      "뮤즈 글리머",
+      "뮤즈",
+      "글리머",
+      "메타",
+      "glimmer_1_5",
+      "DFlash2",
+      "4비트",
+      "멀티모달",
+      "이미지 입력",
+      "영상 입력",
+      "100만 토큰",
+      "한국어 소설",
+      "코딩",
+      "오픈코드",
+      "헤르메스"
+    ],
+    "bar": 49.33
+  },
+  {
+    "id": "mistral-5-nano-95b",
+    "group": "text",
+    "model": "Mistral 5 Nano 95B Preview",
+    "parameters": "95.2B · 토큰당 6.7B 활성 · MoE",
+    "parameterNote": "NemoChonk Nano 95B A7B Preview · 로컬 GGUF 54.04 GiB · 컨텍스트 설정 65,536토큰",
+    "parameterSource": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "detailPage": "text/mistral-5-nano-95b/",
+    "runtime": "llama.cpp · BF16 + MXFP4 · OpenCode · Hermes + InkOS",
+    "metric": "60.79",
+    "unit": "토큰/초 · 디코딩 중앙값",
+    "context": "한국어 8,192토큰 입력 · 256토큰 출력 · 3회. OpenCode로 식물 쇼핑몰을 만들고 InkOS로 한국어 소설 두 편을 시험했습니다.",
+    "rows": [
+      [
+        "512 / 32,768 입력",
+        "62.88 / 57.68토큰/초"
+      ],
+      [
+        "OpenCode 쇼핑몰",
+        "주문창 수정 후 3개 환경 통과"
+      ],
+      [
+        "InkOS · 3,000자 목표",
+        "초고 1,690자 → 편집 후 2,845자"
+      ]
+    ],
+    "files": [
+      [
+        "입력 길이별 속도와 9회 측정값",
+        "text/mistral-5-nano-95b/#speed"
+      ],
+      [
+        "쇼핑몰 수정 전후와 데모",
+        "text/mistral-5-nano-95b/#opencode"
+      ],
+      [
+        "한국어 집필 · Qwen4 비교",
+        "text/mistral-5-nano-95b/#inkos"
+      ]
+    ],
+    "modelIds": [
+      "Mistral5",
+      "미스트랄",
+      "미스트랄 95B",
+      "미스트랄5",
+      "NemoChonk-Nano-95B-A7B-Preview",
+      "잎새",
+      "쇼핑몰",
+      "웹소설",
+      "헤르메스",
+      "Qwen4"
+    ],
+    "bar": 60.79
+  },
+  {
+    "id": "opencode-gavel",
+    "group": "text",
+    "model": "OpenCode + DeepSeek + Gavel-1 Flash",
+    "parameters": "DeepSeek V4.1 Flash 1214 DS4 Q2 · Gavel 4.67B",
+    "parameterNote": "OpenCode Desktop 2.5.1 · Gavel-1 Flash BF16 · 세션 9건",
+    "parameterSource": "https://huggingface.co/grafanalabs/gavel-1-flash",
+    "detailPage": "text/gavel-1/retry/",
+    "runtime": "로컬 에이전트 · 자동 재작업 · PyTorch MPS",
+    "metric": "3건",
+    "unit": "재작업 한 번으로 복구",
+    "context": "DeepSeek가 만든 파일을 Gavel이 실행 기록으로 평가했습니다. 파일 누락을 놓친 사례도 있어 실제 파일과 값을 따로 대조했습니다.",
+    "rows": [
+      [
+        "재작업 한도",
+        "요청당 2회"
+      ],
+      [
+        "누락 상태에서 통과",
+        "상세 실험 9건 중 2건"
+      ],
+      [
+        "판정 추론 중앙값",
+        "1.90초 · 14회"
+      ]
+    ],
+    "files": [
+      [
+        "재작업 구조와 중단 조건",
+        "text/gavel-1/retry/#flow"
+      ],
+      [
+        "9개 세션의 판정과 실제 파일",
+        "text/gavel-1/retry/#trials"
+      ]
+    ],
+    "modelIds": [
+      "자동 재시도",
+      "OpenCode Desktop",
+      "딥시크",
+      "가벨",
+      "에이전트 검수",
+      "DeepSeek-V4.1-Flash-1214-DS4-Q2"
+    ]
+  },
+  {
+    "id": "gavel-1-flash",
+    "group": "text",
+    "model": "Gavel-1 Flash",
+    "parameters": "4.67B · FP32 추론",
+    "parameterNote": "Grafana Labs · 비전 인코더 포함 · 텍스트 세션만 평가",
+    "parameterSource": "https://huggingface.co/grafanalabs/gavel-1-flash",
+    "detailPage": "text/gavel-1/",
+    "runtime": "PyTorch 2.14 · MPS · 에이전트 업무 평가",
+    "metric": "22/24",
+    "unit": "3등급 판정 일치",
+    "context": "한국어·영어 각 12건에서 에이전트의 작업 결과를 실패, 부분 완료, 성공으로 분류했습니다.",
+    "rows": [
+      [
+        "한국어 · 영어 일치",
+        "11/12 · 11/12"
+      ],
+      [
+        "실패·부분 완료를 통과",
+        "0/14건"
+      ],
+      [
+        "짧은 세션 중앙값",
+        "1.117초"
+      ],
+      [
+        "약 11,000토큰 · 1회",
+        "26.77초"
+      ]
+    ],
+    "files": [
+      [
+        "OpenCode + DeepSeek 자동 재작업 실험",
+        "text/gavel-1/retry/"
+      ],
+      [
+        "한·영 사례별 판정과 확률",
+        "text/gavel-1/#cases"
+      ],
+      [
+        "긴 로그와 측정 조건",
+        "text/gavel-1/#long"
+      ]
+    ],
+    "modelIds": [
+      "Grafana Labs",
+      "AI 에이전트",
+      "판정",
+      "가벨",
+      "judge",
+      "agent",
+      "grafanalabs/gavel-1-flash"
+    ]
+  },
+  {
+    "id": "gavel-1-nano",
+    "group": "text",
+    "model": "Gavel-1 Nano",
+    "parameters": "2.21B · BF16 백본",
+    "parameterNote": "Grafana Labs · 비전 인코더 포함 · 텍스트 세션만 평가",
+    "parameterSource": "https://huggingface.co/grafanalabs/gavel-1-nano",
+    "detailPage": "text/gavel-1/",
+    "runtime": "PyTorch 2.14 · MPS · 에이전트 업무 평가",
+    "metric": "19/24",
+    "unit": "3등급 판정 일치",
+    "context": "한국어·영어 각 12건에서 에이전트의 작업 결과를 실패, 부분 완료, 성공으로 분류했습니다.",
+    "rows": [
+      [
+        "한국어 · 영어 일치",
+        "9/12 · 10/12"
+      ],
+      [
+        "실패·부분 완료를 통과",
+        "2/14건"
+      ],
+      [
+        "짧은 세션 중앙값",
+        "0.417초"
+      ],
+      [
+        "약 11,000토큰 · 1회",
+        "8.92초"
+      ]
+    ],
+    "files": [
+      [
+        "한·영 사례별 판정과 확률",
+        "text/gavel-1/#cases"
+      ],
+      [
+        "긴 로그와 측정 조건",
+        "text/gavel-1/#long"
+      ]
+    ],
+    "modelIds": [
+      "Grafana Labs",
+      "AI 에이전트",
+      "판정",
+      "가벨",
+      "judge",
+      "agent",
+      "grafanalabs/gavel-1-nano"
+    ]
+  },
+  {
+    "id": "zgcm-15-27b",
+    "group": "text",
+    "model": "ZGCM-1.5-27B",
+    "parameters": "27B · BF16 · 이미지 + 텍스트",
+    "parameterNote": "공식 원본 가중치 11개 파일의 SHA-256을 확인했습니다.",
+    "parameterSource": "https://huggingface.co/zgcagi/ZGCM-1.5-27B",
+    "detailPage": "text/zgcm-15-27b/",
+    "runtime": "MLX-VLM 0.8.3 · 온도 0 · 생각 OFF",
+    "metric": "13/20",
+    "unit": "멀티모달 정답",
+    "context": "한국어 에이전트 12/15 성공 · 성공 작업 중앙값 11.82초",
+    "rows": [
+      [
+        "멀티모달 · 5유형",
+        "65% · 응답 중앙값 1.01초"
+      ],
+      [
+        "문서 OCR",
+        "4 / 4"
+      ],
+      [
+        "차트 계산",
+        "2 / 4"
+      ],
+      [
+        "표 조건 검색",
+        "2 / 4"
+      ],
+      [
+        "도형 계수",
+        "1 / 4"
+      ],
+      [
+        "두 이미지 비교",
+        "4 / 4"
+      ],
+      [
+        "모의 사이트 관리",
+        "12 / 15 · 80%"
+      ]
+    ],
+    "files": [
+      [
+        "입력 이미지와 문항별 결과",
+        "text/zgcm-15-27b/#vision"
+      ],
+      [
+        "에이전트 작업별 시간과 턴 수",
+        "text/zgcm-15-27b/#agent"
+      ]
+    ]
+  },
+  {
+    "id": "qwen4-35b",
+    "group": "text",
+    "model": "Qwen4-35B-A3B",
+    "parameters": "35B · 토큰당 3B 활성 · BF16 + MTP",
+    "parameterNote": "공식 원본 체크포인트에 내장 MTP 헤드로 추측 디코딩을 켰습니다. 출력은 MTP 없는 BF16과 같습니다.",
+    "parameterSource": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "detailPage": "text/qwen4/",
+    "runtime": "MLX-VLM 0.8.3 · MTP 블록 2 · 생각 OFF / ON",
+    "metric": "49.98",
+    "unit": "토큰/초 · 디코딩",
+    "context": "한국어 소설 · 입력 90,000토큰 · 출력 256토큰 · 생각 OFF · BF16 + MTP",
+    "rows": [
+      [
+        "512 입력 → 256 출력",
+        "디코딩 66.00토큰/초 · 첫 토큰 0.19초 · 전체 4.05초"
+      ],
+      [
+        "90,000 입력 → 256 출력",
+        "디코딩 49.98토큰/초 · 첫 토큰 26.00초 · 전체 31.12초"
+      ],
+      [
+        "512 디코딩 · 구성별",
+        "BF16 62.3 · MTP 66.0 · 8bit 72.9 · 4bit 82.6"
+      ],
+      [
+        "90,000 디코딩 · 구성별",
+        "BF16 44.8 · MTP 50.0 · 8bit 49.7 · 4bit 57.0"
+      ],
+      [
+        "코딩 최종 · 생각 ON",
+        "BF16 71/72 · MTP 69/72 · 8bit 36/36 · 4bit 36/36"
+      ],
+      [
+        "코딩 최종 · 생각 OFF",
+        "BF16 59/72 · MTP 54/72 · 8bit 27/36 · 4bit 24/36"
+      ],
+      [
+        "업무 성공 · 60회 중 OFF, ON",
+        "BF16 60, 60 · MTP 60, 60 · 8bit 58, 60 · 4bit 59, 60"
+      ],
+      [
+        "Blender 모델링 · 배 3종",
+        "조각배·요트·어선 모두 생성 · 12라운드 중 실행 오류 1회 · 어선 53개 부품"
+      ],
+      [
+        "측정 조건",
+        "예열 후 길이별 1회 · 온도 0 · 캐시 재사용 없음. MTP는 4-bit 드래프터, 블록 2입니다."
+      ]
+    ],
+    "bar": 49.983,
+    "highlights": [
+      [
+        "MTP · 서버 짧은 요청 디코딩",
+        "+30% · 온도 0 출력 동일"
+      ],
+      [
+        "4-bit · 서버 짧은 요청 디코딩",
+        "+38% · 디스크 30GB"
+      ],
+      [
+        "8-bit 코딩 최종 · ON",
+        "36/36"
+      ],
+      [
+        "로컬 업무 성공 · BF16 OFF / ON",
+        "60/60 / 60/60"
+      ],
+      [
+        "공식 GPQA",
+        "86.9"
+      ],
+      [
+        "공식 문맥 한도",
+        "1,048,576토큰"
+      ]
+    ],
+    "comparison": {
+      "shortDecode": 65.99877,
+      "shortFirst": 0.18717,
+      "shortTotal": 4.05353,
+      "longDecode": 49.98279,
+      "longFirst": 26.00057,
+      "longTotal": 31.11978
+    }
+  },
+  {
+    "id": "bonsai",
+    "group": "text",
+    "model": "Ternary Bonsai 2.5 27B",
+    "parameters": "27B · 2비트 언어 가중치",
+    "parameterNote": "Mac용 MLX 배포본 8.88 GB. FP16 비전 인코더와 선택형 MTP 헤드를 포함합니다.",
+    "parameterSource": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-mlx-2bit",
+    "runtime": "PrismML 공식 로더 · MLX-VLM 0.6.3",
+    "metric": "41.33",
+    "unit": "토큰/초 · 디코딩",
+    "bar": 41.33,
+    "context": "입력 90,000토큰 · 출력 256토큰 · 한국어 소설",
+    "rows": [
+      [
+        "측정 조건",
+        "2026.11.26 · 온도 0 · 추론과 MTP 끔 · 속도는 예열 후 길이별 1회, 요청 간 캐시 재사용 없음. 측정 시작 시 다른 로컬 모델 서버도 메모리에 올라와 있었습니다."
+      ],
+      [
+        "512토큰 · 출력 속도 / 첫 토큰",
+        "58.61 토큰/초 · 0.37초"
+      ],
+      [
+        "90,000토큰 · 출력 속도 / 첫 토큰",
+        "41.33 토큰/초 · 187.22초"
+      ],
+      [
+        "90,000토큰 · 입력 처리 / MLX 최대 메모리",
+        "480.91 토큰/초 · 27.12 GB"
+      ],
+      [
+        "한국어 도구 작업 · 5종 × 3세트",
+        "11 / 15 성공 · 성공 작업 중앙값 3.86초"
+      ],
+      [
+        "도구 작업 실패 사례",
+        "통계 보고서 3회 모두 긴 문맥 성공 기록 3건을 4건으로 집계했습니다. 최신 기록 반영은 3회 중 2회 성공했습니다."
+      ],
+      [
+        "JavaScript 버그 수정 · 같은 문제 3회",
+        "3 / 3 성공 · 완료 시간 중앙값 2.30초"
+      ]
+    ],
+    "comparison": {
+      "shortDecode": 58.609,
+      "shortFirst": 0.3682,
+      "shortTotal": 4.7225,
+      "longDecode": 41.3305,
+      "longFirst": 187.2154,
+      "longTotal": 193.392
+    }
+  },
+  {
+    "id": "raon-1-mini-mlx",
+    "group": "text",
+    "model": "라온-1 미니 · Mac GPU",
+    "runtime": "MLX 0.32.4 · Metal · 공식 NVFP4",
+    "parameters": "28.8B 전체 · 활성 4.3B",
+    "parameterNote": "크래프톤의 Apple Silicon용 체크포인트입니다.",
+    "parameterSource": "https://huggingface.co/KRAFTON/Raon-1-mini-mlx/tree/558168046843bda49d46813b7e03ec3146c82ad4",
+    "metric": "111.15",
+    "unit": "토큰/초 · 9만 토큰 입력 후 디코딩",
+    "bar": 111.14679189540549,
+    "context": "M5 Ultra · SSD의 공식 NVFP4 · 입력 90,000토큰 · 출력 256토큰 · 재사용 캐시 0",
+    "rows": [
+      [
+        "90,000토큰 · 첫 응답까지",
+        "38.80초"
+      ],
+      [
+        "입력 처리 속도",
+        "2,322.85 토큰/초"
+      ],
+      [
+        "256토큰 생성까지 전체 시간",
+        "41.10초"
+      ],
+      [
+        "입력 처리 포함 출력 속도",
+        "6.23 토큰/초"
+      ],
+      [
+        "MLX 최대 할당량 · 9만 토큰",
+        "22.37 GB"
+      ],
+      [
+        "측정 조건",
+        "DeepSeek와 같은 한국어 소설과 지시문. 각 토크나이저로 입력 9만 토큰을 맞췄습니다. 워밍업 후 1회, temperature 0, 추론 꺼짐, 새 KV 캐시, DFlash2 꺼짐."
+      ],
+      [
+        "기존 21토큰 단문 · 3회 디코딩 중앙값",
+        "149.84 토큰/초"
+      ],
+      [
+        "단문 · 질문",
+        "대한민국의 수도는 어디인가요? 한 문장으로 답하세요."
+      ],
+      [
+        "단문 · 응답",
+        "대한민국의 수도는 서울입니다."
+      ],
+      [
+        "단문 · 출력 토큰 수 · 종료 토큰 포함",
+        "7 / 7 / 7"
+      ],
+      [
+        "단문 · 모델 로딩 · RAM 디스크",
+        "1.50초"
+      ],
+      [
+        "단문 · 첫 토큰까지 · 실행 순서",
+        "4.210 / 0.054 / 0.061초"
+      ],
+      [
+        "단문 · 첫 토큰 이후 디코딩",
+        "121.60 / 157.96 / 149.84 토큰/초"
+      ],
+      [
+        "단문 · 입력 처리 포함 전체 생성 시간",
+        "4.261 / 0.094 / 0.103초"
+      ],
+      [
+        "단문 · MLX 최대 할당량",
+        "18.30 GB"
+      ],
+      [
+        "단문 · 실행 조건",
+        "MLX-LM 0.32.2 · 모델 1회 로드 · 요청별 새 KV 캐시 · 추론 강도 none · 그리디 디코딩 · DFlash2 꺼짐"
+      ]
+    ],
+    "comparison": {
+      "shortDecode": 186.5405107790333,
+      "shortFirst": 0.18392783300078008,
+      "shortTotal": 1.5527634579921141,
+      "longDecode": 111.14679189540549,
+      "longFirst": 38.80244775000028,
+      "longTotal": 41.099354749996564
+    }
+  },
+  {
+    "id": "deepseek-1214-computer-use",
+    "group": "text",
+    "model": "DeepSeek V4.1 Flash 1214 · DS4 Q2",
+    "parameters": "IQ2_XXS · Q2_K · 비전 인코더",
+    "parameterNote": "실행 ID · DeepSeek-V4.1-Flash-1214-DS4-Q2 · 컨텍스트 131,072토큰",
+    "parameterSource": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "detailPage": "text/deepseek-1214/computer-use/",
+    "runtime": "MLX-Serve 26.12.2 · mlx-gguf · DSpark",
+    "metric": "2/3",
+    "unit": "화면 조작 성공 · 추론 low",
+    "context": "컴퓨터 유즈 · 화면만 보고 보고서와 상품 재고를 찾았습니다. 장바구니는 별도 OpenCode 시험에서 브라우저 도구로 완료했습니다.",
+    "highlights": [
+      [
+        "보고서 확인 코드",
+        "12.78초 · 일치"
+      ],
+      [
+        "Solar Rings 재고",
+        "24.75초 · 18점"
+      ]
+    ],
+    "rows": [
+      [
+        "화면 좌표로 장바구니 담기",
+        "수량 변경 전 중단 · 51.15초"
+      ],
+      [
+        "OpenCode + Playwright",
+        "Blue Hour 2점 · 84,000원 확인"
+      ],
+      [
+        "시험 범위",
+        "오프라인 9회와 브라우저 도구 1회 · 실제 주문 없음"
+      ]
+    ],
+    "files": [
+      [
+        "화면 25단계와 클릭 좌표 보기",
+        "text/deepseek-1214/computer-use/#steps"
+      ],
+      [
+        "장바구니 성공 기록",
+        "text/deepseek-1214/computer-use/#browser"
+      ]
+    ],
+    "modelIds": [
+      "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+      "Computer Use",
+      "OpenCode",
+      "Playwright",
+      "OSWorld",
+      "컴퓨터 사용"
+    ]
+  },
+  {
+    "id": "deepseek-1214",
+    "group": "text",
+    "model": "DeepSeek V4.1 Flash 1214 · AtomicChat",
+    "parameters": "IQ2_XXS · Engram Q3_K",
+    "parameterNote": "실행 ID · AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K · Uncensored GSQ-RCO · 7개 GGUF 합계 207.57GiB",
+    "parameterSource": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF",
+    "detailPage": "text/deepseek-1214/",
+    "runtime": "MLX-Serve 26.12.2 · llama · DSpark 꺼짐",
+    "metric": "50.8",
+    "unit": "토큰/초 · 8K 중앙값",
+    "context": "8K 한국어 안내문 3종 · 각 256토큰 생성. 128K에서 같은 주제 한 편은 52.1토큰/초.",
+    "highlights": [
+      [
+        "128K 조회",
+        "130,537토큰 · 3/3 정답"
+      ],
+      [
+        "최대 관측 RSS",
+        "8K 138.8 · 128K 199.3GiB"
+      ]
+    ],
+    "rows": [
+      [
+        "128K 첫 텍스트",
+        "265.65초 · 도서 목록 16,308행"
+      ],
+      [
+        "OpenCode · 128K",
+        "상품 2,010개 중 단가 3개 모두 정답 · 34.6초"
+      ],
+      [
+        "8K 로드 시간",
+        "73.5초"
+      ],
+      [
+        "8K 첫 텍스트 중앙값",
+        "301ms"
+      ],
+      [
+        "8K 추론 끔 → low",
+        "5/12 → 12/12 · low 완료 중앙값 5.4초"
+      ],
+      [
+        "8K 도서 조회",
+        "7,680토큰 · 1/1 정답 · 첫 텍스트 14.31초"
+      ],
+      [
+        "DS4 Q2 비교",
+        "60.4토큰/초 · low 8/12 · 실행 환경 차이 있음"
+      ]
+    ],
+    "files": [
+      [
+        "8K·128K 실측과 모델 4종 전체 이름",
+        "text/deepseek-1214/"
+      ],
+      [
+        "OpenCode 쇼핑몰·가격 조회 결과",
+        "text/deepseek-1214/#opencode"
+      ]
+    ],
+    "modelIds": [
+      "AtomicChat-DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-Engram-Q3_K",
+      "DeepSeek-V4.1-Flash-1214-DS4-Q2",
+      "AtomicChat-DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-IQ2_XS",
+      "AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF"
+    ]
+  },
+  {
+    "id": "deepseek",
+    "parameters": "552B 백본 · 활성 8B / 16B",
+    "parameterNote": "9만 토큰 시험 ID · DeepSeek-V4.1-Flash-1017-iQ-MLX-3.0bpw · 입력 처리 시 8B, 출력 생성 시 16B 활성. Engram 196B 별도.",
+    "parameterSource": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+    "group": "text",
+    "model": "DeepSeek V4.1 Flash 1017 · iQ MLX",
+    "runtime": "MLX-Serve · iQ 3.0 bpw",
+    "metric": "65.51",
+    "unit": "토큰/초 · 디코딩",
+    "bar": 65.51,
+    "context": "DeepSeek 단독 실행 · 입력 90,000토큰 · 출력 256토큰",
+    "rows": [
+      [
+        "90,000토큰 · 첫 토큰까지",
+        "23.57초"
+      ],
+      [
+        "90,000토큰 · 입력 처리",
+        "3,827.13 토큰/초"
+      ],
+      [
+        "90,000토큰 · 요청 전체",
+        "27.48초"
+      ],
+      [
+        "511토큰 · 출력 속도",
+        "65.98 토큰/초"
+      ],
+      [
+        "511토큰 · 첫 토큰 / 전체",
+        "0.46 / 4.34초"
+      ],
+      [
+        "이번 실행 조건",
+        "캐시 0토큰 · 생각 모드 끔 · 서버의 프롬프트 조회 디코딩 켜짐"
+      ],
+      [
+        "이전 긴 문맥 47회 · 출력 중앙값 / 범위",
+        "64.0 / 31.1~65.2 토큰/초"
+      ],
+      [
+        "입력 처리 속도 중앙값",
+        "2,564.9 토큰/초"
+      ],
+      [
+        "입력 92,366 / 출력 4,660인 실행",
+        "출력 56.5 토큰/초"
+      ],
+      [
+        "입력 30토큰 · 콜드 / 반복 테스트",
+        "13.08 / 82.31 토큰/초"
+      ]
+    ],
+    "comparison": {
+      "shortDecode": 65.98,
+      "shortFirst": 0.463,
+      "shortTotal": 4.344,
+      "longDecode": 65.51,
+      "longFirst": 23.572,
+      "longTotal": 27.48
+    },
+    "modelIds": [
+      "DeepSeek-V4.1-Flash-1017-iQ-MLX-3.0bpw"
+    ],
+    "files": [
+      [
+        "DeepSeek V4.1 Flash 1017·1214 모델 구분",
+        "text/deepseek-1214/#models"
+      ]
+    ]
+  },
+  {
+    "id": "inkling",
+    "parameters": "26.4B 전체 · 활성 3.4B",
+    "parameterNote": "레이어 반복을 포함하면 토큰당 가중치 활성화는 5.4B입니다.",
+    "parameterSource": "https://thinkingmachines.ai/model-card/inkling-2-mini/",
+    "group": "text",
+    "model": "Inkling 2 Mini",
+    "runtime": "MLX-VLM · Hermes 소설 작업",
+    "metric": "33.8",
+    "unit": "토큰/초 · 디코딩",
+    "bar": 33.8,
+    "context": "입력 91,735 토큰 · 캐시 없음",
+    "rows": [
+      [
+        "한국어 에이전트 작업 · 15회",
+        "15회 성공"
+      ],
+      [
+        "응답 파서 수정 후 재측정",
+        "성공 작업 중앙값 22.03초 (이전 23.06초). 109턴 중 최종 JSON 6건 복원, 빈 본문 8건."
+      ],
+      [
+        "입력 약 9만 토큰 · 6회",
+        "33.0~34.4 토큰/초"
+      ],
+      [
+        "첫 토큰까지",
+        "59.88초"
+      ],
+      [
+        "출력 159토큰 포함 요청 전체",
+        "64.64초"
+      ],
+      [
+        "전체 시간을 포함한 출력 속도",
+        "2.46 토큰/초"
+      ],
+      [
+        "입력 약 3.6천 토큰 · 출력 160~170토큰",
+        "40.1~41.0 토큰/초"
+      ]
+    ]
+  },
+  {
+    "id": "qwen27",
+    "parameters": "27B 언어 모델",
+    "parameterNote": "공식 언어 모델 파라미터 수이며 비전 인코더는 별도입니다.",
+    "parameterSource": "https://huggingface.co/Qwen/Qwen3.8-27B",
+    "group": "text",
+    "model": "Qwen3.8 27B",
+    "runtime": "MLX-Serve · Uncensored 8-bit",
+    "metric": "29.8",
+    "unit": "토큰/초 · 중앙값",
+    "bar": 29.8,
+    "context": "이미지 캡션 · 입력 106~171 토큰 · 11회",
+    "rows": [
+      [
+        "출력 속도 범위",
+        "27.7~31.5 토큰/초"
+      ],
+      [
+        "출력 124~140토큰 · 요청 전체",
+        "4.10~6.11초"
+      ],
+      [
+        "입력 캐시",
+        "11회 중 9회 사용"
+      ],
+      [
+        "긴 문맥",
+        "같은 조건의 실측 기록 없음"
+      ]
+    ]
+  },
+  {
+    "id": "qwen-flash-next",
+    "parameters": "125B 언어 모델 · 활성 6B",
+    "parameterNote": "N-gram 임베딩 51B와 다중 토큰 예측 모듈 4B는 별도입니다. 실측에 쓴 4-bit 체크포인트의 다운로드 크기는 약 111.5GB입니다.",
+    "parameterSource": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+    "group": "text",
+    "model": "Qwen3.8 Flash-Next",
+    "runtime": "MLX-VLM · 4-bit",
+    "metric": "41.35",
+    "unit": "토큰/초 · 디코딩",
+    "context": "입력 90,000토큰 · 캐시 없음 · 출력 256토큰",
+    "rows": [
+      [
+        "90,000토큰 · 첫 토큰까지",
+        "43.88초"
+      ],
+      [
+        "90,000토큰 · 입력 처리 속도",
+        "2,051.54 토큰/초"
+      ],
+      [
+        "90,000토큰 · 출력 256토큰 포함 전체",
+        "50.08초"
+      ],
+      [
+        "512토큰 · 출력 속도",
+        "60.8 토큰/초"
+      ],
+      [
+        "512토큰 · 첫 토큰 / 전체",
+        "0.35 / 4.57초"
+      ],
+      [
+        "90,000토큰 · MLX 최대 메모리",
+        "119.64 GB"
+      ]
+    ],
+    "bar": 41.35,
+    "comparison": {
+      "shortDecode": 60.8,
+      "shortFirst": 0.354,
+      "shortTotal": 4.567,
+      "longDecode": 41.35,
+      "longFirst": 43.875,
+      "longTotal": 50.079
+    }
+  },
+  {
+    "id": "muse-glimmer-4bit-8bit",
+    "group": "text",
+    "model": "Muse Glimmer 1.5 30B · 4비트와 8비트 비교",
+    "parameters": "29.78B · Dense",
+    "parameterNote": "4비트 16.24GB(ExecuTorch INT4) · 8비트 29.61GB(GGUF Q8_0)",
+    "parameterSource": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "detailPage": "text/muse-glimmer-1-5/4bit-8bit/",
+    "runtime": "Muse Inference INT4 · llama.cpp Q8_0 · 모두 DFlash 켬",
+    "metric": "49.1 : 36.1",
+    "unit": "토큰/초 · 4비트 : 8비트 · 한국어 생성",
+    "context": "OpenCode 개발 과제는 둘 다 만점이고 4비트가 1.5배 빨리 끝냈습니다. 어려운 60문제에서는 8비트가 5개 더 맞혔습니다. 개발·글쓰기·긴 문서는 4비트, 계산·논리는 8비트를 추천합니다.",
+    "rows": [
+      [
+        "코드 생성 4비트 / 8비트",
+        "131.9 / 113.8토큰/초"
+      ],
+      [
+        "19,511토큰 입력 후 첫 토큰",
+        "9.40초 / 17.50초"
+      ],
+      [
+        "생성 문제 60개 정답",
+        "53 / 58"
+      ],
+      [
+        "기본 21문제 × 2회 정답",
+        "41 / 42"
+      ],
+      [
+        "OpenCode 개발 과제 12회 · 평균 시간",
+        "모두 만점 · 37 / 55초"
+      ],
+      [
+        "최대 상주 메모리",
+        "17.9 / 32.0GiB"
+      ]
+    ],
+    "files": [
+      [
+        "용도별 추천",
+        "text/muse-glimmer-1-5/4bit-8bit/#guide"
+      ],
+      [
+        "속도 비교",
+        "text/muse-glimmer-1-5/4bit-8bit/#speed"
+      ],
+      [
+        "유형별 정답률",
+        "text/muse-glimmer-1-5/4bit-8bit/#quality"
+      ],
+      [
+        "OpenCode 개발 과제",
+        "text/muse-glimmer-1-5/4bit-8bit/#opencode"
+      ],
+      [
+        "문제별 결과",
+        "text/muse-glimmer-1-5/4bit-8bit/#items"
+      ]
+    ],
+    "modelIds": [
+      "Muse Glimmer",
+      "뮤즈 글리머",
+      "뮤즈",
+      "글리머",
+      "메타",
+      "4비트",
+      "8비트",
+      "INT4",
+      "Q8_0",
+      "GGUF",
+      "양자화",
+      "DFlash",
+      "OpenCode"
+    ]
+  },
+  {
+    "id": "hy4-1-flash-opencode",
+    "group": "text",
+    "model": "Hy4.1-flash · OpenCode 쇼핑몰 개발",
+    "parameters": "218.94B · MoE · 활성 약 12B",
+    "parameterNote": "Q4_K_M GGUF 137.7 GB · 실제 평균 5.03비트. 이미지 인코더와 DFly 제외",
+    "parameterSource": "https://huggingface.co/tencent/Hy4.1-flash",
+    "detailPage": "text/hy4-1-flash-opencode/",
+    "runtime": "llama.cpp · Metal · OpenCode CLI 1.19.6",
+    "metric": "25.47",
+    "unit": "출력 토큰/초 · 코딩 중",
+    "context": "GLM-5.4와 같은 쇼핑몰 과제를 19분 36초에 완성했습니다. 모바일 화면 결함은 증상을 알려주자 모델이 직접 고쳤습니다.",
+    "rows": [
+      [
+        "짧은 입력 출력 속도",
+        "50.7토큰/초 · 512토큰 입력"
+      ],
+      [
+        "새 입력 처리",
+        "759.73토큰/초 · 코딩 중"
+      ],
+      [
+        "서버 메모리 할당",
+        "143.58 GiB · 131,072토큰 설정"
+      ],
+      [
+        "쇼핑몰 최종 검증",
+        "27/27 · 데스크톱과 모바일"
+      ],
+      [
+        "가계부 API 검증",
+        "30/30 · 12분 19초"
+      ],
+      [
+        "이미지·짧은 영상 입력",
+        "동작 확인"
+      ]
+    ],
+    "files": [
+      [
+        "GLM-5.4와 비교",
+        "text/hy4-1-flash-opencode/#compare"
+      ],
+      [
+        "완성된 쇼핑몰",
+        "text/hy4-1-flash-opencode/shop/index.html"
+      ],
+      [
+        "양자화 구성",
+        "text/hy4-1-flash-opencode/#quant"
+      ],
+      [
+        "변환과 실행 방법",
+        "text/hy4-1-flash-opencode/#run"
+      ]
+    ],
+    "modelIds": [
+      "Hy4.1-flash",
+      "Hy4.1 flash",
+      "Hy4.1",
+      "HY 4.1",
+      "Hunyuan",
+      "훈위안",
+      "Tencent",
+      "텐센트",
+      "Q4_K_M",
+      "OpenCode",
+      "오픈코드",
+      "코딩",
+      "쇼핑몰",
+      "llama.cpp"
+    ],
+    "bar": 25.47
+  },
+  {
+    "id": "ideogram-46",
+    "detailPage": "image/ideogram-46/",
+    "group": "image",
+    "model": "Ideogram 4.6 dev · 이미지 생성과 편집",
+    "runtime": "Mac Studio M5 Ultra · 256GB · PyTorch MPS · BF16",
+    "parameters": "9.3B · 이미지 생성 모델",
+    "parameterNote": "텍스트 인코더와 VAE, Magic Prompt 어댑터를 포함한 로컬 파일은 약 38GB입니다.",
+    "parameterSource": "https://github.com/ideogram-oss/ideogram4.6#model-zoo",
+    "metric": "5.81",
+    "unit": "초 · 640×640 제품 사진 1장",
+    "context": "한글 포스터, 로고 교체, 연속 편집, 여러 사진 합성 등 28건을 실행했습니다. 모델 로딩을 제외한 한 번의 호출과 저장 시간입니다. 가상 피팅은 별도로 비교했습니다.",
+    "highlights": [
+      [
+        "성공",
+        "24건"
+      ],
+      [
+        "부분 성공",
+        "3건"
+      ],
+      [
+        "4K 중단",
+        "1건"
+      ]
+    ],
+    "rows": [
+      [
+        "기본 설정",
+        "12스텝 · 시드 42. 같은 입력으로 다시 생성한 5.15초 결과는 첫 이미지와 픽셀까지 일치했습니다."
+      ],
+      [
+        "한글·영문",
+        "한글 포스터 ‘봄의 정원’ 6.85초 · 가방의 BLOOM을 NOVA로 교체 6.63초"
+      ],
+      [
+        "사진 세 장 합성",
+        "가방과 장화, 주전자를 지정한 위치에 배치했습니다. 864×576 · 11.99초"
+      ],
+      [
+        "편집 한계",
+        "선글라스를 추가한 자리에 얼룩이 남았고 수채화와 포스터 스타일은 일부만 반영됐습니다."
+      ],
+      [
+        "4K UHD",
+        "3840×2160 생성 중 시스템 스왑 사용량이 약 35GB까지 늘어 중단했습니다."
+      ],
+      [
+        "가상 피팅",
+        "의상만 분리한 원피스 피팅은 웹 요청 기준 66.97초가 걸렸습니다. 모델 로딩을 포함합니다."
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "image",
+        "path": "image/ideogram-46/22-three.png",
+        "label": "사진 세 장 합성 · 가방은 왼쪽, 장화는 오른쪽, 주전자는 앞쪽에 배치했습니다.",
+        "fileNote": "PNG · 495 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/image/ideogram-46/22-three.png"
+      }
+    ],
+    "files": [
+      [
+        "28건 결과와 프롬프트 보기",
+        "image/ideogram-46/"
+      ],
+      [
+        "FASHN과 가상 피팅 비교",
+        "image/ideogram-46/#fitting"
+      ],
+      [
+        "공식 모델과 라이선스",
+        "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev"
+      ]
+    ]
+  },
+  {
+    "id": "fashn-vton-15",
+    "group": "image",
+    "model": "FASHN VTON 1.5 · 가상 피팅",
+    "runtime": "Mac Studio M5 Ultra · PyTorch MPS · FP32",
+    "parameters": "972M · 피팅 모델",
+    "parameterNote": "자세 추정에 DWPose, 인체 분할에 FASHN Human Parser를 사용했습니다.",
+    "parameterSource": "https://fashn.ai/research/vton-1-5",
+    "metric": "43.5",
+    "unit": "초 · 블랙 티셔츠 피팅",
+    "context": "인물에게 참고 의상을 입히는 작업을 착용 사진과 제품 사진으로 시험했습니다. 웹 서버 시간은 모델을 올려 둔 상태에서 요청을 보내 PNG를 받기까지 측정했습니다.",
+    "rows": [
+      [
+        "공통 설정",
+        "30스텝 · CFG 1.5 · 시드 42 · segmentation-free 모드"
+      ],
+      [
+        "블랙 티셔츠 · 착용 사진",
+        "웹 요청 43.53초 · 576×864. 별도 CLI 실행은 모델 로딩과 파일 저장 포함 48.59초였고, 그중 샘플링에 약 37초가 걸렸습니다."
+      ],
+      [
+        "화이트 스커트 · 제품 사진",
+        "웹 요청 43.39초 · 576×823. 데님 쇼츠가 흰색 프릴이 겹친 스커트로 바뀌었습니다."
+      ],
+      [
+        "실행 환경",
+        "인체 분할과 자세 추정은 CPU에서, 피팅 모델은 Apple GPU에서 실행했습니다. 위치 임베딩의 배정밀도 계산은 CPU에서 처리했습니다."
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "image",
+        "path": "image/fashn-vton-15/tee.jpg",
+        "label": "블랙 티셔츠 · 가슴의 로고가 몸 각도를 따랐고 왼쪽 창문의 밝기도 변했습니다.",
+        "fileNote": "JPG · 152 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/image/fashn-vton-15/tee.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "image/fashn-vton-15/skirt.jpg",
+        "label": "화이트 스커트 · 허리 밴드와 프릴이 반영됐습니다. 휴대폰을 든 손과 분홍 상의가 유지됐습니다.",
+        "fileNote": "JPG · 92 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/image/fashn-vton-15/skirt.jpg"
+      }
+    ],
+    "files": [
+      [
+        "FASHN 공식 추론 코드",
+        "https://github.com/fashn-AI/fashn-vton-1.5"
+      ],
+      [
+        "모델 가중치",
+        "https://huggingface.co/fashn-ai/fashn-vton-1.5"
+      ],
+      [
+        "공식 샘플로 피팅해 보기",
+        "https://huggingface.co/spaces/fashn-ai/fashn-vton-1.5"
+      ]
+    ]
+  },
+  {
+    "id": "ming-image-design-layer",
+    "detailPage": "image/ming-image-02/studio/",
+    "group": "image",
+    "model": "Ming-Image 0.2 Design-Layer",
+    "runtime": "Swift / MLX · 8비트 · RGBA 레이어 분해",
+    "parameters": "약 6.15B · DiT",
+    "parameterNote": "실행한 체크포인트의 DiT 가중치와 편향을 집계했습니다. 모델 전체 다운로드 용량은 28.3 GB입니다.",
+    "parameterSource": "https://huggingface.co/mlx-community/Ming-Image-0.2-Design-Layer-8bit",
+    "metric": "69.0",
+    "unit": "초 · 캐릭터 11개 레이어 분해",
+    "context": "공식 예제 3종을 각각 1회 실행했습니다. 생성 시간은 모델 준비 후 분해 요청부터 PNG 데이터 반환까지입니다.",
+    "rows": [
+      [
+        "공통 설정",
+        "512 해상도 버킷 · 12스텝 · CFG 2.0 · 시드 42"
+      ],
+      [
+        "S4 크리스마스 포스터 · 448×544",
+        "47.4초 · 6장 · 재합성 PSNR 25.1 dB"
+      ],
+      [
+        "S6 캐릭터 리깅 · 430×576",
+        "69.0초 · 11장 · 재합성 PSNR 30.1 dB"
+      ],
+      [
+        "S8 바운딩 박스 · 576×430",
+        "40.9초 · 6장 · 재합성 PSNR 21.5 dB"
+      ],
+      [
+        "재합성 PSNR",
+        "출력 레이어를 뒤에서 앞으로 겹친 이미지와 출력 크기로 맞춘 입력 원본을 비교했습니다."
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "image",
+        "path": "image/ming-image-02/christmas.png",
+        "label": "포스터 · 글자, 리본, 트리, 장식, 솔가지, 배경이 나뉘었습니다.",
+        "fileNote": "PNG · 327 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/image/ming-image-02/christmas.png"
+      },
+      {
+        "kind": "image",
+        "path": "image/ming-image-02/rigging.png",
+        "label": "캐릭터 · 앞머리와 뒷머리의 겹침 순서가 맞았습니다. 눈썹 레이어에는 볼터치도 포함됐습니다.",
+        "fileNote": "PNG · 195 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/image/ming-image-02/rigging.png"
+      },
+      {
+        "kind": "image",
+        "path": "image/ming-image-02/bbox.png",
+        "label": "바운딩 박스 · 고양이, 꽃병, 책, 액자, 조명이 분리됐습니다. 조명을 지운 배경에 흐릿한 음영이 남았습니다.",
+        "fileNote": "PNG · 314 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/image/ming-image-02/bbox.png"
+      }
+    ],
+    "files": [
+      [
+        "내 이미지 첨부하고 레이어 분해하기",
+        "image/ming-image-02/studio/"
+      ],
+      [
+        "원본 레이어 PNG 23장, 화면 캡처 3장, 설정 및 실행 로그 (ZIP)",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/image/ming-image-02/Ming-Image-8bit-results.zip"
+      ]
+    ]
+  },
+  {
+    "id": "h3-image",
+    "parameters": "약 20.11B · Pruned DiT",
+    "parameterNote": "실측에 쓴 Pruned INT8 체크포인트의 가중치와 편향을 집계했습니다.",
+    "parameterSource": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image",
+    "group": "image",
+    "model": "MiniMax H3 Image",
+    "runtime": "H3 Image MLX · ComfyUI",
+    "metric": "15.53",
+    "unit": "초 · 512×512 생성",
+    "context": "512×512 이미지 1장 · 저장 포함 그래프 실행",
+    "rows": [
+      [
+        "512×512 생성 · 직접 MLX CLI",
+        "23.11초"
+      ],
+      [
+        "512×512 이미지 편집",
+        "25.08초"
+      ],
+      [
+        "1,024×1,024 생성 · 2회",
+        "21.00 / 21.44초"
+      ],
+      [
+        "4,096×2,304 생성",
+        "85.09초"
+      ],
+      [
+        "4,096×4,096 생성",
+        "145.03초"
+      ]
+    ]
+  },
+  {
+    "id": "snapref-moss",
+    "group": "image",
+    "model": "SnapRef Moss PRE1 · 캐릭터 참조",
+    "runtime": "ComfyUI 0.46.0 · PyTorch MPS · BF16",
+    "parameters": "약 5.08B · 기반 DiT",
+    "parameterNote": "MOSS-Image-Base 생성기 기준입니다. 참조에는 SnapRef Moss PRE1 어댑터(363 MB)를 추가했습니다.",
+    "parameterSource": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base",
+    "metric": "63.19",
+    "unit": "초 · 참조 1장으로 카페 장면 생성",
+    "context": "한 캐릭터로 카페와 해변을 생성했습니다. 프롬프트에는 장소·포즈·구도만 적었습니다. 카페에서는 같은 시드로 참조의 유무만 바꿨습니다.",
+    "samples": [
+      {
+        "kind": "image",
+        "path": "image/snapref-moss/comparison.jpg",
+        "label": "위는 참조 원본과 참조 없는 카페, 아래는 같은 캐릭터를 참조한 카페와 해변입니다. 이미지를 누르면 확대할 수 있습니다.",
+        "fileNote": "JPG · 248 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/image/snapref-moss/comparison.jpg"
+      }
+    ],
+    "rows": [
+      [
+        "카페 · 참조 끔",
+        "83.64초. 검은 옷에 머리를 묶은 실사풍 인물이 나왔습니다."
+      ],
+      [
+        "카페 · 참조 켬",
+        "63.19초. 민트 단발, 검은 별핀, 노란 겉옷, 붉은 스카프가 나타났습니다. 얼굴 명암은 원본보다 입체적입니다."
+      ],
+      [
+        "해변 · 참조 켬",
+        "68.45초. 뒤돌아보는 포즈와 노을 배경에서도 스카프와 겉옷 색이 유지됐습니다. 얼굴은 실사풍으로 바뀌었고 별핀은 식별하기 어렵습니다."
+      ],
+      [
+        "생성 조건",
+        "768×768 · 시드 46029 · Euler / simple · 28스텝 · CFG 4 · Strength 1.0 · Fidelity 1.0. 참조 원본은 MOSS-Image-SFT로 생성했고 배경 제거 없이 사용했습니다."
+      ],
+      [
+        "측정 범위",
+        "Mac Studio M5 Ultra에서 ComfyUI가 기록한 실행 시간입니다. 대조군을 처음 실행한 뒤 카페와 해변을 한 번씩 생성했습니다. 캐릭터 1명의 사례로, 참조 기능의 속도 차이나 전체 재현율을 추정하기에는 부족합니다."
+      ]
+    ],
+    "files": [
+      [
+        "실측에 사용한 카페 워크플로 (ComfyUI JSON)",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/image/snapref-moss/cafe-workflow.json"
+      ],
+      [
+        "워크플로 입력 이미지 (mint-explorer.png)",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/image/snapref-moss/mint-explorer.png"
+      ],
+      [
+        "SnapRef Moss PRE1 모델과 설치 안내",
+        "https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1"
+      ]
+    ]
+  },
+  {
+    "id": "moss",
+    "parameters": "약 5.08B · DiT",
+    "parameterNote": "MOSS-Image-Base 체크포인트의 생성기 기준입니다.",
+    "parameterSource": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base",
+    "group": "image",
+    "model": "MOSS-Image-Base",
+    "runtime": "MLX 이미지 API · ComfyUI / MPS",
+    "metric": "10.59",
+    "unit": "초 · 512×512 API 요청",
+    "context": "512×512 이미지 1장 · API 응답까지",
+    "rows": [
+      [
+        "API 별도 요청 2회",
+        "57.10 / 57.58초"
+      ],
+      [
+        "ComfyUI 첫 이미지 요청",
+        "46.1초"
+      ],
+      [
+        "ComfyUI 후속 이미지 요청 · 3회",
+        "각 30.1초"
+      ],
+      [
+        "Qwen 캡션 포함 512×512 · 50단계",
+        "35.10초"
+      ]
+    ]
+  },
+  {
+    "id": "coastline-skate",
+    "detailPage": "game/coastline-skate/",
+    "group": "game",
+    "model": "Coastline Skate · 영상에서 모바일 3D 게임으로",
+    "runtime": "MiniMax H3 · RGB MoCap · Apple Vision · Three.js",
+    "parameters": "약 20.11B · H3 Pruned DiT",
+    "parameterNote": "H3는 레퍼런스 영상을 생성하고 RGB MoCap과 Apple Vision은 게임에 쓸 관절 동작을 추출했습니다.",
+    "parameterSource": "https://huggingface.co/multimodalart/MiniMax-H3-Pruned",
+    "metric": "5분 8초",
+    "unit": "24개 장면 · 모바일 세로 주행",
+    "context": "H3 영상에서 17개 관절의 동작을 추출해 스케이터에 적용했습니다. 원본과 실제 게임의 3.78 km 주행을 나란히 볼 수 있습니다.",
+    "files": [
+      [
+        "원본·게임 비교 및 측정 결과 보기",
+        "game/coastline-skate/"
+      ]
+    ],
+    "rows": [
+      [
+        "실행 환경",
+        "Mac Studio · Apple M5 Ultra · 통합 메모리 256 GB"
+      ],
+      [
+        "영상 라인 재현",
+        "실제 게임의 자동 주행으로 트릭 19회 착지 · 11,200점"
+      ],
+      [
+        "모션 전처리",
+        "14.375초 클립 19개 기준 중앙값. 인물 추적 31.15초, 관절·특징 추출 61.30초."
+      ]
+    ]
+  },
+  {
+    "id": "h3-game-sprites",
+    "group": "game",
+    "model": "MiniMax H3 FL2VA · 월광참 스프라이트",
+    "runtime": "ComfyUI · H3Anim · PyTorch MPS · Turbo 8-step LoRA",
+    "parameters": "20.11B · Pruned 기반 DiT",
+    "parameterNote": "파라미터 수는 기반 확산 모델 기준입니다. 로컬 생성에는 INT8 FL2VA 체크포인트를 사용했습니다.",
+    "parameterSource": "https://huggingface.co/multimodalart/MiniMax-H3-Pruned",
+    "metric": "49",
+    "unit": "프레임 · 질주 월광참 시트",
+    "context": "달리기 포즈에서 시작해 검을 뽑고, 베고, 다시 넣는 동작을 한 클립으로 생성했습니다. 원본 56프레임에서 49장을 골라 게임에서 30fps로 재생했습니다.",
+    "samples": [
+      {
+        "kind": "video",
+        "path": "game/h3-sprites/mooncut.mp4",
+        "label": "일반 월광참 · H3 생성 영상 · 768×768, 24fps",
+        "fileNote": "MP4 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/game/h3-sprites/mooncut.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "game/h3-sprites/running-gameplay.mp4",
+        "label": "질주 월광참 · 스프라이트를 적용한 실제 플레이 영상",
+        "fileNote": "MP4 · 678 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/game/h3-sprites/running-gameplay.mp4"
+      }
+    ],
+    "files": [
+      [
+        "질주 스프라이트 시트 (PNG)",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/game/h3-sprites/mina-running-mooncut.png"
+      ],
+      [
+        "프레임 좌표 (JSON)",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/game/h3-sprites/mina-running-mooncut.json"
+      ],
+      [
+        "H3 생성 설정 (JSON)",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/game/h3-sprites/generation.json"
+      ]
+    ],
+    "rows": [
+      [
+        "실행 환경",
+        "Apple GPU에서 ComfyUI와 H3Anim을 실행했습니다. FL2VA에 시작 이미지를 입력하고 8스텝으로 생성했습니다."
+      ],
+      [
+        "일반 월광참",
+        "768×768 · 73프레임 · 24fps · 시드 42"
+      ],
+      [
+        "질주 월광참 원본",
+        "640×640 · 56프레임 · 24fps · 시드 724937"
+      ],
+      [
+        "게임용 시트",
+        "512×512 투명 셀 49장 · 7행 × 7열 · 시트 3584×3584 · 재생 시간 1.63초"
+      ],
+      [
+        "모션별 프레임 수",
+        "대기 28장 · 걷기 32장 · 달리기 14장 · 발도 13장. 납도는 발도 프레임을 역순으로 재생합니다."
+      ],
+      [
+        "게임 입력과 타격",
+        "A·D로 달리는 중 Space를 누르면 이동 방향으로 벱니다. 질주 공격의 재생 프레임 13~17에서 전방 사거리에 들어온 수정에 한 번만 피해를 줍니다. 프레임 번호는 0부터 시작합니다."
+      ]
+    ]
+  },
+  {
+    "id": "dexter-lantern-reels",
+    "group": "game",
+    "model": "Dexter-1 0.8B · 등불 릴 플레이테스트",
+    "runtime": "Codex · Dexter MCP · MLX · Chromium",
+    "parameters": "0.8B",
+    "parameterNote": "Steelman Labs가 공개한 Dexter-1 모델 규모",
+    "parameterSource": "https://huggingface.co/SteelmanLabs/Dexter-1-0.8B",
+    "metric": "9",
+    "unit": "번째 밤 도달 · 7회 방어 성공",
+    "context": "잔잔한 물결 난이도 · 연속 원정 1회 · 전투는 게임의 자동 모드",
+    "rows": [
+      [
+        "심판의 안개기사",
+        "5번째 밤 처치 · 8/8 생존"
+      ],
+      [
+        "원정 결산",
+        "9번째 밤 전멸 · 처치 52 · 보급 구입 4"
+      ],
+      [
+        "포인터 지시",
+        "탐색 12회 + 연속 원정 96회"
+      ],
+      [
+        "동작 실행 중앙값",
+        "0.40초 · 실패와 재시도 포함"
+      ]
+    ],
+    "detailPage": "game/dexter-lantern-reels/index.html",
+    "samples": [
+      {
+        "kind": "image",
+        "path": "game/dexter-lantern-reels/shots/expedition2/night05-result.jpg",
+        "label": "5번째 밤 방어 성공",
+        "fileNote": "JPG · 79 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/game/dexter-lantern-reels/shots/expedition2/night05-result.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "game/dexter-lantern-reels/shots/expedition2/expedition-final.jpg",
+        "label": "9번째 밤 원정 결산",
+        "fileNote": "JPG · 67 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/game/dexter-lantern-reels/shots/expedition2/expedition-final.jpg"
+      }
+    ]
+  },
+  {
+    "id": "rgb-mocap",
+    "group": "video",
+    "model": "RGB MoCap · 2D 모션 캡처",
+    "runtime": "PyTorch 2.7.1 · Apple MPS · YOLOv8x / ViTPose / HMR2",
+    "parameterNote": "Mac 전용 포팅 버전 54338bc에서 기본 GVHMR 전처리를 실행했습니다.",
+    "parameterSource": "https://github.com/Deexv/RGBmocap-mac-version/tree/54338bc",
+    "metric": "59.76",
+    "unit": "초 · 인물 추적과 관절·영상 특징 추출 합계",
+    "context": "22.58초 안무 영상에서 677프레임 모두 인물을 검출하고, 한 사람의 2D 관절 17개를 추출했습니다.",
+    "rows": [
+      [
+        "측정 조건",
+        "2026.12.09 · macOS 27.2.1 · 1회"
+      ],
+      [
+        "입력 영상",
+        "1080×1920 · 60fps · 1,355프레임"
+      ],
+      [
+        "분석 영상",
+        "30fps · 677프레임"
+      ],
+      [
+        "인물 추적 · YOLO",
+        "23.80초"
+      ],
+      [
+        "2D 관절 및 영상 특징 추출 · ViTPose / HMR2",
+        "35.97초"
+      ],
+      [
+        "시간 집계",
+        "두 단계의 원시 경과시간 합산 · 영상 변환 및 비교본 인코딩 제외"
+      ],
+      [
+        "GVHMR 3D 재구성",
+        "미측정 · SMPL-X Neutral 모델 필요"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/rgb-mocap/dance-original-and-motion.mp4",
+        "label": "왼쪽은 원본 안무, 오른쪽은 추적한 한 사람의 2D 뼈대입니다.",
+        "fileNote": "MP4 · 20.1 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/rgb-mocap/dance-original-and-motion.mp4"
+      }
+    ],
+    "parameters": "모델 3종 · 합산 미측정",
+    "files": [
+      [
+        "원본 안무와 2D 뼈대 비교 영상 (MP4)",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/rgb-mocap/dance-original-and-motion.mp4"
+      ]
+    ]
+  },
+  {
+    "id": "h3-animal-swap",
+    "group": "video",
+    "model": "MiniMax H3 × RGB MoCap · 동물 캐릭터 스왑",
+    "detailPage": "video/h3-animal-swap/",
+    "runtime": "ViTPose-H · MPS · H3 Singularity V3 Turbo 4스텝",
+    "parameters": "Ref2VA Pruned INT8 · Character Swap Preprocessor Map",
+    "parameterNote": "Turbo와 Preprocessor Map LoRA를 강도 1.0으로 적용했습니다. 동물 전용 LoRA는 사용하지 않았습니다.",
+    "parameterSource": "https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/blob/main/docs/character-swap-preprocessor-map.md",
+    "modelIds": [
+      "동물 스왑",
+      "고양이",
+      "강아지",
+      "골든 리트리버",
+      "판다",
+      "댄스",
+      "모션 캡처",
+      "RGBmocap",
+      "animal swap",
+      "Alissonerdx"
+    ],
+    "metric": "89.90",
+    "unit": "초 · 한 마리에 동작을 옮긴 평균 시간",
+    "context": "같은 2D 관절 가이드로 두 발로 서는 동물 세 마리에게 5.88초의 안무를 옮겼습니다. 참조 영상 준비와 관절 추적을 제외한 ComfyUI 실행 시간입니다.",
+    "rows": [
+      [
+        "치즈 고양이",
+        "92.743초"
+      ],
+      [
+        "골든 리트리버",
+        "87.885초"
+      ],
+      [
+        "판다",
+        "89.059초"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/h3-animal-swap/compare.mp4",
+        "label": "왼쪽부터 원본 애니메이션, 치즈 고양이, 골든 리트리버, 판다입니다.",
+        "fileNote": "MP4 · 6.3 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-animal-swap/compare.mp4"
+      }
+    ],
+    "files": [
+      [
+        "동작별 재생과 캐릭터 참조 이미지",
+        "video/h3-animal-swap/"
+      ],
+      [
+        "동물 스왑 4분할 합본 MP4",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-animal-swap/compare.mp4"
+      ],
+      [
+        "측정값과 설정 CSV",
+        "video/h3-animal-swap/metrics.csv"
+      ]
+    ]
+  },
+  {
+    "id": "h3-rgb-mocap",
+    "group": "video",
+    "model": "MiniMax H3 × RGB MoCap · 전신 모션 캡처",
+    "detailPage": "video/h3-rgb-mocap/",
+    "runtime": "ViTPose-H · MPS · H3 Singularity V3 Turbo 4스텝",
+    "parameters": "Ref2VA Pruned INT8 · Character Swap Preprocessor Map",
+    "parameterNote": "Turbo와 Character Swap Preprocessor Map LoRA의 강도를 각각 1.0으로 설정했습니다.",
+    "parameterSource": "https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/blob/main/docs/character-swap-preprocessor-map.md",
+    "modelIds": [
+      "전신 모션캡처",
+      "동작 전이",
+      "안무",
+      "댄스",
+      "모션 캡쳐",
+      "RGBMotionCap",
+      "RGBmocap",
+      "Alissonerdx",
+      "ViTPose-H"
+    ],
+    "metric": "92.85",
+    "unit": "초 · 한 캐릭터에 동작을 옮긴 평균 시간",
+    "context": "5.88초짜리 애니메이션에서 뽑은 2D 관절 가이드로 두 캐릭터가 같은 춤을 추도록 했습니다. 관절 추적과 편집을 제외한 ComfyUI 실행 시간입니다.",
+    "rows": [
+      [
+        "애니메이션 원본",
+        "47.44초"
+      ],
+      [
+        "실사풍 댄서 / 판타지 기사",
+        "92.65초 / 93.05초"
+      ],
+      [
+        "점프 최고점",
+        "세 영상 모두 4.00초"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/h3-rgb-mocap/compare.mp4",
+        "label": "왼쪽부터 원본 애니메이션, 2D 관절 가이드, 실사풍 댄서, 판타지 기사입니다.",
+        "fileNote": "MP4 · 5.6 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-rgb-mocap/compare.mp4"
+      }
+    ],
+    "files": [
+      [
+        "4분할 합본과 발목 높이 그래프",
+        "video/h3-rgb-mocap/"
+      ],
+      [
+        "합본 MP4 바로 보기 · 5.3 MiB",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-rgb-mocap/compare.mp4"
+      ],
+      [
+        "실행 시간과 측정값 CSV",
+        "video/h3-rgb-mocap/metrics.csv"
+      ],
+      [
+        "141프레임 발목 높이 CSV",
+        "video/h3-rgb-mocap/ankles.csv"
+      ]
+    ]
+  },
+  {
+    "id": "h3-face-motion",
+    "group": "video",
+    "model": "MiniMax H3 Face Motion · 세 가지 감정",
+    "detailPage": "video/h3-face-motion/",
+    "runtime": "Google GNM v4 · Metal / MPS · H3 Singularity V3 Turbo 4스텝",
+    "parameters": "Ref2VA Pruned INT8 · Face Motion v1.0 384p",
+    "parameterNote": "Turbo와 Face Motion LoRA를 각각 강도 1.0으로 적용했습니다.",
+    "parameterSource": "https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/blob/main/docs/face-motion.md",
+    "modelIds": [
+      "페이스 모션",
+      "얼굴 모션",
+      "표정 전이",
+      "3D 애니메이션",
+      "Alissonerdx",
+      "분노",
+      "슬픔",
+      "웃음"
+    ],
+    "metric": "116.55",
+    "unit": "초 · 얼굴 한 명에 표정을 옮긴 평균 시간",
+    "context": "3D 애니메이션에서 추출한 분노·슬픔·웃음을 두 얼굴에 옮겼습니다. 각 영상은 7.29초이며, 표정 전이 시간은 GNM 추적을 제외한 ComfyUI 실행 시간입니다.",
+    "rows": [
+      [
+        "애니메이션 원본",
+        "60.21초"
+      ],
+      [
+        "금발 단발 / 보라색 긴 머리",
+        "120.65초 / 112.45초"
+      ],
+      [
+        "원본과 입 벌림 상관계수",
+        "두 얼굴 모두 0.977"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/h3-face-motion/compare.mp4",
+        "label": "왼쪽부터 애니메이션 원본, GNM 메시, 금발 단발, 보라색 긴 머리입니다.",
+        "fileNote": "MP4 · 7.6 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-face-motion/compare.mp4"
+      }
+    ],
+    "files": [
+      [
+        "감정별 재생과 입 벌림 그래프",
+        "video/h3-face-motion/"
+      ],
+      [
+        "생성 시간과 설정 CSV",
+        "video/h3-face-motion/metrics.csv"
+      ],
+      [
+        "175프레임 입 벌림 CSV",
+        "video/h3-face-motion/mouth.csv"
+      ]
+    ]
+  },
+  {
+    "id": "h3-singularity-v3",
+    "group": "video",
+    "model": "MiniMax H3 Singularity V3",
+    "detailPage": "video/h3-singularity-v3/",
+    "runtime": "ComfyUI · Apple MPS · Ref2VA / V3 20스텝 / V3 Turbo LoRA 4스텝",
+    "parameters": "Pruned INT8 · V3 19.53 GiB",
+    "parameterNote": "두 체크포인트 모두 INT8 ConvRot입니다. MPS에서 INT8 연산은 에뮬레이션으로 처리됐습니다.",
+    "parameterSource": "https://huggingface.co/DataifyResearch/Minimax-h3_Singularity_V3",
+    "modelIds": [
+      "싱귤래리티",
+      "ref2v_turbo_4step",
+      "H3 패밀리",
+      "CrispVAE BF16",
+      "크리스프 VAE",
+      "H3CrispVAEMetal",
+      "영상 디코더",
+      "LiteCa",
+      "라이트카",
+      "라이트캐시",
+      "특징 캐시",
+      "추론 가속",
+      "H3 V3 Turbo + CrispVAE + LiteCa"
+    ],
+    "metric": "3.55",
+    "unit": "배 · V3 20스텝 대비 Turbo 속도",
+    "context": "608×352 · 24fps · 5.17초씩 두 장면. V3 Turbo로 저장까지 걸린 시간이 286.42초에서 80.63초로 줄었습니다. 이륙하는 기체는 V3 20스텝이 끝까지 화면에 담았습니다.",
+    "rows": [
+      [
+        "수상비행기 · 원본 / V3 / Turbo",
+        "151.06 / 146.98 / 42.95초"
+      ],
+      [
+        "인물 · 원본 / V3 / Turbo",
+        "142.75 / 139.44 / 37.68초"
+      ],
+      [
+        "V3 Turbo · 두 장면 합산 시간 절감",
+        "71.8%"
+      ],
+      [
+        "CrispVAE · 별도 15초 실험",
+        "512×288에서 29.4% · 1280×736에서 10.2% 단축"
+      ],
+      [
+        "Turbo + CrispVAE에 LiteCa 추가 · 15초",
+        "512×288에서 57.67초 → 44.74초 · 22.4% 단축"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/h3-singularity-v3/compare.mp4",
+        "label": "위쪽은 원화와 원본 Ref2VA, 아래쪽은 V3와 V3 Turbo입니다.",
+        "fileNote": "MP4 · 13.8 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-singularity-v3/compare.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/h3-singularity-v3/liteca.mp4",
+        "label": "수상비행기 이륙 · 왼쪽은 Turbo 4스텝과 CrispVAE, 오른쪽은 LiteCa로 세 번째 스텝을 예측한 결과입니다.",
+        "fileNote": "MP4 · 886 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-singularity-v3/liteca.mp4"
+      }
+    ],
+    "files": [
+      [
+        "LiteCa · 비교 영상, 12회 측정값과 편수별 시간 계산",
+        "video/h3-singularity-v3/#liteca"
+      ],
+      [
+        "CrispVAE BF16 · 기본 VAE와 영상 비교",
+        "video/h3-singularity-v3/#crispvae"
+      ],
+      [
+        "장면별 시간과 움직임 비교",
+        "video/h3-singularity-v3/"
+      ],
+      [
+        "모델명 가리고 비교하기",
+        "video/h3-singularity-v3/blind.html"
+      ],
+      [
+        "여섯 번의 측정값 CSV",
+        "video/h3-singularity-v3/metrics.csv"
+      ]
+    ]
+  },
+  {
+    "id": "pi-h3",
+    "files": [
+      [
+        "pi-H3 1.0·1.5 설정과 숏드라마 제작 가이드 · 보안 점검",
+        "video/h3-pixelaigc/"
+      ]
+    ],
+    "parameters": "20.11B · Pruned 기반 DiT",
+    "parameterNote": "실측에 쓴 Pruned MiniMax H3 기반 모델 기준입니다. pi-H3 2단계 어댑터는 별도입니다.",
+    "parameterSource": "https://huggingface.co/multimodalart/MiniMax-H3-Pruned/blob/main/README.md",
+    "group": "video",
+    "model": "pi-H3",
+    "runtime": "ComfyUI · PyTorch SDPA · 2단계 DWD",
+    "metric": "24.41",
+    "unit": "초 · MP4 저장까지",
+    "context": "864×480 · 5.17초 · 24fps · 스테레오 오디오",
+    "rows": [
+      [
+        "동일 프롬프트에서 시드 변경 · 2회",
+        "24.41 / 24.42초"
+      ],
+      [
+        "첫 실행 · 모델 로딩 포함",
+        "45.38초"
+      ],
+      [
+        "이전 PyTorch SDPA 기록 · 2회",
+        "25.84 / 26.09초"
+      ],
+      [
+        "이전 기본 Attention 기록 · 2회",
+        "36.51 / 43.31초"
+      ],
+      [
+        "DeepSeek 실행 중 · 같은 해상도에서 반복",
+        "70.72초"
+      ],
+      [
+        "DeepSeek 실행 중 · 512×288 두 번",
+        "91.08 / 98.90초"
+      ]
+    ]
+  },
+  {
+    "id": "h3-character-swap",
+    "group": "video",
+    "model": "MiniMax H3 · 전신 인물 교체",
+    "runtime": "ComfyUI · Ref2VA INT8 · Character Swap LoRA v1.5 + Turbo",
+    "parameters": "Pruned Ref2VA · 미집계",
+    "parameterNote": "교체에는 Ref2VA를, 원본 영상과 참고 이미지 생성에는 H3 계열 TriPRISM을 사용했습니다.",
+    "parameterSource": "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA",
+    "metric": "156.7",
+    "unit": "초 · 전신 교체",
+    "context": "384×512 · 124프레임 · 24fps · 8스텝. 손을 흔들고 옆으로 걷는 5.17초 장면에서 은발과 노란 작업복이 끝까지 유지됐습니다.",
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/character-swap/compare-pan-pillar.mp4",
+        "label": "카메라 수평 이동과 기둥 가림 · 왼쪽 원본, 오른쪽 H3",
+        "fileNote": "MP4 · 965 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/character-swap/compare-pan-pillar.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/character-swap/compare-two-people.mp4",
+        "label": "두 사람 중 오른쪽 한 명만 교체 · 왼쪽 원본, 오른쪽 H3",
+        "fileNote": "MP4 · 1.3 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/character-swap/compare-two-people.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/character-swap/compare-h3-labeled.mp4",
+        "label": "왼쪽부터 원본, TriPRISM 교체본, 원본 배경을 합성한 결과",
+        "fileNote": "MP4 · 1.6 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/character-swap/compare-h3-labeled.mp4"
+      }
+    ],
+    "rows": [
+      [
+        "원본 영상 생성",
+        "52.2초 · 384×512, 24fps, 124프레임. 빨간 상의를 입은 가상 인물 한 명이 손을 흔든 뒤 옆으로 걷습니다."
+      ],
+      [
+        "교체할 인물의 참고 이미지 생성",
+        "12.0초 · H3로 5프레임을 생성해 마지막 프레임을 사용했습니다."
+      ],
+      [
+        "Ref2VA 전신 교체",
+        "156.7초(2분 37초) · er_sde, 8스텝. 원본 오디오를 사용했습니다."
+      ],
+      [
+        "동작 오차 · 손목 / 발목",
+        "2.0 / 1.5픽셀 · Apple Vision이 같은 시점에서 검출한 원본과 결과의 좌표 간 거리 중앙값(신뢰도 0.5 이상)."
+      ],
+      [
+        "기존 TriPRISM + 같은 Swap LoRA",
+        "139.9초 · 손목 2.7픽셀, 발목 3.7픽셀. 원본 배경을 합성하자 인물 밖 평균 RGB 절대 차이가 20.03에서 2.48로 줄었습니다(0~255)."
+      ],
+      [
+        "수평 이동과 기둥 가림 · TriPRISM",
+        "137.6초 · 원본에 수평 이동과 기둥을 합성했습니다. 기둥의 이동량은 원본 38픽셀, 결과 39픽셀이었고 인물이 기둥 뒤로 지나갔습니다."
+      ],
+      [
+        "두 사람 중 한 명 선택 · TriPRISM",
+        "181.5초 · 두 인물을 나란히 합성한 장면에서 오른쪽 인물만 바뀌고 왼쪽의 파란 옷과 동작은 유지됐습니다."
+      ],
+      [
+        "측정 범위",
+        "2026.11.28 · 조건별 1회. 시간은 각 ComfyUI 작업의 시작부터 출력 저장까지입니다. 빠른 춤, 손가락 세부 동작, 인물 간 교차, 장시간 영상은 추가 검증이 필요합니다."
+      ]
+    ]
+  },
+  {
+    "id": "wan-animate-swap",
+    "group": "video",
+    "model": "Wan 2.2 Animate · 전신 인물 교체",
+    "runtime": "ComfyUI · Animate-14B BF16 · Relight + LightX2V LoRA",
+    "parameters": "14B 모델 계열",
+    "parameterNote": "Wan 제작사의 Animate-14B 모델명을 따랐습니다.",
+    "parameterSource": "https://huggingface.co/Wan-AI/Wan2.2-Animate-14B",
+    "metric": "118.2",
+    "unit": "초 · 전신 교체",
+    "context": "384×512 · 81프레임 · 16fps · 6스텝. H3와 같은 원본과 인물 사진으로 노란 작업복, 손 흔들기, 옆걸음을 재현했습니다.",
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/character-swap/wan-retry.mp4",
+        "label": "교체 성공 · 블록 마스크와 검은 배경 입력, 6스텝",
+        "fileNote": "MP4 · 442 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/character-swap/wan-retry.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/character-swap/wan.mp4",
+        "label": "첫 실행 · 얼굴과 의상에 회색 실루엣이 남은 결과",
+        "fileNote": "MP4 · 496 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/character-swap/wan.mp4"
+      }
+    ],
+    "rows": [
+      [
+        "공통 입력",
+        "H3로 생성한 원본 영상(52.2초 소요)과 참고 이미지(12.0초 소요)를 재사용했습니다. Apple Vision으로 포즈와 인물 마스크를 추출했습니다."
+      ],
+      [
+        "교체 성공",
+        "118.2초(1분 58초) · 약 5.06초 분량. 인물 영역을 검게 지운 배경, 32픽셀 블록 마스크, LightX2V LoRA, Euler 6스텝을 사용했습니다."
+      ],
+      [
+        "동작 오차 · 손목 / 발목",
+        "5.1 / 9.0픽셀 · 16fps 결과를 24fps 원본의 가장 가까운 시점에 맞춰 H3와 같은 방법으로 측정했습니다."
+      ],
+      [
+        "첫 실행 · 교체 실패",
+        "774.3초(12분 54초) · 24fps, 121프레임, 20스텝. 회색으로 채운 인물 영역이 실루엣으로 남았습니다."
+      ],
+      [
+        "시간 비교 조건",
+        "2026.11.28 · 조건별 1회. ComfyUI 작업 시간이며 입력 전처리는 별도입니다. H3와 출력 프레임 수, FPS, 스텝 수가 다릅니다."
+      ]
+    ]
+  },
+  {
+    "id": "longcat",
+    "parameters": "약 15.85B · DiT",
+    "parameterNote": "실측에 쓴 BF16 체크포인트의 DiT 가중치와 편향을 집계했습니다.",
+    "parameterSource": "https://huggingface.co/meituan-longcat/LongCat-Video-Avatar-1.6",
+    "group": "video",
+    "model": "LongCat Video Avatar 1.6",
+    "runtime": "MLX · BF16 · 이미지와 오디오로 아바타 생성",
+    "metric": "124.5",
+    "unit": "초 · 전체 실행",
+    "context": "592×480 · 3.52초 · 한국어 음성 · 8단계",
+    "rows": [
+      [
+        "영상 생성 구간",
+        "121.1초"
+      ],
+      [
+        "다른 입력으로 3.72초 영상 생성",
+        "130.1초 전체"
+      ],
+      [
+        "기록된 MLX 최대 메모리",
+        "43.5 GB"
+      ]
+    ]
+  },
+  {
+    "id": "vidu-s3-editing-mini",
+    "group": "video",
+    "runtime": "PyTorch 2.15 · MPS · INT8 가중치를 BF16으로 풀어 실행",
+    "parameterSource": "https://huggingface.co/GensPI/Vidu-S3",
+    "detailPage": "video/vidu-s3/index.html",
+    "model": "Vidu S3 Editing Mini · 영상 속 인물·배경 교체",
+    "parameters": "12.8B 백본 + 6.5B 리파이너",
+    "parameterNote": "실측에 쓴 가중치 파일에서 집계했고 제작사 표와 같습니다. T5Gemma 텍스트 인코더와 VAE는 별도입니다.",
+    "metric": "549",
+    "unit": "초 · 30초 영상 전체 실행",
+    "context": "832×1248 · 720프레임 · 24fps · 음성 없음. 원본 영상의 동작을 유지하며 참고 이미지 두 장으로 인물과 배경을 바꿨습니다.",
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/vidu-s3/editing-compare.mp4",
+        "label": "왼쪽 원본, 오른쪽 결과 · 사이트용 축소본",
+        "fileNote": "MP4 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/editing-compare.mp4"
+      }
+    ],
+    "rows": [
+      [
+        "백본 생성",
+        "185초 · 181청크 × 1.02초"
+      ],
+      [
+        "리파이너 + 디코드",
+        "295초 · 181청크 × 1.63초"
+      ],
+      [
+        "텍스트 인코딩 · VAE 인코드 · 모델 로딩",
+        "14 + 12 + 31초"
+      ],
+      [
+        "최대 메모리",
+        "50.5 GB"
+      ],
+      [
+        "실시간 대비",
+        "약 18배 느림"
+      ],
+      [
+        "같은 입력의 첫 실행",
+        "573초"
+      ],
+      [
+        "조건",
+        "2026.12.08 · 공식 예제 1회 · 프리셋 512 · 시드 42 · NVIDIA 전용 코드를 MPS로 포팅"
+      ]
+    ]
+  },
+  {
+    "id": "vidu-s3-avatar-mini",
+    "group": "video",
+    "runtime": "PyTorch 2.15 · MPS · INT8 가중치를 BF16으로 풀어 실행",
+    "parameterSource": "https://huggingface.co/GensPI/Vidu-S3",
+    "detailPage": "video/vidu-s3/index.html",
+    "model": "Vidu S3 Avatar Mini · 사진과 음성으로 말하는 아바타",
+    "parameters": "19.2B 백본 + 12.9B 리파이너",
+    "parameterNote": "실측에 쓴 가중치 파일에서 집계했고 제작사 표와 같습니다. T5Gemma, DAC, Wav2Vec, VAE는 별도입니다.",
+    "metric": "517",
+    "unit": "초 · 30초 영상 전체 실행",
+    "context": "768×1376 · 721프레임 · 24fps · 음성 포함. 사진 한 장과 30초 음성, 10개 구간 프롬프트로 손짓과 표정을 지시했습니다. 한국어 음성으로도 같은 길이의 영상을 만들었습니다.",
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/vidu-s3/avatar.mp4",
+        "label": "영어 음성 · 30초 결과 · 사이트용 축소본",
+        "fileNote": "MP4 · 2.8 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/avatar.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/vidu-s3/avatar-korean.mp4",
+        "label": "한국어 음성(OmniVoice) · 30초 결과 · 사이트용 축소본",
+        "fileNote": "MP4 · 2.8 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/vidu-s3/avatar-korean.mp4"
+      }
+    ],
+    "rows": [
+      [
+        "백본 생성",
+        "165초 · 61청크 × 2.70초"
+      ],
+      [
+        "리파이너 + 디코드",
+        "244초 · 60청크 × 4.07초"
+      ],
+      [
+        "텍스트 인코딩 · 음성 인코딩 · 모델 로딩",
+        "16 + 29 + 55초"
+      ],
+      [
+        "최대 메모리",
+        "51.2 GB"
+      ],
+      [
+        "실시간 대비",
+        "약 17배 느림"
+      ],
+      [
+        "4초 영상",
+        "100초 · 97프레임"
+      ],
+      [
+        "한국어 음성 · 30초 영상",
+        "482초 · OmniVoice로 만든 30.1초 음성(9.1초 소요), 프롬프트 임베딩 캐시 사용"
+      ],
+      [
+        "조건",
+        "2026.12.08 · 공식 예제 1회 · 프리셋 512 · 시드 42 · NVIDIA 전용 코드를 MPS로 포팅"
+      ]
+    ]
+  },
+  {
+    "id": "kyutai-mirage",
+    "detailPage": "video/mirage/index.html",
+    "group": "video",
+    "model": "Kyutai MIRAGE · 영상을 보다가 먼저 말하는 모델",
+    "runtime": "PyTorch 2.9 · MPS · BF16 · flash-attn 대체 포팅",
+    "parameters": "4.75B / 9.74B",
+    "parameterNote": "MIRAGE-Qwen3.5-4B와 9B-demo 체크포인트를 올린 뒤 파라미터를 직접 셌습니다(비전 인코더 포함).",
+    "parameterSource": "https://huggingface.co/collections/kyutai/mirage",
+    "metric": "0.31",
+    "unit": "초 · 프레임 하나 처리 (9B-demo, 침묵할 때)",
+    "context": "1초에 한 프레임씩 입력 · 60초 주방 영상 · 6개 요청 × 2개 모델 · 케이스당 1회",
+    "rows": [
+      [
+        "4B · 프레임 하나 처리 (침묵할 때)",
+        "0.30초"
+      ],
+      [
+        "KV 캐시 증가 (두 모델 동일)",
+        "분당 20.8 MiB"
+      ],
+      [
+        "냄비 넘침 알림 (실제 27초)",
+        "4B 27초 · 9B-demo 27초"
+      ],
+      [
+        "사람 나감 알림 (실제 52–53초)",
+        "4B 52초 · 9B-demo 53초 (13초 오경보)"
+      ],
+      [
+        "일어나지 않는 일 요청 · 요청 없음",
+        "두 모델 모두 침묵"
+      ],
+      [
+        "막연한 위험 경고 요청",
+        "27초에 경고, 55초 프라이팬 불길은 놓침"
+      ],
+      [
+        "이상 상황 경고 요청 (영어, 4B)",
+        "27초 냄비 넘침 · 56초 불 켜진 빈 주방"
+      ],
+      [
+        "GPU 메모리 (로딩 후)",
+        "4B 9.3GB · 9B-demo 19.4GB"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/mirage/alarm-4b.mp4",
+        "label": "MIRAGE가 말한 순간을 빨간 알람으로 입힌 영상 (4B)",
+        "fileNote": "MP4 · 6.7 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/mirage/alarm-4b.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/mirage/kitchen.mp4",
+        "label": "입력 영상 · H3로 만든 60초 주방 장면",
+        "fileNote": "MP4 · 2.8 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/mirage/kitchen.mp4"
+      }
+    ]
+  },
+  {
+    "id": "sensenova-realita",
+    "detailPage": "video/sensenova-realita/index.html",
+    "group": "video",
+    "model": "SenseNova-Realita V1.0 · 사진 한 장으로 말하는 영상과 음성 생성",
+    "runtime": "PyTorch 2.13 · MPS · BF16 원본 · CUDA 전용 코드 포팅",
+    "parameters": "영상 33.1B + 텍스트 인코더 33.4B",
+    "parameterNote": "체크포인트 safetensors 헤더에서 직접 셌습니다. VAE(영상 9.7GB, 음성 0.6GB)는 뺐고, 전체 가중치는 134GB입니다.",
+    "parameterSource": "https://huggingface.co/lightx2v/SenseNova-Realita-V1.0",
+    "metric": "2.4",
+    "unit": "분 · 6.6초 영상 한 편 생성 (544×960)",
+    "context": "4 step · 17프레임 구간 단위 · 모델 로딩 제외 · 모드 3종 + 한국어 2건 · 케이스당 1회",
+    "rows": [
+      [
+        "영상 1초당 생성 시간",
+        "21.4–22.9초 (실시간보다 약 22배 느림)"
+      ],
+      [
+        "Ref2VA · RefA2V · RefA2VA",
+        "2분 21초 · 2분 26초 · 2분 24초"
+      ],
+      [
+        "한국어 대사 (RefA2VA, 6.6초)",
+        "2분 28초 · Whisper 결과가 대본과 일치"
+      ],
+      [
+        "반 고흐 자화상 35초 독백 (704×768)",
+        "13분 20초 · 짧은 구 10구간으로 나눠 여섯 문장 일치"
+      ],
+      [
+        "영어 대사 Whisper 비교",
+        "Ref2VA 마지막 단어 다름 · RefA2VA 2구간 일부 틀림"
+      ],
+      [
+        "최대 메모리 사용량",
+        "174GB (6.6초) · 191GB (35초)"
+      ],
+      [
+        "모델 로딩",
+        "첫 실행 약 11분 · 캐시에 있을 때 약 30초"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/sensenova-realita/vangogh-ko.mp4",
+        "label": "반 고흐 자화상 · 35초 한국어 독백 (Ref2VA)",
+        "fileNote": "MP4 · 7.9 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/vangogh-ko.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/sensenova-realita/refa2va-ko.mp4",
+        "label": "RefA2VA 한국어 · 영어 목소리 샘플로 한국어 대사",
+        "fileNote": "MP4 · 1.2 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/refa2va-ko.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/sensenova-realita/ref2va.mp4",
+        "label": "Ref2VA · 사진과 대본으로 영상과 음성 생성",
+        "fileNote": "MP4 · 755 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sensenova-realita/ref2va.mp4"
+      }
+    ]
+  },
+  {
+    "id": "dev03",
+    "group": "audio",
+    "model": "Qwen3-TTS · 개발 해설 목소리 3호",
+    "detailPage": "audio/dev03/",
+    "runtime": "M5 Ultra · MLX BF16 · 한국어 단일 화자 LoRA",
+    "parameters": "1.7B · 학습한 매개변수 570만 개",
+    "parameterNote": "VoiceDesign으로 설계한 목소리를 전용 모델에 저장했습니다. 대본만 넣으면 같은 목소리로 읽습니다.",
+    "parameterSource": "https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-bf16",
+    "metric": "19 / 20",
+    "unit": "개발 대본 · 표기를 통일한 뒤 받아쓰기가 일치한 수",
+    "context": "후보 337개 중 171개로 학습했습니다. 처음 목소리를 설계할 때 쓴 대본을 빼면 19개 중 18개가 받아쓰기와 일치했습니다.",
+    "highlights": [
+      [
+        "학습에 쓴 음성",
+        "14분 58초 · 171개"
+      ],
+      [
+        "4회 학습과 검증·저장",
+        "107.56초 · MLX 최고 9.89 GB"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/dev03/media/dev03-v3.wav",
+        "label": "3호 최신 음성 · 10.74초",
+        "feature": "네트워크 탭 해설 · 24 kHz 모노",
+        "fileNote": "WAV · 516 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/dev03/media/dev03-v3.wav"
+      }
+    ],
+    "rows": [
+      [
+        "선별한 음성 214개",
+        "학습 171개 · 검증 24개 · 사후 평가 19개"
+      ],
+      [
+        "검증 손실",
+        "학습 전 2.90133 → 3회차 1.62167"
+      ],
+      [
+        "긴 대본 567자",
+        "84.16초 음성 · 생성 57.3초 · RTF 0.681 (1회)"
+      ],
+      [
+        "측정일",
+        "2026.12.23 학습 · 12.24 사후 평가"
+      ]
+    ],
+    "files": [
+      [
+        "3호를 만든 과정과 이전 음성 비교",
+        "audio/dev03/"
+      ],
+      [
+        "84초 해설과 구간별 음높이",
+        "audio/dev03/#long"
+      ],
+      [
+        "선별 기록과 검산 자료",
+        "audio/dev03/#data"
+      ]
+    ],
+    "modelIds": [
+      "Dev03",
+      "3호",
+      "Qwen3-TTS",
+      "Qwen3 TTS",
+      "큐웬",
+      "TTS",
+      "VoiceDesign",
+      "CustomVoice",
+      "MLX",
+      "LoRA",
+      "파인튜닝",
+      "한국어",
+      "음성 합성",
+      "개발 해설",
+      "학습",
+      "기계음"
+    ]
+  },
+  {
+    "id": "fish-drama-3",
+    "group": "audio",
+    "model": "Fish Audio Drama 3 · 한국어 대사와 내레이션",
+    "detailPage": "audio/fish-drama-3/",
+    "runtime": "M5 Ultra · MLX 8비트 · 44.1kHz 모노",
+    "parameters": "35B · 토큰당 3B 활성화",
+    "parameterNote": "캐릭터마다 화자 번호를 붙이고 대사에 속삭임과 한숨을 지시했습니다. 참조 음성 없이 생성했습니다.",
+    "parameterSource": "https://huggingface.co/fishaudio/drama-3",
+    "metric": "0.377",
+    "unit": "RTF 중앙값 · 생성 시간 ÷ 음성 길이",
+    "context": "한국어 대본 7편을 3회씩 합성했습니다. 11건은 받아쓰기가 대본과 일치했습니다. 로딩과 예열 시간은 제외했습니다.",
+    "highlights": [
+      [
+        "두 사람의 대화 · 중앙값",
+        "8.0초 음성 · 생성 3.02초"
+      ],
+      [
+        "긴 내레이션 · 중앙값",
+        "55.7초 음성 · 생성 21.23초"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/fish-drama-3/dialogue-42.mp3",
+        "label": "두 사람의 대화 · 9.8초",
+        "feature": "시드 42 · 세 줄 대사",
+        "fileNote": "MP3 · 159 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/fish-drama-3/dialogue-42.mp3"
+      },
+      {
+        "path": "audio/fish-drama-3/cues-42.mp3",
+        "label": "같은 대화에 속삭임과 한숨 지시 · 9.0초",
+        "feature": "시드 42 · 속삭임과 한숨 지시",
+        "fileNote": "MP3 · 145 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/fish-drama-3/cues-42.mp3"
+      },
+      {
+        "path": "audio/fish-drama-3/long-42.mp3",
+        "label": "비가 그친 아침 · 47.8초",
+        "feature": "시드 42 · 375자 자동 분할",
+        "fileNote": "MP3 · 767 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/fish-drama-3/long-42.mp3"
+      }
+    ],
+    "rows": [
+      [
+        "전체 글자 오류율",
+        "4.4% · Whisper large-v3-turbo 전사 기준"
+      ],
+      [
+        "숫자와 영어 혼합",
+        "22.5% · 표기 차이 포함"
+      ],
+      [
+        "로딩 · MLX 최대 메모리",
+        "14.22초 · 46.7 GB"
+      ],
+      [
+        "측정 조건",
+        "2026.12.20 · 시드 42, 43, 44 · 감정과 음색은 청취용"
+      ]
+    ],
+    "files": [
+      [
+        "21개 음원 듣기 · 대본과 받아쓰기 비교",
+        "audio/fish-drama-3/"
+      ],
+      [
+        "실행별 측정값과 전사 (JSON)",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/fish-drama-3/result.json"
+      ]
+    ]
+  },
+  {
+    "id": "fish-realtime1-mini",
+    "group": "audio",
+    "model": "Fish Audio Realtime1-Mini · 한국어 라이브 대화",
+    "runtime": "M5 Ultra · MLX / PyTorch MPS · Chrome",
+    "parameters": "35B · 토큰당 3B 활성화",
+    "parameterNote": "질문자 음성을 Yuna에서 Sohee로 바꾸고 다시 측정했습니다. 답변은 기존과 같은 Thinker MLX 4비트, ATD, S2-Pro MLX 8비트로 생성했습니다.",
+    "parameterSource": "https://huggingface.co/pratikgx/realtime1-mini-thinker-mlx-4bit",
+    "metric": "1.41",
+    "unit": "초 · 첫 음성 응답 지연 중앙값",
+    "context": "한국어 질문 5개를 3회 반복했습니다. 질문이 끝난 시점과 브라우저가 예약한 첫 응답 음성의 재생 시각을 비교했습니다.",
+    "highlights": [
+      [
+        "응답 15건 범위",
+        "1.16~1.56초"
+      ],
+      [
+        "끼어든 뒤 재생 중지까지 · 중앙값",
+        "1139ms"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/fish-realtime1-mini/call-1.wav?v=sohee",
+        "label": "첫 통화 듣기 · 이름 기억, 덧셈, 30초에 끼어들기",
+        "feature": "질문은 Qwen3-TTS의 Sohee, 답변은 Fish Audio S2-Pro 음성입니다.",
+        "fileNote": "WAV · 3.2 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/fish-realtime1-mini/call-1.wav"
+      }
+    ],
+    "rows": [
+      [
+        "이름 회상",
+        "3회 모두 “민수”"
+      ],
+      [
+        "2 + 3 계산",
+        "3회 중 2회 정답 · 1회는 되물음"
+      ],
+      [
+        "숫자만 답하기",
+        "0회 · 정답도 문장으로 답함"
+      ],
+      [
+        "끼어들기",
+        "3회 모두 숫자 세기 중지"
+      ],
+      [
+        "“서울”만 답하기",
+        "3회 중 1회 성공 · 2회는 문장으로 답함"
+      ],
+      [
+        "측정 조건",
+        "가상 마이크 · 로딩과 기기 지연 제외"
+      ]
+    ],
+    "files": [
+      [
+        "전체 질문·응답과 지연 시간, 음성 전사 (JSON)",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/fish-realtime1-mini/result.json"
+      ]
+    ]
+  },
+  {
+    "id": "deformer",
+    "group": "audio",
+    "model": "Meta DeFormer · Suno 음원 12트랙 분리",
+    "parameters": "S 46.0M · M 152.5M",
+    "parameterNote": "공식 가중치를 MLX로 변환해 보컬과 악기 등 12개 트랙으로 분리했습니다.",
+    "parameterSource": "https://huggingface.co/facebook/DeFormer",
+    "detailPage": "audio/deformer/",
+    "runtime": "Apple M5 Ultra · MLX 0.33.0 · FP16",
+    "metric": "287.54",
+    "unit": "초 · S로 4분 54.4초 전곡 분리 및 WAV 저장",
+    "context": "Suno 5곡에서 7회 측정했습니다. 같은 13초 구간을 처리하는 데 S는 9.20초, M은 37.38초가 걸렸습니다.",
+    "rows": [
+      [
+        "13초 구간 · MLX 최대 메모리",
+        "S 7.39 GB · M 11.23 GB"
+      ],
+      [
+        "출력",
+        "48 kHz 스테레오 · 32비트 float WAV"
+      ]
+    ],
+    "files": [
+      [
+        "곡별 처리 시간과 메모리",
+        "audio/deformer/#timing"
+      ],
+      [
+        "12개 트랙의 신호 크기",
+        "audio/deformer/#tracks"
+      ],
+      [
+        "S·M과 Suno 기준 트랙 비교",
+        "audio/deformer/#reference"
+      ]
+    ],
+    "modelIds": [
+      "DeFormer-S",
+      "DeFormer-M",
+      "디포머",
+      "수노",
+      "음악",
+      "보컬",
+      "MR",
+      "드럼",
+      "베이스",
+      "스템",
+      "stem separation"
+    ]
+  },
+  {
+    "id": "window-seat-edits",
+    "group": "audio",
+    "model": "창가 자리 · AI 편곡과 보컬 분리",
+    "detailPage": "audio/window-seat/edits/",
+    "parameters": "ACE Music V1 Flash · ACE-Step 1.5 · Demucs",
+    "parameterNote": "Flash로 커버를 만들고 ACE-Step으로 후렴과 악기를 편집했습니다. Demucs로 노래와 반주를 분리했습니다.",
+    "parameterSource": "https://github.com/inikolax/remiqora",
+    "runtime": "Mac Studio M5 Ultra · 256GB · Remiqora",
+    "metric": "13",
+    "unit": "개 편집 결과와 Suno 원곡 비교",
+    "context": "2026.12.14 · 첫 번째 리마스터 · 원곡 3분 38.8초",
+    "highlights": [
+      [
+        "첫 후렴 교체",
+        "0:51 ~ 1:33"
+      ],
+      [
+        "연주 엔딩 추가",
+        "24초"
+      ]
+    ],
+    "rows": [
+      [
+        "장르와 보컬",
+        "재즈, 록, 발라드, 여성 솔로 커버 네 곡"
+      ],
+      [
+        "악기",
+        "일렉기타 솔로와 드럼·베이스를 더한 편집본, 새 악기 세 파트"
+      ],
+      [
+        "분리",
+        "보컬과 반주를 각각 들어볼 수 있습니다."
+      ]
+    ],
+    "files": [
+      [
+        "원곡과 편집본 바꿔 듣기",
+        "audio/window-seat/edits/"
+      ],
+      [
+        "새 기타·드럼·베이스와 편집 구간 듣기",
+        "audio/window-seat/edits/#arrange"
+      ],
+      [
+        "보컬과 반주 따로 듣기",
+        "audio/window-seat/edits/#separate"
+      ],
+      [
+        "연주가 이어지는 마지막 부분 듣기",
+        "audio/window-seat/edits/#ending"
+      ]
+    ]
+  },
+  {
+    "id": "window-seat",
+    "group": "audio",
+    "model": "창가 자리 · Suno 리마스터 원곡과 복원곡",
+    "detailPage": "audio/window-seat/",
+    "parameters": "HoppouAI · 43M",
+    "parameterNote": "YuE2로 읽은 Suno 음원을 ACE Music V1 Flash로 복원했습니다.",
+    "parameterSource": "https://huggingface.co/HoppouAI/ACE-Music-v1-Flash-Latent-Encoder",
+    "runtime": "Mac Studio M5 Ultra · 256GB · PyTorch MPS",
+    "metric": "36.3",
+    "unit": "초 만에 3분 38.8초 전체 복원",
+    "context": "2026.12.14 · 창가 자리 (Window Seat) · 첫 번째 리마스터 · 1회 실행",
+    "highlights": [
+      [
+        "입력 변환",
+        "5.2초"
+      ],
+      [
+        "변환과 복원 합계",
+        "36.3초"
+      ]
+    ],
+    "rows": [
+      [
+        "받아쓰기 차이",
+        "원곡에서 받아쓴 737자 중 118자에 해당하는 차이(16%)가 있었습니다."
+      ],
+      [
+        "해석",
+        "두 받아쓰기를 비교한 값입니다. 음질을 평가한 점수로 볼 수는 없습니다."
+      ]
+    ],
+    "files": [
+      [
+        "Suno 원곡과 복원곡 바꿔 듣기 · 구간별 받아쓰기",
+        "audio/window-seat/"
+      ]
+    ]
+  },
+  {
+    "id": "flash-encoder",
+    "group": "audio",
+    "model": "ACE Music v1 Flash Latent Encoder · 원곡과 복원곡 비교",
+    "detailPage": "audio/flash-encoder/",
+    "parameters": "HoppouAI · 43M",
+    "parameterNote": "YuE2가 읽은 음악을 ACE Music에서 다시 소리로 만들 수 있게 변환합니다.",
+    "parameterSource": "https://huggingface.co/HoppouAI/ACE-Music-v1-Flash-Latent-Encoder",
+    "runtime": "Mac Studio M5 Ultra · 256GB · PyTorch MPS",
+    "metric": "2/2",
+    "unit": "곡 모두 48초 전체 복원",
+    "context": "2026.12.14 · 우산을 접으면 · 모델 준비부터 저장까지 각 1회",
+    "highlights": [
+      [
+        "Flash 변환·복원",
+        "13.2초"
+      ],
+      [
+        "ACE-Step SFT 변환·복원",
+        "10.5초"
+      ]
+    ],
+    "rows": [
+      [
+        "가사 차이",
+        "Cohere Transcribe 2가 원문 82자와 다르게 받아쓴 글자 수입니다."
+      ],
+      [
+        "Flash 원곡 → 복원곡",
+        "12자 → 19자"
+      ],
+      [
+        "ACE-Step SFT 원곡 → 복원곡",
+        "3자 → 6자"
+      ],
+      [
+        "실험 범위",
+        "기존 음악 복원까지 확인했습니다. 후속 작곡은 미검증입니다."
+      ]
+    ],
+    "files": [
+      [
+        "원곡과 복원곡을 같은 위치에서 바꿔 듣기",
+        "audio/flash-encoder/"
+      ]
+    ]
+  },
+  {
+    "id": "remiqora",
+    "group": "audio",
+    "model": "Remiqora · 우산을 접으면 — 한국어 시티팝 비교",
+    "detailPage": "audio/remiqora/",
+    "parameters": "Qwen4-35B-A3B · Cohere Transcribe 2",
+    "parameterNote": "가사와 프롬프트는 Qwen4로 쓰고, 보컬 10곡을 Cohere Transcribe 2로 받아썼습니다.",
+    "parameterSource": "https://github.com/inikolax/remiqora",
+    "runtime": "M5 Ultra · 256GB · YuE2 / ACE-Step 1.5 / ACE Music V1 Flash / Stable Audio 3",
+    "metric": "17",
+    "unit": "개 파일 · 노래 10곡, 연주 2곡, 효과음 5개",
+    "context": "2026.12.14 · 한국어 가사 8줄 · 100 BPM · 48초 요청 · 시드 1214 · 각 설정 1회",
+    "highlights": [
+      [
+        "노래와 연주",
+        "각 48초"
+      ],
+      [
+        "효과음",
+        "각 5초"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/remiqora/ace-base.mp3",
+        "feature": "작곡부터 악기 추가까지 지원하는 기본형이에요.",
+        "label": "Base · 2B · 50단계",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/ace-base.mp3"
+      },
+      {
+        "path": "audio/remiqora/ace-xl-base.mp3",
+        "feature": "기본형의 규모를 키운 대형 작곡 모델이에요.",
+        "label": "XL Base · 4B · 50단계",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/ace-xl-base.mp3"
+      },
+      {
+        "path": "audio/remiqora/ace-sft.mp3",
+        "feature": "음악 예시를 더 학습해 기본형을 다듬었어요.",
+        "label": "SFT · 2B · 50단계",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/ace-sft.mp3"
+      },
+      {
+        "path": "audio/remiqora/ace-xl-sft.mp3",
+        "feature": "대형 모델에 음악 예시를 더 학습시켰어요.",
+        "label": "XL SFT · 4B · 50단계",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/ace-xl-sft.mp3"
+      },
+      {
+        "path": "audio/remiqora/ace-turbo.mp3",
+        "feature": "음악을 만드는 과정을 8단계로 줄였어요.",
+        "label": "Turbo · 2B · 8단계",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/ace-turbo.mp3"
+      },
+      {
+        "path": "audio/remiqora/ace-xl-turbo.mp3",
+        "feature": "대형 모델로도 8단계 만에 곡을 만들어요.",
+        "label": "XL Turbo · 4B · 8단계",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/ace-xl-turbo.mp3"
+      },
+      {
+        "path": "audio/remiqora/flash.mp3",
+        "feature": "멜로디를 직접 지정하거나 AI에 맡길 수 있어요.",
+        "label": "ACE Music V1 Flash",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/flash.mp3"
+      },
+      {
+        "path": "audio/remiqora/yue-bf16.mp3",
+        "feature": "YuE2 세 버전 중 가장 정밀한 16비트 버전이에요.",
+        "label": "YuE2 · BF16",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/yue-bf16.mp3"
+      },
+      {
+        "path": "audio/remiqora/yue-q4.mp3",
+        "feature": "4비트로 압축해 메모리 사용량을 줄였어요.",
+        "label": "YuE2 · Q4",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/yue-q4.mp3"
+      },
+      {
+        "path": "audio/remiqora/yue-q8.mp3",
+        "feature": "8비트로 압축해 4비트보다 더 정밀해요.",
+        "label": "YuE2 · Q8",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/yue-q8.mp3"
+      },
+      {
+        "path": "audio/remiqora/sa-music.mp3",
+        "feature": "악기와 분위기를 글로 받아 연주곡을 만들어요.",
+        "label": "Stable Audio 3 · Music Base",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/sa-music.mp3"
+      },
+      {
+        "path": "audio/remiqora/yue-inst.mp3",
+        "feature": "악기 연주 전용 기능을 켠 8비트 모델이에요.",
+        "label": "YuE2 · Q8 연주",
+        "fileNote": "MP3 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/yue-inst.mp3"
+      },
+      {
+        "path": "audio/remiqora/sa-sfx.mp3",
+        "feature": "배경 소리와 짧은 동작음을 한 장면에 담아요.",
+        "label": "Stable Audio 3 · SFX Base · 빗속에서 우산 접기",
+        "fileNote": "MP3 · 163 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/sa-sfx.mp3"
+      },
+      {
+        "path": "audio/remiqora/fx-rain.mp3",
+        "feature": "비가 닿는 표면까지 글로 지정할 수 있어요.",
+        "label": "Stable Audio 3 · SFX Base · 우산 위로 내리는 비",
+        "fileNote": "MP3 · 163 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/fx-rain.mp3"
+      },
+      {
+        "path": "audio/remiqora/fx-steps.mp3",
+        "feature": "걸음에 맞춰 반복되는 물소리를 요청했어요.",
+        "label": "Stable Audio 3 · SFX Base · 물웅덩이를 밟는 발소리",
+        "fileNote": "MP3 · 163 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/fx-steps.mp3"
+      },
+      {
+        "path": "audio/remiqora/fx-bus.mp3",
+        "feature": "엔진 소리와 브레이크 소리를 함께 요청했어요.",
+        "label": "Stable Audio 3 · SFX Base · 버스 정차와 브레이크",
+        "fileNote": "MP3 · 163 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/fx-bus.mp3"
+      },
+      {
+        "path": "audio/remiqora/fx-thunder.mp3",
+        "feature": "첫 충격음과 뒤이은 울림을 따로 묘사했어요.",
+        "label": "Stable Audio 3 · SFX Base · 천둥",
+        "fileNote": "MP3 · 163 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/fx-thunder.mp3"
+      }
+    ],
+    "rows": [
+      [
+        "노래",
+        "같은 가사로 만든 ACE-Step 1.5 여섯 버전과 ACE Music, YuE2를 들을 수 있습니다."
+      ],
+      [
+        "연주와 효과음",
+        "연주 2곡과 비, 발소리, 버스, 천둥 등 5개 장면의 효과음을 담았습니다."
+      ]
+    ],
+    "files": [
+      [
+        "모델별 17개 파일 듣기 · 두 곡 비교",
+        "audio/remiqora/"
+      ],
+      [
+        "요청값과 측정 결과 · Cohere 단어별 전사",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/remiqora/results.json"
+      ]
+    ]
+  },
+  {
+    "id": "amphionlive-9b",
+    "group": "audio",
+    "model": "AmphionLive 9B · Live2D 한국어 전이중 대화",
+    "parameters": "9B Thinker · MLX 4비트",
+    "parameterNote": "번들 Dots Talker와 Sohee 음색으로 48 kHz 응답을 합성했습니다.",
+    "parameterSource": "https://huggingface.co/AmphionLive/AmphionLive-1.0-9B-MLX-4bit",
+    "runtime": "Apple M5 Ultra · MLX · Chrome / Live2D",
+    "metric": "1.39",
+    "unit": "초 · 응답 재생 지연 중앙값",
+    "context": "2026.12.11 · 한국어 합성 입력 5개 · 발화 끝에서 첫 응답 유음의 브라우저 재생 예약까지",
+    "highlights": [
+      [
+        "응답 범위",
+        "1.32~1.50초"
+      ],
+      [
+        "끼어들기 1회 · 발화권 양보",
+        "0.87초"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/amphionlive-9b/lunch.wav",
+        "label": "두 합성 음성의 점심 대화 · 실제 출력 음성을 다음 호출의 입력으로 전달한 약 30초 청취본",
+        "fileNote": "WAV · 2.9 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/amphionlive-9b/lunch.wav"
+      },
+      {
+        "path": "audio/amphionlive-9b/addition.wav",
+        "label": "덧셈 질문에 이전 이름으로 답한 실제 음성",
+        "fileNote": "WAV · 139 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/amphionlive-9b/addition.wav"
+      }
+    ],
+    "rows": [
+      [
+        "문맥과 정확도",
+        "처음 이름과 바로 다음 회상 질문에는 민수라고 답했습니다. 덧셈, 숫자 세기, “서울이라고만 말해”에도 이름을 반복했습니다."
+      ],
+      [
+        "동시 송수신",
+        "가상 마이크 입력, WebSocket 추론, 응답 재생과 입 모양 분석을 실측했습니다. 하드웨어 마이크·스피커 지연은 제외했습니다."
+      ],
+      [
+        "발음 확인",
+        "Whisper로 다시 받아썼을 때 민수는 일부 응답에서 밍수·밈수·빙수로 인식됐습니다."
+      ]
+    ],
+    "files": [
+      [
+        "5개 질문과 응답 시각, 독립 전사, 왕복 대화 기록",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/amphionlive-9b/result.json"
+      ]
+    ]
+  },
+  {
+    "id": "haru-family",
+    "group": "audio",
+    "model": "Haru 4B · 122B 한국어 음성 대화 비교",
+    "detailPage": "audio/haru-family/",
+    "parameters": "4B Dense / 122B MoE (10B 활성)",
+    "parameterSource": "https://github.com/higurashi-ai/Haru",
+    "parameterNote": "4B F16, 122B IQ2_S + IQ4_XS 모델을 각각 실측했습니다.",
+    "runtime": "speech.cpp 0.16.0 · Metal · M5 Ultra",
+    "metric": "31.51 / 48.09",
+    "unit": "ms · 4B / 122B 프레임 왕복 중앙값",
+    "context": "2026.12.11 · 한국어 5문항 연속 대화 및 새 세션 덧셈 재시험 · 입력 52초",
+    "highlights": [
+      [
+        "4B 재생 기한 초과",
+        "0 / 390"
+      ],
+      [
+        "122B 재생 기한 초과",
+        "0 / 390"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/haru-family/4b-conversation.wav",
+        "label": "4B · 같은 사용자 입력과 모델의 실제 응답",
+        "fileNote": "WAV · 5.0 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/haru-family/4b-conversation.wav"
+      },
+      {
+        "path": "audio/haru-family/122b-conversation.wav",
+        "label": "122B · 같은 사용자 입력과 모델의 실제 응답",
+        "fileNote": "WAV · 5.0 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/haru-family/122b-conversation.wav"
+      }
+    ],
+    "rows": [
+      [
+        "응답 여부",
+        "다섯 질문 중 사용자 발화가 끝난 뒤 유음이 관측된 구간은 4B 2개, 122B 5개였습니다."
+      ],
+      [
+        "비교 조건",
+        "4B와 122B는 동일 입력을 사용했습니다. AmphionLive는 브라우저 재생 지연을 측정해 이 카드의 프레임 왕복 지표와 직접 비교할 수 없습니다."
+      ]
+    ],
+    "files": [
+      [
+        "질문별 답과 독립 전사, 음성, 원자료",
+        "audio/haru-family/"
+      ]
+    ]
+  },
+  {
+    "id": "haru-122b",
+    "group": "audio",
+    "model": "Haru-122B-A10B-Preview · 한국어 실시간 음성 대화",
+    "parameters": "122B MoE · 토큰당 10B 활성",
+    "parameterNote": "IQ2_S + IQ4_XS 양자화 가중치 54.56 GB를 사용했습니다.",
+    "parameterSource": "https://huggingface.co/sakasegawa/Haru-122B-A10B-Preview-GGUF",
+    "runtime": "speech.cpp 0.12.0 · Metal · Apple M5 Ultra · 통합 메모리 256 GiB",
+    "metric": "0 / 249",
+    "unit": "재생 기한을 넘긴 프레임",
+    "context": "2026.12.05 측정 · 33.24초 한국어 합성 음성을 실제 발화 속도로 입력 · 24 kHz 모노",
+    "highlights": [
+      [
+        "프레임당 재생 기한",
+        "133.33 ms"
+      ],
+      [
+        "최대 프레임 전달 시간",
+        "85.47 ms"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "audio/haru-122b/lunch-conversation.wav",
+        "label": "점심 추천 · 따뜻한 국물 요리를 묻자 “스프 어때?”라고 답합니다. (약 11초 발췌)",
+        "fileNote": "WAV · 518 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/haru-122b/lunch-conversation.wav"
+      },
+      {
+        "path": "audio/haru-122b/conversation.wav",
+        "label": "두 질문 연속 대화 · 좋아하는 색과 앞서 소개한 이름을 묻습니다. (약 33초)",
+        "fileNote": "WAV · 1.6 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/haru-122b/conversation.wav"
+      }
+    ],
+    "rows": [
+      [
+        "실시간 측정 방법",
+        "모델을 로드한 뒤 3,200샘플씩 133.33 ms 간격으로 전송했습니다. 249프레임 모두 다음 재생 기한 안에 도착했습니다."
+      ],
+      [
+        "같은 녹음을 대기 없이 처리",
+        "오디오 1초당 약 0.26초 소요(실시간의 3.83배). 프레임 왕복 시간 중앙값 34.53 ms, 95백분위 35.99 ms. 모델 로딩 시간은 제외했습니다."
+      ],
+      [
+        "한국어 응답과 기억",
+        "좋아하는 색에는 “파란색”이라고 답했습니다. 사용자가 “민수”라고 소개한 뒤 이름을 다시 묻자 “저는 하루입니다”라고 답해 앞선 정보를 놓쳤습니다."
+      ],
+      [
+        "브라우저 통화 검증",
+        "별도 브라우저 통화에서 녹음 입력, WebSocket 전송, 한국어 자막 표시, 응답 음성 재생과 통화 종료를 확인했습니다. 실제 마이크·스피커의 지연은 측정하지 않았습니다."
+      ]
+    ],
+    "files": [
+      [
+        "프레임 처리 원자료 (JSON)",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/haru-122b/result.json"
+      ],
+      [
+        "실시간 전송 원자료 (JSON)",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/haru-122b/realtime.json"
+      ],
+      [
+        "12월 11일 · Haru 4B와 122B 동일 입력 재시험",
+        "audio/haru-family/"
+      ]
+    ]
+  },
+  {
+    "id": "ming-tts",
+    "group": "audio",
+    "model": "Ming 3.0 TTS",
+    "parameters": "0.5B 체크포인트",
+    "parameterNote": "실행에 사용한 BF16 체크포인트 기준입니다.",
+    "parameterSource": "https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B",
+    "runtime": "mlx-audio · BF16 · 한국어 음성 생성",
+    "metric": "9.90",
+    "unit": "초 · 전체 생성 시간",
+    "context": "한국어 내레이션 58.58초 · 44.1 kHz · 모노",
+    "samples": [
+      {
+        "path": "./audio/ming-korean-one-minute.mp3",
+        "label": "비가 그친 아침 · 약 1분 한국어 내레이션",
+        "fileNote": "MP3 · 651 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/ming-korean-one-minute.mp3"
+      },
+      {
+        "path": "./audio/ming-korean-voice.mp3",
+        "label": "짧은 한국어 테스트 · 2.80초",
+        "fileNote": "MP3 · 32 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/ming-korean-voice.mp3"
+      }
+    ],
+    "rows": [
+      [
+        "긴 샘플의 입력",
+        "한국어 12문장 · 문장별 합성 후 연결"
+      ],
+      [
+        "긴 샘플 시간 측정 범위",
+        "모델 로딩부터 WAV 저장까지"
+      ],
+      [
+        "짧은 샘플의 입력",
+        "안녕하세요. 오늘은 한국어로 이야기해요."
+      ],
+      [
+        "짧은 샘플의 생성 시간",
+        "별도 측정 기록 없음"
+      ]
+    ]
+  },
+  {
+    "id": "ace-music-v1-flash",
+    "group": "music",
+    "model": "ACE Music V1 Flash",
+    "parameters": "언어 모델 2B · DiT 2B",
+    "parameterNote": "언어 모델의 기반은 Qwen3.5-2B-Base이며, 음악 토큰을 DiT와 오디오 디코더가 음원으로 변환합니다.",
+    "parameterSource": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash",
+    "runtime": "Apple MLX · 전체 곡 일괄 생성 · 48 kHz 스테레오",
+    "metric": "26.85",
+    "unit": "초 · 피아노 발라드 한 곡 생성",
+    "context": "〈밥은 먹었니〉 피아노 버전 2분 39초. 한국어 가사로 만든 시티팝과 같은 가사의 발라드 두 버전을 들어보세요.",
+    "highlights": [
+      [
+        "한 정거장 더 · 시티팝",
+        "134.20초 음원 · 생성 29.12초"
+      ],
+      [
+        "밥은 먹었니 · 발라드",
+        "158.96초 음원 · 생성 22.39초"
+      ],
+      [
+        "밥은 먹었니 · 피아노 버전",
+        "158.64초 음원 · 생성 26.85초"
+      ]
+    ],
+    "samples": [
+      {
+        "path": "./music/ace-music-v1-flash/one-more-stop.mp3",
+        "label": "한 정거장 더 · 시티팝",
+        "fileNote": "MP3 · 5.4 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/music/ace-music-v1-flash/one-more-stop.mp3"
+      },
+      {
+        "path": "./music/ace-music-v1-flash/have-you-eaten.mp3",
+        "label": "밥은 먹었니 · 발라드 초판",
+        "fileNote": "MP3 · 6.4 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/music/ace-music-v1-flash/have-you-eaten.mp3"
+      },
+      {
+        "path": "./music/ace-music-v1-flash/have-you-eaten-piano.mp3",
+        "label": "밥은 먹었니 · 낮은 독창과 피아노를 요청한 버전",
+        "fileNote": "MP3 · 6.3 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/music/ace-music-v1-flash/have-you-eaten-piano.mp3"
+      }
+    ],
+    "rows": [
+      [
+        "측정 방법",
+        "2026년 12월 12일, Mac Studio M5 Ultra · 통합 메모리 256 GB. 각 버전 1회. 생성 프로그램 시작 로그부터 24비트 WAV 저장 완료까지 측정했습니다. MP3 변환은 별도입니다."
+      ],
+      [
+        "시티팝",
+        "8비트 설정 · 시드 1212 · 목표 135초. 음악 토큰 생성 10.1초, DiT 합성 4.97초, 디코딩 6.80초."
+      ],
+      [
+        "발라드 초판",
+        "8비트 설정 · 시드 427 · 목표 159초. 음악 토큰 생성 11.0초, DiT 합성 3.84초, 디코딩 2.79초."
+      ],
+      [
+        "피아노 버전",
+        "16비트 설정 · 시드 5329 · 목표 159초. 음악 토큰 생성 13.6초, DiT 합성 4.41초, 디코딩 3.75초."
+      ],
+      [
+        "청음 포인트",
+        "발라드는 두 버전에 같은 가사를 사용했습니다. 후렴 “밥은 먹었니”는 초판 약 52초, 피아노 버전 약 36초에 시작합니다. 음 끝이 꺾이는 느낌과 보컬의 겹침을 비교해 보세요."
+      ],
+      [
+        "재현 조건",
+        "실행 코드 6306d04 · 모델 리비전 5d871e9 · DiT 15스텝. 곡마다 프롬프트와 시드가 달라 비트 수만의 효과를 분리해 측정할 수 없습니다."
+      ]
+    ]
+  },
+  {
+    "id": "yue2",
+    "group": "music",
+    "model": "YuE2-3B",
+    "parameters": "3B 생성 모델",
+    "parameterNote": "오디오 디코더 YuE2-Vae는 별도입니다.",
+    "parameterSource": "https://huggingface.co/m-a-p/YuE2-3B",
+    "runtime": "PyTorch · MPS · 노래 생성",
+    "metric": "46.90",
+    "unit": "초 · 전체 생성 시간",
+    "context": "After the Rain · 52.56초 · 48 kHz · 스테레오",
+    "samples": [
+      {
+        "path": "./audio/after-the-rain.mp3",
+        "label": "After the Rain",
+        "fileNote": "MP3 · 1.2 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/after-the-rain.mp3"
+      }
+    ],
+    "rows": [
+      [
+        "악보 생성",
+        "9.72초"
+      ],
+      [
+        "오디오 토큰 생성",
+        "22.76초"
+      ],
+      [
+        "오디오 합성 · 32단계",
+        "7.77초"
+      ],
+      [
+        "오디오 디코더 로딩 및 디코딩",
+        "1.72초"
+      ]
+    ]
+  },
+  {
+    "id": "sam-audio",
+    "group": "audio",
+    "model": "Meta SAM-Audio Small · 효과음 제거",
+    "runtime": "AudioGhost e1691a3 · PyTorch 2.9 · CPU FP32",
+    "parameters": "714M · 로드된 모델 전체",
+    "parameterNote": "AudioGhost가 로드한 텍스트 인코더와 오디오 코덱을 포함한 파라미터 수입니다.",
+    "parameterSource": "https://github.com/0x0funky/audioghost-ai/tree/e1691a32dc595871079894efb296d42bfb985400",
+    "metric": "3.97",
+    "unit": "초 · 선택한 4초 구간 분리",
+    "context": "10초 H3 영상 · 시간 표시를 추가하자 ‘띠용’ 성분이 약 38 dB 감소",
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/sam-audio/before.mp4",
+        "label": "입력 · 4초, 5.5초, 8초에 같은 효과음",
+        "fileNote": "MP4 · 1.4 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sam-audio/before.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/sam-audio/after.mp4",
+        "label": "텍스트만 · 배경음 손실",
+        "fileNote": "MP4 · 1.4 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sam-audio/after.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/sam-audio/after-markers.mp4",
+        "label": "텍스트 + 시간 표시 · 8초 효과음 보존",
+        "fileNote": "MP4 · 1.4 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/sam-audio/after-markers.mp4"
+      }
+    ],
+    "rows": [
+      [
+        "입력",
+        "로컬 MiniMax H3 계열 TriPrism · 512×288, 24 fps · 배경음에 합성 효과음 3회 추가 · 48 kHz 모노"
+      ],
+      [
+        "영어 프롬프트",
+        "a cartoon spring boing sound effect with a descending wobbling pitch"
+      ],
+      [
+        "처리 방식",
+        "3~7초만 분리한 뒤 residual을 원본에 삽입. 두 실행 모두 16스텝, 시드 42, 조건별 1회."
+      ],
+      [
+        "추가한 시간 표시",
+        "효과음 있음 4~5초 및 5.5~6.5초, 효과음 없음 3~3.9초"
+      ],
+      [
+        "효과음 성분 변화 · 텍스트만 / 시간 표시 추가",
+        "−0.85 / −38.00 dB · 배경과 효과음 원본 파형을 기준으로 최소제곱 추정"
+      ],
+      [
+        "배경만 있는 3~4초의 RMS 변화",
+        "−37.84 / −1.14 dB"
+      ],
+      [
+        "편집 구간 전체의 배경 원본 대비 오차 감소",
+        "−1.82 / +11.92 dB · 양수일수록 배경 원본에 가까움"
+      ],
+      [
+        "분리 시간 · 모델 로딩 별도",
+        "각각 3.97초 · 로딩 14.32 / 5.11초 · 다운로드와 파일 저장 제외"
+      ],
+      [
+        "구간 밖 보존",
+        "무손실 출력에서 0~3초와 7~10초의 PCM 샘플 일치. 사이트 재생본은 AAC."
+      ]
+    ]
+  },
+  {
+    "id": "actionmeshv2",
+    "group": "other",
+    "model": "ActionMeshV2 · H3 영상으로 용의 포효와 날갯짓을 3D로",
+    "runtime": "영상 생성은 M5 Ultra · 3D 변환은 Hugging Face Space",
+    "parameters": "H3 FL2VA INT8 · ActionMeshV2",
+    "parameterNote": "H3 Turbo 8스텝 · 표면 제어점 128개로 동작 추정",
+    "parameterSource": "https://github.com/facebookresearch/ActionMeshV2",
+    "detailPage": "3d/actionmeshv2/",
+    "metric": "34.9초 / 33.5초",
+    "unit": "포효 / 날갯짓 · 각 73프레임을 GLB로 변환한 서버 처리 시간",
+    "context": "날개를 내리며 목을 젖히는 동작은 잘 따라갔지만 포효할 때 입은 거의 벌어지지 않았습니다. 3D 모델에는 비교용으로 정점 색을 추가했습니다.",
+    "rows": [
+      [
+        "Mac에서 H3 영상 생성",
+        "159.57초 / 158.75초"
+      ],
+      [
+        "입력 영상",
+        "672 × 672 · 24 fps · 각 1회"
+      ],
+      [
+        "GLB 삼각형 수",
+        "99,734개 / 99,943개"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "3d/actionmeshv2/roar-compare.mp4",
+        "label": "포효 · H3 원본과 3D 결과",
+        "fileNote": "MP4 · 2.1 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/actionmeshv2/roar-compare.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "3d/actionmeshv2/wings-compare.mp4",
+        "label": "날갯짓 · H3 원본과 3D 결과",
+        "fileNote": "MP4 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/actionmeshv2/wings-compare.mp4"
+      }
+    ],
+    "files": [
+      [
+        "포효와 날갯짓을 3D로 돌려 보기",
+        "3d/actionmeshv2/"
+      ],
+      [
+        "로컬·서버 처리 시간과 GLB 다운로드",
+        "3d/actionmeshv2/#timing"
+      ]
+    ],
+    "modelIds": [
+      "ActionMesh V2",
+      "액션메시",
+      "액션메쉬",
+      "MiniMax H3",
+      "드래곤",
+      "월식룡",
+      "아르켈",
+      "4D",
+      "Blender",
+      "Video to 4D"
+    ]
+  },
+  {
+    "id": "google-gnm",
+    "group": "other",
+    "model": "Google GNM v4 · 사진 한 장에 영상 속 표정 입히기",
+    "runtime": "Apple M5 Ultra · LiteRT CPU·Metal · JAX CPU",
+    "parameters": "GLR Edge XXS·ViT Large + GMR ViT Large",
+    "parameterNote": "모델 캐시 3.55 GB · 729개 특징점 · 17,821개 정점",
+    "parameterSource": "https://github.com/google/GNM/tree/main/gnm/prediction",
+    "detailPage": "3d/gnm/",
+    "metric": "38.20초",
+    "unit": "10초 영상 100프레임 처리 · Edge XXS · Metal · 보정 160회씩",
+    "context": "사진 속 얼굴 형태를 고정하고 다른 인물의 표정과 회전을 옮겼습니다. 같은 경량 설정에서 CPU는 53.27초가 걸렸습니다. 설정별 1회 측정입니다.",
+    "rows": [
+      [
+        "사진 한 장 · CPU",
+        "47.28초"
+      ],
+      [
+        "10초 영상 · ViT Large · Metal · 보정 640회씩",
+        "127.59초"
+      ],
+      [
+        "내보내기",
+        "OpenXR 68채널 · Blender 100프레임"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "3d/gnm/demo.mp4",
+        "label": "영상 원본 · 얼굴 추적 · 참조 사진 · 표정 적용 결과",
+        "fileNote": "MP4 · 2.9 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/gnm/demo.mp4"
+      }
+    ],
+    "files": [
+      [
+        "3D 얼굴을 돌려 보며 표정 비교",
+        "3d/gnm/viewer.html"
+      ],
+      [
+        "처리 시간과 메모리 실측 4건",
+        "3d/gnm/#timing"
+      ],
+      [
+        "OpenXR 표정 데이터 CSV",
+        "3d/gnm/openxr.csv"
+      ],
+      [
+        "H3 Face Motion으로 두 얼굴에 감정 옮기기",
+        "video/h3-face-motion/"
+      ]
+    ],
+    "modelIds": [
+      "구글",
+      "지놈",
+      "GNM Prediction",
+      "3D 얼굴",
+      "얼굴 모션 캡처",
+      "표정 전송",
+      "아바타",
+      "OpenXR",
+      "Blender",
+      "Three.js",
+      "Generative aNthropometric Model"
+    ]
+  },
+  {
+    "id": "inkling-3d-coder",
+    "group": "other",
+    "model": "Inkling 2 Mini-3D-Coder · Three.js 장면 생성",
+    "runtime": "llama.cpp b12858 · Metal · GGUF Q8_0",
+    "parameters": "26.4B 전체 · 활성 3.4B",
+    "parameterNote": "Inkling 2 Mini에 LoRA(rank 16)를 병합한 모델이라 파라미터 수는 베이스와 같습니다.",
+    "parameterSource": "https://huggingface.co/ccore/Inkling-2-Mini-3D-Coder",
+    "metric": "8.8",
+    "unit": "분 · 장면 한 편 생성 중앙값",
+    "context": "프롬프트 6개 중 5개 첫 시도 성공, 1개 재시도로 완성 · 3개 동시 생성 · 추론 토큰 포함",
+    "detailPage": "3d/index.html",
+    "samples": [
+      {
+        "kind": "image",
+        "path": "3d/shots/red-panda.jpg",
+        "label": "복셀 레서판다",
+        "fileNote": "JPG · 131 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/shots/red-panda.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "3d/shots/sakura-bonsai.jpg",
+        "label": "복셀 벚꽃 분재",
+        "fileNote": "JPG · 169 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/shots/sakura-bonsai.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "3d/shots/seoul-night.jpg",
+        "label": "서울 야경 디오라마",
+        "fileNote": "JPG · 141 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/shots/seoul-night.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "3d/shots/mars-base.jpg",
+        "label": "화성 화물 착륙장",
+        "fileNote": "JPG · 276 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/shots/mars-base.jpg"
+      }
+    ],
+    "rows": [
+      [
+        "완성된 HTML · 렌더링 확인",
+        "5 / 6 · headless Chrome에서 콘솔 오류 없이 렌더링"
+      ],
+      [
+        "장면당 생성 시간",
+        "6분 35초 ~ 13분 38초 · 중앙값 8분 50초"
+      ],
+      [
+        "생성 토큰 · 추론 포함",
+        "12,209 ~ 24,627 · 중앙값 16,205"
+      ],
+      [
+        "추론 끝나고 코드 시작까지",
+        "113.4 ~ 269.5초"
+      ],
+      [
+        "디코딩 속도",
+        "3개 동시 장면당 약 30토큰/초 · 단독 요청 48.1토큰/초"
+      ],
+      [
+        "설정",
+        "Q8_0 27.8GB · 슬롯당 64K 컨텍스트 · temperature 0.9 · seed 67 · reasoning effort 0.9"
+      ],
+      [
+        "모델 로딩",
+        "약 5초"
+      ],
+      [
+        "재시도 · 화성 화물 착륙장",
+        "첫 시도 추론 반복으로 60,000토큰 한도 도달 → seed 68로 13분 24초에 완성 (동시 재시도 3개 중 1개 채택)"
+      ]
+    ]
+  },
+  {
+    "id": "inkling-usj-park",
+    "group": "other",
+    "model": "Inkling 2 Mini-3D-Coder · 사진 레퍼런스 USJ 복셀 파크",
+    "runtime": "llama.cpp b12858 · Metal · GGUF Q8_0 + mmproj BF16",
+    "parameters": "26.4B 전체 · 활성 3.4B",
+    "parameterNote": "비전 프로젝터(mmproj BF16, 642MB)를 함께 올려 사진을 입력했습니다. 3D 미세조정 자체는 텍스트로만 학습됐습니다.",
+    "parameterSource": "https://huggingface.co/ccore/Inkling-2-Mini-3D-Coder",
+    "metric": "7.1",
+    "unit": "분 · 구역 한 개 최종본 생성 중앙값",
+    "context": "구역 10개 모두 완성 · 생성 시도 18회 · 구역마다 실제 사진 2장 · 2개 동시 생성",
+    "detailPage": "3d/usj-park/index.html",
+    "samples": [
+      {
+        "kind": "image",
+        "path": "3d/usj-park/shots/world.jpg",
+        "label": "한 지도에 배치한 파크",
+        "fileNote": "JPG · 257 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/usj-park/shots/world.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "3d/usj-park/shots/entrance-globe.jpg",
+        "label": "입구 지구본 분수",
+        "fileNote": "JPG · 204 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/usj-park/shots/entrance-globe.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "3d/usj-park/shots/hogwarts.jpg",
+        "label": "호그와트",
+        "fileNote": "JPG · 155 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/usj-park/shots/hogwarts.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "3d/usj-park/shots/nintendo-world.jpg",
+        "label": "닌텐도 월드",
+        "fileNote": "JPG · 186 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/usj-park/shots/nintendo-world.jpg"
+      }
+    ],
+    "rows": [
+      [
+        "완성 구역",
+        "10 / 10 · 시도 18회 중 자동 검사 통과 13회"
+      ],
+      [
+        "실패 유형",
+        "추론 반복 조기 차단 2 · JS 오류 2 · 검사는 통과했지만 건물 없음 1"
+      ],
+      [
+        "최종본 생성 시간",
+        "5분 10초 ~ 7분 58초 · 중앙값 7분 05초 (GPU 경합 없는 9개)"
+      ],
+      [
+        "생성 토큰 · 최종본",
+        "11,899 ~ 20,916 · 추론 포함"
+      ],
+      [
+        "입력",
+        "한국어 설명 → 같은 모델로 영어 번역 + 복셀 스타일 문장 + 사진 2장(1024px)"
+      ],
+      [
+        "설정",
+        "reasoning effort 0.7 · temperature 0.9 · 2개 동시 · 출력 한도 60,000토큰"
+      ],
+      [
+        "3D 파크",
+        "승인한 장면 코드를 한 Three.js 장면에서 실행 · 구역별 멈춤·속도 조절"
+      ]
+    ]
+  },
+  {
+    "id": "dexter-1-08b",
+    "group": "other",
+    "model": "Dexter-1 0.8B · Codex 마우스 조작",
+    "runtime": "Codex CLI · Dexter MCP 0.1.0 · MLX 0.32.5",
+    "parameters": "0.8B",
+    "parameterNote": "개발사가 공개한 모델 규모",
+    "parameterSource": "https://huggingface.co/SteelmanLabs/Dexter-1-0.8B",
+    "metric": "8/10",
+    "unit": "회 성공 · 브라우저 동작 5종 × 2회",
+    "context": "M5 Ultra 256GB · 독립 Chromium 1024×768 · 화면 픽셀 입력",
+    "rows": [
+      [
+        "동작 실행 중앙값",
+        "0.61초"
+      ],
+      [
+        "서버 추론 중앙값",
+        "69.8 ms · 35회"
+      ],
+      [
+        "클릭 · 우클릭 · 더블클릭",
+        "각 2/2"
+      ],
+      [
+        "드래그 앤 드롭",
+        "2/2"
+      ],
+      [
+        "슬라이더 75%",
+        "0/2 · 두 번 모두 91%"
+      ]
+    ],
+    "detailPage": "dexter-1-08b/index.html"
+  },
+  {
+    "id": "apple-flito",
+    "group": "other",
+    "model": "Apple FLiTo · 이미지 한 장으로 만든 3D",
+    "runtime": "Apple M5 Ultra · MLX 0.31.2 · 3D 가우시안과 메시",
+    "parameters": "1단계 · 4단계 DMD와 MF · 25단계 FM",
+    "parameterNote": "1단계 체크포인트 4.1GB · 입력 518×518 · 가중치와 샘플링 방식이 다른 4개 모델",
+    "parameterSource": "https://huggingface.co/apple/FLiTo",
+    "detailPage": "3d/flito/",
+    "metric": "1.64초",
+    "unit": "1단계 가우시안 생성 · 이미지 3장 평균",
+    "context": "성, 드래곤, 마법사를 네 모델에 넣었습니다. 정면과 뒤쪽을 비교하고 3D 가우시안과 삼각형 메시를 직접 돌려 볼 수 있습니다.",
+    "rows": [
+      [
+        "4단계 가우시안 생성",
+        "DMD 4.40초 · MF 5.12초"
+      ],
+      [
+        "1단계 · 배경 제거부터 SPZ 저장",
+        "8.10초"
+      ],
+      [
+        "1단계 · SDF 메시 저장까지",
+        "13.96초"
+      ]
+    ],
+    "files": [
+      [
+        "3D 뷰어와 SPZ·GLB 다운로드",
+        "3d/flito/#viewer"
+      ],
+      [
+        "4개 모델 속도와 12건 측정값",
+        "3d/flito/#timing"
+      ],
+      [
+        "메시 연결 상태와 재질 비교",
+        "3d/flito/#quality"
+      ]
+    ],
+    "modelIds": [
+      "플리토",
+      "애플",
+      "LiTo",
+      "image-to-3D",
+      "3DGS",
+      "Gaussian splatting",
+      "SDF",
+      "PBR",
+      "MLX",
+      "사진 3D",
+      "드래곤",
+      "마법사",
+      "성",
+      "메시"
+    ],
+    "samples": [
+      {
+        "kind": "image",
+        "path": "3d/flito/shots/1step-dragon-gs-0.jpg",
+        "label": "드래곤 · 1단계",
+        "fileNote": "JPG · 62 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/flito/shots/1step-dragon-gs-0.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "3d/flito/shots/1step-castle-gs-0.jpg",
+        "label": "성 · 1단계",
+        "fileNote": "JPG · 58 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/flito/shots/1step-castle-gs-0.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "3d/flito/shots/4step_mfinit-mage-gs-0.jpg",
+        "label": "마법사 · 4단계 MF",
+        "fileNote": "JPG · 31 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/3d/flito/shots/4step_mfinit-mage-gs-0.jpg"
+      }
+    ]
+  },
+  {
+    "id": "sandflow-dust",
+    "group": "other",
+    "model": "Sandflow Dust · 텍스트와 이미지로 만든 판타지 3D",
+    "runtime": "MLX-VLM · ComfyUI MPS · Sand3D",
+    "parameters": "9B · 2B",
+    "parameterNote": "Dust Research v1의 BF16 가중치 두 종류를 사용했습니다.",
+    "parameterSource": "https://huggingface.co/Sandflow/dust-research-v1-comfyui",
+    "metric": "14/14",
+    "unit": "GLB 변환 성공 · 3종 × 2개 입력 × 2개 모델 + ComfyUI 성 2건",
+    "context": "9B 텍스트 성은 네 탑과 성문을 살렸습니다. 마녀의 얼굴과 드래곤 날개의 연결은 두 모델 모두 불안정했습니다.",
+    "detailPage": "dust/",
+    "samples": [
+      {
+        "kind": "image",
+        "path": "dust/renders/mlx-9b-castle-text-a.webp",
+        "label": "9B 텍스트 · 성",
+        "fileNote": "WEBP · 48 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/dust/renders/mlx-9b-castle-text-a.webp"
+      },
+      {
+        "kind": "image",
+        "path": "dust/renders/mlx-9b-castle-image-a.webp",
+        "label": "9B 이미지 · 성",
+        "fileNote": "WEBP · 61 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/dust/renders/mlx-9b-castle-image-a.webp"
+      },
+      {
+        "kind": "image",
+        "path": "dust/renders/mlx-9b-mage-image-a.webp",
+        "label": "9B 이미지 · 마녀",
+        "fileNote": "WEBP · 31 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/dust/renders/mlx-9b-mage-image-a.webp"
+      },
+      {
+        "kind": "image",
+        "path": "dust/renders/mlx-9b-dragon-image-a.webp",
+        "label": "9B 이미지 · 드래곤",
+        "fileNote": "WEBP · 56 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/dust/renders/mlx-9b-dragon-image-a.webp"
+      }
+    ],
+    "files": [
+      [
+        "Dust + Codex · 거북 등 위의 천문대 · 원본과 수정본 비교",
+        "dust/observatory/"
+      ],
+      [
+        "작업별 추천 제작 방식 · Codex 단독과 Dust 조합",
+        "dust/#recommendations"
+      ],
+      [
+        "Dust의 장점과 한계",
+        "dust/#strengths"
+      ],
+      [
+        "네 방향 비교와 3D 회전 뷰어",
+        "dust/"
+      ],
+      [
+        "원본 GLB 14개와 재현 자료 ZIP",
+        "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/dust/dust.zip"
+      ]
+    ],
+    "rows": [
+      [
+        "Dust + Codex 추가 실험",
+        "거북 천문대 · 부품 교차 그룹 4 → 1 · 삼각형 11,088 → 83,376"
+      ],
+      [
+        "MLX 비교",
+        "9B 6건 배치 · 2B 6건 개별 실행"
+      ],
+      [
+        "ComfyUI 2B · 성",
+        "텍스트 156.5초 · 이미지 185.3초 (코드 생성)"
+      ],
+      [
+        "평가 방법",
+        "조건별 1회 · 원본 형상과 재질 유지 · 4개 시점 확인"
+      ]
+    ]
+  },
+  {
+    "id": "aha3d-pi3x-mps",
+    "group": "other",
+    "model": "AHA-3D · 사진 한 장 3D 재구성 (Pi3X)",
+    "runtime": "PyTorch 2.7.1 · MPS · FP32 (CPU 대체 연산 1개)",
+    "parameters": "1.36B",
+    "parameterNote": "Pi3X 체크포인트(FP32 5.44GB)의 전체 텐서 수입니다. 이미지 전용 모드는 깊이·포즈 입력 가지를 빼고 로드합니다.",
+    "parameterSource": "https://huggingface.co/yyfz233/Pi3X",
+    "metric": "18.0",
+    "unit": "초 · 사진 1장 aha3d prep",
+    "context": "공식 지원은 Linux + NVIDIA · 스크립트 1개 수정 후 성공 · Blender 장면 단계는 미실행",
+    "detailPage": "aha3d/index.html",
+    "samples": [
+      {
+        "kind": "image",
+        "path": "aha3d/shots/input-photo.jpg",
+        "label": "입력: GPT 거실 사진",
+        "fileNote": "JPG · 290 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/aha3d/shots/input-photo.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "aha3d/shots/walk-8.0.jpg",
+        "label": "점 구름 옆에서 본 모습",
+        "fileNote": "JPG · 266 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/aha3d/shots/walk-8.0.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "aha3d/shots/walk-low.jpg",
+        "label": "바닥 높이 시점",
+        "fileNote": "JPG · 114 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/aha3d/shots/walk-low.jpg"
+      },
+      {
+        "kind": "video",
+        "path": "aha3d/shots/walkthrough.mp4",
+        "label": "점 구름 워크스루 36초",
+        "fileNote": "MP4 · 6.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/aha3d/shots/walkthrough.mp4"
+      }
+    ],
+    "rows": [
+      [
+        "모델 로딩 · 추론",
+        "5.0초 · 10.6초 (순전파 1회)"
+      ],
+      [
+        "출력",
+        "점 230,752개 · 카메라 1개 · 신뢰도 0.5 통과 92.3%"
+      ],
+      [
+        "MPS 메모리",
+        "5.47 GiB"
+      ],
+      [
+        "입력 · 처리 해상도",
+        "1536×1024 사진 1장 → 616×406"
+      ],
+      [
+        "맥용 수정",
+        "reconstruct.py: CUDA 고정 → MPS, autocast 끔 (+12/−7줄)"
+      ],
+      [
+        "MPS 미지원 연산",
+        "aten::_upsample_bicubic2d_aa → PYTORCH_ENABLE_MPS_FALLBACK=1"
+      ],
+      [
+        "미실행",
+        "aha3d run (Codex 에이전트 · Blender) · SAM3 약관 동의 전 403"
+      ]
+    ]
+  },
+  {
+    "id": "cohere-transcribe-2",
+    "group": "audio",
+    "model": "Cohere Transcribe 2 · 한영 혼합 음성 인식",
+    "detailPage": "audio/cohere-transcribe-2/",
+    "runtime": "MLX Audio · OmniVoice 합성 음성 · Whisper large-v3 비교",
+    "parameters": "2.15B · Nano 0.45B",
+    "parameterNote": "Cohere Transcribe 2와 Nano는 BF16으로 실행했습니다.",
+    "parameterSource": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
+    "metric": "0.48",
+    "unit": "초 · Transcribe 2의 65.24초 음성 전사",
+    "context": "한국어와 영어가 섞인 음성으로 모델별 속도와 전문용어 인식을 비교했습니다.",
+    "rows": [
+      [
+        "같은 음성 처리 · 3회 중앙값",
+        "Transcribe 2 0.477초 · Nano 0.293초 · Whisper large-v3 1.595초"
+      ],
+      [
+        "FLEURS 한국어 CER · 382개 녹음",
+        "Transcribe 2 3.98% · Nano 4.71% · Whisper large-v3 4.94%"
+      ]
+    ],
+    "files": [
+      [
+        "OmniVoice 음성을 들으며 세 모델의 전사 비교하기",
+        "audio/cohere-transcribe-2/"
+      ]
+    ]
+  },
+  {
+    "id": "omnivoice-korean",
+    "group": "audio",
+    "model": "OmniVoice · 한국어 음성 합성",
+    "runtime": "omnivoice 0.2.1 · PyTorch 2.8 · MPS · FP32",
+    "parameters": "0.61B · 오디오 토크나이저 포함 0.81B",
+    "parameterNote": "0.61B는 모델 페이지의 본체 집계이고, 0.81B는 실행 중 올라간 전체 파라미터를 센 값입니다.",
+    "parameterSource": "https://huggingface.co/k2-fsa/OmniVoice",
+    "metric": "9.0",
+    "unit": "초 · 30초 음성 생성",
+    "context": "한국어 231자 · 30.1초 · 24kHz 모노 · 64스텝. 모델 로딩 제외. 10건 중 7건은 받아쓰기가 대본과 같았습니다.",
+    "detailPage": "audio/omnivoice/index.html",
+    "samples": [
+      {
+        "path": "./audio/omnivoice/half-minute.mp3",
+        "label": "30초 분량 · 여성 목소리 지정 · 64스텝",
+        "fileNote": "MP3 · 363 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/omnivoice/half-minute.mp3"
+      },
+      {
+        "path": "./audio/omnivoice/one-minute.mp3",
+        "label": "긴 내레이션 49초 · 자동 분할",
+        "fileNote": "MP3 · 595 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/omnivoice/one-minute.mp3"
+      },
+      {
+        "path": "./audio/omnivoice/male.mp3",
+        "label": "남성 목소리 지정 · 11초",
+        "fileNote": "MP3 · 139 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/omnivoice/male.mp3"
+      },
+      {
+        "path": "./audio/omnivoice/mixed.mp3",
+        "label": "숫자·영어 혼합 · 큰 금액을 잘못 읽은 케이스",
+        "fileNote": "MP3 · 215 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/audio/omnivoice/mixed.mp3"
+      }
+    ],
+    "rows": [
+      [
+        "같은 문단 · 16 / 32 / 64스텝",
+        "1.29 / 2.26 / 4.23초 · 음성 약 11초"
+      ],
+      [
+        "긴 내레이션",
+        "28.9초 · 음성 49.5초, 글자 오류율 1.9%"
+      ],
+      [
+        "목소리 복제",
+        "7.19초 · 음성 6.8초, 11초 참고 음성 사용"
+      ],
+      [
+        "실시간 배율 · 64스텝",
+        "0.30 (30초 분량) · 0.38 (11초) · 0.76 (3초)"
+      ],
+      [
+        "받아쓰기 글자 오류율",
+        "7건 0% · 30초 분량 0.6% · 긴 내레이션 1.9% · 숫자·영어 혼합 19.6%"
+      ],
+      [
+        "모델 로딩 · 최대 메모리",
+        "1.7초 · 15.6 GB"
+      ],
+      [
+        "조건",
+        "2026.12.08 · 케이스별 1회 · 시드 42 · Whisper large-v3-turbo로 받아쓰기"
+      ]
+    ]
+  },
+  {
+    "id": "kandinsky-image-sr",
+    "group": "upscale",
+    "model": "Kandinsky ImageSR 2.0",
+    "runtime": "PyTorch 2.15.0 · MPS · BF16",
+    "parameters": "4.53B",
+    "parameterNote": "로컬 가중치의 DiT 파라미터 수",
+    "parameterSource": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0",
+    "metric": "0.96",
+    "unit": "초 / 이미지 1장",
+    "context": "2026.11.28 · 2× 복원 · 모델 로딩 후 같은 입력의 두 번째 실행",
+    "rows": [
+      [
+        "입력과 출력",
+        "캐릭터 기준 이미지 768×1024 → 입력 384×512 → 출력 768×1024"
+      ],
+      [
+        "실행 조건",
+        "배율 2× · 1스텝 · t=0.15 · 출력 타일 1024"
+      ],
+      [
+        "모델 로딩",
+        "4.58초 · 추론과 별도"
+      ],
+      [
+        "처리 시간",
+        "첫 실행 3.90초 · 같은 입력 두 번째 0.96초 · 파일 저장 제외"
+      ],
+      [
+        "RGB PSNR ↑",
+        "Kandinsky 33.83 dB · 바이큐빅 38.24 dB"
+      ],
+      [
+        "휘도 SSIM ↑",
+        "Kandinsky 0.9366 · 바이큐빅 0.9787"
+      ],
+      [
+        "비교 방법",
+        "Lanczos로 절반 크기 입력을 만들고, 같은 입력의 바이큐빅 2× 확대와 비교. RGB PSNR과 BT.709 휘도 SSIM(11×11, σ=1.5) 측정."
+      ],
+      [
+        "관찰",
+        "머리카락과 옷깃 윤곽이 선명해지고 피부 질감이 추가됐다. 두 지표는 바이큐빅이 높았다."
+      ],
+      [
+        "배포본",
+        "공식 가중치 7d5b5ed · 실행 코드 6c24057"
+      ],
+      [
+        "원래 크기 입력",
+        "1086×1448 → 2172×2896 · 첫 추론 11.41초"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "image",
+        "path": "upscale/image-comparison.png",
+        "label": "얼굴 원본 크기 비교 · 왼쪽부터 바이큐빅, Kandinsky, 기준 이미지",
+        "fileNote": "PNG · 243 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/upscale/image-comparison.png"
+      },
+      {
+        "kind": "image",
+        "path": "upscale/image-sr.png",
+        "label": "Kandinsky로 2배 확대한 전체 이미지",
+        "fileNote": "PNG · 1.0 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/upscale/image-sr.png"
+      },
+      {
+        "kind": "image",
+        "path": "upscale/character-2172x2896.png",
+        "label": "원본 캐릭터 사진을 직접 2배 확대한 결과 · 2172×2896",
+        "fileNote": "PNG · 7.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/upscale/character-2172x2896.png"
+      }
+    ]
+  },
+  {
+    "id": "kandinsky-video-sr",
+    "group": "upscale",
+    "model": "Kandinsky VSR 2.0 · Distilled",
+    "runtime": "PyTorch 2.15.0 · MPS · BF16",
+    "parameters": "1.41B",
+    "parameterNote": "로컬 가중치의 DiT 파라미터 수",
+    "parameterSource": "https://huggingface.co/kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+    "metric": "27.62",
+    "unit": "초 / 25프레임",
+    "context": "2026.11.28 · 2× 복원 · 모델 로딩 후 같은 입력의 두 번째 실행",
+    "rows": [
+      [
+        "입력과 출력",
+        "6.00초부터 24 fps로 추출한 25프레임. 중앙을 2:3으로 잘라 512×768 기준 영상을 만든 뒤 256×384로 축소해 입력"
+      ],
+      [
+        "실행 조건",
+        "배율 2× · PiFlow 2스텝 · 시드 42 · 학습된 2× 잠재 업스케일러 · 25프레임 동시 처리"
+      ],
+      [
+        "모델 로딩",
+        "10.78초 · 추론과 별도"
+      ],
+      [
+        "처리 시간",
+        "첫 실행 29.18초 · 같은 입력 두 번째 27.62초 · 파일 저장 제외"
+      ],
+      [
+        "RGB PSNR ↑",
+        "Kandinsky 23.80 dB · 바이큐빅 39.78 dB"
+      ],
+      [
+        "휘도 SSIM ↑",
+        "Kandinsky 0.8585 · 바이큐빅 0.9891"
+      ],
+      [
+        "비교 방법",
+        "Lanczos로 절반 크기 입력을 만들고, 같은 입력의 바이큐빅 2× 확대와 비교. RGB PSNR과 BT.709 휘도 SSIM(11×11, σ=1.5) 측정. 미리보기 인코딩 전 25개 프레임 점수의 산술평균."
+      ],
+      [
+        "관찰",
+        "짧은 머리카락과 의상선이 또렷해진 반면, 세 인물의 눈매와 입 모양이 원본에서 달라졌다. 두 원본 일치도 지표는 바이큐빅이 높았다."
+      ],
+      [
+        "배포본",
+        "공식 가중치 97dec7e · 실행 코드 2c9f25d"
+      ],
+      [
+        "Mac 실행 경로",
+        "공식 VSR 가중치와 KVAE 사용. CUDA Flash/FlexAttention을 PyTorch SDPA로 교체하고 NABLA 블록 마스크를 적용했다."
+      ],
+      [
+        "원래 크기 입력",
+        "720×1280 → 1440×2560 · 25프레임 · 추론 421.02초 · 원음 포함. 이 구간에는 고해상도 정답 영상이 없어 PSNR·SSIM은 위의 축소 복원 실험에만 적용했다."
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "upscale/video-comparison.mp4",
+        "label": "같은 시점 비교 · 왼쪽부터 바이큐빅, Kandinsky, 기준 영상",
+        "fileNote": "MP4 · 1.2 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/upscale/video-comparison.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "upscale/video-sr.mp4",
+        "label": "Kandinsky 2배 복원 · 512×768 · 24 fps · 25프레임",
+        "fileNote": "MP4 · 388 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/upscale/video-sr.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "upscale/NEON-1440x2560-2x.mp4",
+        "label": "원래 화면 전체 2× · 1440×2560 · 6초부터 약 1초 · 원음 포함",
+        "fileNote": "MP4 · 2.3 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/upscale/NEON-1440x2560-2x.mp4"
+      }
+    ]
+  },
+  {
+    "id": "wemm-0-8b",
+    "group": "wemm",
+    "model": "WeMM-Ecom 0.8B",
+    "parameters": "0.8B",
+    "parameterNote": "Tencent WeChat Vision · Dense 모델.",
+    "parameterSource": "https://huggingface.co/tencent/WeMM-Ecom-0.8B-GGUF",
+    "runtime": "llama.cpp b12853 · Metal · Q4_K_M + F16",
+    "metric": "17",
+    "unit": "/ 30점",
+    "context": "상품 사진 12장 · 한국어 10문항 · 문항당 2회",
+    "detailPage": "wemm/0-8b.html",
+    "rows": [
+      [
+        "초급 / 중급 / 상급",
+        "8/9 · 5/12 · 4/9"
+      ],
+      [
+        "응답 중앙값 · 1차 / 재실행",
+        "0.20초 / 0.20초"
+      ],
+      [
+        "최대 상주 메모리 · 1차",
+        "1.50 GB"
+      ]
+    ]
+  },
+  {
+    "id": "wemm-2b",
+    "group": "wemm",
+    "model": "WeMM-Ecom 2B",
+    "parameters": "2B",
+    "parameterNote": "Tencent WeChat Vision · Dense 모델.",
+    "parameterSource": "https://huggingface.co/tencent/WeMM-Ecom-2B-GGUF",
+    "runtime": "llama.cpp b12853 · Metal · Q4_K_M + F16",
+    "metric": "23",
+    "unit": "/ 30점",
+    "context": "상품 사진 12장 · 한국어 10문항 · 문항당 2회",
+    "detailPage": "wemm/2b.html",
+    "rows": [
+      [
+        "초급 / 중급 / 상급",
+        "9/9 · 8/12 · 6/9"
+      ],
+      [
+        "응답 중앙값 · 1차 / 재실행",
+        "0.27초 / 0.28초"
+      ],
+      [
+        "최대 상주 메모리 · 1차",
+        "2.71 GB"
+      ]
+    ]
+  },
+  {
+    "id": "wemm-4b",
+    "group": "wemm",
+    "model": "WeMM-Ecom 4B",
+    "parameters": "4B",
+    "parameterNote": "Tencent WeChat Vision · Dense 모델.",
+    "parameterSource": "https://huggingface.co/tencent/WeMM-Ecom-4B-GGUF",
+    "runtime": "llama.cpp b12853 · Metal · Q4_K_M + F16",
+    "metric": "26",
+    "unit": "/ 30점",
+    "context": "상품 사진 12장 · 한국어 10문항 · 문항당 2회",
+    "detailPage": "wemm/4b.html",
+    "rows": [
+      [
+        "초급 / 중급 / 상급",
+        "8/9 · 10/12 · 8/9"
+      ],
+      [
+        "응답 중앙값 · 1차 / 재실행",
+        "0.38초 / 0.38초"
+      ],
+      [
+        "최대 상주 메모리 · 1차",
+        "5.00 GB"
+      ]
+    ]
+  },
+  {
+    "id": "wemm-9b",
+    "group": "wemm",
+    "model": "WeMM-Ecom 9B",
+    "parameters": "9B",
+    "parameterNote": "Tencent WeChat Vision · Dense 모델.",
+    "parameterSource": "https://huggingface.co/tencent/WeMM-Ecom-9B-GGUF",
+    "runtime": "llama.cpp b12853 · Metal · Q4_K_M + F16",
+    "metric": "27",
+    "unit": "/ 30점",
+    "context": "상품 사진 12장 · 한국어 10문항 · 문항당 2회",
+    "detailPage": "wemm/9b.html",
+    "rows": [
+      [
+        "초급 / 중급 / 상급",
+        "8/9 · 11/12 · 8/9"
+      ],
+      [
+        "응답 중앙값 · 1차 / 재실행",
+        "0.42초 / 0.38초"
+      ],
+      [
+        "최대 상주 메모리 · 1차",
+        "8.21 GB"
+      ]
+    ]
+  },
+  {
+    "id": "wemm-35b-a3b",
+    "group": "wemm",
+    "model": "WeMM-Ecom 35B-A3B",
+    "parameters": "35B-A3B",
+    "parameterNote": "Tencent WeChat Vision · MoE, 토큰당 약 3B 활성.",
+    "parameterSource": "https://huggingface.co/tencent/WeMM-Ecom-35B-A3B-GGUF",
+    "runtime": "llama.cpp b12853 · Metal · Q4_K_M + F16",
+    "metric": "28",
+    "unit": "/ 30점",
+    "context": "상품 사진 12장 · 한국어 10문항 · 문항당 2회",
+    "detailPage": "wemm/35b-a3b.html",
+    "rows": [
+      [
+        "초급 / 중급 / 상급",
+        "9/9 · 12/12 · 7/9"
+      ],
+      [
+        "응답 중앙값 · 1차 / 재실행",
+        "0.40초 / 0.36초"
+      ],
+      [
+        "최대 상주 메모리 · 1차",
+        "23.86 GB"
+      ]
+    ]
+  }
+]
+</script>
+<script>
+const models = JSON.parse(document.querySelector('#benchmarks').textContent);
+const labels = {
+  text: ['텍스트 모델', '속도 막대는 출력 토큰/초 · 의사결정은 ms · 4인 협업 메모리는 GiB'],
+  image: ['이미지 모델', '이미지 한 장의 생성 시간'],
+  video: ['비디오 모델', '클립 생성, 모션 캡처 시간과 스트리밍 영상 이해'],
+  audio: ['오디오 모델', '음악 생성, 음성 인식과 합성, 실시간 대화, 소리 분리'],
+  music: ['음악 모델', '노래 생성 시간과 원본 음원 목록'],
+  upscale: ['업스케일', '같은 입력의 2배 복원 시간과 원본 대비 화질'],
+  wemm: ['상품 사진 · WeMM-Ecom', '상품 등록·옵션 선택·검수 · 한국어 10문항 30점 만점'],
+  game: ['게임', '영상 기반 3D 게임과 캐릭터 모션·스프라이트 실험, AI 모델의 게임 플레이'],
+  other: ['기타', '3D 장면 생성 · 사진 3D 재구성 · 컴퓨터 화면 조작'],
+};
+// Each family entry links to its measured run in the existing benchmark catalog.
+const h3Family = [
+  ['비디오 모델', [
+    ['MiniMax H3 Singularity V3 · Pruned INT8', 'Ref2VA와 같은 시드로 생성한 두 장면을 비교했습니다. V3는 이륙 후에도 수상비행기 전체를 화면에 담았습니다.', 'h3-singularity-v3'],
+    ['FL2VA · 처음·마지막 프레임 조건 생성', '로컬 Pruned FL2VA 체크포인트에 pi-H3 DWD 어댑터를 적용한 2스텝 영상 생성 기록입니다.', 'pi-h3'],
+    ['Ref2VA · 참조 기반 영상 편집', '원본 영상의 동작과 참고 사진 속 인물의 외형을 사용해 전신을 교체했습니다.', 'h3-character-swap'],
+    ['TriPRISM · H3 파생 체크포인트', '원본 클립과 참고 이미지를 생성하고, 카메라 이동·기둥 가림·두 사람 중 한 명 교체를 시험했습니다.', 'h3-character-swap'],
+  ]],
+  ['추론 가속', [
+    ['H3 V3 Turbo + CrispVAE · LiteCa', '15초 영상 한 편의 생성 시간이 57.67초에서 44.74초로 줄었습니다. 같은 시드에서도 이륙 중 비행기의 위치가 달라집니다.', 'h3-singularity-v3', 'video/h3-singularity-v3/#liteca'],
+  ]],
+  ['영상 디코더', [
+    ['H3 V3 Turbo · CrispVAE BF16', '출력 디코더를 교체한 뒤 15초 영상의 전체 작업 시간이 512×288에서 24.66초, 1280×736에서 114.05초 줄었습니다.', 'h3-singularity-v3', 'video/h3-singularity-v3/#crispvae'],
+  ]],
+  ['LoRA·어댑터', [
+    ['동물 캐릭터 스왑 · RGB MoCap × H3 V3 Turbo', '고양이, 골든 리트리버, 판다가 원본 애니메이션의 회전과 점프를 따라갑니다.', 'h3-animal-swap'],
+    ['전신 모션 캡처 · RGB MoCap × Character Swap Preprocessor Map', '애니메이션의 안무를 댄서와 기사에게 옮겼습니다. 회전과 점프의 타이밍 차이를 기록했습니다.', 'h3-rgb-mocap'],
+    ['Face Motion v1.0 · Google GNM v4', '애니메이션 속 분노·슬픔·웃음을 두 얼굴에 옮겼습니다. 같은 시점의 표정과 입 벌림을 비교할 수 있습니다.', 'h3-face-motion'],
+    ['H3 Turbo 4-step LoRA · Singularity V3', 'ref2v_turbo_4step을 강도 1.0으로 적용했습니다. 두 장면에서 V3 20스텝보다 3.55배 빨랐습니다.', 'h3-singularity-v3'],
+    ['Character Swap LoRA v1.5', '원본의 인물을 참고 사진 속 인물로 교체합니다. Ref2VA와 TriPRISM에 각각 적용했습니다.', 'h3-character-swap'],
+    ['H3 Turbo 8-step LoRA', 'Ref2VA에 Character Swap LoRA와 함께 적용한 8스텝 가속 설정입니다. 측정 시간은 두 LoRA를 함께 쓴 결과입니다.', 'h3-character-swap'],
+    ['pi-H3 DWD 어댑터', 'Pruned H3를 2스텝으로 실행했습니다. 시드를 바꾼 반복 측정과 첫 실행 시간을 기록했습니다.', 'pi-h3'],
+  ]],
+  ['이미지 모델', [
+    ['MiniMax H3 Image', 'MLX와 ComfyUI에서 이미지 한 장을 생성하고 저장한 시간을 기록했습니다.', 'h3-image'],
+  ]],
+  ['H3 연계 실험', [
+    ['ActionMeshV2 · 용의 포효와 날갯짓', 'MiniMax H3로 만든 두 동작을 3D로 변환해 영상과 같은 프레임에서 비교했습니다.', 'actionmeshv2'],
+    ['Wan 2.2 Animate · 전신 교체 비교', 'H3가 생성한 같은 원본 영상과 인물 사진으로 두 모델의 동작 재현을 비교했습니다.', 'wan-animate-swap'],
+    ['SAM-Audio · 효과음 제거', 'H3가 생성한 10초 영상에 효과음을 추가한 뒤 텍스트와 시간 표시로 분리했습니다.', 'sam-audio'],
+  ]],
+];
+// Record content changes with their publication date and the destination readers should open.
+const recentUpdates = [
+  { date: '2026-12-24', kind: '추가', title: 'H3 V3 Turbo + CrispVAE · LiteCa로 15초 영상 생성 시간 22.4% 단축 · 구도 비교', href: 'video/h3-singularity-v3/#liteca' },
+  { date: '2026-12-24', kind: '추가', title: 'Hy4.1-flash OpenCode 쇼핑몰 개발 실측 · GLM-5.4 비교', href: '?section=text#hy4-1-flash-opencode' },
+  { date: '2026-12-24', kind: '추가', title: 'Qwen3-TTS · 개발 해설 목소리 3호 제작 과정과 두 버전 비교', href: 'audio/dev03/' },
+  { date: '2026-12-24', kind: '추가', title: 'H3 V3 Turbo · CrispVAE BF16 기본 적용 · 15초 영상 전체 시간 29.4% / 10.2% 단축', href: 'video/h3-singularity-v3/#crispvae' },
+  { date: '2026-12-24', kind: '추가', title: 'GLM-5.4 × OpenCode · 쇼핑몰 개발 미완성 · 입력 126.73, 출력 17.08토큰/초', href: 'text/glm-5-4-opencode/' },
+  { date: '2026-12-23', kind: '추가', title: 'Muse Glimmer 1.5 30B 4비트·8비트 OpenCode 개발 과제', href: 'text/muse-glimmer-1-5/4bit-8bit/#opencode' },
+  { date: '2026-12-23', kind: '추가', title: 'Muse Glimmer 1.5 30B · 4비트와 8비트 비교 · 용도별 추천', href: 'text/muse-glimmer-1-5/4bit-8bit/' },
+  { date: '2026-12-23', kind: '추가', title: 'Meta DeFormer · Suno 음원 5곡 실측 · 4분 54초 곡을 4분 48초에 12트랙으로 분리', href: 'audio/deformer/' },
+  { date: '2026-12-23', kind: '추가', title: 'Cloudflare Clef-2 · 한국어 도구 선택 130.70ms · 한국어 의사결정 35문항 실측', href: 'text/clef-2/' },
+  { date: '2026-12-22', kind: '추가', title: 'H3 V3 Turbo · 고양이, 골든 리트리버, 판다 동물 스왑 4분할 비교', href: 'video/h3-animal-swap/' },
+  { date: '2026-12-22', kind: '추가', title: 'H3 V3 Turbo × RGB MoCap · 전신 모션 캡처 4분할 합본', href: 'video/h3-rgb-mocap/' },
+  { date: '2026-12-22', kind: '추가', title: 'H3 Face Motion × Google GNM · 애니메이션의 세 가지 감정을 두 얼굴에 옮기기', href: 'video/h3-face-motion/' },
+  { date: '2026-12-22', kind: '추가', title: 'MiniMax H3 Singularity V3 · 원본과 움직임 비교, 4스텝 Turbo 3.55배 가속', href: 'video/h3-singularity-v3/' },
+  { date: '2026-12-22', kind: '추가', title: 'ActionMeshV2 · H3로 만든 용의 포효와 날갯짓 실측 및 3D 비교 뷰어', href: '3d/actionmeshv2/' },
+  { date: '2026-12-20', kind: '추가', title: 'Google GNM v4 · 사진 한 장에 영상 속 표정 입히기와 3D 얼굴 뷰어', href: '3d/gnm/' },
+  { date: '2026-12-20', kind: '추가', title: 'Fish Audio Drama 3 · 한국어 대화와 내레이션 21건 실측', href: 'audio/fish-drama-3/' },
+  { date: '2026-12-20', kind: '추가', title: 'Muse4Wonder · 그누보드 기능군 84개 · 본평가 전 329건 추가 학습과 네 가지 코딩 방식 비교', href: 'text/muse4wonder/gnuboard/' },
+  { date: '2026-12-19', kind: '추가', title: 'Muse4Wonder · 뮤즈 4인 동시 추론과 메모리, 협업 1,000건 학습 후 게임 코딩 평가', href: 'text/muse4wonder/' },
+  { date: '2026-12-19', kind: '추가', title: 'Meta Muse Glimmer 1.5 · 100만 토큰 검색과 이미지·영상 입력, INT4와 BF16, 소설·코딩 실측', href: 'text/muse-glimmer-1-5/' },
+  { date: '2026-12-18', kind: '추가', title: 'Apple FLiTo · 1·4·25단계 이미지 3D 변환 12건과 가우시안·메시 뷰어', href: '3d/flito/' },
+  { date: '2026-12-18', kind: '추가', title: 'Mistral 5 Nano 95B · 입력 길이별 속도, OpenCode 쇼핑몰과 InkOS 한국어 집필', href: 'text/mistral-5-nano-95b/' },
+  { date: '2026-12-18', kind: '추가', title: 'H3 패밀리 · pi-H3 1.5 한국어 대사 2·4스텝 실측과 숏드라마 제작 보안 점검', href: 'video/h3-pixelaigc/' },
+  { date: '2026-12-16', kind: '추가', title: 'OpenCode + DeepSeek + Gavel-1 Flash · 자동 재작업 구조와 실측 9건', href: 'text/gavel-1/retry/' },
+  { date: '2026-12-16', kind: '추가', title: 'Gavel-1 Flash와 Nano · 한영 에이전트 기록 24건과 긴 로그 판정 비교', href: 'text/gavel-1/' },
+  { date: '2026-12-16', kind: '추가', title: 'DeepSeek 1214 DS4 Q2 · 컴퓨터 유즈 9회와 OpenCode 장바구니 테스트', href: 'text/deepseek-1214/computer-use/' },
+  { date: '2026-12-16', kind: '수정', title: 'DeepSeek V4.1 Flash 1214 · 8K와 128K 메모리, 13만 토큰 조회와 OpenCode 실측', href: 'text/deepseek-1214/' },
+  { date: '2026-12-16', kind: '추가', title: 'Dust + Codex · 거북 등 위의 천문대 모델 수정 전후와 야간 배색', href: 'dust/observatory/' },
+  { date: '2026-12-16', kind: '추가', title: 'Dust 9B·2B · 마녀, 드래곤, 성의 텍스트·이미지 3D 생성 비교', href: 'dust/' },
+  { date: '2026-12-15', kind: '수정', title: 'Fish Audio Realtime1-Mini · 한국어 질문 음성을 Sohee로 교체하고 라이브 대화 3회 재측정', href: '?section=audio#fish-realtime1-mini' },
+  { date: '2026-12-14', kind: '추가', title: '창가 자리 · 장르 변경부터 엔딩 연장까지 13개 편집 결과 비교', href: 'audio/window-seat/edits/' },
+  { date: '2026-12-14', kind: '추가', title: '창가 자리 · Suno 리마스터 3분 38.8초 전체 복원 비교', href: 'audio/window-seat/' },
+  { date: '2026-12-14', kind: '추가', title: 'ACE Music Flash 인코더 · 원곡과 복원곡 바꿔 듣기', href: 'audio/flash-encoder/' },
+  { date: '2026-12-14', kind: '추가', title: '우산을 접으면 · Remiqora 노래 10곡 · 연주 2곡 · 효과음 5개 듣기', href: '?section=audio#remiqora' },
+  { date: '2026-12-14', kind: '추가', title: 'Qwen4-35B-A3B · Unsloth MTP와 DFlash2 비교 (BF16·8bit)', href: 'text/qwen4/unsloth/' },
+  { date: '2026-12-13', kind: '추가', title: 'AHA-3D · 사진 한 장 3D 재구성 (Pi3X, Apple MPS) 실측', href: '?section=other#aha3d-pi3x-mps' },
+  { date: '2026-12-12', kind: '추가', title: 'ACE Music V1 Flash · 한국어 시티팝과 발라드 생성 시간 및 청음', href: '?section=music#ace-music-v1-flash' },
+  { date: '2026-12-11', kind: '수정', title: 'SenseNova-Realita · 반 고흐 자화상 35초 한국어 독백 추가', href: 'video/sensenova-realita/#vangogh-ko' },
+  { date: '2026-12-11', kind: '추가', title: 'SenseNova-Realita V1.0 · 사진 한 장으로 말하는 영상과 음성, 한국어 대사 실측', href: '?section=video#sensenova-realita' },
+  { date: '2026-12-11', kind: '추가', title: 'Haru 4B와 122B · 동일 한국어 입력 대화 실측', href: 'audio/haru-family/' },
+  { date: '2026-12-11', kind: '추가', title: 'AmphionLive 9B · Live2D 한국어 전이중 음성 실측', href: '?section=audio#amphionlive-9b' },
+  { date: '2026-12-11', kind: '추가', title: 'Dexter-1 · 등불 릴 9번째 밤 도달 및 조작 전후 화면', href: '?section=game#dexter-lantern-reels' },
+  { date: '2026-12-11', kind: '추가', title: 'Dexter-1 0.8B · Codex 화면 조작 10회 실측', href: '?section=other#dexter-1-08b' },
+  { date: '2026-12-10', kind: '추가', title: 'Ideogram 4.6 dev · 생성·편집 28건과 FASHN 가상 피팅 비교', href: 'image/ideogram-46/' },
+  { date: '2026-12-10', kind: '추가', title: 'FASHN VTON 1.5 · 티셔츠와 스커트 가상 피팅 실측', href: '?section=image#fashn-vton-15' },
+  { date: '2026-12-10', kind: '수정', title: 'Kyutai MIRAGE · 이상 상황 경고를 빨간 알람으로 입힌 영상 추가', href: 'video/mirage/index.html#alarm' },
+  { date: '2026-12-10', kind: '추가', title: 'Kyutai MIRAGE · 1분 주방 영상으로 먼저 말하는 시점 실측', href: '?section=video#kyutai-mirage' },
+  { date: '2026-12-10', kind: '추가', title: 'ZGCM-1.5-27B · 멀티모달 20문항과 한국어 에이전트 15회', href: 'text/zgcm-15-27b/' },
+  { date: '2026-12-09', kind: '추가', title: 'Coastline Skate · H3 원본과 모바일 3D 게임 완주 비교', href: 'game/coastline-skate/' },
+  { date: '2026-12-09', kind: '추가', title: 'RGB MoCap · 안무 영상의 2D 관절 추적 실측과 원본 비교', href: '?section=video#rgb-mocap' },
+  { date: '2026-12-08', kind: '추가', title: 'Qwen4-35B-A3B · Blender로 배 3종 모델링 실측', href: 'text/qwen4/#blender' },
+  { date: '2026-12-08', kind: '추가', title: 'Cohere Transcribe 2 · 한영 혼합 음성 듣기와 세 모델 전사 비교', href: 'audio/cohere-transcribe-2/' },
+  { date: '2026-12-08', kind: '추가', title: 'OmniVoice · 한국어 음성 합성 10건 실측', href: '?section=audio#omnivoice-korean' },
+  { date: '2026-12-08', kind: '수정', title: 'Vidu S3 Avatar Mini · 한국어 음성(OmniVoice)으로 30초 영상 추가', href: 'video/vidu-s3/#avatar-korean' },
+  { date: '2026-12-08', kind: '추가', title: 'Vidu S3 Avatar Mini · 사진과 음성으로 30초 아바타 영상 실측', href: '?section=video#vidu-s3-avatar-mini' },
+  { date: '2026-12-08', kind: '추가', title: 'Vidu S3 Editing Mini · 30초 영상 인물·배경 교체 실측', href: '?section=video#vidu-s3-editing-mini' },
+  { date: '2026-12-08', kind: '추가', title: 'SnapRef Moss PRE1 · 한 캐릭터의 카페·해변 참조 생성 비교', href: '?section=image#snapref-moss' },
+  { date: '2026-12-07', kind: '수정', title: 'Qwen4 MTP 코딩 결과 재확인 · 시드 두 세트 비교', href: 'text/qwen4/#quality' },
+  { date: '2026-12-07', kind: '수정', title: 'Qwen4-35B-A3B 최적화 종합 (MTP·8-bit·4-bit 속도와 품질)', href: 'text/qwen4/' },
+  { date: '2026-12-06', kind: '추가', title: 'Ming-Image · 내 이미지로 레이어 분해하기', href: 'image/ming-image-02/studio/' },
+  { date: '2026-12-06', kind: '추가', title: 'Ming-Image 0.2 · 포스터, 캐릭터 리깅, 바운딩 박스 레이어 분해', href: '?section=image#ming-image-design-layer' },
+  { date: '2026-12-06', kind: '추가', title: 'Haru 122B · 한국어 실시간 음성 대화와 응답 녹음', href: '?section=audio#haru-122b' },
+  { date: '2026-12-05', kind: '추가', title: 'Qwen4-35B-A3B · 토큰 처리 속도, 기본 능력과 에이전트 평가', href: 'text/qwen4-35b/' },
+  { date: '2026-12-01', kind: '수정', title: 'USJ 복셀 파크에 쥬라기 파크·원더랜드·1인칭 걷기 추가', href: '3d/usj-park/index.html#wonderland' },
+  { date: '2026-12-01', kind: '수정', title: 'USJ 복셀 파크에 미니언 파크·방향키 추가', href: '3d/usj-park/index.html#minion-park' },
+  { date: '2026-12-01', kind: '수정', title: 'USJ 복셀 파크에 호그와트·닌텐도 월드 추가', href: '3d/usj-park/index.html#hogwarts' },
+  { date: '2026-11-30', kind: '추가', title: 'Inkling 3D-Coder 사진 레퍼런스 USJ 복셀 파크', href: '?section=other#inkling-usj-park' },
+  { date: '2026-11-30', kind: '수정', title: 'Inkling 3D-Coder 화성 착륙장 재시도 성공', href: '3d/index.html#mars-base' },
+  { date: '2026-11-30', kind: '추가', title: 'MiniMax H3 게임 스프라이트 · 월광참', href: '?section=game#h3-game-sprites' },
+  { date: '2026-11-30', kind: '추가', title: 'Inkling 2 Mini-3D-Coder Three.js 장면 생성 실측', href: '?section=other#inkling-3d-coder' },
+  { date: '2026-11-30', kind: '추가', title: 'MiniMax H3 LoRA 한국어 가이드', href: 'video/h3-lora/' },
+  { date: '2026-11-30', kind: '추가', title: 'WeMM-Ecom 5종 상품 사진 벤치마크', href: '?section=wemm' },
+  { date: '2026-11-28', kind: '추가', title: 'Kandinsky SR 2.0 업스케일 가이드', href: 'upscale/kandinsky-sr/index.html' },
+  { date: '2026-11-28', kind: '추가', title: 'NEON 캐릭터 스왑 가이드', href: 'upscale/neon-swap/index.html' },
+  { date: '2026-11-28', kind: '추가', title: 'H3 롱테이크 제작 가이드', href: 'video/h3-continuity/index.html' },
+  { date: '2026-11-28', kind: '수정', title: '전신 캐릭터 스왑 최종 비교 영상', href: '?section=video#swap-result' },
+  { date: '2026-11-28', kind: '추가', title: 'H3 패밀리 모델·어댑터 모음', href: '?section=h3' },
+  { date: '2026-11-28', kind: '추가', title: 'SAM-Audio 효과음 제거 실측', href: '?section=audio#sam-audio' },
+  { date: '2026-11-26', kind: '수정', title: 'Bonsai 27B 속도 측정 당시 메모리 조건', href: '?section=text#bonsai' },
+];
+const updatesPanel = document.querySelector('#recent-updates');
+const updatesList = updatesPanel.querySelector('ul');
+const updateTabs = [...updatesPanel.querySelectorAll('[role="tab"]')];
+const updateFeed = document.querySelector('#update-feed');
+const updateRows = recentUpdates.sort((a, b) => b.date.localeCompare(a.date)).map(update => {
+  const row = document.createElement('li');
+  const link = document.createElement('a');
+  link.href = update.href;
+  const date = document.createElement('time');
+  date.dateTime = update.date;
+  date.setAttribute('aria-label', update.date);
+  const year = document.createElement('span');
+  year.className = 'year';
+  year.textContent = update.date.slice(0, 4) + '.';
+  date.append(year, update.date.slice(5).replace('-', '.'));
+  const kind = document.createElement('span');
+  kind.className = 'update-kind';
+  kind.dataset.kind = update.kind;
+  kind.textContent = update.kind;
+  const title = document.createElement('span');
+  title.className = 'update-title';
+  title.textContent = update.title;
+  link.title = update.title;
+  link.append(date, kind, title);
+  row.append(link);
+  return row;
+});
+const latestRows = updateRows.slice(0, 8);
+document.querySelector('#latest-count').textContent = latestRows.length;
+updatesPanel.querySelector('.update-count').textContent = updateRows.length + '건';
+if (recentUpdates.length) {
+  const pageDate = document.querySelector('.top .date');
+  pageDate.dateTime = recentUpdates[0].date;
+  pageDate.textContent = pageDate.dateTime.replaceAll('-', '.');
+}
+function setUpdateView(showAll, syncUrl = true) {
+  const selected = document.getElementById(showAll ? 'updates-all' : 'updates-latest');
+  for (const tab of updateTabs) {
+    tab.setAttribute('aria-selected', String(tab === selected));
+    tab.tabIndex = tab === selected ? 0 : -1;
+  }
+  updateFeed.setAttribute('aria-labelledby', selected.id);
+  updatesList.replaceChildren(...(showAll ? updateRows : latestRows));
+  if (syncUrl && location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    if (showAll) url.searchParams.set('updates', 'all');
+    else url.searchParams.delete('updates');
+    url.hash = 'recent-updates';
+    history.replaceState(history.state, '', url);
+  }
+}
+for (const tab of updateTabs) {
+  tab.addEventListener('click', () => setUpdateView(tab.id === 'updates-all'));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const all = event.key === 'End' || (event.key !== 'Home' && tab.id === 'updates-latest');
+    setUpdateView(all);
+    updateTabs.find(item => item.tabIndex === 0).focus();
+  });
+}
+setUpdateView(new URLSearchParams(location.search).get('updates') === 'all', false);
+const container = document.querySelector('#models');
+const search = document.querySelector('#search');
+const buttons = [...document.querySelectorAll('[data-filter]')];
+const maxRate = Math.max(70, ...models.map(model => model.bar ?? 0));
+const requestedCategory = new URLSearchParams(location.search).get('section');
+let category = buttons.some(button => button.dataset.filter === requestedCategory) ? requestedCategory : 'all';
+
+function addPermalink(heading, id) {
+  const link = document.createElement('a');
+  link.className = 'permalink';
+  link.href = '#' + id;
+  link.setAttribute('aria-label', heading.textContent + ' 바로가기');
+  link.textContent = '#';
+  heading.append(link);
+}
+
+function renderCard(model, swapHostId) {
+  const card = document.querySelector('#card-template').content.cloneNode(true);
+  const heading = card.querySelector('h3');
+  heading.id = model.id;
+  heading.textContent = model.model;
+  if (model.detailPage) {
+    const detail = document.createElement('a');
+    detail.href = model.detailPage;
+    detail.textContent = model.model;
+    detail.setAttribute('aria-label', model.model + ' 상세 벤치마크');
+    heading.replaceChildren(detail);
+  }
+  addPermalink(heading, model.id);
+  card.querySelector('article').setAttribute('aria-labelledby', model.id);
+  card.querySelector('.runtime').textContent = model.runtime;
+  card.querySelector('.parameter-value').textContent = model.parameters;
+  card.querySelector('.parameter-note').textContent = model.parameterNote;
+  card.querySelector('.parameter-source').href = model.parameterSource;
+  const status = card.querySelector('.status');
+  status.textContent = model.pending ? '진행 중' : '실측';
+  status.classList.toggle('pending', Boolean(model.pending));
+  card.querySelector('.metric-value').textContent = model.metric;
+  card.querySelector('.metric-note').textContent = model.unit;
+  card.querySelector('.primary-context').textContent = model.context;
+  if (model.highlights) {
+    const facts = document.createElement('dl');
+    facts.className = 'card-facts';
+    for (const [label, value] of model.highlights) {
+      const item = document.createElement('div');
+      const term = document.createElement('dt');
+      const result = document.createElement('dd');
+      term.textContent = label;
+      result.textContent = value;
+      item.append(term, result);
+      facts.append(item);
+    }
+    card.querySelector('.primary-context').after(facts);
+  }
+  const samples = card.querySelector('.samples');
+  if (model.id === swapHostId) {
+    samples.append(document.querySelector('#swap-result-template').content.cloneNode(true));
+  } else if (model.id === 'wan-animate-swap') {
+    const link = document.createElement('a');
+    link.href = '#swap-result';
+    link.textContent = '스왑 비교 자료 보기';
+    samples.append(link);
+  }
+  for (const { path, label, kind, feature, source, fileNote } of model.samples ?? []) {
+    if (model.id === 'remiqora') {
+      const group = {
+        'ace-base.mp3': 'ACE-Step 1.5 · 6곡',
+        'flash.mp3': 'ACE Music과 YuE2 · 4곡',
+        'sa-music.mp3': '연주 · 2곡',
+        'sa-sfx.mp3': '효과음 · 5개'
+      }[path.split('/').pop()];
+      if (group) {
+        const heading = document.createElement('h4');
+        heading.textContent = group;
+        samples.append(heading);
+      }
+      if (path.endsWith('/ace-base.mp3')) {
+        const link = document.createElement('a');
+        link.href = model.detailPage + '#ace-step';
+        link.textContent = '일반형과 XL의 생성 시간과 가사 차이 비교';
+        samples.append(link);
+      }
+    }
+    const sample = document.querySelector('#sample-template').content.cloneNode(true);
+    const caption = sample.querySelector('figcaption');
+    caption.textContent = label;
+    if (feature) {
+      const description = document.createElement('small');
+      description.style.cssText = 'display:block;font-weight:400;margin-top:4px;line-height:1.5';
+      description.textContent = feature;
+      caption.append(description);
+    }
+    const file = document.createElement('a');
+    file.href = source;
+    file.textContent = fileNote + ' ↗';
+    file.target = '_blank';
+    file.rel = 'noopener noreferrer';
+    file.setAttribute('aria-label', label + ' 원본 보기 · ' + fileNote);
+    sample.querySelector('figure').append(file);
+    samples.append(sample);
+  }
+  if (model.samples?.length) {
+    const fold = document.createElement('details');
+    fold.className = 'files-fold';
+    const summary = document.createElement('summary');
+    summary.textContent = '원본 자료 ' + model.samples.length + '개';
+    const group = document.createElement('div');
+    group.append(...samples.childNodes);
+    fold.append(summary,group);
+    samples.append(fold);
+  }
+  if (model.files?.length) {
+    const links = document.createElement('ul');
+    links.className = 'related-links';
+    for (const [label, href] of model.files) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = href;
+      if (href.startsWith('https://github.com/bear2u/mac-studio-benchmark/blob/')) {link.target='_blank';link.rel='noopener noreferrer'}
+      link.textContent = label;
+      item.append(link);
+      links.append(item);
+    }
+    samples.append(links);
+  }
+  if (model.bar) {
+    const scale = card.querySelector('.scale');
+    scale.hidden = false;
+    scale.firstElementChild.style.width = (100 * model.bar / maxRate) + '%';
+  }
+  const measurements = card.querySelector('.measurements');
+  for (const [label, value] of model.rows) {
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const result = document.createElement('dd');
+    term.textContent = label;
+    result.textContent = value;
+    row.append(term, result);
+    measurements.append(row);
+  }
+  return card;
+}
+
+function renderComparison(id, title, description, modelIds, rows) {
+  const section = document.querySelector('#comparison-template').content.cloneNode(true);
+  section.querySelector('details').id = id;
+  const summary = section.querySelector('summary');
+  summary.textContent = title;
+  addPermalink(summary, id);
+  section.querySelector('.comparison-inner p').textContent = description;
+  section.querySelector('.table-scroll').setAttribute('aria-label', title);
+  const header = section.querySelector('thead tr');
+  for (const id of modelIds) {
+    const heading = document.createElement('th');
+    heading.scope = 'col';
+    heading.textContent = models.find(model => model.id === id).model;
+    header.append(heading);
+  }
+
+  const body = section.querySelector('tbody');
+  for (const [label, ...values] of rows) {
+    const row = document.createElement('tr');
+    const name = document.createElement('th');
+    name.scope = 'row';
+    name.textContent = label;
+    row.append(name);
+    for (const value of values) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    body.append(row);
+  }
+  return section;
+}
+
+function renderPairedMeasurements(ids) {
+  const pairs = ids.map(id => models.find(model => model.id === id).comparison);
+  const metrics = [
+    ['약 512토큰 · 출력 속도', 'shortDecode', ' 토큰/초'],
+    ['약 512토큰 · 첫 토큰까지', 'shortFirst', '초'],
+    ['약 512토큰 · 요청 전체', 'shortTotal', '초'],
+    ['90,000토큰 · 출력 속도', 'longDecode', ' 토큰/초'],
+    ['90,000토큰 · 첫 토큰까지', 'longFirst', '초'],
+    ['90,000토큰 · 요청 전체', 'longTotal', '초'],
+  ];
+  const rows = metrics.map(([label, key, unit]) => [label, ...pairs.map(pair => pair[key].toFixed(2) + unit)]);
+  return renderComparison('context-bench', '한국어 소설 문맥 길이별 GPU 성능 비교',
+    '같은 한국어 소설과 지시문을 모델별 토크나이저로 잘라 입력 길이를 맞췄습니다. 요청 간 캐시 재사용 없이 256토큰 생성. DeepSeek는 MLX-Serve API, Flash-Next·라온·Bonsai는 로컬 런타임 실측입니다. Qwen4·라온·Bonsai의 디코딩 속도는 첫 토큰 이후 255토큰 기준입니다.',
+    ids, rows);
+}
+
+function renderQwenInkling() {
+  return renderComparison('qwen-inkling', 'Qwen3.8 27B와 Inkling 비교',
+    '이 Mac에서 남긴 기존 로그입니다. Qwen은 이미지 캡션, Inkling은 일반 응답과 헤르메스 소설 세션이어서 같은 작업의 속도 차이는 따로 확인해야 합니다.',
+    ['qwen27', 'inkling'], [
+      ['측정 환경', 'MLX-Serve · 8-bit', 'MLX-VLM · 로컬 API'],
+      ['짧은 입력 조건', '106~171토큰 · 11회', '3,584~3,591토큰 · 2회'],
+      ['출력 속도', '29.8토큰/초 중앙값', '40.1~41.0토큰/초'],
+      ['요청 전체', '4.10~6.11초', '7.69~8.88초'],
+      ['약 9만 입력 토큰 · 출력 속도', '해당 길이 기록 없음', '33.0~34.4토큰/초 · 6회'],
+    ]);
+}
+
+// 문서별로 제목, 설명, 태그와 저장소 이름을 함께 검색한다.
+function appendH3Guides(query) {
+  const fragment = document.querySelector('#h3-guides').content.cloneNode(true);
+  const keywords = query.replaceAll('#', '').split(/\s+/).filter(Boolean);
+  let count = 0;
+  for (const guide of fragment.querySelectorAll('.workflow-guide')) {
+    const text = (guide.textContent + ' ' + guide.dataset.keywords).toLocaleLowerCase();
+    if (keywords.every(word => text.includes(word))) count++;
+    else guide.remove();
+  }
+  if (count) container.append(fragment);
+  return count;
+}
+
+function renderH3Family(query) {
+  const records = new Set();
+  container.replaceChildren();
+  let count = appendH3Guides(query);
+  for (const [title, entries] of h3Family) {
+    const matches = entries.filter(([name, description]) =>
+      ('H3 패밀리 ' + title + ' ' + name + ' ' + description).toLocaleLowerCase().includes(query));
+    if (!matches.length) continue;
+    const section = document.createElement('section');
+    section.className = 'group';
+    section.dataset.group = 'video';
+    const head = document.createElement('div');
+    head.className = 'group-head';
+    const heading = document.createElement('h2');
+    heading.textContent = title;
+    head.append(heading);
+    const list = document.createElement('ul');
+    list.className = 'family-list';
+    for (const [name, description, id, detailPage] of matches) {
+      records.add(id);
+      const item = document.createElement('li');
+      item.className = 'card';
+      const heading = document.createElement('h3');
+      heading.textContent = name;
+      const note = document.createElement('p');
+      note.textContent = description;
+      const link = document.createElement('a');
+      link.href = detailPage || '#' + id;
+      link.textContent = '실측 기록 보기';
+      link.setAttribute('aria-label', name + ' 실측 기록 보기');
+      item.append(heading, note, link);
+      list.append(item);
+    }
+    section.append(head, list);
+    container.append(section);
+    count += matches.length;
+  }
+  const swapHostId = records.has('h3-character-swap') ? 'h3-character-swap' : 'wan-animate-swap';
+  if (records.size) {
+    const section = document.querySelector('#group-template').content.cloneNode(true);
+    section.querySelector('h2').textContent = '실측 기록과 결과물';
+    section.querySelector('.group-head p').remove();
+    section.querySelector('section').dataset.group = 'video';
+    for (const id of records) {
+      section.querySelector('.card-grid').append(renderCard(models.find(model => model.id === id), swapHostId));
+    }
+    container.append(section);
+  }
+  document.querySelector('#empty').hidden = count > 0;
+  document.querySelector('#results').textContent = count + '개 H3 관련 항목';
+}
+
+function render() {
+  const query = search.value.trim().toLocaleLowerCase();
+  updatesPanel.hidden = category !== 'all' || Boolean(query);
+  if (category === 'h3') {
+    renderH3Family(query);
+    return;
+  }
+  const visible = models.filter(model => {
+    const matchesCategory = category === 'all' || model.group === category;
+    const fields = [model.model, model.runtime, model.parameters, model.context, labels[model.group][0], ...(model.modelIds ?? [])];
+    return matchesCategory && fields.some(value => value.toLocaleLowerCase().includes(query));
+  });
+  container.replaceChildren();
+  const guideCount = category === 'all' && query ? appendH3Guides(query) : 0;
+  const swapHostId = visible.some(model => model.id === 'h3-character-swap') ? 'h3-character-swap' : 'wan-animate-swap';
+  for (const [group, [title, description]] of Object.entries(labels)) {
+    const entries = visible.filter(model => model.group === group);
+    if (!entries.length) continue;
+    const section = document.querySelector('#group-template').content.cloneNode(true);
+    section.querySelector('section').dataset.group = group;
+    section.querySelector('section').setAttribute('aria-labelledby', 'group-' + group);
+    section.querySelector('h2').id = 'group-' + group;
+    section.querySelector('h2').textContent = title;
+    addPermalink(section.querySelector('h2'), 'group-' + group);
+    section.querySelector('.group-head p').textContent = description;
+    const grid = section.querySelector('.card-grid');
+    if (group === 'video' && !query) {
+      grid.before(document.querySelector('#video-menu').content.cloneNode(true));
+    }
+    if (group === 'upscale' && !query) {
+      grid.before(document.querySelector('#upscale-workflow').content.cloneNode(true));
+    }
+    for (const entry of entries) grid.append(renderCard(entry, swapHostId));
+    if (group === 'text') {
+      const ids = new Set(entries.map(entry => entry.id));
+      const textGroup = section.querySelector('section');
+      if (ids.has('qwen27') && ids.has('inkling')) textGroup.append(renderQwenInkling());
+      const comparable = ['qwen4-35b', 'deepseek', 'raon-1-mini-mlx', 'qwen-flash-next', 'bonsai'].filter(id => ids.has(id));
+      if (comparable.length >= 2) textGroup.append(renderPairedMeasurements(comparable));
+      if (ids.has('deepseek') && ids.has('inkling')) {
+        const coding = renderComparison('coding-bench', 'JavaScript 버그 수정 · 예약 점유 시간',
+          '2026.11.25~26 · 중첩 예약으로 점유 시간이 줄어드는 버그 1종. 같은 원본에서 모델별 3회, 매회 새 대화. 모델이 직접 코드를 수정하고 테스트를 실행했습니다. 첫 요청부터 완료 신호까지 측정했으며 서버 로딩과 독립 채점 시간은 제외했습니다.',
+          ['deepseek', 'inkling', 'bonsai'], [["수정 성공", "3 / 3회", "3 / 3회", "3 / 3회"], ["공개 테스트 통과 수 (4개)", "4 · 4 · 4", "4 · 4 · 4", "4 · 4 · 4"], ["비공개 테스트 통과 수 (9개)", "9 · 9 · 9", "9 · 9 · 9", "9 · 9 · 9"], ["실행 순서별 시간", "3.14초 · 1.72초 · 1.71초", "14.67초 · 14.40초 · 14.41초", "2.29초 · 2.30초 · 2.30초"], ["완료 시간 중앙값", "1.72초", "14.41초", "2.30초"], ["실행 순서별 응답 턴", "4 · 4 · 4", "4 · 4 · 4", "4 · 4 · 4"]]);
+        textGroup.append(coding);
+      }
+      if (ids.has('raon-1-mini-mlx') && ids.has('deepseek')) {
+        const agents = renderComparison('agent-bench', '한국어 에이전트 작업 성공률',
+          '2026.11.25~26 · ZGCM은 2026.12.10 측정 · 모의 사이트 관리 5종 × 입력 3세트. 공통 JSON 도구, 추론 끄기, 작업당 최대 14턴. 실제 문서 상태와 게시 확인으로 자동 채점했습니다. 시간은 성공한 작업 기준입니다. Inkling은 최종 JSON 응답 파서 수정 후 재측정했습니다.',
+          ['raon-1-mini-mlx', 'deepseek', 'inkling', 'bonsai', 'zgcm-15-27b'], [["전체 성공", "10 / 15", "14 / 15", "15 / 15", "11 / 15", "12 / 15"], ["CPU 카드 제거", "3 / 3", "3 / 3", "3 / 3", "3 / 3", "3 / 3"], ["최신 성공 기록 반영", "1 / 3", "2 / 3", "3 / 3", "2 / 3", "2 / 3"], ["통계 보고서 작성", "0 / 3", "3 / 3", "3 / 3", "0 / 3", "1 / 3"], ["503 복구 후 게시 확인", "3 / 3", "3 / 3", "3 / 3", "3 / 3", "3 / 3"], ["조건 판단 및 상태 기록", "3 / 3", "3 / 3", "3 / 3", "3 / 3", "3 / 3"], ["성공 작업 시간 중앙값", "1.20초", "2.59초", "22.03초", "3.86초", "11.82초"]]);
+        textGroup.append(agents);
+      }
+    }
+    container.append(section);
+  }
+  document.querySelector('#empty').hidden = visible.length + guideCount > 0;
+  document.querySelector('#results').textContent = visible.length + '개 모델' + (guideCount ? ', 가이드 ' + guideCount + '개' : '');
+}
+function selectCategory(value) {
+  category = value;
+  for (const option of buttons) option.setAttribute('aria-pressed', String(option.dataset.filter === value));
+  render();
+}
+
+function revealLink() {
+  const id = location.hash.slice(1);
+  if (!id) return;
+  let target = document.getElementById(id);
+  if (!target) {
+    const group = (id === 'swap-result' ? 'h3' : null)
+      ?? Object.keys(labels).find(key => id === 'group-' + key)
+      ?? models.find(model => model.id === id)?.group
+      ?? (['qwen-inkling', 'context-bench', 'coding-bench', 'agent-bench'].includes(id) ? 'text' : null);
+    if (!group) return;
+    search.value = '';
+    selectCategory(category === 'all' ? 'all' : group);
+    target = document.getElementById(id);
+  }
+  const details = target.closest('details') ?? target.closest('.card')?.querySelector('details');
+  if (details) details.open = true;
+  target.scrollIntoView({ block: 'start' });
+}
+
+addPermalink(document.getElementById('metric-guide'), 'metric-guide');
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link && link.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) revealLink();
+});
+for (const button of buttons) {
+  button.addEventListener('click', () => {
+    const next = button.dataset.filter;
+    const url = new URL(location.href);
+    url.hash = '';
+    if (next === 'all') url.searchParams.delete('section');
+    else url.searchParams.set('section', next);
+    if (location.protocol !== 'file:') history.replaceState(null, '', url);
+    selectCategory(next);
+  });
+}
+search.addEventListener('input', render);
+window.addEventListener('hashchange', revealLink);
+selectCategory(category);
+if (location.hash) requestAnimationFrame(revealLink);
+</script>
+
+
+</body></html>{% endraw %}

@@ -1,0 +1,55 @@
+---
+layout: null
+permalink: /aha3d/
+---
+{% raw %}<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AHA-3D · 사진 한 장 3D 재구성 (Pi3X, Apple MPS)</title><meta name="description" content="AHA-3D는 방 영상이나 사진을 편집 가능한 Blender 3D 장면으로 만드는 오픈소스입니다(1.0, 2026-12). 공식 지원은 Linux와 NVIDIA CUDA뿐입니다. 이 Mac에서는 첫 단계인 aha3d prep(Pi3X"><link rel="stylesheet" href="../reader.css"></head>
+<body class="paper"><nav class="paper-nav" aria-label="벤치마크 바로가기"><div><a href="../">Mac AI 벤치마크</a><span> / </span><a href="../?section=other">3D</a><span class="paper-end"></span><a class="shelf" href="../archive/?q=aha3d%2F">원본 파일 목록</a></div></nav><div class="paper-content" id="top"><header class="top"><div class="wrap"><time datetime="2026-12-13">2026.12.13</time></div></header>
+<main class="wrap">
+<h1>AHA-3D · 사진 한 장 3D 재구성 (Pi3X, Apple MPS)</h1>
+<p>AHA-3D는 방 영상이나 사진을 편집 가능한 Blender 3D 장면으로 만드는 오픈소스입니다(1.0, 2026-12). 공식 지원은 Linux와 NVIDIA CUDA뿐입니다. 이 Mac에서는 첫 단계인 <code>aha3d prep</code>(Pi3X로 카메라와 점 구름 추출)만 돌렸습니다. 입력은 ChatGPT 이미지로 만든 거실 사진 한 장이고, 재구성 스크립트 한 파일을 MPS용으로 고친 뒤에 성공했습니다. Codex 에이전트가 Blender 장면을 만드는 다음 단계는 실행하지 않았습니다.</p>
+<dl class="metrics">
+  <div><dt>prep 전체 시간</dt><dd>18.0초</dd></div>
+  <div><dt>점 구름</dt><dd>230,752점</dd></div>
+  <div><dt>MPS 메모리</dt><dd>5.47 GiB</dd></div>
+</dl>
+<details class="conditions"><summary>실행 환경과 측정 방법</summary>
+<p>Mac Studio M5 Ultra, 통합 메모리 256GB. AHA-3D 브랜치 1.0(커밋 90ce269), Pi3 upstream 저장소, PyTorch 2.7.1 · MPS, Python 3.11. Pi3X 체크포인트 <code>yyfz233/Pi3X</code> model.safetensors, FP32 5.44GB, 1.36B 파라미터. 이미지 전용 모드라 깊이·포즈 입력 가지는 로드하지 않습니다.</p>
+<p>입력은 1536×1024 거실 사진 1장입니다. Pi3X 처리 해상도는 616×406(픽셀 예산 255,000)이고, 신뢰도 기준은 0.5(기본값)입니다. 한 번 실행했고, 동시 실행은 없었습니다. MPS에서는 autocast 없이 FP32로 추론했고, <code>PYTORCH_ENABLE_MPS_FALLBACK=1</code>로 MPS에 없는 연산 하나를 CPU에서 처리했습니다.</p>
+<p>시간은 Pi3X 스크립트의 <code>run_report.json</code> 값입니다. 모델 로딩은 모델 생성부터 가중치를 MPS에 올리기까지, 추론은 순전파 한 번, 전체는 사진 읽기부터 결과 파일 저장까지입니다. Python 시작과 import 시간은 빠졌고, <code>aha3d prep</code> 명령 전체의 벽시계 시간은 약 21초였습니다.</p>
+<p><a href="https://github.com/KevinXu02/aha-3d">AHA-3D 저장소</a> · <a href="https://huggingface.co/yyfz233/Pi3X">Pi3X 모델 페이지</a> · <a href="https://arxiv.org/abs/2612.15487">논문</a></p></details>
+<h2>케이스별 결과</h2><nav class="questions" aria-label="바로가기"><a href="#prep-image">사진 1장 prep</a><a href="#walkthrough">점 구름 워크스루</a><a href="#cuda-only">첫 실행 실패</a><a href="#mps-op">MPS 미지원 연산</a><a href="#blender-stage">Blender 장면 단계</a></nav>
+
+<article id="prep-image"><header><span>prep-image</span><strong>18.0초</strong></header>
+<h3>GPT 거실 사진 1장 → 카메라 + 점 구름</h3><p><code>aha3d prep --image living_room.png --out runs/living_room/pi3x</code></p>
+<a class="shot" href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/aha3d/shots/input-photo.jpg" rel="noopener noreferrer" target="_blank">입력으로 쓴 GPT 생성 거실 사진 ↗</a>
+<a class="shot" href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/aha3d/shots/novel-views.jpg" rel="noopener noreferrer" target="_blank">점 구름을 원래 시점, 좌우 30도, 위에서 렌더링한 4분할 이미지 ↗</a>
+<p>소파, 커피 테이블, TV장, 책장, 벽이 깊이를 가진 형태로 분리됩니다. 시점을 30° 돌려도 형태가 유지됩니다. 사진 한 장이라 소파 뒤, 테이블 밑처럼 사진에 없던 면은 비어 있습니다. 바닥 평면은 잡지 못했고(<code>camera-up only; no floor accepted</code>), 스케일은 모델 예측값이라 실측으로 검증하지 않았습니다.</p>
+<dl class="metrics small"><div><dt>모델 로딩</dt><dd>5.0초</dd></div><div><dt>추론</dt><dd>10.6초</dd></div><div><dt>신뢰도 통과</dt><dd>92.3%</dd></div><div><dt>출력</dt><dd>cameras.json · reference_samples.npz</dd></div></dl>
+</article>
+
+<article id="walkthrough"><header><span>walkthrough</span><strong>36초 영상</strong></header>
+<h3>점 구름 안을 걷는 카메라</h3><p>prep이 만든 점 구름(예측 포인트맵)을 별도 스크립트로 렌더링했습니다. 돌리인, 테이블 주위 아크, 로우 앵글, 크레인 업, 책장 줌, 창가까지 들어가기 순서입니다. AHA-3D가 만든 영상이 아니라 prep 결과를 확인하려고 만든 것입니다.</p>
+<div class="shot"><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/aha3d/shots/walkthrough.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">walkthrough.mp4 · MP4 · 6.5 MB ↗</a></div>
+<a class="shot" href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/aha3d/shots/walk-8.0.jpg" rel="noopener noreferrer" target="_blank">테이블 옆에서 본 점 구름, 사진에 없던 면이 검게 비어 있음 ↗</a>
+<p>카메라를 옆으로 많이 돌리면 가려졌던 면이 검게 드러납니다. 제대로 쓰려면 방을 돌며 찍은 영상(<code>aha3d prep --video</code>)을 넣어야 합니다.</p>
+</article>
+
+<article id="cuda-only"><header><span>cuda-only</span><strong>실패 → 수정</strong></header>
+<h3>첫 실행: CUDA 고정</h3><p><code>error: Reconstruction requires a visible CUDA GPU</code></p>
+<p><code>tools/pi3x/reconstruct.py</code>가 <code>.cuda()</code>와 <code>torch.autocast('cuda')</code>를 고정으로 씁니다. 장치를 CUDA가 없으면 MPS로 고르고, MPS에서는 autocast를 끄고 FP32로 추론하도록 바꿨습니다. 파일 1개, +12/−7줄입니다. FP32로 돌린 이유는 Pi3 upstream이 카메라 헤드 등에서 <code>autocast(device_type='cuda', enabled=False)</code>로 정밀도를 지키는데, MPS autocast에는 이 설정이 적용되지 않기 때문입니다.</p>
+<pre>DEV='cuda' if torch.cuda.is_available() else ('mps' if torch.backends.mps.is_available() else None)
+model=model.to(DEV); imgs=....to(DEV)
+amp=contextlib.nullcontext() if DEV=='mps' else torch.autocast(DEV,dtype=dtype)</pre>
+</article>
+
+<article id="mps-op"><header><span>mps-op</span><strong>실패 → 우회</strong></header>
+<h3>MPS에 없는 연산</h3><p><code>NotImplementedError: The operator 'aten::_upsample_bicubic2d_aa.out' is not currently implemented for the MPS device</code></p>
+<p>DINOv2 인코더의 위치 임베딩 보간에서 나옵니다. <code>PYTORCH_ENABLE_MPS_FALLBACK=1</code>로 이 연산만 CPU에서 처리하게 해서 통과했습니다. RoPE2D는 CUDA 확장이 없어 PyTorch 구현으로 돌았습니다(경고만 출력).</p>
+</article>
+
+<article id="blender-stage"><header><span>blender-stage</span><strong>미실행</strong></header>
+<h3>Blender 장면 단계 (<code>aha3d run</code>)</h3><p>기본 설정에서 필수인 SAM3(<code>facebook/sam3</code>)가 허깅페이스 약관 동의 전이라 받을 수 없었습니다(403). SAM3가 필요한 room shell과 appearance 단계를 끄면 <code>aha3d check-config</code>와 <code>--dry-run</code>은 맥에서 통과합니다. 이 단계는 Codex 에이전트가 승인 없이 명령을 실행하고 모델 사용량을 쓰기 때문에 이번에는 돌리지 않았습니다. Blender 5.3은 설치돼 있지만 Cycles GPU 렌더가 CUDA/OptiX 기준이라 맥에서 동작은 확인하지 않았습니다.</p></article>
+</main>
+</div><footer class="paper-notes"><div><a href="../">벤치마크 목록</a> · <a class="shelf" href="../archive/?q=aha3d%2F">원본 파일 목록</a> · <a href="https://github.com/bear2u/mac-studio-benchmark/tree/4a369ccf965b1212267b50e5100ec706ed979436/aha3d" rel="noopener">GitHub 원본 폴더 ↗</a></div></footer></body></html>
+{% endraw %}

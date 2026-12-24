@@ -1,0 +1,56 @@
+---
+layout: null
+permalink: /video/h3-face-motion/
+---
+{% raw %}<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>H3 Face Motion × Google GNM · 세 가지 감정 | Mac AI 벤치마크</title><meta name="description" content="3D 애니메이션의 분노, 슬픔, 웃음을 두 얼굴에 옮겼습니다. M5 Ultra에서 측정한 H3 V3 Turbo 실행 시간과 175프레임의 입 벌림을 비교하세요."><link rel="stylesheet" href="../../reader.css"></head>
+<body class="paper"><nav class="paper-nav" aria-label="벤치마크 바로가기"><div><a href="../../">Mac AI 벤치마크</a><span> / </span><a href="../../?section=video">비디오</a><span class="paper-end"></span><a class="shelf" href="../../archive/?q=video%2Fh3-face-motion%2F">원본 파일 목록</a></div></nav><div class="paper-content" id="top">
+<nav class="wrap"><a href="../../?section=video#h3-face-motion">비디오</a><a href="../../?section=h3#h3-face-motion">H3 패밀리</a><time datetime="2026-12-22">2026.12.22</time></nav>
+<header><div class="wrap">
+<small>MiniMax H3 V3 Turbo × Google GNM v4</small>
+<h1>세 가지 감정, 두 얼굴</h1>
+<p class="intro">이를 악물던 인물이 고개를 떨구고 울다가 웃음을 터뜨립니다. 같은 3D 얼굴 동작을 두 인물에 옮겨 눈썹과 입 모양을 비교했습니다.</p>
+<a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-face-motion/compare.mp4" class="paper-file" rel="noopener noreferrer" target="_blank">왼쪽부터 원본 애니메이션, GNM 메시, 금발 단발과 보라색 긴 머리 인물의 표정 전이 결과 · MP4 · 7.6 MB ↗</a>
+
+</div></header>
+<main class="wrap">
+<section id="motion">
+<div class="row"><h2>입을 벌린 정도</h2>
+<div class="legend end"><span>원본 <b>—</b></span><span>금발 <b>—</b></span><span>보라색 <b>—</b></span></div></div>
+<div class="plot">
+<div class="ticks" aria-hidden="true"><span>0.5</span><span>0.25</span><span>0</span></div>
+
+
+</div>
+
+<p class="note">고개를 숙일 때 입이 다물리고 웃을 때 다시 열리는 흐름이 두 얼굴에서 비슷했습니다. 금발 인물은 미간 주름이 깊게 잡히고, 보라색 머리 인물은 분노 구간부터 눈물이 보입니다.</p>
+</section>
+<section id="timings">
+<h2>M5 Ultra에서 7.29초 영상을 만드는 데 걸린 시간</h2>
+<div class="paper-shift" tabindex="0" role="region" aria-label="측정표 · 좁은 화면에서 좌우로 스크롤"><table>
+<thead><tr><th scope="col">작업</th><th scope="col">ComfyUI 실행</th><th scope="col">입 벌림 상관계수</th></tr></thead>
+<tbody>
+<tr><th scope="row">원본 애니메이션</th><td>60.21초</td><td>기준</td></tr>
+<tr><th scope="row">금발 단발</th><td>120.65초</td><td>0.9772</td></tr>
+<tr><th scope="row">보라색 긴 머리</th><td>112.45초</td><td>0.9768</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">두 얼굴의 전이 시간 평균</th><td>116.55초</td><td>—</td></tr></tfoot>
+</table></div>
+<p class="note">각 작업을 한 번씩 실행했습니다. ComfyUI의 실행 시작부터 성공까지 잰 시간으로, 캐시를 사용했습니다. GNM 추적과 메시 렌더링, 4분할 편집은 별도로 진행했습니다. <a href="metrics.csv" download="">실행 설정과 시간 CSV</a></p>
+<p class="note">GNM GLR Edge XXS로 각 영상의 눈과 입술을 다시 추적하고 원본과 같은 프레임끼리 피어슨 상관계수를 구했습니다. 이 값은 입 벌림의 변화가 얼마나 비슷한지를 나타냅니다. 감정의 강도와 얼굴의 닮은 정도는 영상에서 확인하세요.</p>
+</section>
+<section id="method">
+<h2>애니메이션에서 표정을 옮긴 방법</h2>
+<ul>
+<li><strong>원본 생성</strong>　Mac Studio M5 Ultra 256GB에서 MiniMax H3 Singularity V3 Ref2VA Pruned INT8과 Turbo LoRA v0.1로 384×608, 24fps, 175프레임의 무음 영상을 만들었습니다.</li>
+<li><strong>얼굴 추적</strong>　Google GNM v4의 GLR·GMR ViT Large를 LiteRT Metal에서 실행했습니다. 729개 특징점으로 MPS에서 3D 메시를 맞췄습니다. 메시를 원본 화면에 투영한 특징점의 가중평균 오차는 2.37픽셀입니다.</li>
+<li><strong>표정 전이</strong>　ComfyUI-MFM 렌더러로 검은 배경에 파스텔 블루 메시를 그렸습니다. 두 참조 얼굴에 같은 메시와 시드 221228을 사용했습니다. Turbo와 Face Motion v1.0 384p LoRA의 강도는 각각 1.0이며, 샘플링은 4스텝입니다.</li>
+</ul>
+<div class="links"><a href="../h3-rgb-mocap/">전신 모션 캡처 비교</a><a href="../h3-singularity-v3/">H3 V3 Turbo 속도 비교</a><a href="../../3d/gnm/">Google GNM 3D 뷰어 실험</a><a href="https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/blob/main/docs/face-motion.md">Alissonerdx Face Motion</a><a href="https://github.com/alisson-anjos/ComfyUI-MFM">ComfyUI-MFM</a></div>
+</section>
+</main>
+
+
+
+</div><footer class="paper-notes"><div><a href="../../">벤치마크 목록</a> · <a class="shelf" href="../../archive/?q=video%2Fh3-face-motion%2F">원본 파일 목록</a> · <a href="https://github.com/bear2u/mac-studio-benchmark/tree/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-face-motion" rel="noopener">GitHub 원본 폴더 ↗</a></div></footer></body></html>
+{% endraw %}

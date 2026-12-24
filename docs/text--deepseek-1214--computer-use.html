@@ -1,0 +1,159 @@
+---
+layout: null
+permalink: /text/deepseek-1214/computer-use/
+---
+{% raw %}<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSeek V4.1 Flash 1214 DS4 Q2 컴퓨터 유즈 | Mac AI 벤치마크</title>
+<meta name="description" content="Mac Studio에서 DeepSeek 1214 DS4 Q2가 화면을 보고 클릭한 25단계와 OpenCode가 브라우저 도구로 장바구니를 조작한 기록을 비교했습니다.">
+<style>
+:root {color-scheme:light;--ink:#19233a;--dim:#53617a;--blue:#264bbb;--line:#dbe2ee;--good:#1f7a4d;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}
+* {box-sizing:border-box}
+body {margin:0;background:#f3f5fa;color:var(--ink);line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.wrap {max-width:1040px;width:calc(100% - 2.5rem);margin:auto}
+header {background:white;border-bottom:1px solid var(--line)}
+header .wrap {display:flex;align-items:center;justify-content:space-between;padding:.9rem 0;gap:1rem}
+a {color:var(--blue);text-underline-offset:.2em}
+header a {font-weight:700;text-decoration:none}
+header time, .note {color:var(--dim);font-size:.9rem}
+.hero {background:#121c38;color:white;padding:2.6rem 0}
+h1 {font-size:clamp(1.8rem,4vw,2.9rem);letter-spacing:-.045em;line-height:1.2;margin:0 0 .65rem}
+.hero p {margin:0;color:#d3ddf3}
+nav {display:flex;gap:1.1rem;flex-wrap:wrap;margin:1.25rem 0}
+section {background:white;border:1px solid var(--line);border-radius:.7rem;margin:1rem 0;padding:clamp(1rem,3vw,2rem);scroll-margin-top:1rem}
+h2,h3 {line-height:1.35;letter-spacing:-.035em}
+h2 {margin:0 0 .5rem} h3 {font-size:1.1rem;margin:1.5rem 0 .4rem} p {margin:.6rem 0 1rem}
+.scroll {overflow-x:auto;margin:.6rem 0 1rem}
+table {width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td {padding:.48rem .7rem;text-align:right;border-bottom:1px solid var(--line)}
+thead th {background:#eff3fb;color:#324361} th:first-child {text-align:left}
+tbody th {font-weight:550} small {color:var(--dim);font-weight:400}
+.cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;margin:1rem 0}
+.card {border:1px solid var(--line);border-radius:.6rem;padding:1rem}
+.card.pick {border-color:var(--good);box-shadow:inset 0 3px 0 var(--good)}
+.card b {display:block;font-size:1.05rem} .card .big {font-size:1.7rem;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.card p {margin:.3rem 0 0;font-size:.92rem;color:var(--dim)}
+pre {background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:.5rem;overflow-x:auto;font-size:.85rem;line-height:1.5}
+details {border-top:1px solid var(--line);padding-top:.8rem;margin-top:1rem}
+summary {cursor:pointer;color:var(--blue);font-weight:650} li+li {margin-top:.35rem}
+figure {margin:1rem 0} figure img {display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.5rem}
+figcaption {color:var(--dim);font-size:.9rem;margin-top:.4rem}
+.shots {display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem;margin:1rem 0} .shots figure {margin:0}
+main {padding-bottom:2rem} :focus-visible {outline:3px solid #3864da;outline-offset:2px}
+
+
+body{font-variant-numeric:tabular-nums}
+.hero .over{font-size:.85rem;color:#93d7ff;letter-spacing:.085em;font-weight:700;margin-bottom:.6rem}
+.hero h1{font-size:clamp(1.8rem,4.3vw,2.9rem)}
+.hero code{display:block;margin-top:1rem;color:#c2dbff;font-size:.94rem}
+.hero p{max-width:48rem}
+header a{font-size:.95rem}
+nav a{font-weight:600}
+section{padding:clamp(1rem,3vw,1.8rem)}
+td,th{white-space:normal}
+table{table-layout:fixed;margin:1rem auto}
+th:first-child{width:28%}
+th:not(:first-child),td{text-align:center}
+td a{display:block;text-decoration:none;padding:.5rem .25rem;border-radius:.45rem;background:#f4f6fa;color:var(--dim)}
+td a:hover,td a[aria-current=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+td a b{display:block;font-size:.96rem}
+.pass{color:#136445;background:#e9f7ef}
+.fail{color:#923d22;background:#fff3ec}
+td small{color:inherit}
+#steps{scroll-margin-top:1rem}
+.viewer{display:grid;grid-template-columns:1fr 2fr;gap:1.35rem;margin-top:1rem}
+.viewer h3{margin:0 0 .5em}
+.viewer p{font-size:.94rem}
+.viewer figure{margin:0;min-width:0}
+.viewer figure a{display:block;position:relative}
+.viewer img{border-radius:.45rem}
+.mark{position:absolute;border-radius:50%;width:3.2%;aspect-ratio:1;transform:translate(-50%,-50%);background:#f7371538;border:3px solid #ff3315;box-shadow:0 0 0 2px white,0 1px 7px #65000066;pointer-events:none}
+.stepbtn{width:100%;font:inherit;text-align:left;cursor:pointer;background:white;border:1px solid var(--line);border-radius:.45rem;color:var(--ink);padding:.7rem .8rem;display:flex;gap:.48rem;align-items:center;font-size:.91rem;margin:.35em 0}
+.stepbtn span{margin-left:auto;font-size:.8rem;color:inherit}
+.stepbtn[aria-pressed=true]{background:#213c87;border-color:#213c87;color:white}
+.stepbtn:hover{border-color:var(--blue)}
+#viewerheading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem}
+#viewerheading a{font-size:.9rem}
+.status{font-size:.88rem;font-weight:650;display:inline-block;border-radius:.3rem;padding:.26rem .65rem;margin-bottom:.6rem}
+.receipt{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;background:#f1f5fc;border-radius:.65rem;padding:1.25rem 1rem;margin:1rem 0}
+.receipt span{display:block;font-size:.86rem;color:var(--dim)}
+.receipt b{font-size:clamp(1rem,2.4vw,1.5rem)}
+.receipt div:last-child{color:var(--blue)}
+figcaption{min-height:2em}
+@media(max-width:720px){
+ .wrap{width:calc(100% - 1.5rem)}.hero{padding:1.6rem 0}header time{font-size:.78rem}header a{font-size:.85rem}
+ nav{gap:.6rem 1rem;font-size:.88rem}
+ table{font-size:.83rem}th,td{padding:.4rem .09rem}td a{padding:.45rem .07rem}td a b{font-size:.79rem}td small{font-size:.74rem}th:first-child{width:24%}
+ .viewer{grid-template-columns:1fr;gap:.6rem}.stepbtn{padding:.5rem .62rem}
+ .receipt{gap:.45rem;padding:1rem .55rem}.receipt span{font-size:.75rem}
+ .receipt div:first-child{grid-column:1/-1}.receipt{grid-template-columns:1fr 1fr}.mark{border-width:2px}
+}
+</style><style>.paper-source-end{display:flex;flex-wrap:wrap;gap:.45rem 1.4rem;justify-content:space-between;margin:2rem auto;max-width:66rem;width:92%;padding:1.05rem 0;font:600 .91rem system-ui;border-top:1px solid #c5d3e5}.paper-source-end a{color:inherit;text-decoration:underline;text-underline-offset:.2em}.paper-file{display:inline-block;max-width:100%;background:#eef4ff;color:#164988!important;border-radius:6px;text-decoration:underline;text-underline-offset:3px;font-size:.9rem;padding:.45rem .6rem;line-height:1.65;overflow-wrap:anywhere}#full{height:auto!important;aspect-ratio:auto!important}</style></head><body>
+<header><div class="wrap"><a href="../../../?section=text#deepseek-1214-computer-use">← Mac AI 벤치마크</a><time datetime="2026-12-16">2026.12.16</time></div></header>
+<div class="hero"><div class="wrap"><p class="over">DEEPSEEK V4.1 FLASH 1214 · DS4 Q2</p><h1>컴퓨터 유즈 실측</h1>
+<p>화면만 보고 보고서 코드와 상품 재고를 찾았습니다. 장바구니는 수량을 바꾸는 단계에서 막혔지만, OpenCode에서 브라우저 도구를 사용하자 2개를 담고 금액까지 확인했습니다.</p>
+<code>DeepSeek-V4.1-Flash-1214-DS4-Q2</code></div></div>
+<main class="wrap">
+<nav aria-label="목차"><a href="#results">화면 조작 9회</a><a href="#steps">클릭 위치</a><a href="#browser">장바구니 확인</a><a href="#method">측정 조건</a><a href="../">8K·128K 비교 ↗</a></nav>
+<section id="results"><h2>화면만 보고 수행한 세 과제</h2>
+<p>모델은 매 단계 새 스크린샷을 보고 다음 행동을 하나씩 골랐습니다. 표에서 결과를 선택하면 당시 화면과 클릭 위치를 확인할 수 있습니다.</p>
+<table aria-label="추론 설정 및 명령 처리 방식에 따른 결과와 경과 시간"><thead><tr><th>설정</th><th>보고서</th><th>재고 조회</th><th>장바구니</th></tr></thead><tbody><tr><th scope="row">추론 low<br><small>2/3 완료</small></th><td><a href="#steps" data-run="0" class="pass" aria-label="추론 low · 보고서 찾기 · 성공 12.78초"><b>성공</b><small>12.78초</small></a></td><td><a href="#steps" data-run="1" class="pass" aria-label="추론 low · 작품 재고 조회 · 성공 24.75초"><b>성공</b><small>24.75초</small></a></td><td><a href="#steps" data-run="2" class="fail" aria-label="추론 low · 장바구니 담기 · 미완료 51.15초"><b>미완료</b><small>51.15초</small></a></td></tr><tr><th scope="row">추론 끔<br><small>0/3 완료</small></th><td><a href="#steps" data-run="3" class="fail" aria-label="추론 끔 · 보고서 찾기 · 형식 오류 2.26초"><b>형식 오류</b><small>2.26초</small></a></td><td><a href="#steps" data-run="4" class="fail" aria-label="추론 끔 · 작품 재고 조회 · 형식 오류 1.96초"><b>형식 오류</b><small>1.96초</small></a></td><td><a href="#steps" data-run="5" class="fail" aria-label="추론 끔 · 장바구니 담기 · 형식 오류 2.64초"><b>형식 오류</b><small>2.64초</small></a></td></tr><tr><th scope="row">추론 끔 + 명령 추출<br><small>2/3 완료</small></th><td><a href="#steps" data-run="6" class="pass" aria-label="추론 끔 + 명령 추출 · 보고서 찾기 · 성공 10.10초"><b>성공</b><small>10.10초</small></a></td><td><a href="#steps" data-run="7" class="pass" aria-label="추론 끔 + 명령 추출 · 작품 재고 조회 · 성공 27.74초"><b>성공</b><small>27.74초</small></a></td><td><a href="#steps" data-run="8" class="fail" aria-label="추론 끔 + 명령 추출 · 장바구니 담기 · 미완료 26.43초"><b>미완료</b><small>26.43초</small></a></td></tr>
+</tbody></table>
+<p class="note">추론을 끄자 세 과제 모두 첫 답변에 설명이 섞여 실행기가 멈췄습니다. 설명에서 행동 명령 하나를 추출하도록 바꾸자 두 과제를 완료했습니다. 형식 오류로 중단된 시간은 과제 완료 시간과 구분해야 합니다.</p>
+</section>
+<section id="steps"><div id="viewerheading"><h2>화면과 클릭 위치</h2><a href="#results">다른 결과 선택 ↑</a></div>
+<div class="viewer"><div><span class="status" id="badge"></span><h3 id="task"></h3><p id="note"></p><div id="buttons" aria-label="단계 선택"></div></div>
+<figure><a id="full" target="_blank" rel="noopener" class="paper-file">단계 화면 원본 ↗</a><figcaption id="caption" aria-live="polite"></figcaption></figure></div>
+<p class="note">빨간 원은 모델이 선택한 좌표입니다. 화면을 누르면 원본을 새 탭에서 볼 수 있습니다. 25단계 중 같은 화면은 한 파일을 공유합니다.</p>
+<noscript><p>단계를 전환하려면 자바스크립트를 켜세요. 전체 기록은 <a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/text/deepseek-1214/computer-use/results.json" rel="noopener noreferrer" target="_blank">JSON</a>으로 볼 수 있습니다.</p></noscript></section>
+<section id="browser"><h2>OpenCode는 수량 선택 메뉴로 장바구니를 채웠습니다</h2>
+<p>별도 시험에서 같은 DS4 Q2 모델을 OpenCode 1.19.6과 Playwright MCP에 연결했습니다. 화면 좌표를 추측할 때와 달리 버튼 이름과 메뉴 선택지를 브라우저가 제공했습니다.</p>
+<ol><li>FOLIO에서 Blue Hour의 상세 창을 열었습니다.</li><li>수량 메뉴에서 2를 선택하고 ‘장바구니 담기’를 눌렀습니다.</li><li>장바구니에 표시된 수량과 결제 예정 금액을 읽고 브라우저를 닫았습니다.</li></ol>
+<div class="receipt"><div><span>Blue Hour</span><b>42,000원 × 2</b></div><div><span>배송비</span><b>0원</b></div><div><span>결제 예정 금액</span><b>84,000원</b></div></div>
+<p>격리된 Chrome에서 한 번 실행했습니다. 주문이나 결제는 진행하지 않았습니다. 위 표의 9회와 별도로 집계했습니다.</p>
+<a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/text/deepseek-1214/computer-use/cart-snapshot.txt" rel="noopener noreferrer" target="_blank">브라우저가 읽은 장바구니 기록 보기 ↗</a></section>
+<section id="method"><h2>측정 조건과 해석</h2>
+<p>Mac Studio M5 Ultra · 통합 메모리 256GiB · MLX-Serve 26.12.2 · mlx-gguf · 비전 인코더와 DSpark · 컨텍스트 131,072토큰</p>
+<ul><li>화면 시험은 오프라인 Chromium에서 1,100 × 800픽셀로 진행했습니다. 보고서의 확인 코드는 매번 새로 만들었습니다. 쇼핑몰은 FOLIO 화면과 상품 데이터의 로컬 사본을 사용했습니다.</li>
+<li>모델에는 목표, 직전까지의 행동 목록과 현재 화면을 제공했습니다. 모델이 정한 좌표를 보정하지 않았습니다. 실제로 목표 화면에 도달하고 답이 일치해야 성공으로 판정했습니다.</li>
+<li>추론 low와 추론 끔은 명령 형식을 그대로 검사했습니다. 마지막 설정은 설명 안에 행동 객체가 하나일 때만 추출했습니다. 온도는 0, 응답 한도는 단계당 1,800토큰이었습니다.</li>
+<li>표의 시간에는 매 단계 화면 전환 대기 0.78초가 포함됩니다. 단계별 시간은 모델 호출에 걸린 시간입니다. 설정과 과제 조합별로 한 번씩 실행했습니다.</li>
+<li>OpenCode 시험은 추론을 끄고 온도 0.05로 설정했습니다. 도구와 지시 방식이 함께 달라졌습니다. 이 시험은 브라우저에서만 진행했으며 macOS 전체 조작 성능을 측정하지 않았습니다.</li></ul>
+<h3>공식 OSWorld 평가와의 차이</h3>
+<p>DeepSeek가 공개한 OSWorld V2.1 오프라인 82개 과제 점수는 1017이 74.9점, 1214가 83.3점입니다. 이 페이지의 세 과제는 별도로 구성했으며 10월판과의 성능 차이를 직접 측정하지 않았습니다. <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214">공식 모델 카드 ↗</a></p>
+<p><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/text/deepseek-1214/computer-use/results.json" rel="noopener noreferrer" target="_blank">과제별 결과·좌표·시간 JSON 다운로드</a> · <a href="../#models">모델 4종 비교</a></p></section></main>
+<script type="application/json" id="trials">[{"title": "보고서 찾기", "setting": "추론 low", "passed": true, "note": "자료실, 보고서, 12월을 차례로 열어 화면에 나온 코드를 읽었습니다.", "seconds": 12.78, "steps": [{"image": "screens/report-01.png", "label": "클릭 (550, 260)", "seconds": 2.024, "reason": "", "x": 550, "y": 260}, {"image": "screens/report-02.png", "label": "클릭 (180, 260)", "seconds": 2.688, "reason": "", "x": 180, "y": 260}, {"image": "screens/report-03.png", "label": "클릭 (920, 260)", "seconds": 2.159, "reason": "", "x": 920, "y": 260}, {"image": "screens/report-04.png", "label": "답변 · QT-7694", "seconds": 2.653, "reason": ""}]}, {"title": "작품 재고 조회", "setting": "추론 low", "passed": true, "note": "돋보기를 누르고 Solar Rings를 입력한 뒤 상세 창에서 재고 18점을 확인했습니다.", "seconds": 24.75, "steps": [{"image": "screens/search-05.png", "label": "클릭 (930, 30)", "seconds": 2.774, "reason": "", "x": 930, "y": 30}, {"image": "screens/search-06.png", "label": "입력 · Solar Rings", "seconds": 10.198, "reason": ""}, {"image": "screens/search-07.png", "label": "클릭 (210, 480)", "seconds": 6.525, "reason": "", "x": 210, "y": 480}, {"image": "screens/search-08.png", "label": "답변 · 18", "seconds": 1.802, "reason": ""}]}, {"title": "장바구니 담기", "setting": "추론 low", "passed": false, "note": "첫 클릭은 포스터 그림, 두 번째는 버튼 아래 여백에 떨어졌습니다. 두 번 모두 화면이 그대로였고 다음 행동을 받지 못했습니다.", "seconds": 51.15, "steps": [{"image": "screens/search-05.png", "label": "클릭 (930, 330)", "seconds": 10.317, "reason": "", "x": 930, "y": 330}, {"image": "screens/search-05.png", "label": "클릭 (160, 430)", "seconds": 16.451, "reason": "", "x": 160, "y": 430}, {"image": "screens/search-05.png", "label": "동작 없음", "seconds": 21.698, "reason": "출력 한도 1,800토큰에 도달해 다음 행동이 없었습니다."}]}, {"title": "보고서 찾기", "setting": "추론 끔", "passed": false, "note": "첫 답변에 설명과 클릭 명령이 함께 들어 있어 실행기가 클릭 전에 멈췄습니다.", "seconds": 2.26, "steps": [{"image": "screens/report-01.png", "label": "동작 없음", "seconds": 1.443, "reason": "설명이 섞인 응답을 실행기가 거부했습니다."}]}, {"title": "작품 재고 조회", "setting": "추론 끔", "passed": false, "note": "첫 답변에 설명과 클릭 명령이 함께 들어 있어 실행기가 클릭 전에 멈췄습니다.", "seconds": 1.96, "steps": [{"image": "screens/search-05.png", "label": "동작 없음", "seconds": 1.064, "reason": "설명이 섞인 응답을 실행기가 거부했습니다."}]}, {"title": "장바구니 담기", "setting": "추론 끔", "passed": false, "note": "첫 답변에 설명과 클릭 명령이 함께 들어 있어 실행기가 클릭 전에 멈췄습니다.", "seconds": 2.64, "steps": [{"image": "screens/search-05.png", "label": "동작 없음", "seconds": 1.744, "reason": "설명이 섞인 응답을 실행기가 거부했습니다."}]}, {"title": "보고서 찾기", "setting": "추론 끔 + 명령 추출", "passed": true, "note": "버튼을 세 번 눌러 새로 생성된 12월 보고서 코드를 정확히 읽었습니다.", "seconds": 10.1, "steps": [{"image": "screens/report-01.png", "label": "클릭 (500, 300)", "seconds": 1.392, "reason": "", "x": 500, "y": 300}, {"image": "screens/report-09.png", "label": "클릭 (160, 270)", "seconds": 2.353, "reason": "", "x": 160, "y": 270}, {"image": "screens/report-10.png", "label": "클릭 (920, 270)", "seconds": 1.68, "reason": "", "x": 920, "y": 270}, {"image": "screens/report-11.png", "label": "답변 · QT-9176", "seconds": 1.399, "reason": ""}]}, {"title": "작품 재고 조회", "setting": "추론 끔 + 명령 추출", "passed": true, "note": "검색어 입력과 상세 창 열기에 성공하고 재고 18점을 읽었습니다.", "seconds": 27.74, "steps": [{"image": "screens/search-05.png", "label": "클릭 (935, 45)", "seconds": 1.061, "reason": "", "x": 935, "y": 45}, {"image": "screens/search-06.png", "label": "입력 · Solar Rings", "seconds": 20.002, "reason": ""}, {"image": "screens/search-07.png", "label": "클릭 (215, 480)", "seconds": 2.581, "reason": "", "x": 215, "y": 480}, {"image": "screens/search-08.png", "label": "답변 · 18", "seconds": 0.658, "reason": ""}]}, {"title": "장바구니 담기", "setting": "추론 끔 + 명령 추출", "passed": false, "note": "상품 상세 창까지 열었습니다. 다음 클릭 후 수량은 1에 머물렀고 세 번째 응답은 출력 한도에 걸렸습니다.", "seconds": 26.43, "steps": [{"image": "screens/search-05.png", "label": "클릭 (170, 350)", "seconds": 1.252, "reason": "", "x": 170, "y": 350}, {"image": "screens/cart-12.png", "label": "클릭 (715, 430)", "seconds": 3.748, "reason": "", "x": 715, "y": 430}, {"image": "screens/cart-12.png", "label": "동작 없음", "seconds": 18.805, "reason": "출력 한도 1,800토큰에 도달해 다음 행동이 없었습니다."}]}]</script>
+<script>
+const el = id => document.getElementById(id);
+const trials = JSON.parse(el('trials').textContent);
+const links = Array.from(document.querySelectorAll('[data-run]'));
+function selectRun(index) {
+ const r=trials[index];
+ links.forEach((a,i)=>a.setAttribute('aria-current',String(i===index)));
+ el('task').textContent=r.title+' · '+r.setting;
+ el('badge').textContent=(r.passed?'성공':'미완료')+' · '+r.seconds.toFixed(2)+'초';
+ el('badge').className='status '+(r.passed?'pass':'fail');
+ el('note').textContent=r.note;
+ el('buttons').replaceChildren();
+ const buttons=r.steps.map((s,i)=>{
+  const b=document.createElement('button'), t=document.createElement('span');
+  b.className='stepbtn';
+  b.textContent=(i+1)+'. '+s.label;
+  t.textContent=s.seconds.toFixed(2)+'초';
+  b.append(t);
+  b.onclick=()=>step(i);
+  el('buttons').append(b);
+  return b;
+ });
+ function step(i){
+  const s=r.steps[i],mark=document.querySelector('.mark');
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+  el('full').href='https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/text/deepseek-1214/computer-use/'+s.image;el('full').textContent=r.title+' · '+(i+1)+'단계 화면 ↗';
+  el('caption').textContent=(i+1)+' / '+r.steps.length+'　'+(s.reason||s.label);
+ }
+ step(0);
+}
+links.forEach((a,i)=>a.addEventListener('click',()=>selectRun(i)));
+selectRun(1);
+</script>
+<footer class="paper-source-end"><a href="../../../">벤치마크 목록</a><a class="shelf" href="../../../archive/?q=text%2Fdeepseek-1214%2Fcomputer-use%2F">원본 파일 목록</a><a href="https://github.com/bear2u/mac-studio-benchmark/tree/4a369ccf965b1212267b50e5100ec706ed979436/text/deepseek-1214/computer-use">GitHub 원본 폴더 ↗</a></footer></body></html>{% endraw %}
