@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MiniMax H3 Singularity V3 · 원본과 4스텝 Turbo 비교 | Mac AI 벤치마크</title>
-<meta name="description" content="M5 Ultra에서 H3 Ref2VA와 Singularity V3, 4스텝 Turbo로 같은 두 장면을 생성했습니다. 재생 시간을 맞춰 구도와 움직임을 비교하고 6회 측정값을 확인하세요.">
+<title>MiniMax H3 Singularity V3 · Turbo와 CrispVAE 비교 | Mac AI 벤치마크</title>
+<meta name="description" content="M5 Ultra에서 H3 Ref2VA, Singularity V3, Turbo 4스텝을 비교했습니다. 같은 15초 영상을 기본 VAE와 CrispVAE BF16으로 디코딩한 결과와 해상도별 시간을 확인하세요.">
 <link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/video/h3-singularity-v3/">
 <style>
 :root{--ink:#16243b;--gray:#4c6179;--line:#dbe3e9;--green:#006957;scroll-padding-top:20px}
@@ -57,16 +57,42 @@ summary{font-weight:700;cursor:pointer}
 .links{margin-top:18px;font-size:.92rem}
 @media(max-width:840px){.hero,.grid{grid-template-columns:1fr;gap:24px}h1 br{display:none}.wrap{width:92%}article{padding-bottom:0}.cta{margin-top:14px}th,td{padding:9px 5px}table,thead{font-size:.84rem}nav{gap:10px;font-size:.84rem}main{padding-top:24px}}
 @media(max-width:490px){#timings table,#timings thead{font-size:.78rem}#timings th,#timings td{padding:10px 3px}nav time{font-size:.78rem}h1{font-size:1.9rem}.controls{font-size:.8rem}button{padding:6px 9px}}
+.jump{display:inline-block;color:#b0f5e9;font-weight:650;margin:14px 14px 0 0}
+#crispvae{padding-bottom:32px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#crispvae .kicker{font-size:.82rem;font-weight:750;color:var(--green);letter-spacing:.035em;margin-bottom:6px}
+#crispvae h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.3}
+.vae-intro{max-width:870px}.vae-intro strong{color:var(--ink)}
+.vae-results{gap:16px;margin:20px 0}
+.vae-results article{padding:17px 20px 18px;border-radius:10px;background:#f2f7f7;border:1px solid #d8e7e4}
+.vae-results h3,.vae-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.vae-results h3 span{font-size:.82rem;font-weight:550;color:var(--gray)}
+.vae-results p{font-size:clamp(1.04rem,2vw,1.4rem);font-weight:650;color:#425876;margin-bottom:8px;letter-spacing:-.025em}
+.vae-results b{color:var(--green)}.vae-results small{font-size:.9rem;color:var(--gray)}
+.vae-results small span{white-space:nowrap}
+.vae-screen{background:#0a1821;border-radius:11px;padding:14px}
+.vae-tools{color:#cee3ea;margin:0 0 12px;font-size:.9rem}
+.vae-tools div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.vae-tools button{border-color:#567180;background:transparent}
+.vae-tools button:hover{background:#263e48}
+.vae-tools button[aria-pressed=true]{background:#95efda;color:#0a2b2b;font-weight:700;border-color:#95efda}
+.vae-tools a{color:#d5efe9}
+.vae-screen video{aspect-ratio:1064/416;height:auto}
+.vae-screen video.hd{aspect-ratio:2656/976}
+.vae-screen figcaption{color:#d0e0e6;font-size:.9rem;padding:10px 5px 1px}
+#crispvae details{margin-top:16px}#crispvae details p{margin-top:10px}
+#crispvae code{font-size:.9em}#crispvae .links{gap:10px 20px}
+@media(max-width:840px){.vae-results{gap:10px}.vae-results article{padding:14px}.vae-screen{padding:10px}.vae-tools,.vae-screen figcaption{font-size:.82rem}.vae-tools div{width:100%;justify-content:space-between}.vae-tools div:first-child button{flex:1}.vae-results h3{font-size:1rem}.vae-results small{font-size:.84rem}.jump{font-size:.94rem}}
 </style>
 </head>
 <body>
-<nav class="wrap"><a href="../../">Mac AI 벤치마크</a><a href="../../?section=video#h3-singularity-v3">비디오</a><a href="../../?section=h3">H3 패밀리</a><time datetime="2026-12-22">2026.12.22</time></nav>
+<nav class="wrap"><a href="../../">Mac AI 벤치마크</a><a href="../../?section=video#h3-singularity-v3">비디오</a><a href="../../?section=h3">H3 패밀리</a><time datetime="2026-12-24">2026.12.24</time></nav>
 <header><div class="wrap hero">
 <div>
 <small>M5 Ultra 256GB　/　ComfyUI · Apple MPS</small>
 <h1>MiniMax H3 <br>Singularity V3</h1>
 <p>Singularity V3는 원본 Ref2VA를 튜닝한 확산 모델입니다. 여기에 Turbo LoRA를 추가한 설정을 V3 Turbo로 표시했습니다. 수상비행기와 인물 두 장면을 합치면 4스텝 Turbo가 V3 20스텝보다 <strong>3.55배</strong> 빨랐습니다. 이륙 후 기체 전체를 끝까지 잡아낸 건 V3 20스텝이었습니다.</p>
-<a class="cta" href="blind.html">모델명 가리고 비교하기 →</a>
+<a class="cta" href="#crispvae">CrispVAE 비교 영상 보기 ↓</a><br>
+<a class="jump" href="#timings">Turbo 실측</a><a class="jump" href="blind.html">모델명 가리고 비교하기 →</a>
 </div>
 <figure>
 <video id="comparison" controls playsinline muted preload="metadata" src="compare.mp4" poster="poster.jpg" aria-label="왼쪽 위 원화, 오른쪽 위 원본, 왼쪽 아래 V3, 오른쪽 아래 V3 Turbo의 동시 재생"></video>
@@ -74,8 +100,39 @@ summary{font-weight:700;cursor:pointer}
 </figure>
 </div></header>
 <main class="wrap">
+<section id="crispvae" aria-labelledby="vae-title">
+<p class="kicker">V3 TURBO · 출력 디코더 비교　/　15초 · 24fps</p>
+<h2 id="vae-title">CrispVAE BF16으로 바꾸면 얼마나 빨라질까?</h2>
+<p class="vae-intro">이 Mac에서는 12월 23일부터 V3 Turbo의 영상 출력을 <strong>CrispVAE BF16</strong>으로 디코딩합니다. 1280×736에서 디코딩과 저장은 <strong>138.65초에서 24.60초</strong>로 줄었습니다. 앞선 생성 단계에 983.18초가 걸렸기 때문에 전체 시간은 10.2% 줄었습니다.</p>
+<div class="grid vae-results">
+<article><h3>512 × 288 <span>예열 후 각 3회 중앙값</span></h3>
+<p>83.97초 → <b>59.31초</b></p>
+<small><b>전체 29.4% 단축</b> · 24.66초 절약<br>디코딩과 저장 <span>29.03초 → 4.37초</span></small></article>
+<article><h3>1280 × 736 <span>디코더별 첫 HD 실행 1회</span></h3>
+<p>18분 41.83초 → <b>16분 47.78초</b></p>
+<small><b>전체 10.2% 단축</b> · 114.05초 절약<br>디코딩과 저장 <span>138.65초 → 24.60초</span></small></article>
+</div>
+<figure class="vae-screen">
+<div class="vae-tools">
+<div role="group" aria-label="한쪽 영상의 해상도"><button type="button" data-width="512" aria-pressed="true">512 × 288</button><button type="button" data-width="1280" aria-pressed="false">1280 × 736</button></div>
+<div><button type="button" id="vae-end">마지막 2초 재생</button><a id="vae-save" download href="crispvae-512.mp4">MP4 저장 · 4.2MB</a></div>
+</div>
+<video id="vae-video" aria-label="왼쪽 기본 H3 VAE, 오른쪽 CrispVAE BF16 비교" controls playsinline muted preload="none" poster="crispvae-512.jpg" src="crispvae-512.mp4"></video>
+<figcaption>왼쪽은 기본 H3 VAE, 오른쪽은 CrispVAE입니다. 마지막 2초에서 돛줄과 선체 무늬를 비교해 보세요. 오른쪽에서 가는 선이 더 뚜렷하게 보이지만 질감도 조금 달라집니다. 웹 재생용으로 비교 영상을 다시 압축해 미세한 차이가 줄어들 수 있습니다.</figcaption>
+</figure>
+<div class="links"><a href="crispvae.csv" download>디코더 측정값 8건 CSV</a><a href="crispvae-1280.mp4">HD 비교 영상 열기</a><a href="https://huggingface.co/indhic-ai/MiniMax-H3-CrispVAE">CrispVAE 모델</a></div>
+<details open><summary>무엇을 바꿨나요?</summary>
+<p><strong>출력 영상에만 적용했습니다.</strong> Singularity V3 Ref2VA Pruned INT8에 Turbo LoRA v0.1을 강도 1.0으로 적용해 4스텝으로 생성합니다. 시작·끝·참조 이미지 인코딩에는 기존 H3 Video VAE를 쓰고, 오디오 경로는 유지합니다.</p>
+<p>ComfyUI에서 11번 샘플러의 영상 출력을 12번 <code>H3CrispVAEMetal</code>로 보내고, 14번 <code>CreateVideo</code>와 15번 <code>SaveVideo</code>로 연결합니다. 12월 24일에 확인한 최근 실행 기록 3건에서 텍스트 인코더·확산 모델·입력 VAE·출력 디코더 모두 MPS를 사용했고 CPU 추론 대체는 꺼져 있었습니다.</p>
+</details>
+<details><summary>전체 시간 계산과 비교 조건</summary>
+<p>2026년 12월 23일 M5 Ultra 256GB에서 해상도마다 영상을 한 번 생성하고 같은 중간 결과를 두 디코더에 입력했습니다. 362프레임을 디코딩한 뒤 처음 360프레임을 24fps, 15초 길이의 무음 H.264 영상으로 저장했습니다.</p>
+<p>공통 생성 시간은 512×288에서 54.94초, 1280×736에서 983.18초였습니다. 여기에 각 디코딩 요청부터 MP4 저장까지의 실측 시간을 더했습니다. 모델 다운로드·서버 기동·요청 사이 대기와 비교 영상 편집은 제외했습니다. 반올림 전 수치로 절감률을 계산했습니다.</p>
+<p>기본 H3 VAE와 CrispVAE는 비교 당시 서로 다른 ComfyUI 인스턴스에서 실행했습니다. 이후 전용 서버에 통합한 CrispVAE로 두 해상도의 영상을 다시 저장했고, 디코딩한 프레임의 해시가 각각 해당 CrispVAE 비교본과 일치했습니다. 아래 3.55배는 별도 장면에서 측정한 Turbo LoRA의 효과입니다.</p>
+</details>
+</section>
 <section id="timings">
-<h2>영상 저장까지 걸린 시간</h2>
+<h2>기본 VAE에서 비교한 원본·V3·Turbo의 전체 시간</h2>
 <table aria-label="설정별 전체 실행 시간과 V3 대비 Turbo 속도">
 <thead><tr><th scope="col">장면</th><th scope="col">원본 20스텝</th><th scope="col">V3 20스텝</th><th scope="col">Turbo 4스텝</th><th scope="col">V3 대비 속도</th></tr></thead>
 <tbody>
@@ -122,7 +179,7 @@ summary{font-weight:700;cursor:pointer}
 <p class="note">이동량은 배경과 카메라 움직임을 포함한 평균 광학 흐름(픽셀/프레임)입니다. P5는 낮을수록 어둡습니다. 윤곽 강도에는 질감과 노이즈도 반영됩니다.</p>
 </section>
 <section>
-<details open><summary>실행 환경과 측정 방법</summary>
+<details open><summary>원본·V3·Turbo 3종 비교 환경과 측정 방법</summary>
 <ul>
 <li>각 장면의 원화·프롬프트·시드를 고정하고 608×352, 24fps, 124프레임(5.17초)으로 생성했습니다. 소리 없이 H.264로 저장했습니다.</li>
 <li>ComfyUI 0.49.2와 PyTorch 2.15.0에서 GPU 전용 모드를 적용하고 MPS의 CPU 대체를 껐습니다. 원본과 V3 모두 Pruned INT8 ConvRot을 사용했습니다. ComfyUI는 INT8 연산을 에뮬레이션으로 처리하고 BF16으로 변환했습니다.</li>
@@ -135,6 +192,29 @@ summary{font-weight:700;cursor:pointer}
 </section></main>
 <script>
 const video = document.querySelector('#comparison');
+const pair = document.querySelector('#vae-video');
+const save = document.querySelector('#vae-save');
+const sizes = document.querySelectorAll('[data-width]');
+for (const choice of sizes) {
+  choice.addEventListener('click', () => {
+    if (choice.getAttribute('aria-pressed') === 'true') return;
+    const width = choice.dataset.width;
+    const hd = width === '1280';
+    pair.pause();
+    pair.classList.toggle('hd', hd);
+    pair.poster = 'crispvae-' + width + '.jpg';
+    pair.src = save.href = 'crispvae-' + width + '.mp4';
+    save.textContent = 'MP4 저장 · ' + (hd ? '20MB' : '4.2MB');
+    for (const size of sizes) size.setAttribute('aria-pressed', String(size === choice));
+    pair.load();
+  });
+}
+document.querySelector('#vae-end').addEventListener('click', () => {
+  pair.currentTime = 13;
+  pair.play().catch(() => pair.focus());
+});
+pair.addEventListener('play', () => video.pause());
+video.addEventListener('play', () => pair.pause());
 for (const button of document.querySelectorAll('[data-start]')) {
   button.addEventListener('click', () => {
     video.currentTime = Number(button.dataset.start) / 24;

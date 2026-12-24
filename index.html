@@ -276,10 +276,11 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
 <template id="h3-guides">
   <section class="group" data-group="video" aria-labelledby="h3-guides-title">
     <div class="group-head"><h2 id="h3-guides-title">가이드 문서</h2><p>H3 제작 방법과 공개 워크플로 분석</p></div>
-    <aside class="workflow-guide" aria-label="Singularity V3 비교 실험" data-keywords="H3 패밀리 싱귤래리티 V3 MPS Pruned INT8 4스텝 20스텝 ComfyUI ref2v_turbo_4step">
+    <aside class="workflow-guide" aria-label="Singularity V3 비교 실험" data-keywords="CrispVAE BF16 크리스프 VAE 디코더 H3 패밀리 싱귤래리티 V3 MPS Pruned INT8 4스텝 20스텝 ComfyUI ref2v_turbo_4step">
       <div><a class="workflow-title" href="video/h3-singularity-v3/">MiniMax H3 Singularity V3 · 원본과 Turbo 비교</a>
       <p>같은 원화와 시드로 수상비행기 이륙과 인물 클로즈업을 만들었습니다. 세 영상을 나란히 재생해 구도와 표정이 어떻게 달라지는지 확인해 보세요.</p>
       <nav class="topics" aria-label="Singularity V3 실험">
+        <a href="video/h3-singularity-v3/#crispvae">CrispVAE 비교 영상</a>
         <a href="video/h3-singularity-v3/blind.html">블라인드 비교</a>
         <a href="video/h3-singularity-v3/#timings">M5 Ultra 실측</a>
         <a href="video/h3-singularity-v3/#motion">Ref2VA · V3 · Turbo LoRA</a>
@@ -2054,20 +2055,22 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     "parameters": "Pruned INT8 · V3 19.53 GiB",
     "parameterNote": "두 체크포인트 모두 INT8 ConvRot입니다. MPS에서 INT8 연산은 에뮬레이션으로 처리됐습니다.",
     "parameterSource": "https://huggingface.co/DataifyResearch/Minimax-h3_Singularity_V3",
-    "modelIds": ["싱귤래리티", "ref2v_turbo_4step", "H3 패밀리"],
+    "modelIds": ["싱귤래리티", "ref2v_turbo_4step", "H3 패밀리", "CrispVAE BF16", "크리스프 VAE", "H3CrispVAEMetal", "영상 디코더"],
     "metric": "3.55",
     "unit": "배 · V3 20스텝 대비 Turbo 속도",
     "context": "608×352 · 24fps · 5.17초씩 두 장면. V3 Turbo로 저장까지 걸린 시간이 286.42초에서 80.63초로 줄었습니다. 이륙하는 기체는 V3 20스텝이 끝까지 화면에 담았습니다.",
     "rows": [
       ["수상비행기 · 원본 / V3 / Turbo", "151.06 / 146.98 / 42.95초"],
       ["인물 · 원본 / V3 / Turbo", "142.75 / 139.44 / 37.68초"],
-      ["V3 Turbo · 두 장면 합산 시간 절감", "71.8%"]
+      ["V3 Turbo · 두 장면 합산 시간 절감", "71.8%"],
+      ["CrispVAE · 별도 15초 실험", "512×288에서 29.4% · 1280×736에서 10.2% 단축"]
     ],
     "samples": [{
       "kind": "video", "path": "video/h3-singularity-v3/compare.mp4", "poster": "video/h3-singularity-v3/poster.jpg",
       "label": "위쪽은 원화와 원본 Ref2VA, 아래쪽은 V3와 V3 Turbo입니다."
     }],
     "files": [
+      ["CrispVAE BF16 · 기본 VAE와 영상 비교", "video/h3-singularity-v3/#crispvae"],
       ["장면별 시간과 움직임 비교", "video/h3-singularity-v3/"],
       ["모델명 가리고 비교하기", "video/h3-singularity-v3/blind.html"],
       ["여섯 번의 측정값 CSV", "video/h3-singularity-v3/metrics.csv"]
@@ -4116,6 +4119,9 @@ const h3Family = [
     ['Ref2VA · 참조 기반 영상 편집', '원본 영상의 동작과 참고 사진 속 인물의 외형을 사용해 전신을 교체했습니다.', 'h3-character-swap'],
     ['TriPRISM · H3 파생 체크포인트', '원본 클립과 참고 이미지를 생성하고, 카메라 이동·기둥 가림·두 사람 중 한 명 교체를 시험했습니다.', 'h3-character-swap'],
   ]],
+  ['영상 디코더', [
+    ['H3 V3 Turbo · CrispVAE BF16', '출력 디코더를 교체한 뒤 15초 영상의 전체 작업 시간이 512×288에서 24.66초, 1280×736에서 114.05초 줄었습니다.', 'h3-singularity-v3', 'video/h3-singularity-v3/#crispvae'],
+  ]],
   ['LoRA·어댑터', [
     ['동물 캐릭터 스왑 · RGB MoCap × H3 V3 Turbo', '고양이, 골든 리트리버, 판다가 원본 애니메이션의 회전과 점프를 따라갑니다.', 'h3-animal-swap'],
     ['전신 모션 캡처 · RGB MoCap × Character Swap Preprocessor Map', '애니메이션의 안무를 댄서와 기사에게 옮겼습니다. 4분할 합본에서 회전과 점프 타이밍을 비교하세요.', 'h3-rgb-mocap'],
@@ -4136,6 +4142,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-24', kind: '추가', title: 'H3 V3 Turbo · CrispVAE BF16 기본 적용 · 15초 영상 전체 시간 29.4% / 10.2% 단축', href: 'video/h3-singularity-v3/#crispvae' },
   { date: '2026-12-24', kind: '추가', title: 'GLM-5.4 × OpenCode · 쇼핑몰 개발 미완성 · 입력 126.73, 출력 17.08토큰/초', href: 'text/glm-5-4-opencode/' },
   { date: '2026-12-23', kind: '추가', title: 'Muse Glimmer 1.5 30B 4비트·8비트 OpenCode 개발 과제', href: 'text/muse-glimmer-1-5/4bit-8bit/#opencode' },
   { date: '2026-12-23', kind: '추가', title: 'Muse Glimmer 1.5 30B · 4비트와 8비트 비교 · 용도별 추천', href: 'text/muse-glimmer-1-5/4bit-8bit/' },
@@ -4517,7 +4524,7 @@ function renderH3Family(query) {
     head.append(heading);
     const list = document.createElement('ul');
     list.className = 'family-list';
-    for (const [name, description, id] of matches) {
+    for (const [name, description, id, detailPage] of matches) {
       records.add(id);
       const item = document.createElement('li');
       item.className = 'card';
@@ -4526,7 +4533,7 @@ function renderH3Family(query) {
       const note = document.createElement('p');
       note.textContent = description;
       const link = document.createElement('a');
-      link.href = '#' + id;
+      link.href = detailPage || '#' + id;
       link.textContent = '실측 기록 보기';
       link.setAttribute('aria-label', name + ' 실측 기록 보기');
       item.append(heading, note, link);
