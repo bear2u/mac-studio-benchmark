@@ -276,10 +276,11 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
 <template id="h3-guides">
   <section class="group" data-group="video" aria-labelledby="h3-guides-title">
     <div class="group-head"><h2 id="h3-guides-title">가이드 문서</h2><p>H3 제작 방법과 공개 워크플로 분석</p></div>
-    <aside class="workflow-guide" aria-label="Singularity V3 비교 실험" data-keywords="CrispVAE BF16 크리스프 VAE 디코더 H3 패밀리 싱귤래리티 V3 MPS Pruned INT8 4스텝 20스텝 ComfyUI ref2v_turbo_4step">
+    <aside class="workflow-guide" aria-label="Singularity V3 비교 실험" data-keywords="CrispVAE BF16 크리스프 VAE 디코더 LiteCa 라이트카 라이트캐시 특징 캐시 추론 가속 H3 패밀리 싱귤래리티 V3 MPS Pruned INT8 4스텝 20스텝 ComfyUI ref2v_turbo_4step">
       <div><a class="workflow-title" href="video/h3-singularity-v3/">MiniMax H3 Singularity V3 · 원본과 Turbo 비교</a>
       <p>같은 원화와 시드로 수상비행기 이륙과 인물 클로즈업을 만들었습니다. 세 영상을 나란히 재생해 구도와 표정이 어떻게 달라지는지 확인해 보세요.</p>
       <nav class="topics" aria-label="Singularity V3 실험">
+        <a href="video/h3-singularity-v3/#liteca">LiteCa 속도와 구도 비교</a>
         <a href="video/h3-singularity-v3/#crispvae">CrispVAE 비교 영상</a>
         <a href="video/h3-singularity-v3/blind.html">블라인드 비교</a>
         <a href="video/h3-singularity-v3/#timings">M5 Ultra 실측</a>
@@ -2129,7 +2130,7 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     "parameters": "Pruned INT8 · V3 19.53 GiB",
     "parameterNote": "두 체크포인트 모두 INT8 ConvRot입니다. MPS에서 INT8 연산은 에뮬레이션으로 처리됐습니다.",
     "parameterSource": "https://huggingface.co/DataifyResearch/Minimax-h3_Singularity_V3",
-    "modelIds": ["싱귤래리티", "ref2v_turbo_4step", "H3 패밀리", "CrispVAE BF16", "크리스프 VAE", "H3CrispVAEMetal", "영상 디코더"],
+    "modelIds": ["싱귤래리티", "ref2v_turbo_4step", "H3 패밀리", "CrispVAE BF16", "크리스프 VAE", "H3CrispVAEMetal", "영상 디코더", "LiteCa", "라이트카", "라이트캐시", "특징 캐시", "추론 가속", "H3 V3 Turbo + CrispVAE + LiteCa"],
     "metric": "3.55",
     "unit": "배 · V3 20스텝 대비 Turbo 속도",
     "context": "608×352 · 24fps · 5.17초씩 두 장면. V3 Turbo로 저장까지 걸린 시간이 286.42초에서 80.63초로 줄었습니다. 이륙하는 기체는 V3 20스텝이 끝까지 화면에 담았습니다.",
@@ -2137,13 +2138,18 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
       ["수상비행기 · 원본 / V3 / Turbo", "151.06 / 146.98 / 42.95초"],
       ["인물 · 원본 / V3 / Turbo", "142.75 / 139.44 / 37.68초"],
       ["V3 Turbo · 두 장면 합산 시간 절감", "71.8%"],
-      ["CrispVAE · 별도 15초 실험", "512×288에서 29.4% · 1280×736에서 10.2% 단축"]
+      ["CrispVAE · 별도 15초 실험", "512×288에서 29.4% · 1280×736에서 10.2% 단축"],
+      ["Turbo + CrispVAE에 LiteCa 추가 · 15초", "512×288에서 57.67초 → 44.74초 · 22.4% 단축"]
     ],
     "samples": [{
       "kind": "video", "path": "video/h3-singularity-v3/compare.mp4", "poster": "video/h3-singularity-v3/poster.jpg",
       "label": "위쪽은 원화와 원본 Ref2VA, 아래쪽은 V3와 V3 Turbo입니다."
+    }, {
+      "kind": "video", "path": "video/h3-singularity-v3/liteca.mp4", "poster": "video/h3-singularity-v3/liteca.jpg",
+      "label": "수상비행기 이륙 · 왼쪽은 Turbo 4스텝과 CrispVAE, 오른쪽은 LiteCa로 세 번째 스텝을 예측한 결과입니다."
     }],
     "files": [
+      ["LiteCa · 비교 영상, 12회 측정값과 편수별 시간 계산", "video/h3-singularity-v3/#liteca"],
       ["CrispVAE BF16 · 기본 VAE와 영상 비교", "video/h3-singularity-v3/#crispvae"],
       ["장면별 시간과 움직임 비교", "video/h3-singularity-v3/"],
       ["모델명 가리고 비교하기", "video/h3-singularity-v3/blind.html"],
@@ -4273,6 +4279,9 @@ const h3Family = [
     ['Ref2VA · 참조 기반 영상 편집', '원본 영상의 동작과 참고 사진 속 인물의 외형을 사용해 전신을 교체했습니다.', 'h3-character-swap'],
     ['TriPRISM · H3 파생 체크포인트', '원본 클립과 참고 이미지를 생성하고, 카메라 이동·기둥 가림·두 사람 중 한 명 교체를 시험했습니다.', 'h3-character-swap'],
   ]],
+  ['추론 가속', [
+    ['H3 V3 Turbo + CrispVAE · LiteCa', '15초 영상 한 편의 생성 시간이 57.67초에서 44.74초로 줄었습니다. 같은 시드에서도 이륙 중 비행기의 위치가 달라집니다.', 'h3-singularity-v3', 'video/h3-singularity-v3/#liteca'],
+  ]],
   ['영상 디코더', [
     ['H3 V3 Turbo · CrispVAE BF16', '출력 디코더를 교체한 뒤 15초 영상의 전체 작업 시간이 512×288에서 24.66초, 1280×736에서 114.05초 줄었습니다.', 'h3-singularity-v3', 'video/h3-singularity-v3/#crispvae'],
   ]],
@@ -4296,6 +4305,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-24', kind: '추가', title: 'H3 V3 Turbo + CrispVAE · LiteCa로 15초 영상 생성 시간 22.4% 단축 · 구도 비교', href: 'video/h3-singularity-v3/#liteca' },
   { date: '2026-12-24', kind: '추가', title: 'Hy4.1-flash OpenCode 쇼핑몰 개발 실측 · GLM-5.4 비교', href: '?section=text#hy4-1-flash-opencode' },
   { date: '2026-12-24', kind: '추가', title: 'Qwen3-TTS · 개발 해설 목소리 3호를 만든 과정과 같은 대본의 두 버전 듣기', href: 'audio/dev03/' },
   { date: '2026-12-24', kind: '추가', title: 'H3 V3 Turbo · CrispVAE BF16 기본 적용 · 15초 영상 전체 시간 29.4% / 10.2% 단축', href: 'video/h3-singularity-v3/#crispvae' },
