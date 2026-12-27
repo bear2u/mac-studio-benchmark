@@ -2285,6 +2285,116 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ]
   },
   {
+    "id": "h3-motion-transfer-v2",
+    "group": "video",
+    "model": "MiniMax H3 Motion Transfer v2.0",
+    "detailPage": "video/h3-motion-transfer-v2/",
+    "runtime": "ComfyUI · Metal/MPS · V3 Turbo 4스텝과 Pika Flex 6스텝",
+    "parameters": "Ref2VA용 fro99 LoRA · 394.7 MB",
+    "parameterNote": "Motion Transfer v2.0 파일 크기입니다. 가속 LoRA와 기반 모델의 용량은 별도입니다.",
+    "parameterSource": "https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/blob/f72c793d5daefac8fd5a8be6c46a94d1831124ef/loras/minimax_h3_motion_transfer_v2.0_ref2va_fro99.safetensors",
+    "modelIds": [
+      "Motion Transfer v2.0",
+      "MotionTransfer",
+      "모션 트랜스퍼",
+      "모션트랜스퍼",
+      "TARA",
+      "redistribute",
+      "fro99",
+      "Alissonerdx",
+      "H3 패밀리",
+      "Singularity V3",
+      "Pika",
+      "카메라 이동",
+      "포즈 전이",
+      "안무",
+      "댄스"
+    ],
+    "metric": "4 → 1",
+    "unit": "프레임 · MT에서 시간 정렬 전후 최대 점프 오차",
+    "context": "댄서의 춤을 기사와 판다에게 옮기고, 사진 두 장으로 서로 다른 인물을 지정했습니다. V3에 MT와 TARA를 함께 적용하자 세 번 모두 가이드와 같은 시점에 착지했습니다.",
+    "highlights": [
+      [
+        "V3 + MT · 정렬 끔",
+        "74.40초"
+      ],
+      [
+        "V3 + MT · 정렬 켬",
+        "101.20초"
+      ]
+    ],
+    "rows": [
+      [
+        "댄스 원본 · 24fps",
+        "384×608 · 141프레임 · 5.875초"
+      ],
+      [
+        "V3 + MT · 관절 오차 중앙값",
+        "정렬 끔 14.72px → 켬 11.82px"
+      ],
+      [
+        "Pika + MT · 6스텝",
+        "정렬 끔 110.26초 / 켬 150.91초"
+      ],
+      [
+        "측정 조건",
+        "속도는 시드 221228에서 모델과 입력 재사용 · 자세는 V3 시드 3개"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/h3-motion-transfer-v2/compare.mp4",
+        "label": "사진, 가이드, 시간 정렬 전후 비교 · 48초",
+        "fileNote": "MP4 · 23.9 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/38d20e55dbdd05d35bb46a9f6057691538776e44/video/h3-motion-transfer-v2/compare.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/h3-motion-transfer-v2/seeds.mp4",
+        "label": "시드 세 개에서 V3 기본과 MT, MT + TARA를 비교한 21초 영상",
+        "fileNote": "MP4 · 15.1 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/38d20e55dbdd05d35bb46a9f6057691538776e44/video/h3-motion-transfer-v2/seeds.mp4"
+      },
+      {
+        "kind": "image",
+        "path": "video/h3-motion-transfer-v2/poster.jpg",
+        "label": "가이드가 가장 높이 뛴 4.000초의 네 화면",
+        "fileNote": "JPG · 387 KB",
+        "source": "https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/38d20e55dbdd05d35bb46a9f6057691538776e44/video/h3-motion-transfer-v2/poster.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "video/h3-motion-transfer-v2/panda.jpg",
+        "label": "판다의 운동화 · 같은 시드로 옷 설명만 바꾼 결과",
+        "fileNote": "JPG · 402 KB",
+        "source": "https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/38d20e55dbdd05d35bb46a9f6057691538776e44/video/h3-motion-transfer-v2/panda.jpg"
+      }
+    ],
+    "files": [
+      [
+        "점프 구간을 직접 비교하고 기본 모델과 대조하기",
+        "video/h3-motion-transfer-v2/#jump"
+      ],
+      [
+        "시드 세 개의 21초 비교 영상",
+        "video/h3-motion-transfer-v2/#seeds"
+      ],
+      [
+        "사진 두 장과 기둥 가림 실험",
+        "video/h3-motion-transfer-v2/#scenes"
+      ],
+      [
+        "생성 19회 측정 CSV",
+        "video/h3-motion-transfer-v2/metrics.csv"
+      ],
+      [
+        "프레임별 위치 측정 CSV",
+        "video/h3-motion-transfer-v2/motion.csv"
+      ]
+    ]
+  },
+  {
     "id": "h3-10eros-max",
     "group": "video",
     "model": "MiniMax H3 Singularity V3 × 10Eros-Max",
@@ -4846,6 +4956,7 @@ const h3Family = [
     ['H3 V3 Turbo · CrispVAE BF16', '출력 디코더를 교체한 뒤 15초 영상의 전체 작업 시간이 512×288에서 24.66초, 1280×736에서 114.05초 줄었습니다.', 'h3-singularity-v3', 'video/h3-singularity-v3/#crispvae'],
   ]],
   ['LoRA·어댑터', [
+    ['H3 Motion Transfer v2.0 · TARA', '사진으로 춤을 옮기고 두 인물의 손짓과 카메라 이동을 시험했습니다. V3와 Pika의 생성 시간과 프레임별 위치를 비교합니다.', 'h3-motion-transfer-v2', 'video/h3-motion-transfer-v2/', '모션 트랜스퍼 모션트랜스퍼 MotionTransfer TARA redistribute Alissonerdx fro99 댄스 안무 판다 기사 Pika 6스텝'],
     ['동물 캐릭터 스왑 · RGB MoCap × H3 V3 Turbo', '고양이, 골든 리트리버, 판다가 원본 애니메이션의 회전과 점프를 따라갑니다.', 'h3-animal-swap'],
     ['전신 모션 캡처 · RGB MoCap × Character Swap Preprocessor Map', '애니메이션의 안무를 댄서와 기사에게 옮겼습니다. 회전과 점프의 타이밍 차이를 기록했습니다.', 'h3-rgb-mocap'],
     ['Face Motion v1.0 · Google GNM v4', '애니메이션 속 분노·슬픔·웃음을 두 얼굴에 옮겼습니다. 같은 시점의 표정과 입 벌림을 비교할 수 있습니다.', 'h3-face-motion'],
@@ -4865,6 +4976,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-27', kind: '추가', title: 'H3 Motion Transfer v2.0 · 세 시드의 점프 오차와 두 사람 교체, V3와 Pika 비교 영상', href: 'video/h3-motion-transfer-v2/' },
   { date: '2026-12-27', kind: '추가', title: '10Eros-Max는 9분 49초, 기존 H3 V3는 4분 02초 · 애니메이션 네 컷의 속도와 장단점 비교', href: 'video/h3-singularity-v3/#10eros-max' },
   { date: '2026-12-24', kind: '추가', title: 'H3 V3 Turbo + CrispVAE · LiteCa로 15초 영상 생성 시간 22.4% 단축 · 구도 비교', href: 'video/h3-singularity-v3/#liteca' },
   { date: '2026-12-24', kind: '추가', title: 'Hy4.1-flash OpenCode 쇼핑몰 개발 실측 · GLM-5.4 비교', href: '?section=text#hy4-1-flash-opencode' },
