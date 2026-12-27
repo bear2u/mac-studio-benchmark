@@ -6,8 +6,8 @@ permalink: /video/h3-singularity-v3/
 <html lang="ko"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MiniMax H3 Singularity V3 · Turbo, CrispVAE, LiteCa 비교 | Mac AI 벤치마크</title>
-<meta name="description" content="M5 Ultra에서 H3 V3 Turbo 4스텝과 CrispVAE에 LiteCa를 더해 15초 영상 생성 시간을 22.4% 줄였습니다. 원본, V3, Turbo와 디코더별 비교 영상 및 실측값을 확인하세요.">
+<title>MiniMax H3 Singularity V3 · 10Eros-Max, Turbo, CrispVAE, LiteCa 비교 | Mac AI 벤치마크</title>
+<meta name="description" content="M5 Ultra에서 같은 애니메이션 네 컷을 생성한 결과, 기존 H3 V3 Turbo + LiteCa는 4분 2초, 10Eros-Max는 9분 49초 걸렸습니다. 장면별 장단점, 비교 영상과 실측 CSV를 확인하세요.">
 <link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/video/h3-singularity-v3/">
 <style>
 :root{--ink:#16243b;--gray:#4c6179;--line:#dbe3e9;--green:#006957;scroll-padding-top:20px}
@@ -61,9 +61,9 @@ summary{font-weight:700;cursor:pointer}
 @media(max-width:840px){.hero,.grid{grid-template-columns:1fr;gap:24px}h1 br{display:none}.wrap{width:92%}article{padding-bottom:0}.cta{margin-top:14px}th,td{padding:9px 5px}table,thead{font-size:.84rem}nav{gap:10px;font-size:.84rem}main{padding-top:24px}}
 @media(max-width:490px){#timings table,#timings thead{font-size:.78rem}#timings th,#timings td{padding:10px 3px}nav time{font-size:.78rem}h1{font-size:1.9rem}.controls{font-size:.8rem}button{padding:6px 9px}}
 .jump{display:inline-block;color:#b0f5e9;font-weight:650;margin:14px 14px 0 0}
-#crispvae,#liteca{padding-bottom:32px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-:is(#crispvae,#liteca) .kicker{font-size:.82rem;font-weight:750;color:var(--green);letter-spacing:.035em;margin-bottom:6px}
-:is(#crispvae,#liteca) h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.3}
+#crispvae,#liteca,.eros{padding-bottom:32px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+:is(#crispvae,#liteca,.eros) .kicker{font-size:.82rem;font-weight:750;color:var(--green);letter-spacing:.035em;margin-bottom:6px}
+:is(#crispvae,#liteca,.eros) h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.3}
 .vae-intro{max-width:870px}.vae-intro strong{color:var(--ink)}
 .vae-results{gap:16px;margin:20px 0}
 .vae-results article{padding:17px 20px 18px;border-radius:10px;background:#f2f7f7;border:1px solid #d8e7e4}
@@ -82,8 +82,8 @@ summary{font-weight:700;cursor:pointer}
 .vae-screen video{aspect-ratio:1064/416;height:auto}
 .vae-screen video.hd{aspect-ratio:2656/976}
 .vae-screen figcaption{color:#d0e0e6;font-size:.9rem;padding:10px 5px 1px}
-:is(#crispvae,#liteca) details{margin-top:16px}:is(#crispvae,#liteca) details p{margin-top:10px}
-:is(#crispvae,#liteca) code{font-size:.9em}:is(#crispvae,#liteca) .links{gap:10px 20px}
+:is(#crispvae,#liteca,.eros) details{margin-top:16px}:is(#crispvae,#liteca,.eros) details p{margin-top:10px}
+:is(#crispvae,#liteca,.eros) code{font-size:.9em}:is(#crispvae,#liteca,.eros) .links{gap:10px 20px}
 #liteca-video{aspect-ratio:1280/512}
 #liteca .vae-screen{margin-top:14px}
 #liteca .vae-tools button{min-height:38px}
@@ -104,22 +104,128 @@ summary{font-weight:700;cursor:pointer}
 #liteca .table-wrap:focus-visible{outline:3px solid #ed9e29;outline-offset:2px}
 @media(max-width:600px){#liteca .choices{gap:10px 14px;font-size:.92rem}#liteca output{flex-basis:100%}#liteca .estimate{padding:12px}#liteca table{font-size:.82rem}#liteca .vae-tools button{padding:7px}}
 @media(max-width:840px){.vae-results{gap:10px}.vae-results article{padding:14px}.vae-screen{padding:10px}.vae-tools,.vae-screen figcaption{font-size:.82rem}.vae-tools div{width:100%;justify-content:space-between}.vae-tools div:first-child button{flex:1}.vae-results h3{font-size:1rem}.vae-results small{font-size:.84rem}.jump{font-size:.94rem}}
+.eros{--amber:#9a540c}
+.eros h2,.eros .kicker{text-wrap:balance}
+.eros .vae-intro{max-width:960px}
+.eros-chart{margin:18px 0 12px;background:#f3f7fa;border:1px solid var(--line);border-radius:10px;padding:18px 22px}
+.eros-row{display:grid;grid-template-columns:245px minmax(0,1fr) 130px;align-items:center;gap:14px;font-weight:680}
+.eros-row+.eros-row{margin-top:12px;color:var(--amber)}
+.eros-row small{font-size:.85rem;margin-left:6px;color:var(--gray);font-weight:550}
+.eros-row div{overflow:hidden;border-radius:4px;background:#dfe8ee}
+.eros-row i{display:block;height:14px;background:#087865;border-radius:4px}
+.eros-row+.eros-row i{background:#bb6b19}
+.eros-row b{text-align:right;font-size:1.2rem;letter-spacing:-.03em;color:var(--green)}
+.eros-row+.eros-row b{color:var(--amber)}
+.eros-chart p{font-size:.92rem;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.eros-chart strong,.eros-findings strong,.eros details strong{color:var(--ink)}
+.eros-files a{font-weight:650}
+.eros-files a:first-child{background:var(--green);padding:8px 14px;color:white;text-decoration:none;border-radius:6px}
+.eros-files a:first-child:hover{background:#064f41}
+.eros-caption{font-size:1.25rem;letter-spacing:-.03em;margin:24px 0 10px}
+.eros-findings article{padding:12px 0 0}
+.eros-findings article+article{border-color:#bb6b19}
+.eros-findings h3{color:var(--green)}
+.eros-findings article+article h3{color:var(--amber)}
+.eros-findings p{font-size:.97rem;margin:6px 0 0}
+.eros-table th,.eros-table td{white-space:nowrap}
+.eros-table small{font-weight:450;font-size:.83em;color:var(--gray);margin-left:8px}
+.eros-table .eros-size{color:var(--gray);font-size:.92em}
+.eros-mix{border-left:3px solid var(--green);background:#f2f7f7;margin:20px 0;padding:14px 18px}
+.eros-mix fieldset{margin:0;border:0;padding:0;min-width:0}
+.eros-mix legend{font-weight:720;padding:0}
+.eros-choices{display:flex;gap:0 24px;flex-wrap:wrap;margin:5px 0 7px}
+.eros-choices label{cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:40px}
+.eros-choices input{margin:0;width:18px;height:18px;accent-color:var(--green)}
+.eros-choices input:focus-visible{outline:3px solid #db8b17;outline-offset:3px}
+.eros-mix output{display:block;color:var(--green);font-size:1.07rem;font-weight:700}
+.eros-mix .note{margin-top:5px}
+@media(max-width:920px){.eros-table small{display:block;margin-left:0}.eros-table th,.eros-table td{padding:9px 6px}.eros-row{grid-template-columns:220px 1fr 118px;gap:10px}}
+@media(max-width:740px){.eros-chart{padding:14px}.eros-row{grid-template-columns:auto max-content;gap:6px;font-size:.94rem}.eros-row b{font-size:1.06rem}.eros-row div{grid-row:2;grid-column:1/-1}.eros-row i{height:10px}.eros-row small{font-size:.8rem;margin-left:2px}.eros-table{font-size:.88rem}.eros-findings{gap:16px}.eros-chart p{font-size:.86rem}}
+@media(max-width:600px){.eros-table .eros-size{display:none}.eros-table th,.eros-table td{padding:9px 3px}.eros-table thead{font-size:.97em}.eros-choices{gap:0 14px}.eros-mix{padding:12px}.eros-mix output{font-size:1rem}.eros-caption{font-size:1.15rem}.eros .links{font-size:.9rem}.eros .eros-files a:first-child{text-align:center;flex-basis:100%}.eros-files{justify-content:space-between}}
+@media(max-width:420px){.eros-table{font-size:.8rem}.eros-row{font-size:.86rem}.eros-row b{font-size:.93rem}.eros-row small{display:block;margin:0}.eros .kicker{font-size:.75rem;letter-spacing:0}.eros-choices{font-size:.91rem;gap:0 12px}.eros-choices label{gap:5px}}
+@media(max-width:360px){.eros-table{font-size:.73rem}.eros-choices{display:grid;grid-template-columns:repeat(2,1fr)}}
 </style>
 <style>.paper-source-end{display:flex;flex-wrap:wrap;gap:.45rem 1.4rem;justify-content:space-between;margin:2rem auto;max-width:66rem;width:92%;padding:1.05rem 0;font:600 .91rem system-ui;border-top:1px solid #c5d3e5}.paper-source-end a{color:inherit;text-decoration:underline;text-underline-offset:.2em}.paper-file{display:inline-block;max-width:100%;background:#eef4ff;color:#164988!important;border-radius:6px;text-decoration:underline;text-underline-offset:3px;font-size:.9rem;padding:.45rem .6rem;line-height:1.65;overflow-wrap:anywhere}.hero{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.paper-resource{font-size:.95rem;color:#324c5d;border-left:3px solid #268376;background:#f1f6f8;padding:1.16rem 1.42rem;margin:1.12rem 0;border-radius:0 8px 8px 0}.paper-resource p,header .paper-resource p{font-size:.96rem!important;color:#324c5d!important;margin:.55rem 0 .65rem!important;line-height:1.72}.paper-resource a{font-size:.91rem!important;color:#00665d!important;font-weight:690;overflow-wrap:anywhere}.paper-resource b{font-size:1.01rem}.hero .paper-resource{padding:1.5rem;margin:0}.hero .paper-resource p{max-width:28em} @media(max-width:830px){.hero{display:block}.hero .paper-resource{margin:1.35rem 0 0}.hero .paper-resource p{max-width:none}}</style></head>
 <body>
-<nav class="wrap"><a href="../../">Mac AI 벤치마크</a><a href="../../?section=video#h3-singularity-v3">비디오</a><a href="../../?section=h3">H3 패밀리</a><time datetime="2026-12-24">2026.12.24</time></nav>
+<nav class="wrap"><a href="../../">Mac AI 벤치마크</a><a href="../../?section=video#h3-singularity-v3">비디오</a><a href="../../?section=h3">H3 패밀리</a><time datetime="2026-12-27">2026.12.27</time></nav>
 <header><div class="wrap hero">
 <div>
 <small>M5 Ultra 256GB　/　ComfyUI · Apple MPS</small>
 <h1>MiniMax H3 <br>Singularity V3</h1>
 <p>Singularity V3는 원본 Ref2VA를 튜닝한 확산 모델입니다. 여기에 Turbo LoRA를 추가한 설정을 V3 Turbo로 표시했습니다. 수상비행기와 인물 두 장면을 합치면 4스텝 Turbo가 V3 20스텝보다 <strong>3.55배</strong> 빨랐습니다. 이륙 후 기체 전체를 끝까지 잡아낸 건 V3 20스텝이었습니다.</p>
-<a class="cta" href="#crispvae">CrispVAE 실측 보기 ↓</a><br>
+<a class="cta" href="#10eros-max">10Eros-Max 속도와 장단점 ↓</a><br>
+<a class="jump" href="#crispvae">CrispVAE 실측 ↓</a>
 <a class="jump" href="#liteca">LiteCa 속도와 구도 비교 ↓</a>
 <a class="jump" href="#timings">Turbo 실측</a><a class="jump" href="blind.html">블라인드 비교 방법</a>
 </div>
 <div class="paper-resource"><b>원본 · V3 · V3 Turbo</b><p>같은 원화에서 출발한 이륙과 인물 장면을 각각 비교했습니다.</p><a href="https://github.com/bear2u/mac-studio-benchmark/blob/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-singularity-v3/compare.mp4" rel="noopener noreferrer" target="_blank">세 모델 비교 파일 · MP4 ↗</a></div>
 </div></header>
 <main class="wrap">
+<section class="eros" id="10eros-max" aria-labelledby="eros-title">
+<p class="kicker">M5 Ultra 256GB · 흑백 애니메이션 4컷 · 2026.12.26</p>
+<h2 id="eros-title">10Eros-Max와 H3 V3 Turbo + LiteCa 비교</h2>
+<p class="vae-intro">같은 네 컷을 만드는 데 <strong>10Eros-Max는 기존 설정의 2.43배</strong>가 걸렸습니다. 기존 설정은 얼굴에 드리운 그림자가 뚜렷했고, 10Eros-Max는 휴대폰을 든 인물을 끝까지 단독으로 잡았습니다.</p>
+<div class="eros-chart" role="group" aria-label="네 컷 생성 시간 비교. 막대가 짧을수록 빠릅니다.">
+<div class="eros-row"><span>기존 V3 Turbo + LiteCa <small>4스텝</small></span><div aria-hidden="true"><i style="width:41.1372%"></i></div><b>4분 02.48초</b></div>
+<div class="eros-row"><span>10Eros-Max <small>8스텝</small></span><div aria-hidden="true"><i></i></div><b>9분 49.44초</b></div>
+<p>기존 설정으로 <strong>5분 46.96초 절약(58.9%)</strong> · 원본 영상 1초당 각각 12.60초와 30.62초 소요</p>
+</div>
+<p class="note">13.25초 미리보기에 쓴 원본 네 컷은 합쳐서 <strong>19.25초</strong>입니다. 각 컷의 원화, 프롬프트, 시드, 해상도와 프레임 수를 맞추고 설정별로 한 번씩 실행했습니다. 시간은 ComfyUI 실행 시작부터 MP4 저장 완료까지입니다.</p>
+<div class="links eros-files">
+<a href="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/62544329eaaa5575d86de445b51feb398ae5f399/video/h3-singularity-v3/10eros-max.jpg" target="_blank" rel="noopener noreferrer">네 장면 한눈에 보기 · JPG ↗</a>
+<a href="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/62544329eaaa5575d86de445b51feb398ae5f399/video/h3-singularity-v3/10eros-max.mp4" download="10eros-max.mp4">좌우 비교 영상 저장 · 8.3 MB</a>
+<a href="10eros-max.csv" download>8회 실측값 CSV</a>
+</div>
+<p class="note">왼쪽은 기존 V3, 오른쪽은 10Eros-Max입니다. 두 영상의 첫 프레임을 맞춰 462프레임을 24fps로 모두 담았습니다. 색 보정이나 화면 확대 없이 비교용으로 재압축한 무음 영상입니다.</p>
+<h3 class="eros-caption">장면에 따라 달라진 장단점</h3>
+<div class="grid eros-findings">
+<article><h3>기존 V3 Turbo + LiteCa</h3>
+<p><strong>시안을 빠르게 뽑고 명암을 살리기 좋습니다.</strong> 네 컷 모두 더 빨리 끝났습니다. 첫 장면에서 경비원의 눈과 모자챙 아래 그림자가 선명합니다. 웃는 장면에서도 얼굴이 화면을 가득 채워 긴장감이 큽니다.</p>
+<p><strong>구도가 도중에 바뀌었습니다.</strong> 휴대폰 장면 중간에 상대의 뒤통수와 어깨가 화면에 들어옵니다. 인물 한 명의 표정만 보여주려면 이 구간을 잘라내거나 구도를 조정해야 합니다.</p></article>
+<article><h3>10Eros-Max · TurboFusion 8스텝</h3>
+<p><strong>한 사람의 시선과 미세한 표정이 잘 보입니다.</strong> 휴대폰과 손이 오래 화면에 남아 시선이 어디로 움직이는지 따라가기 쉽습니다. 경비원의 미소는 입꼬리가 살짝 올라가 차분해 보입니다.</p>
+<p><strong>클로즈업의 강도가 약했습니다.</strong> 얼굴을 가까이 잡아 달라고 한 첫 컷에서 상체까지 보이고, 모자챙에 눈이 가려집니다. 눈빛이 중요한 컷이라면 기존 설정을 먼저 쓰겠습니다.</p></article>
+</div>
+<h3 class="eros-caption">네 장면에서 각각 얼마나 걸렸나</h3>
+<table class="eros-table" aria-label="비교 영상 시작 지점과 컷별 생성 시간, 마지막 열은 신규 시간을 기존 시간으로 나눈 값">
+<thead><tr><th scope="col">장면 <small>영상 시작점</small></th><th scope="col" class="eros-size">한쪽 해상도 · 프레임</th><th scope="col">기존 V3<small>4스텝</small></th><th scope="col">10Eros-Max<small>8스텝</small></th><th scope="col">시간비<small>신규 / 기존</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">불빛 <small>0.00초</small></th><td class="eros-size">576 × 1024 · 124</td><td>72.290초</td><td>176.310초</td><td>2.44배</td></tr>
+<tr><th scope="row">휴대폰 <small>5.17초</small></th><td class="eros-size">576 × 1024 · 124</td><td>66.476초</td><td>163.239초</td><td>2.46배</td></tr>
+<tr><th scope="row">미소 <small>10.33초</small></th><td class="eros-size">576 × 1024 · 107</td><td>61.639초</td><td>148.534초</td><td>2.41배</td></tr>
+<tr><th scope="row">퇴장 <small>14.79초</small></th><td class="eros-size">512 × 896 · 107</td><td>42.075초</td><td>101.359초</td><td>2.41배</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">합계</th><td class="eros-size">462프레임</td><td>242.480초</td><td>589.442초</td><td>2.43배</td></tr></tfoot>
+</table>
+<p class="note">퇴장 장면에서는 두 설정 모두 손전등을 든 인물이 멀어집니다. 이 컷에서는 기존 설정으로도 의도한 동작이 나왔고 59.28초를 아꼈습니다.</p>
+<form class="eros-mix" id="eros-mix" hidden>
+<fieldset>
+<legend>10Eros-Max로 만들 장면을 골라 보세요</legend>
+<div class="eros-choices">
+<label><input type="checkbox" name="cut" value="0">불빛</label>
+<label><input type="checkbox" name="cut" value="1" checked>휴대폰</label>
+<label><input type="checkbox" name="cut" value="2">미소</label>
+<label><input type="checkbox" name="cut" value="3">퇴장</label>
+</div>
+<output aria-live="polite" id="eros-result"></output>
+<p class="note">선택하지 않은 컷은 기존 V3로 한 번씩 만듭니다. 표의 실측값을 합한 예상 시간이며 모델 교체, 대기와 재생성에 드는 시간은 제외했습니다.</p>
+</fieldset>
+</form>
+<details><summary>시간 차이가 난 이유와 두 설정의 차이</summary>
+<p>네 컷의 <strong>샘플링</strong>은 기존 210.23초, 신규 569.45초였습니다. 같은 CrispVAE BF16으로 영상을 디코딩한 시간은 각각 14.94초와 15.20초였습니다. 시간 차이 대부분이 샘플링에서 생겼습니다.</p>
+<p><strong>기존 설정</strong>은 Singularity V3 Ref2VA Pruned INT8(19.53 GiB)에 <code>ref2v_turbo_4step</code> LoRA v0.1을 강도 1.0으로 적용했습니다. <code>res_multistep</code> 4스텝 중 세 번째는 <a href="#liteca">LiteCa</a>의 <code>rank1-hi</code>로 예측해 실제 전체 계산은 세 번 했습니다.</p>
+<p><strong>신규 설정</strong>은 <a href="https://huggingface.co/OliviaRossi/Minimax-H3-SingularityV3-x-10ErosMax-Ref2VA/blob/b1ffe8934a645a78b09271f6082681fd0544c2c7/Minimax-h3_SingularityV3_x_10ErosMaxRaw_ref2va_TurboFusion8s_pruned_int8_convrot.safetensors">10Eros-Max Ref2VA TurboFusion8s Pruned INT8 ConvRot</a>(19.61 GiB)입니다. 가속 가중치가 포함돼 별도 LoRA 없이 Euler로 8스텝을 모두 계산했고 LiteCa는 끄고 실행했습니다. 파일 크기는 확산 모델 기준입니다.</p>
+<p>불빛과 휴대폰은 576×1024에서 124프레임씩, 미소는 576×1024에서 107프레임, 퇴장은 512×896에서 107프레임을 생성했습니다. 시드와 프레임 수는 CSV에 기록했습니다.</p>
+<p><strong>공통 환경</strong>은 Apple M5 Ultra 256GB, ComfyUI, simple 스케줄러, 영상 시프트 12, 오디오 시프트 3입니다. 텍스트 인코더, 확산 모델, 참조용 H3 VAE와 출력용 CrispVAE BF16 모두 Metal/MPS로 실행했고 CPU 대체는 껐습니다.</p>
+<p><strong>실행 순서와 캐시</strong> · 같은 서버에서 신규를 먼저 실행한 뒤 기존 설정으로 다시 만들었습니다. 모델과 디코더가 메모리에 올라온 상태였고 일부 입력 캐시 적중 여부는 달랐습니다. 샘플링과 디코딩은 매번 새로 실행했습니다. 전체 시간은 서버 기록, 단계별 시간은 실행 이벤트 간격을 사용했습니다.</p>
+<p>체크포인트, 샘플러, 스텝 수와 LiteCa 사용 여부가 함께 달라졌습니다. 따라서 2.43배는 이 두 제작 설정에서 관찰한 시간비입니다. 위의 구도와 표정 평가는 흑백 애니메이션 네 컷에 한정됩니다. 전반적인 인체 묘사 정확도, 음성 동기화와 콘텐츠 필터 동작은 평가하지 않았습니다.</p>
+</details>
+<details><summary>10Eros-Max로 56초 본편을 만들 때 걸린 시간</summary>
+<p>최종 편집에 채택한 원본 18컷은 74.58초 분량으로, 생성 시간은 <strong>35분 49.31초</strong>였습니다. 교체한 한 컷까지 포함한 19회 전체는 원본 79.75초, 생성 시간 <strong>38분 50.00초</strong>였습니다. 더빙, 편집, 최종 인코딩 시간은 제외했습니다.</p>
+<p>앞에서 비교한 네 컷이 이 기록에 포함됩니다. 두 설정을 직접 비교한 수치는 미리보기에 쓰인 네 컷 기준입니다. 기존 설정의 본편 전체 시간은 측정하지 않았습니다. CSV의 <code>used_in_edit</code>는 최종 채택, <code>in_four_shot_test</code>는 네 컷 비교 포함 여부를 나타냅니다.</p>
+<div class="links"><a href="10eros-max-production.csv" download>본편 생성 19회 CSV</a><a href="https://github.com/bear2u/mac-studio-benchmark/blob/62544329eaaa5575d86de445b51feb398ae5f399/video/h3-singularity-v3/10eros-max.mp4" target="_blank" rel="noopener noreferrer">GitHub 비교 영상 파일 ↗</a></div>
+</details>
+</section>
 <section id="crispvae" aria-labelledby="vae-title">
 <p class="kicker">V3 TURBO · 출력 디코더 비교　/　15초 · 24fps</p>
 <h2 id="vae-title">CrispVAE BF16으로 바꾸면 얼마나 빨라질까?</h2>
@@ -250,7 +356,31 @@ summary{font-weight:700;cursor:pointer}
 </ul></details>
 <div class="links"><a href="metrics.csv" download="">6회 실측값 CSV</a><a href="https://huggingface.co/DataifyResearch/Minimax-h3_Singularity_V3">Singularity V3 모델</a><a href="https://huggingface.co/Comfy-Org/MiniMax-H3">원본과 Turbo LoRA</a><a href="../../?section=h3">H3 패밀리 전체 보기</a></div>
 </section></main>
-<script>const litecaTimes = { short: [27728, 21696], long: [57672, 44742] };
+<script>
+// Sum the displayed measurements in integer milliseconds before rounding.
+(() => {
+  const form = document.getElementById('eros-mix');
+  const cuts = Array.from(form.querySelectorAll('input'));
+  const readings = Array.from(document.querySelectorAll('.eros-table tbody tr'), row =>
+    [2, 3].map(i => Math.round(parseFloat(row.cells[i].textContent) * 1000)));
+  const displayTime = ms => {
+    const cs = Math.round(ms / 10);
+    const minutes = Math.floor(cs / 6000);
+    return (minutes ? minutes + '분 ' : '') + (cs % 6000 / 100).toFixed(2) + '초';
+  };
+  const update = () => {
+    const sum = readings.reduce((total, pair, i) => total + pair[Number(cuts[i].checked)], 0);
+    const saved = readings.reduce((total, pair) => total + pair[1], 0) - sum;
+    const detail = saved ? ' · 전부 10Eros-Max로 만들 때보다 ' + displayTime(saved) + ' 절약' : ' · 네 컷 모두 10Eros-Max';
+    document.getElementById('eros-result').textContent = '예상 ' + displayTime(sum) + detail;
+  };
+  form.addEventListener('change', update);
+  window.addEventListener('pageshow', update);
+  update();
+  form.hidden = false;
+})();
+
+const litecaTimes = { short: [27728, 21696], long: [57672, 44742] };
 const duration = document.querySelector('#liteca-duration');
 const count = document.querySelector('#liteca-count');
 const estimate = document.querySelector('#liteca-estimate');
@@ -275,4 +405,4 @@ duration.addEventListener('change', estimateTime);
 estimateTime();
 </script>
 
-<footer class="paper-source-end"><a href="../../">벤치마크 목록</a><a class="shelf" href="../../archive/?q=video%2Fh3-singularity-v3%2F">원본 파일 목록</a><a href="https://github.com/bear2u/mac-studio-benchmark/tree/4a369ccf965b1212267b50e5100ec706ed979436/video/h3-singularity-v3">GitHub 원본 폴더 ↗</a></footer></body></html>{% endraw %}
+<footer class="paper-source-end"><a href="../../">벤치마크 목록</a><a class="shelf" href="../../archive/?q=video%2Fh3-singularity-v3%2F">원본 파일 목록</a><a href="https://github.com/bear2u/mac-studio-benchmark/tree/62544329eaaa5575d86de445b51feb398ae5f399/video/h3-singularity-v3">GitHub 원본 폴더 ↗</a></footer></body></html>{% endraw %}

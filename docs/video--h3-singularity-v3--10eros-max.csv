@@ -1,0 +1,14 @@
+---
+layout: null
+permalink: /video/h3-singularity-v3/10eros-max.csv
+---
+{% raw %}﻿run,shot,profile,width,height,frames,fps,duration_s,seed,sampler,scheduler,steps,full_steps,predicted_steps,sampling_s,crispvae_s,output_s,total_s,device,cpu_fallback,decoder_cached,comparison_start_frame
+1A,light,V3 Turbo4 LiteCa,576,1024,124,24,5.166667,716029,res_multistep,simple,4,3,1,62.86997,4.21197,0.55056,72.290,MPS,0,1,0
+1B,light,10Eros-Max TurboFusion8s,576,1024,124,24,5.166667,716029,euler,simple,8,8,0,170.59411,4.28740,0.54979,176.310,MPS,0,1,0
+2A,phone,V3 Turbo4 LiteCa,576,1024,124,24,5.166667,716028,res_multistep,simple,4,3,1,58.58717,4.20798,0.58292,66.476,MPS,0,1,124
+2B,phone,10Eros-Max TurboFusion8s,576,1024,124,24,5.166667,716028,euler,simple,8,8,0,157.92333,4.26093,0.46390,163.239,MPS,0,1,124
+3A,smile,V3 Turbo4 LiteCa,576,1024,107,24,4.458333,716030,res_multistep,simple,4,3,1,52.75742,3.65410,0.42156,61.639,MPS,0,1,248
+3B,smile,10Eros-Max TurboFusion8s,576,1024,107,24,4.458333,716030,euler,simple,8,8,0,143.36815,3.72793,0.48334,148.534,MPS,0,1,248
+4A,exit,V3 Turbo4 LiteCa,512,896,107,24,4.458333,716031,res_multistep,simple,4,3,1,36.02020,2.86394,0.39143,42.075,MPS,0,1,355
+4B,exit,10Eros-Max TurboFusion8s,512,896,107,24,4.458333,716031,euler,simple,8,8,0,97.56403,2.92619,0.36011,101.359,MPS,0,1,355
+{% endraw %}

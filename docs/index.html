@@ -183,7 +183,7 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
   <div class="shell">
     <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"></span>AI 성능 기록</a>
     <a class="music-nav origin-nav" href="./archive/">원본 자료 ↗</a>
-    <time class="date" datetime="2026-12-24">2026.12.24</time>
+    <time class="date" datetime="2026-12-27">2026.12.27</time>
   </div>
 </header>
 <section class="hero" aria-labelledby="title">
@@ -281,10 +281,11 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
 <template id="h3-guides">
   <section class="group" data-group="video" aria-labelledby="h3-guides-title">
     <div class="group-head"><h2 id="h3-guides-title">가이드 문서</h2><p>H3 제작 방법과 공개 워크플로 분석</p></div>
-    <aside class="workflow-guide" aria-label="Singularity V3 비교 실험" data-keywords="CrispVAE BF16 크리스프 VAE 디코더 LiteCa 라이트카 라이트캐시 특징 캐시 추론 가속 H3 패밀리 싱귤래리티 V3 MPS Pruned INT8 4스텝 20스텝 ComfyUI ref2v_turbo_4step">
-      <div><a class="workflow-title" href="video/h3-singularity-v3/">MiniMax H3 Singularity V3 · 원본과 Turbo 비교</a>
-      <p>같은 원화와 시드로 수상비행기 이륙과 인물 클로즈업을 만들었습니다. 장면별 시간과 구도, 표정 변화를 정리했습니다.</p>
+    <aside class="workflow-guide" aria-label="Singularity V3 비교 실험" data-keywords="10Eros-Max 10ErosMax 10Eros Max TurboFusion8s 8스텝 흑백 애니메이션 CrispVAE BF16 크리스프 VAE 디코더 LiteCa 라이트카 라이트캐시 특징 캐시 추론 가속 H3 패밀리 싱귤래리티 V3 MPS Pruned INT8 4스텝 20스텝 ComfyUI ref2v_turbo_4step">
+      <div><a class="workflow-title" href="video/h3-singularity-v3/">MiniMax H3 Singularity V3 · 원본, Turbo와 10Eros-Max</a>
+      <p>수상비행기와 인물 클로즈업에 이어 흑백 애니메이션 네 컷으로 기존 V3 Turbo + LiteCa와 10Eros-Max의 속도와 구도를 비교했습니다.</p>
       <nav class="topics" aria-label="Singularity V3 실험">
+        <a href="video/h3-singularity-v3/#10eros-max">10Eros-Max 속도와 장단점</a>
         <a href="video/h3-singularity-v3/#liteca">LiteCa 속도와 구도 비교</a>
         <a href="video/h3-singularity-v3/#crispvae">CrispVAE 비교 실측</a>
         <a href="video/h3-singularity-v3/blind.html">블라인드 비교 방법</a>
@@ -2284,6 +2285,90 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ]
   },
   {
+    "id": "h3-10eros-max",
+    "group": "video",
+    "model": "MiniMax H3 Singularity V3 × 10Eros-Max",
+    "detailPage": "video/h3-singularity-v3/#10eros-max",
+    "runtime": "ComfyUI · Apple MPS · Ref2VA · TurboFusion 8스텝",
+    "parameters": "Pruned INT8 ConvRot · 19.61 GiB",
+    "parameterNote": "TurboFusion을 포함한 확산 모델의 파일 크기입니다. 기존 V3는 19.53 GiB였습니다.",
+    "parameterSource": "https://huggingface.co/OliviaRossi/Minimax-H3-SingularityV3-x-10ErosMax-Ref2VA/blob/b1ffe8934a645a78b09271f6082681fd0544c2c7/Minimax-h3_SingularityV3_x_10ErosMaxRaw_ref2va_TurboFusion8s_pruned_int8_convrot.safetensors",
+    "modelIds": [
+      "10ErosMax",
+      "10Eros Max",
+      "10ErosMaxRaw",
+      "TurboFusion8s",
+      "H3 패밀리",
+      "싱귤래리티",
+      "흑백 애니메이션",
+      "쇼츠",
+      "CrispVAE BF16",
+      "LiteCa",
+      "OliviaRossi"
+    ],
+    "metric": "2.43",
+    "unit": "배 · 기존 V3 Turbo + LiteCa 대비 소요 시간",
+    "context": "같은 원화와 시드로 흑백 애니메이션 네 컷을 만들었습니다. 10Eros-Max는 휴대폰을 든 인물의 단독 구도를 유지했고, 기존 설정은 경비원의 눈과 그림자를 더 선명하게 담았습니다.",
+    "highlights": [
+      [
+        "V3 Turbo + LiteCa · 4스텝",
+        "4분 02.48초"
+      ],
+      [
+        "10Eros-Max · 8스텝",
+        "9분 49.44초"
+      ]
+    ],
+    "rows": [
+      [
+        "원본 네 컷 · 24fps",
+        "462프레임 · 19.25초"
+      ],
+      [
+        "샘플링 · 기존 / 신규",
+        "210.23초 / 569.45초"
+      ],
+      [
+        "CrispVAE 디코딩 · 기존 / 신규",
+        "14.94초 / 15.20초"
+      ],
+      [
+        "기존 설정으로 절약한 시간",
+        "5분 46.96초 · 58.9%"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/h3-singularity-v3/10eros-max.mp4",
+        "label": "왼쪽은 V3 Turbo + LiteCa, 오른쪽은 10Eros-Max입니다.",
+        "fileNote": "MP4 · 8.3 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/62544329eaaa5575d86de445b51feb398ae5f399/video/h3-singularity-v3/10eros-max.mp4"
+      },
+      {
+        "kind": "image",
+        "path": "video/h3-singularity-v3/10eros-max.jpg",
+        "label": "같은 시점에서 뽑은 네 쌍의 장면입니다.",
+        "fileNote": "JPG · 403 KB",
+        "source": "https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/62544329eaaa5575d86de445b51feb398ae5f399/video/h3-singularity-v3/10eros-max.jpg"
+      }
+    ],
+    "files": [
+      [
+        "속도와 장단점, 컷별 시간 계산",
+        "video/h3-singularity-v3/#10eros-max"
+      ],
+      [
+        "두 설정의 8회 실측 CSV",
+        "video/h3-singularity-v3/10eros-max.csv"
+      ],
+      [
+        "10Eros-Max 본편 생성 19회 CSV",
+        "video/h3-singularity-v3/10eros-max-production.csv"
+      ]
+    ]
+  },
+  {
     "id": "h3-singularity-v3",
     "group": "video",
     "model": "MiniMax H3 Singularity V3",
@@ -2349,6 +2434,10 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
       }
     ],
     "files": [
+      [
+        "10Eros-Max · 기존 V3와 속도 및 장단점 비교, 컷별 시간 계산",
+        "video/h3-singularity-v3/#10eros-max"
+      ],
       [
         "LiteCa · 비교 영상, 12회 측정값과 편수별 시간 계산",
         "video/h3-singularity-v3/#liteca"
@@ -4744,6 +4833,7 @@ const labels = {
 // Each family entry links to its measured run in the existing benchmark catalog.
 const h3Family = [
   ['비디오 모델', [
+    ['H3 Singularity V3 × 10Eros-Max · TurboFusion8s', '흑백 애니메이션 네 컷에 기존 V3 Turbo + LiteCa는 4분 02초, 10Eros-Max는 9분 49초 걸렸습니다. 구도와 표정 차이를 나란히 비교했습니다.', 'h3-10eros-max', 'video/h3-singularity-v3/#10eros-max', '10ErosMax 10Eros Max 10ErosMaxRaw TurboFusion 8스텝 OliviaRossi'],
     ['MiniMax H3 Singularity V3 · Pruned INT8', 'Ref2VA와 같은 시드로 생성한 두 장면을 비교했습니다. V3는 이륙 후에도 수상비행기 전체를 화면에 담았습니다.', 'h3-singularity-v3'],
     ['FL2VA · 처음·마지막 프레임 조건 생성', '로컬 Pruned FL2VA 체크포인트에 pi-H3 DWD 어댑터를 적용한 2스텝 영상 생성 기록입니다.', 'pi-h3'],
     ['Ref2VA · 참조 기반 영상 편집', '원본 영상의 동작과 참고 사진 속 인물의 외형을 사용해 전신을 교체했습니다.', 'h3-character-swap'],
@@ -4775,6 +4865,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-27', kind: '추가', title: '10Eros-Max는 9분 49초, 기존 H3 V3는 4분 02초 · 애니메이션 네 컷의 속도와 장단점 비교', href: 'video/h3-singularity-v3/#10eros-max' },
   { date: '2026-12-24', kind: '추가', title: 'H3 V3 Turbo + CrispVAE · LiteCa로 15초 영상 생성 시간 22.4% 단축 · 구도 비교', href: 'video/h3-singularity-v3/#liteca' },
   { date: '2026-12-24', kind: '추가', title: 'Hy4.1-flash OpenCode 쇼핑몰 개발 실측 · GLM-5.4 비교', href: '?section=text#hy4-1-flash-opencode' },
   { date: '2026-12-24', kind: '추가', title: 'Qwen3-TTS · 개발 해설 목소리 3호 제작 과정과 두 버전 비교', href: 'audio/dev03/' },
@@ -5139,8 +5230,8 @@ function renderH3Family(query) {
   container.replaceChildren();
   let count = appendH3Guides(query);
   for (const [title, entries] of h3Family) {
-    const matches = entries.filter(([name, description]) =>
-      ('H3 패밀리 ' + title + ' ' + name + ' ' + description).toLocaleLowerCase().includes(query));
+    const matches = entries.filter(([name, description, , , aliases = '']) =>
+      ('H3 패밀리 ' + title + ' ' + name + ' ' + description + ' ' + aliases).toLocaleLowerCase().includes(query));
     if (!matches.length) continue;
     const section = document.createElement('section');
     section.className = 'group';
