@@ -1,0 +1,21 @@
+---
+layout: null
+permalink: /image/dreamlite2/metrics.csv
+---
+{% raw %}﻿model,dtype,reference_images,width,height,steps,seeds,mean_s,min_s,max_s,peak_mps_driver_mb,chip
+mobile,bf16,0,1024,1024,4,4,0.212,0.185,0.287,3505,Apple M5 Ultra
+mobile,bf16,1,1024,1024,4,4,0.287,0.278,0.308,3507,Apple M5 Ultra
+mobile,bf16,2,1024,1024,4,4,0.369,0.355,0.406,4540,Apple M5 Ultra
+mobile,bf16,3,1024,1024,4,4,0.464,0.451,0.495,4555,Apple M5 Ultra
+mobile,bf16,4,1024,1024,4,4,0.564,0.549,0.605,4561,Apple M5 Ultra
+mobile,fp16,0,1024,1024,4,4,0.197,0.185,0.226,3514,Apple M5 Ultra
+mobile,fp16,1,1024,1024,4,4,0.284,0.275,0.308,3516,Apple M5 Ultra
+mobile,fp16,2,1024,1024,4,4,0.365,0.352,0.402,4549,Apple M5 Ultra
+mobile,fp16,3,1024,1024,4,4,0.46,0.446,0.492,4561,Apple M5 Ultra
+mobile,fp16,4,1024,1024,4,4,0.562,0.548,0.598,4567,Apple M5 Ultra
+base,bf16,0,1024,1024,20,4,1.046,1.036,1.076,4527,Apple M5 Ultra
+base,bf16,1,1024,1024,20,4,2.701,2.681,2.736,4512,Apple M5 Ultra
+base,bf16,2,1024,1024,20,4,3.969,3.941,4.034,5557,Apple M5 Ultra
+base,bf16,3,1024,1024,20,4,5.397,5.376,5.451,6605,Apple M5 Ultra
+base,bf16,4,1024,1024,20,4,6.943,6.919,7.002,6620,Apple M5 Ultra
+{% endraw %}

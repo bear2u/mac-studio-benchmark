@@ -1568,6 +1568,89 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     "bar": 25.47
   },
   {
+    "id": "dreamlite2",
+    "detailPage": "image/dreamlite2/",
+    "group": "image",
+    "model": "DreamLite2 · 이미지 생성과 편집",
+    "runtime": "Mac Studio M5 Ultra · 256GB · PyTorch MPS · BF16",
+    "parameters": "0.39B · 이미지 생성 모델",
+    "parameterNote": "Qwen3.5-0.8B 텍스트 인코더는 별도입니다. 로컬 파일은 Mobile 2.55GB, Base 3.33GB입니다.",
+    "parameterSource": "https://huggingface.co/ByteDance/DreamLite2",
+    "metric": "0.21",
+    "unit": "초 · 1024×1024 이미지 1장",
+    "context": "Mobile 4스텝, 시드 4개 평균입니다. 모델 로딩과 파일 저장을 제외했습니다. 손그림과 표정 편집은 성공했고 한국어 지시와 글자 생성은 실패했습니다.",
+    "highlights": [
+      [
+        "Mobile 생성",
+        "0.21초"
+      ],
+      [
+        "Mobile 1장 편집",
+        "0.29초"
+      ],
+      [
+        "Base 생성",
+        "1.05초"
+      ]
+    ],
+    "rows": [
+      [
+        "사진 합성 · Mobile",
+        "2장 0.37초 / 3장 0.46초 / 4장 0.56초"
+      ],
+      [
+        "Base · 20스텝",
+        "1장 편집 2.70초 / 4장 합성 6.94초"
+      ],
+      [
+        "손그림 → 실물",
+        "고양이와 케이크 모두 그린 자리에 생성했습니다."
+      ],
+      [
+        "한국어 지시",
+        "편집 3건 모두 원본이 그대로 나왔습니다. 영어로는 안경 제거와 색 변경이 됐습니다."
+      ],
+      [
+        "글자",
+        "MOON 한 단어와 한글 간판 모두 틀렸습니다."
+      ],
+      [
+        "라이선스",
+        "CC BY-NC 4.0 · 상업적 이용 불가"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "image",
+        "path": "image/dreamlite2/ed_sk_cat_mobile.jpg",
+        "label": "파란 선으로 그린 고양이를 실물로 바꾼 결과",
+        "fileNote": "JPG · 230 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/0fb78aa1d88b1b26471274911b7653280ad38e16/image/dreamlite2/ed_sk_cat_mobile.jpg"
+      },
+      {
+        "kind": "image",
+        "path": "image/dreamlite2/ed_npc_angry_mobile.jpg",
+        "label": "RPG 초상화의 표정을 분노로 바꾼 결과",
+        "fileNote": "JPG · 215 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/0fb78aa1d88b1b26471274911b7653280ad38e16/image/dreamlite2/ed_npc_angry_mobile.jpg"
+      }
+    ],
+    "files": [
+      [
+        "생성·편집·합성 결과와 프롬프트 보기",
+        "image/dreamlite2/"
+      ],
+      [
+        "속도 측정 CSV",
+        "image/dreamlite2/metrics.csv"
+      ],
+      [
+        "공식 모델과 라이선스",
+        "https://huggingface.co/ByteDance/DreamLite2"
+      ]
+    ]
+  },
+  {
     "id": "ideogram-46",
     "detailPage": "image/ideogram-46/",
     "group": "image",
@@ -4976,6 +5059,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-31', kind: '추가', title: 'DreamLite2 0.39B · 1024×1024 생성 0.21초, 편집 0.29초 · 손그림 편집과 한국어 지시 결과', href: 'image/dreamlite2/' },
   { date: '2026-12-27', kind: '추가', title: 'H3 Motion Transfer v2.0 · 세 시드의 점프 오차와 두 사람 교체, V3와 Pika 비교 영상', href: 'video/h3-motion-transfer-v2/' },
   { date: '2026-12-27', kind: '추가', title: '10Eros-Max는 9분 49초, 기존 H3 V3는 4분 02초 · 애니메이션 네 컷의 속도와 장단점 비교', href: 'video/h3-singularity-v3/#10eros-max' },
   { date: '2026-12-24', kind: '추가', title: 'H3 V3 Turbo + CrispVAE · LiteCa로 15초 영상 생성 시간 22.4% 단축 · 구도 비교', href: 'video/h3-singularity-v3/#liteca' },
