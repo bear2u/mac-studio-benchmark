@@ -1,0 +1,100 @@
+﻿case,time_s_from_first_send,chunk,event,detail
+ko-red,0.4022,0,listen,
+ko-red,1.1949,1,listen,
+ko-red,2.5751,2,text,화면에는 빨간색이 보입니다.
+ko-red,2.5752,2,response.done,화면에는 빨간색이 보입니다.
+ko-red,3.4855,3,response.done,
+ko-red,3.5165,2,audio,PCM samples total 24000
+ko-red,4.3036,3,audio,PCM samples total 54720
+ko-red,4.3581,4,listen,
+ko-red,5.2027,5,listen,
+ko-red,6.2008,6,listen,
+ko-red,7.2097,7,listen,
+ko-red,8.2074,8,listen,
+ko-red,9.2035,9,listen,
+ko-red,10.2123,10,listen,
+ko-red,11.2011,11,listen,
+en-red,0.387,0,listen,
+en-red,1.2528,1,listen,
+en-red,2.5919,2,text,I see red on the screen.
+en-red,2.592,2,response.done,I see red on the screen.
+en-red,3.4404,3,response.done,
+en-red,3.474,2,audio,PCM samples total 24000
+en-red,3.7692,3,audio,PCM samples total 46080
+en-red,4.2255,4,listen,
+en-red,5.2329,5,listen,
+en-red,6.2429,6,listen,
+en-red,7.2394,7,listen,
+en-red,8.2405,8,listen,
+en-red,9.2379,9,listen,
+ko-blue,0.1452,0,listen,
+ko-blue,1.2026,1,listen,
+ko-blue,2.4099,2,text,화면에는 파란색이 보입니다.
+ko-blue,2.4099,2,response.done,화면에는 파란색이 보입니다.
+ko-blue,2.6674,2,audio,PCM samples total 24000
+ko-blue,3.2384,3,response.done,
+ko-blue,3.7544,3,audio,PCM samples total 54720
+ko-blue,4.1987,4,listen,
+ko-blue,5.2094,5,listen,
+ko-blue,6.2124,6,listen,
+ko-blue,7.2056,7,listen,
+ko-blue,8.2061,8,listen,
+ko-blue,9.2126,9,listen,
+ko-blue,10.2108,10,listen,
+ko-blue,11.2059,11,listen,
+ko-switch,0.1579,0,listen,
+ko-switch,1.2108,1,listen,
+ko-switch,2.5432,2,text,화면에는 빨간색이 보입니다.
+ko-switch,2.5433,2,response.done,화면에는 빨간색이 보입니다.
+ko-switch,2.851,2,audio,PCM samples total 24000
+ko-switch,3.219,3,response.done,
+ko-switch,3.7039,3,audio,PCM samples total 54720
+ko-switch,4.201,4,listen,
+ko-switch,5.2033,5,listen,
+ko-switch,6.1669,6,listen,
+ko-switch,7.3851,7,text,지금은 파란색으로 바뀐
+ko-switch,7.3853,7,response.done,지금은 파란색으로 바뀐
+ko-switch,7.6499,7,audio,PCM samples total 78720
+ko-switch,8.2083,8,text,상태입니다.
+ko-switch,8.2084,8,response.done,상태입니다.
+ko-switch,8.5685,8,audio,PCM samples total 102720
+ko-switch,9.2156,9,response.done,
+ko-switch,9.5854,9,audio,PCM samples total 128640
+ko-switch,10.1607,10,listen,
+ko-switch,11.1886,11,listen,
+ko-switch,12.157,12,listen,
+ko-switch,13.1923,13,listen,
+tool-blue,0.3771,0,response.unit.committed,
+tool-blue,1.3584,1,response.unit.committed,
+tool-blue,2.4421,2,response.spoken.delta,Let me check the current weather
+tool-blue,2.7887,2,response.spoken.delta,PCM samples total 24000
+tool-blue,2.9426,2,response.tool_call.done,get_weather(Seoul)
+tool-blue,3.0095,2,response.unit.committed,
+tool-blue,3.2197,3,response.unit.started,"mock result received: sunny, 17 C"
+tool-blue,3.4326,3,response.spoken.delta,in Seoul for you.
+tool-blue,3.511,3,response.unit.committed,
+tool-blue,3.7891,3,response.spoken.delta,PCM samples total 48000
+tool-blue,4.4037,4,response.unit.committed,
+tool-blue,4.5207,4,response.spoken.delta,PCM samples total 58560
+tool-blue,5.3863,5,response.spoken.delta,The current temperature in Seoul
+tool-blue,5.4626,5,response.unit.committed,
+tool-blue,5.6934,5,response.spoken.delta,PCM samples total 82560
+tool-blue,6.3147,6,response.spoken.delta,is seventeen
+tool-blue,6.4112,6,response.unit.committed,
+tool-blue,6.6895,6,response.spoken.delta,PCM samples total 106560
+tool-blue,7.3203,7,response.spoken.delta,degrees Celsius
+tool-blue,7.4098,7,response.unit.committed,
+tool-blue,7.6868,7,response.spoken.delta,PCM samples total 130560
+tool-blue,8.3879,8,response.spoken.delta,and it's sunny.
+tool-blue,8.4834,8,response.unit.committed,
+tool-blue,8.7612,8,response.spoken.delta,PCM samples total 154560
+tool-blue,9.3801,9,response.unit.committed,
+tool-blue,9.5727,9,response.spoken.delta,PCM samples total 169920
+tool-blue,10.3314,10,response.unit.committed,
+tool-blue,11.3495,11,response.unit.committed,
+tool-blue,12.3448,12,response.unit.committed,
+tool-blue,13.3275,13,response.unit.committed,
+tool-blue,14.3325,14,response.unit.committed,
+tool-blue,15.3272,15,response.unit.committed,
+tool-blue,16.3183,16,response.unit.committed,
+tool-blue,17.3398,17,response.unit.committed,
