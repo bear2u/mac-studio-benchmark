@@ -2124,6 +2124,120 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ]
   },
   {
+    "id": "nano-code2video-metal",
+    "group": "video",
+    "model": "Nano Code2Video · 4K 랠리 영상",
+    "detailPage": "video/nano-code2video-metal/",
+    "runtime": "Mac Studio M5 Ultra · Blender 5.3.0 Cycles · Metal",
+    "parameterLabel": "렌더 설정",
+    "parameters": "3840×2160 · 24 fps · 최대 128샘플",
+    "parameterNote": "NVIDIA Research의 하네스를 맥 한 대에서 Slurm 없이 실행하도록 이식했습니다.",
+    "sourceLabel": "원본 하네스",
+    "parameterSource": "https://github.com/NVlabs/nanolize/tree/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness",
+    "modelIds": [
+      "NVIDIA",
+      "NVlabs",
+      "Slurm",
+      "나노 코드투비디오",
+      "macOS",
+      "멀티 에이전트",
+      "랠리 카",
+      "4K 40초",
+      "nanolize",
+      "Nano Code2Video Harness",
+      "code to video",
+      "코드투비디오",
+      "코드 투 비디오",
+      "비디오 하네스",
+      "블렌더",
+      "렌더링",
+      "사운드",
+      "멀티샷",
+      "멀티에이전트",
+      "비 오는 숲길",
+      "솔재 27",
+      "비의 결",
+      "랠리카",
+      "Rally",
+      "Codex",
+      "Python",
+      "1080p",
+      "FHD",
+      "QHD",
+      "720p",
+      "해상도별 시간",
+      "40초"
+    ],
+    "metric": "9시간 55분",
+    "unit": "40초 분량 · 첫 시험본부터 4K 마스터 검수까지",
+    "context": "33개 Codex 세션이 숲길과 랠리카, 카메라, 소리를 코드로 만들었습니다. 여덟 샷을 재생하면서 960프레임의 렌더 시간을 비교할 수 있습니다.",
+    "highlights": [
+      [
+        "저장된 코드로 4K 제작",
+        "8시간 32분"
+      ],
+      [
+        "프레임당 렌더",
+        "30.77초"
+      ]
+    ],
+    "rows": [
+      [
+        "전체 제작",
+        "9시간 55분 5초"
+      ],
+      [
+        "Cycles 렌더",
+        "8시간 12분 23초 · 전체의 82.7%"
+      ],
+      [
+        "Metal GPU",
+        "80코어 · 960장 렌더 및 노이즈 제거"
+      ],
+      [
+        "음향",
+        "48 kHz 스테레오 · 효과음 8곳 동기화"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/nano-code2video-metal/soljae27.mp4",
+        "label": "솔재 27 · 비의 결 · 4K 마스터를 축소한 1080p 재생본",
+        "fileNote": "MP4 · 24.0 MB",
+        "source": "video/nano-code2video-metal/soljae27.mp4"
+      },
+      {
+        "kind": "image",
+        "path": "video/nano-code2video-metal/frame-0769.png",
+        "label": "물보라를 가르는 32초 장면 · 4K 원본",
+        "fileNote": "PNG · 9.3 MB",
+        "source": "video/nano-code2video-metal/frame-0769.png"
+      },
+      {
+        "kind": "image",
+        "path": "video/nano-code2video-metal/events.jpg",
+        "label": "여덟 샷의 효과음 시점 모음",
+        "fileNote": "JPG · 851 KB",
+        "source": "video/nano-code2video-metal/events.jpg"
+      }
+    ],
+    "files": [
+      [
+        "40초 영상 재생과 샷별 렌더 시간",
+        "video/nano-code2video-metal/#film"
+      ],
+      [
+        "4K 제작 시간과 해상도별 예상 시간",
+        "video/nano-code2video-metal/#time"
+      ],
+      [
+        "960프레임 측정 기록과 CSV 4종",
+        "video/nano-code2video-metal/#data"
+      ]
+    ]
+  },
+  {
     "id": "rgb-mocap",
     "group": "video",
     "model": "RGB MoCap · 2D 모션 캡처",
@@ -5137,6 +5251,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-31', kind: '추가', title: 'Nano Code2Video · 맥 한 대로 만든 4K 랠리 영상 40초, 제작 9시간 55분과 샷별 렌더 시간', href: 'video/nano-code2video-metal/' },
   { date: '2026-12-31', kind: '추가', title: 'MiniCPM-o 5.5 · 같은 빨간 화면에 한국어와 영어로 물었습니다. 원음 비교와 서울 날씨 함수 호출', href: 'audio/minicpm-o-5-5/' },
   { date: '2026-12-31', kind: '추가', title: 'DreamLite2 0.39B · 1024×1024 생성 0.21초, 편집 0.29초 · 손그림 편집과 한국어 지시 결과', href: 'image/dreamlite2/' },
   { date: '2026-12-27', kind: '추가', title: 'H3 Motion Transfer v2.0 · 세 시드의 점프 오차와 두 사람 교체, V3와 Pika 비교 영상', href: 'video/h3-motion-transfer-v2/' },
@@ -5313,6 +5428,8 @@ function renderCard(model, swapHostId) {
   addPermalink(heading, model.id);
   card.querySelector('article').setAttribute('aria-labelledby', model.id);
   card.querySelector('.runtime').textContent = model.runtime;
+  if (model.parameterLabel) card.querySelector('.parameters span').textContent = model.parameterLabel;
+  if (model.sourceLabel) card.querySelector('.parameter-source').textContent = model.sourceLabel;
   card.querySelector('.parameter-value').textContent = model.parameters;
   card.querySelector('.parameter-note').textContent = model.parameterNote;
   card.querySelector('.parameter-source').href = model.parameterSource;

@@ -1,0 +1,296 @@
+---
+layout: null
+permalink: /video/nano-code2video-metal/
+---
+{% raw %}<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nano Code2Video · 맥 한 대로 만든 4K 랠리 영상 40초 | Mac AI 벤치마크</title>
+<meta name="description" content="M5 Ultra와 Blender Metal로 4K 랠리 영상을 제작했습니다. 40초·8개 샷의 영상과 소리, 총 9시간 55분의 작업 내역, 960프레임 실측과 해상도별 예상 시간을 공개합니다.">
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/video/nano-code2video-metal/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="맥 한 대로 만든 40초짜리 4K 랠리 영상 · Nano Code2Video">
+<meta property="og:description" content="첫 시험본부터 마스터 검수까지 9시간 55분. 완성작과 960프레임의 측정 기록을 함께 봅니다.">
+<meta property="og:url" content="https://bear2u.github.io/mac-studio-benchmark/video/nano-code2video-metal/">
+<meta property="og:image" content="https://bear2u.github.io/mac-studio-benchmark/video/nano-code2video-metal/cover.jpg">
+<meta property="og:image:alt" content="빗속의 숲길을 달리는 주홍색 27번 랠리카">
+<meta name="theme-color" content="#10272c">
+<link rel="stylesheet" href="../../reader.css">
+<style>
+:root{color-scheme:light;--ink:#122b32;--text:#253f47;--dim:#506970;--line:#d8e4e5;--teal:#006856;--rust:#b63a11;--fog:#f0f7f6;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);font:1rem/1.74 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.013em;font-variant-numeric:tabular-nums}
+a{color:var(--teal);text-underline-offset:.23em;text-decoration-thickness:1px}
+a:hover{color:var(--rust)}
+:focus-visible{outline:3px solid #1d73ec;outline-offset:4px}
+[id]{scroll-margin-top:1rem}
+.wrap{width:min(68rem,91%);margin-inline:auto}
+h1,h2,h3,p,figure,ol,dl,dd{margin:0}
+h1,h2,h3{color:var(--ink);letter-spacing:-.045em;line-height:1.29;text-wrap:balance}
+h1{font-size:clamp(2.08rem,4.4vw,3.35rem);margin:.42em 0 .36em;font-weight:820}
+h2{font-size:clamp(1.55rem,3.2vw,2.18rem);margin:.24em 0 .5em}
+h3{font-size:1.16rem;margin-bottom:.48em}
+p{max-width:54rem}
+p+p{margin-top:.72em}
+b,strong{color:var(--ink)}
+small,.note{font-size:.9rem;line-height:1.64;color:var(--dim)}
+.cap{font:700 .81rem/1.52 var(--mono);color:var(--teal);letter-spacing:.035em}
+.intro{padding:clamp(1.8rem,4vw,3rem) 0 1.55rem}
+.byline{display:flex;align-items:center;gap:.5rem 1.5rem;flex-wrap:wrap;justify-content:space-between}
+.byline time{font-size:.86rem;color:var(--dim)}
+.lead{font-size:clamp(1.05rem,1.57vw,1.2rem);line-height:1.72;max-width:53rem}
+.lead strong{color:var(--rust);white-space:nowrap}
+.toc,.links{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem 1.23rem}
+.toc{font-size:.94rem;font-weight:620;margin-top:1.1rem}
+.screen{background:#10272c;color:#d8e9e9;padding:clamp(1.1rem,3.1vw,2.15rem) 0}
+.studio{display:grid;grid-template-columns:minmax(0,2.08fr) minmax(18.6rem,1fr);gap:clamp(1rem,2.5vw,1.8rem);align-items:start}
+.screen h2{font-size:1.22rem;letter-spacing:-.025em;color:white;margin:0}
+.screen a{color:#b2e5de}
+.screen a:hover{color:#ffbb90}
+.screen :focus-visible{outline-color:#fbb88f}
+.filmhead,.charthead,figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:.2rem .7rem;flex-wrap:wrap}
+.filmhead,.charthead{margin-bottom:.84rem;min-height:1.45rem}
+.filmhead span,.charthead span,.screen small,figcaption{font-size:.82rem;color:#bfd4d6}
+video{background:#061519;aspect-ratio:16/9;display:block;width:100%;height:auto;border-radius:.42rem}
+video::cue{font-size:.85em}
+figcaption{margin-top:.7rem}
+#media-error{margin-top:.6rem;color:#ffd0a8}
+.shots{display:grid;gap:.23rem;list-style:none;padding:0}
+.shot{display:grid;align-items:center;grid-template-columns:3.36rem 1fr auto;gap:.25rem .45rem;position:relative;padding:.48rem .65rem .54rem;text-decoration:none;background:#19373c;border-radius:.32rem;font-size:.92rem;line-height:1.38;min-height:2.83rem}
+.shot .clock,.value{font:500 .82rem/1.3 var(--mono);letter-spacing:0}
+.shot .clock{color:#aec9ca}
+.shot .title{color:#f7fbfb;font-weight:620}
+.shot .value{color:#d1ece8}
+.shot:after{content:"";position:absolute;bottom:0;left:0;height:3px;background:#6caca2;width:var(--cost);border-radius:2px}
+.shot:hover{background:#26525a}
+.shot[aria-current=true]{background:#324f53}
+.shot[aria-current=true] .clock,.shot[aria-current=true] .value{color:#ffbf98;font-weight:750}
+.shot[aria-current=true]:after{background:#ff8150}
+.chartnote{color:#bfd4d6;font-size:.83rem;line-height:1.6;margin-top:.82rem}
+.screen .key{color:#ffbe99}
+.takeaway{font-size:1.01rem;margin:1.35rem 0 .2rem;padding-left:1rem;border-left:3px solid #de5524}
+.report{padding:clamp(2.2rem,4.8vw,3.7rem) 0;border-bottom:1px solid var(--line)}
+.report:last-child{border:0;padding-bottom:0}
+.bands{display:flex;gap:3px;height:1.05rem;margin:1.55rem 0 1.1rem;overflow:hidden;border-radius:3px}
+.bands span,.dot{background:var(--c)}
+.s1{--c:#47768f}.s2{--c:#cd5727}.s3{--c:#007967}
+.steps,.method{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.3rem 1.75rem}
+.steps dt{display:flex;align-items:center;font-weight:680;color:var(--ink)}
+.dot{width:.65rem;height:.65rem;border-radius:2px;display:inline-block;margin-right:.5rem;flex:none}
+.steps dd{font-size:.95rem;color:var(--dim);line-height:1.64}
+.steps dd strong{display:block;color:var(--ink);font-size:1.42rem;letter-spacing:-.04em;margin:.15rem 0}
+.breakdown{margin:1.55rem 0 .9rem;padding:1.26rem 1.5rem;background:var(--fog);border-radius:.5rem}
+.breakdown dl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem 1.4rem}
+.breakdown dt{font-size:.92rem;color:#3e5a61}
+.breakdown dd{font-size:1.07rem;color:var(--teal);font-weight:750}
+table{width:100%;border-collapse:collapse;text-align:right;margin:1.1rem 0 .9rem;line-height:1.45}
+th,td{padding:.87rem .62rem;border-bottom:1px solid var(--line)}
+th{text-align:left}
+thead th{color:var(--dim);font-size:.92rem;border-bottom:1px solid #a8bdc1}
+thead th:not(:first-child){text-align:right}
+tbody th{color:var(--ink)}
+tbody tr:first-child{background:var(--fog)}
+th small{display:block;font-weight:450}
+td{white-space:nowrap}
+.badge{color:var(--dim);font-size:.81rem;font-weight:600;margin-left:.5rem}
+.real,.real .badge{color:var(--teal)}
+.real td{font-weight:720}
+.track{width:28%}
+.track i{background:#dfe8e8;height:.61rem;display:block;border-radius:2px;overflow:hidden}
+.track i:before{content:"";height:100%;width:var(--p);background:#69838b;display:block}
+.real i:before{background:var(--teal)}
+details{margin-top:1.25rem;border-top:1px solid var(--line);padding-top:.86rem}
+summary{color:var(--teal);font-weight:700;cursor:pointer}
+details p{margin:.65rem 0 0;font-size:.94rem}
+.method{margin-top:1.65rem}
+.method p,.data p{font-size:.96rem}
+.links{margin-top:1.1rem;font-size:.94rem}
+.downloads{display:grid;grid-template-columns:1fr 1fr;gap:0 1.9rem;margin:1rem 0 1.3rem}
+.downloads a{display:flex;justify-content:space-between;align-items:center;gap:.8rem;border-bottom:1px solid var(--line);padding:.92rem 0;text-decoration:none;font-weight:650}
+.downloads span{text-decoration:underline;text-underline-offset:.22em}
+.downloads small{font:500 .79rem/1.5 var(--mono);white-space:nowrap}
+@media(max-width:59rem){
+ .studio{grid-template-columns:1fr}.shots{grid-template-columns:1fr 1fr;gap:.45rem}
+ .shot{min-height:2.98rem}.steps,.method{gap:1.1rem}.track{width:18%}
+}
+@media(max-width:43rem){
+ .intro{padding:1.5rem 0 1.28rem}.cap{font-size:.75rem}.byline time{font-size:.8rem}
+ h1{font-size:clamp(1.91rem,7.75vw,2.5rem)}.toc{gap:.39rem .97rem;font-size:.9rem}
+ .filmhead span,.charthead span,figcaption{font-size:.79rem}.screen h2{font-size:1.06rem}
+ .shot{grid-template-columns:1fr auto;gap:.16rem .25rem;padding:.54rem .56rem .64rem;font-size:.89rem}
+ .shot .title{grid-row:1;grid-column:1/-1}.shot .clock,.shot .value{font-size:.76rem}
+ .charthead,.filmhead{margin-bottom:.64rem}.steps,.breakdown dl,.method,.downloads{grid-template-columns:1fr}
+ .steps>div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:.1rem}
+ .steps dd{display:contents}.steps dd strong{font-size:1.08rem}.steps dd span{grid-column:1/-1;font-size:.93rem}
+ .breakdown{padding:1rem}.breakdown dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1rem .68rem}
+ .breakdown dd{font-size:1rem}.method{gap:1.42rem}h3{font-size:1.06rem}
+ .track{display:none}.badge{font-size:.74rem;margin-left:.21rem}
+ th,td{font-size:clamp(.77rem,3.65vw,.95rem);padding:.77rem .25rem}thead th,th small{font-size:.76rem}
+ .takeaway{font-size:.96rem}.downloads small{font-size:.75rem}
+}
+@media(max-width:23rem){.shot .clock,.shot .value{font-size:.72rem}.badge{display:block;margin:0}th,td{padding-inline:.15rem}.downloads a{gap:.37rem;font-size:.92rem}.steps dt{font-size:.94rem}}
+@media print{.toc,.paper-nav,.paper-notes,.links{display:none!important}body{font-size:10pt}.screen,.bands,.track,.shot{print-color-adjust:exact;-webkit-print-color-adjust:exact}.report{padding:1.4rem 0}.breakdown,table,.method{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav class="paper-nav" aria-label="벤치마크 바로가기"><div><a href="../../">Mac AI 벤치마크</a><span>/</span><a href="../../?section=video">비디오</a><span class="paper-end"></span><a href="../../archive/?q=video%2Fnano-code2video-metal%2F">원본 자료실</a></div></nav>
+<main>
+<header class="wrap intro">
+<div class="byline"><span class="cap">NANO CODE2VIDEO　/　M5 ULTRA · METAL</span><time datetime="2026-12-30">2026년 12월 30일 측정</time></div>
+<h1>맥 한 대로 만든 40초짜리 4K 랠리 영상</h1>
+<p class="lead">첫 시험본 제작을 시작해 4K 마스터 검수를 마치기까지 <strong>9시간 55분 5초</strong>가 걸렸습니다. 이 중 <b>8시간 12분 23초</b>를 Blender가 비 내리는 숲길과 랠리카를 그리는 데 썼습니다.</p>
+<nav class="toc" aria-label="이 글의 목차"><a href="#film">40초 영상</a><a href="#time">단계별 시간</a><a href="#resolution">해상도별 예상 시간</a><a href="#method">제작과 검수</a><a href="#data">측정 CSV</a></nav>
+</header>
+<section class="screen" id="film" aria-labelledby="film-title">
+<div class="wrap studio">
+<figure>
+<div class="filmhead"><h2 id="film-title">솔재 27 · 비의 결</h2><span>40초　·　24 fps　·　스테레오</span></div>
+<video id="movie" aria-label="빗속의 숲길을 달리는 27번 랠리카, 여덟 샷" aria-describedby="video-info" controls playsinline preload="metadata" width="1920" height="1080" poster="cover.jpg" src="soljae27.mp4">
+<track kind="captions" label="한국어 효과음" srclang="ko" src="sounds.vtt">
+<a href="soljae27.mp4">40초 영상 파일 열기</a>
+</video>
+<figcaption id="video-info"><span>4K 마스터를 1080p로 줄인 재생용 영상입니다.</span><a href="soljae27.mp4" download>MP4 받기 · 24.0 MB ↓</a></figcaption>
+<p id="media-error" role="status" hidden>바로 재생하기 어려우면 MP4 파일을 내려받아 보세요.</p>
+</figure>
+<div>
+<div class="charthead"><h2 id="shots">샷별 렌더 시간</h2><span>4K 한 프레임 평균</span></div>
+<ol class="shots" aria-labelledby="shots">
+<li><a class="shot" data-seek="0" href="soljae27.mp4#t=0" style="--cost:56.46%" aria-label="0초부터 전방 추적 재생, 프레임당 평균 27.08초"><span class="clock">00:00</span><span class="title">전방 추적</span><span class="value">27.08초</span></a></li>
+<li><a class="shot" data-seek="5" href="soljae27.mp4#t=5" style="--cost:70.98%" aria-label="5초부터 앞바퀴 물살 재생, 프레임당 평균 34.04초"><span class="clock">00:05</span><span class="title">앞바퀴 물살</span><span class="value">34.04초</span></a></li>
+<li><a class="shot" data-seek="9" href="soljae27.mp4#t=9" style="--cost:58.30%" aria-label="9초부터 차체 측면 재생, 프레임당 평균 27.96초"><span class="clock">00:09</span><span class="title">차체 측면</span><span class="value">27.96초</span></a></li>
+<li><a class="shot" data-seek="14" href="soljae27.mp4#t=14" style="--cost:71.25%" aria-label="14초부터 운전석과 와이퍼 재생, 프레임당 평균 34.17초"><span class="clock">00:14</span><span class="title">운전석과 와이퍼</span><span class="value">34.17초</span></a></li>
+<li><a class="shot" data-seek="19" href="soljae27.mp4#t=19" style="--cost:32.76%" aria-label="19초부터 숲길 항공 촬영 재생, 프레임당 평균 15.71초"><span class="clock">00:19</span><span class="title">숲길 항공 촬영</span><span class="value">15.71초</span></a></li>
+<li><a class="shot" data-seek="24" href="soljae27.mp4#t=24" style="--cost:80.30%" aria-label="24초부터 코너 드리프트 재생, 프레임당 평균 38.51초"><span class="clock">00:24</span><span class="title">코너 드리프트</span><span class="value">38.51초</span></a></li>
+<li><a class="shot" data-seek="30" href="soljae27.mp4#t=30" style="--cost:100.00%" aria-label="30초부터 정면 물보라 재생, 프레임당 평균 47.95초"><span class="clock">00:30</span><span class="title">정면 물보라</span><span class="value">47.95초</span></a></li>
+<li><a class="shot" data-seek="35" href="soljae27.mp4#t=35" style="--cost:41.48%" aria-label="35초부터 결승선 통과 재생, 프레임당 평균 19.89초"><span class="clock">00:35</span><span class="title">결승선 통과</span><span class="value">19.89초</span></a></li>
+</ol>
+<p class="chartnote">샷을 선택하면 해당 구간부터 재생됩니다. 막대 길이는 <b class="key">프레임당 소요 시간</b>에 비례합니다.</p>
+</div>
+</div>
+</section>
+<div class="wrap">
+<p class="takeaway">같은 5초 분량이라도 정면으로 물보라를 가르는 장면은 항공 촬영보다 렌더 시간이 <b>3.05배</b> 길었습니다. 120장씩 렌더하는 데 각각 <b>1시간 35분 55초</b>와 <b>31분 25초</b>가 걸렸습니다.</p>
+<section id="time" class="report" aria-labelledby="time-title">
+<div class="cap">01　/　4K 실측</div>
+<h2 id="time-title">9시간 55분을 어디에 썼을까?</h2>
+<p>장면과 음향 코드를 이미 갖고 있다면 마지막 단계부터 시작할 수 있습니다. 이번에 저장한 코드로 4K 영상을 다시 만드는 데 걸린 시간은 <strong>8시간 31분 41초</strong>였습니다.</p>
+<div class="bands" aria-hidden="true"><span class="s1" style="flex:3473.11"></span><span class="s2" style="flex:1530.87"></span><span class="s3" style="flex:30701.36"></span></div>
+<dl class="steps">
+<div class="s1"><dt><i class="dot"></i>첫 시험본 제작</dt><dd><strong>57분 53초</strong><span>에이전트들이 코드를 작성하고 오류를 고쳤습니다. 조명 두 가지를 비교한 뒤 768×432, 최대 6샘플로 40초를 렌더했습니다.</span></dd></div>
+<div class="s2"><dt><i class="dot"></i>화면과 소리 조정</dt><dd><strong>25분 31초</strong><span>시험본이 끝나고 4K 작업을 시작하기까지의 경과 시간입니다. 바퀴 회전과 카메라, 빗줄기, 물보라, 엔진음을 다듬었습니다.</span></dd></div>
+<div class="s3"><dt><i class="dot"></i>4K 마스터 제작</dt><dd><strong>8시간 31분 41초</strong><span>수정한 코드로 3840×2160 프레임 960장을 렌더했습니다. 음향 합성부터 H.264 인코딩과 최종 검사까지 포함했습니다.</span></dd></div>
+</dl>
+<div class="breakdown">
+<h3>4K 마스터 제작 시간의 구성</h3>
+<dl><div><dt>Cycles 렌더</dt><dd>8시간 12분 23초</dd></div><div><dt>Metal 노이즈 제거</dt><dd>13분 55초</dd></div><div><dt>음향·조립·인코딩·검사 등</dt><dd>5분 23초</dd></div></dl>
+</div>
+<p>Cycles 렌더가 전체 제작 시간의 <b>82.7%</b>를 차지했습니다. 샷별 렌더 시간을 모두 더해 960장으로 나누면 한 장에 평균 <b>30.77초</b>입니다.</p>
+<p class="note">한 작품을 한 번 제작한 기록입니다. 하네스를 맥에 이식한 시간과 검수 이후의 HEVC 변환, 웹용 인코딩, 업로드 시간은 제외했습니다.</p>
+</section>
+<section class="report" id="resolution" aria-labelledby="resolution-title">
+<div class="cap">02　/　해상도 비교</div>
+<h2 id="resolution-title">1080p로 만들면 얼마나 걸릴까?</h2>
+<p>같은 장면을 Full HD로 렌더하면 저장된 코드로는 <b>약 2시간 20분</b>, 시험본 제작과 수정까지 합하면 <b>약 3시간 45분</b>으로 예상합니다. 영상 길이 40초, 24 fps, 8개 샷, 최대 128샘플을 유지한 경우입니다.</p>
+<table aria-labelledby="resolution-title" aria-describedby="limit">
+<thead><tr><th scope="col">해상도</th><th scope="col">코드 재사용</th><th class="track" scope="col">전체 시간 비율</th><th scope="col">시험본부터 완료까지</th></tr></thead>
+<tbody>
+<tr class="real"><th scope="row">4K UHD<span class="badge">실측</span><small>3840×2160</small></th><td>8시간 32분</td><td class="track"><i style="--p:100%" aria-hidden="true"></i></td><td>9시간 55분</td></tr>
+<tr><th scope="row">QHD<span class="badge">예상</span><small>2560×1440</small></th><td>약 4시간</td><td class="track"><i style="--p:54.62%" aria-hidden="true"></i></td><td>약 5시간 25분</td></tr>
+<tr><th scope="row">FHD<span class="badge">예상</span><small>1920×1080</small></th><td>약 2시간 20분</td><td class="track"><i style="--p:37.82%" aria-hidden="true"></i></td><td>약 3시간 45분</td></tr>
+<tr><th scope="row">HD<span class="badge">예상</span><small>1280×720</small></th><td>약 1시간 10분</td><td class="track"><i style="--p:26.05%" aria-hidden="true"></i></td><td>약 2시간 35분</td></tr>
+</tbody>
+</table>
+<p id="limit" class="note"><b>이 표에서 960장을 모두 렌더한 해상도는 4K뿐입니다.</b> 나머지 세 행은 작업 일정을 잡기 위한 추정치입니다. 위 1080p 재생본은 완성된 4K 영상을 축소해 만들었습니다.</p>
+<details><summary>예상 시간은 어떻게 계산했나요?</summary>
+<p>4K 마스터 제작 시간 중 장면 준비 등 해상도에 따라 줄지 않는 시간을 15분으로 가정했습니다. 나머지 시간에 4K 대비 화소 수 비율을 곱하고 15분을 다시 더했습니다. 이 가정은 장면마다 달라질 수 있습니다.</p>
+<p>예를 들어 1080p는 4K 화소 수의 ¼입니다. 계산 결과인 139분을 10분 단위로 반올림하면 약 2시간 20분입니다. 이 값에 시험본과 조정에 걸린 1시간 23분 24초를 더한 뒤 5분 단위로 표시했습니다.</p>
+<p>별도 시험에서 샷마다 효과음 시점 한 장씩만 렌더했습니다. 720p·최대 32샘플은 여덟 장에 17.86초, 4K·최대 128샘플은 258.08초가 걸렸습니다. 각 프레임의 렌더 시간만 합산한 값이며, 해상도와 샘플 수가 함께 달라져 결과를 960장으로 단순 환산하기 어렵습니다. <a href="probes.csv" download>단일 프레임 시험 기록 ↓</a></p>
+</details>
+<details><summary>샘플 수까지 줄인다면?</summary>
+<p>기존 코드를 재사용할 때 1080p에서 최대 64샘플은 약 80~100분, 32샘플은 약 50~65분으로 예상합니다. 720p에서 최대 32샘플은 약 30~40분으로 봅니다. 모두 40초 분량에 대한 대략적인 예상 범위입니다.</p>
+<p>Cycles는 노이즈가 적은 곳에서 계산을 일찍 멈춥니다. 샘플 상한을 절반으로 낮춰도 총시간이 같은 비율로 줄지는 않습니다. 빠른 시사에는 1080p·32샘플과 Metal 노이즈 제거를 쓰고, 최종 출력 전에 물보라와 젖은 노면의 반사가 얼마나 남는지 확인하는 편이 좋습니다.</p>
+</details>
+</section>
+<section class="report" id="method" aria-labelledby="method-title">
+<div class="cap">03　/　제작과 검수</div>
+<h2 id="method-title">에이전트가 쓴 코드로 숲길과 자동차를 만들었습니다</h2>
+<p><a href="https://github.com/NVlabs/nanolize/tree/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness">NVIDIA Research의 Nano Code2Video Harness</a>를 맥 한 대에서 Slurm 없이 실행하도록 이식한 비공식 버전입니다. Codex 에이전트들이 Blender Python으로 장면을 구성해, 시험본을 본 뒤 특정 샷의 카메라와 차체 움직임을 코드에서 다시 조정할 수 있었습니다.</p>
+<div class="method">
+<div><h3>33개 세션과 19개 파일</h3>
+<p>Codex CLI 0.180.0에서 세션을 최대 3개씩 실행했습니다. 차체, 도로, 카메라, 조명, 소리 등을 나눠 맡아 Python 파일 19개를 만들었습니다. 조명 시안 두 개를 샷별로 심사해 7표를 얻은 안을 채택했습니다.</p></div>
+<div><h3>960장 모두 Metal로 렌더</h3>
+<p>Mac Studio의 M5 Ultra 80코어 GPU와 Blender 5.3.0을 썼습니다. 960장 모두 Metal 하드웨어 레이 트레이싱과 Metal 노이즈 제거를 확인했습니다. CPU 렌더 장치는 껐습니다.</p></div>
+<div><h3>16.5초에 튀는 진흙</h3>
+<p>운전석 앞유리에 진흙이 튀는 397번째 프레임에 효과음을 맞췄습니다. 빗소리, 엔진, 타이어, 와이퍼를 합성한 48 kHz 스테레오 트랙입니다. 대사와 배경음악은 없습니다.</p></div>
+</div>
+<div class="links"><a href="soljae27.mp4#t=14" data-seek="14">운전석 장면부터 재생</a><a href="frame-0769.png">32초 물보라 · 4K 원본 PNG 열기</a><a href="events.jpg">효과음 시점 여덟 장 보기</a></div>
+<details><summary>렌더 설정과 영상·음향 검증 방법</summary>
+<p>4K 마스터에는 Cycles 적응형 샘플링을 사용했습니다. 최대 128샘플, 노이즈 임계값 0.016, 셔터 0.32프레임, Metal 노이즈 제거 강도 0.86입니다. 중간 파일을 포함해 약 24.1 GiB를 사용했습니다.</p>
+<p>FFmpeg 9.0.1과 macOS AVFoundation으로 완성된 4K 마스터를 끝까지 읽었습니다. 서로 다른 영상 960장과 채널당 1,920,000개의 음향 샘플을 확인했습니다. 각 샷의 시작과 효과음 시점, 마지막 프레임 등 24곳으로 이동해 순차 재생 결과와 대조했습니다.</p>
+<p>효과음 여덟 곳에서 앞뒤 0.5초씩 원본 WAV와 마스터의 AAC를 대조한 결과, 모두 시간차가 0샘플이었습니다. 웹용 1080p 영상에도 같은 AAC 스트림을 그대로 넣었습니다.</p>
+</details>
+</section>
+<section class="report data" id="data" aria-labelledby="data-title">
+<div class="cap">04　/　DATA</div>
+<h2 id="data-title">측정 기록 내려받기</h2>
+<p>시간은 초 단위입니다. 샷별 기록에는 렌더 시작과 종료 과정이 포함되어 개별 프레임의 시간만 합산한 값과 약간 다릅니다. 프레임은 1부터, 오디오 샘플은 0부터 셉니다.</p>
+<div class="downloads">
+<a href="pipeline.csv" download><span>제작 단계별 경과 시간</span><small>7행 · CSV ↓</small></a>
+<a href="shots.csv" download><span>샷별 렌더 시간과 효과음 위치</span><small>8행 · CSV ↓</small></a>
+<a href="frames.csv" download><span>4K 프레임별 렌더 시간</span><small>960행 · CSV ↓</small></a>
+<a href="probes.csv" download><span>해상도와 샘플 수별 단일 프레임 시험</span><small>24행 · CSV ↓</small></a>
+</div>
+<p class="note">단계별 표에서 <code>parent</code> 열은 상위 단계를 가리킵니다. 예를 들어 <code>master</code> 시간에는 렌더, 노이즈 제거, 기타 작업이 모두 들어 있습니다.</p>
+<div class="links"><a href="../../archive/?q=video%2Fnano-code2video-metal%2F">이 실험의 모든 자료</a><a href="https://github.com/bear2u/mac-studio-benchmark/tree/afa3a3dcc63d82c72b001c4d2ce9df40ebacd9d0/video/nano-code2video-metal">GitHub에서 파일 보기 ↗</a></div>
+</section>
+</div>
+</main>
+<footer class="paper-notes"><div><a href="../../?section=video#nano-code2video-metal">비디오 벤치마크</a><span class="paper-end"></span><a href="#film">영상으로 돌아가기 ↑</a></div></footer>
+<script>
+(() => {
+  const video = document.getElementById('movie');
+  const shots = Array.from(document.querySelectorAll('.shot'));
+  const warning = document.getElementById('media-error');
+  function mark() {
+    const at = Math.max(0,video.currentTime || 0);
+    const active = shots.reduce((a,el) => Number(el.dataset.seek) <= at ? el : a, shots[0]);
+    for (const row of shots) {
+      if (row === active) row.setAttribute('aria-current','true');
+      else row.removeAttribute('aria-current');
+    }
+  }
+  let pending = null;
+  function seek() {
+    if (pending === null || video.readyState === 0) return;
+    video.currentTime = pending;
+    pending = null;
+    mark();
+  }
+  for (const link of document.querySelectorAll('[data-seek]')) {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0 || video.error) return;
+      event.preventDefault();
+      warning.hidden = true;
+      pending = Number(link.dataset.seek);
+      seek();
+      const box = video.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > innerHeight) video.scrollIntoView({block:'center'});
+      const result = video.play();
+      if (result) result.catch(error => {
+        if (error.name !== 'AbortError') warning.hidden = false;
+      });
+    });
+  }
+  video.addEventListener('loadedmetadata',seek);
+  video.addEventListener('timeupdate',mark);
+  video.addEventListener('seeked',mark);
+  video.addEventListener('error',() => { warning.hidden = false; });
+  if (video.error) warning.hidden = false;
+  mark();
+})();
+</script>
+</body>
+</html>
+{% endraw %}
