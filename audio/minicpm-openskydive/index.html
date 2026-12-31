@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniCPM-o 5.5 × OpenSkydive · 저장 말고 취소 | Mac AI 벤치마크</title>
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/audio/minicpm-openskydive/">
+<meta name="description" content="한국어로 저장을 부탁했다가 취소하면 어떻게 될까? M5 Ultra에서 MiniCPM-o, OpenSkydive, Yuna를 연결한 조작 6건과 상태 확인 2건의 실측 영상과 실패 기록.">
+<link rel="stylesheet" href="https://bear2u.github.io/mac-studio-benchmark/reader.css"><style>
+.paper .eyebrow{font-size:.85rem;color:#17685d;font-weight:750;letter-spacing:.04em}
+.paper video{display:block;width:100%;height:auto;border-radius:12px;background:#102037;aspect-ratio:16/9}
+.paper .pair{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin:1rem 0;align-items:center}
+.paper figure{margin:0;min-width:0}.paper audio{width:100%;margin-top:.55rem}
+.paper .stats{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #ced9df;margin:1.6rem 0;padding:1.2rem 0;gap:1rem}
+.stats strong{display:block;font-size:clamp(1.1rem,3vw,1.75rem);letter-spacing:-.04em;color:#185a54}
+.stats span,.paper figcaption{font-size:.94rem;line-height:1.6}
+.paper .chapters{display:flex;flex-wrap:wrap;gap:.4rem;margin:.9rem 0}
+.chapters button{color:#18405c;background:#f0f5f7;cursor:pointer;padding:.55rem .75rem;border-radius:.55rem;border:1px solid #d9e4e8;font:inherit;font-size:.88rem}
+.chapters button:hover,.chapters button[aria-current=true]{color:white;background:#164e56}
+.paper .row{display:grid;grid-template-columns:minmax(6.2rem,1fr) minmax(3rem,1.25fr) 4rem;gap:.8rem;align-items:center;margin:.8rem 0;font-size:.96rem;font-variant-numeric:tabular-nums}
+.row i{height:9px;background:#edf2f4;border-radius:6px;overflow:hidden}.row b{height:100%;display:block;background:#268679;border-radius:6px}.row em{font-style:normal;text-align:right;font-weight:650}
+.paper .note{border-left:3px solid #b56330;padding-left:1rem}
+@media(max-width:680px){.paper .pair{grid-template-columns:1fr}.paper .stats{gap:.4rem}.stats span{font-size:.81rem}.stats strong{font-size:1.05rem}.paper .row{font-size:.86rem;gap:.3rem}}
+</style></head><body class="paper"><nav class="paper-nav" aria-label="사이트"><div><a href="https://bear2u.github.io/mac-studio-benchmark/">Mac AI 벤치마크</a><span>/</span><a href="https://bear2u.github.io/mac-studio-benchmark/?section=audio">오디오</a><span class="paper-end"></span><a href="https://bear2u.github.io/mac-studio-benchmark/archive/?q=audio%2Fminicpm-openskydive%2F">원본 자료</a></div></nav>
+<main class="paper-content"><p class="eyebrow">MINICPM-O 5.5 × OPENSKYDIVE　 /　 2026. 12. 31</p>
+<h1>“잠깐, 저장 말고 취소해 주세요”</h1>
+<p class="lead">한국어로 부탁한 일을 컴퓨터가 실행하기 전에 마음을 바꾸면 어떻게 될까요? 처음에는 저장과 취소를 둘 다 눌렀습니다. 새 지시를 기다리는 시간을 넣은 뒤에는 취소만 눌렀습니다.</p>
+<div class="stats"><div><strong>6건 중 6건</strong><span>수정 후 조작 완료</span></div><div><strong>2.13~4.58초</strong><span>발화 끝 → 결과 확인</span></div><div><strong>2건 중 2건</strong><span>읽기 전용 상태 판별</span></div></div>
+<video id="demo" src="demo.mp4" controls playsinline preload="metadata" aria-label="가상 화면 조작 시험 8건"></video>
+<div class="chapters" id="seek"></div>
+<p>저장한 커서 위치와 입력 이벤트, 음성 출력 시각으로 재구성한 73초 기록입니다. 단추를 누르면 해당 시험부터 재생합니다. <a href="demo.mp4" download>영상 내려받기</a> · <a href="results.csv" download>실측 CSV</a></p>
+<h2>두 모델은 어떻게 역할을 나눴을까?</h2>
+<p>Mac Studio M5 Ultra 256GB에서 MiniCPM-o 5.5가 1초 단위로 화면과 한국어 음성을 받아 함수를 골랐습니다. 연결 코드는 이 요청을 영어 목표로 바꿔 OpenSkydive 9B에 전달했습니다. OpenSkydive는 목표 좌표를 받지 않고 화면을 보며 포인터 이동과 키 입력을 결정했습니다. 조작 결과는 다음 화면과 함께 MiniCPM에 돌려줬습니다.</p>
+<p>검사는 1280×720 연습 화면과 녹음한 합성 음성으로 진행했습니다. 저장과 내보내기는 로컬 JSON 파일을 생성합니다. 실제 Mac 앱이나 마이크, 스피커의 반향은 평가하지 않았습니다.</p>
+<h2>알림을 켜 달랬더니 숫자까지 입력했다</h2>
+<div class="pair"><figure><video src="before.mp4" controls playsinline preload="metadata" aria-label="초기 실패 기록"></video><figcaption>초기 실행 · 요청하지 않은 작업이 이어진 장면</figcaption></figure>
+<div><p>체크 표시가 생긴 뒤에도 저장, 1234 입력, 내보내기가 이어졌습니다. 첫 조작 시험은 6건 중 4건만 통과했습니다.</p>
+<p>한 발화에서 실행할 도구를 하나로 제한했습니다. 입력과 저장을 함께 부탁한 경우에는 하나의 도구 안에서 각 단계를 검증했습니다.</p></div></div>
+<p>버튼을 누르기 전에는 마지막 음성에서 1.65초를 기다립니다. 정정 시험에서 3.02초에 두 번째 발성을 감지하고 3.04초에 대기하던 저장 요청을 버렸습니다. 이미 실행한 작업을 되돌리는 기능은 없습니다.</p>
+<h2>말이 끝난 뒤 얼마나 걸렸나?</h2>
+<div id="bars"></div>
+<p>각 조건을 한 번씩 실행했습니다. 마지막 발성이 끝난 시점부터 화면 상태와 동작 결과를 확인할 때까지 쟀습니다. 123 입력에서는 입력란을 선택하기 전에 숫자를 쳐서 다시 시도했습니다. OpenSkydive가 다음 동작을 예측한 시간은 21회 중앙값 308ms였습니다.</p>
+<p class="note">조작 모드에서 “알림이 켜져 있나요?”라고 묻자 켜짐과 꺼짐 두 경우 모두 설정 도구를 호출했습니다. 이미 같은 상태여서 값은 바뀌지 않았습니다. 읽기 전용에서는 도구를 빼고 같은 질문을 다시 했습니다. 두 상태 모두 맞혔고 조작은 없었습니다.</p>
+<h2>답변은 같아도 목소리는 달랐다</h2>
+<p>같은 빨간 화면에 대한 텍스트는 “화면에는 빨간색이 보입니다”였습니다. 모델의 원음과 macOS Yuna가 같은 문장을 읽은 소리를 들어 보세요.</p>
+<div class="pair"><figure><strong>MiniCPM 기본 음성</strong><audio controls preload="metadata" src="native.wav" aria-label="기본 음성"></audio></figure><figure><strong>로컬 Yuna</strong><audio controls preload="metadata" src="yuna.wav" aria-label="유나 음성"></audio></figure></div>
+<p>연습 화면 조작에서는 검증된 결과에 맞춘 확인 문구를 Yuna로 읽었습니다. 읽기 전용에서는 MiniCPM의 답을 그대로 읽었습니다. 별도 한국어 시험에서 Yuna 엔진을 유지했을 때 12문장의 합성 시간 중앙값은 38ms였습니다.</p>
+<p>MiniCPM-o 5.5 LCO Q4_K_M · llama.cpp-omni Metal · OpenSkydive 9B MLX 4비트 · macOS Yuna</p>
+<p><a href="https://bear2u.github.io/mac-studio-benchmark/audio/minicpm-o-5-5/">이전 실험 · 한국어와 영어 원음 비교</a>　<a href="https://bear2u.github.io/mac-studio-benchmark/?section=audio">오디오 목록</a></p>
+</main>
+<script>
+const data=[['456 입력 후 저장',0,4.16],['저장 대신 취소',10.85,3.05],['알림 켜기',22.95,2.13],['123 입력',28.95,4.58],['내보내기',40.5,3.03],['저장',47.5,2.79],['켜짐 확인',53.85],['꺼짐 확인',62.65]];
+const movie=document.querySelector('#demo'),buttons=data.map(([name,t])=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{movie.currentTime=t;movie.play()};document.querySelector('#seek').append(b);return b});
+movie.ontimeupdate=()=>buttons.forEach((b,i)=>b.setAttribute('aria-current',String(movie.currentTime>=data[i][1]&&(!data[i+1]||movie.currentTime<data[i+1][1]))));
+for(const [label,,v] of data.filter(r=>r[2]).sort((a,b)=>a[2]-b[2]))document.querySelector('#bars').insertAdjacentHTML('beforeend','<div class="row"><span>'+label+'</span><i><b style="width:'+v*20+'%"></b></i><em>'+v.toFixed(2)+'초</em></div>');
+document.addEventListener('play',e=>{for(const m of document.querySelectorAll('audio,video'))if(m!==e.target)m.pause()},true);
+</script></body></html>
