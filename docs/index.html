@@ -3201,6 +3201,92 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ]
   },
   {
+    "id": "minicpm-openskydive",
+    "detailPage": "audio/minicpm-openskydive/",
+    "group": "audio",
+    "model": "MiniCPM-o 5.5 × OpenSkydive · 한국어로 화면 조작",
+    "runtime": "M5 Ultra · Metal · MLX · macOS Yuna",
+    "parameters": "35B MoE Q4_K_M + 9B 4비트",
+    "parameterNote": "MiniCPM이 음성 요청을 해석하고 OpenSkydive가 연습 화면에서 마우스와 키를 조작했습니다.",
+    "parameterSource": "https://huggingface.co/openbmb/MiniCPM-o-5_5",
+    "metric": "2.13~4.58",
+    "unit": "초 · 발화 종료부터 조작 결과 확인까지",
+    "context": "“저장 말고 취소”라고 정정하자 대기 중인 저장을 버리고 취소만 눌렀습니다. 초기 오작동과 실행 제한을 적용한 뒤의 결과를 비교했습니다.",
+    "highlights": [
+      [
+        "조작 6종",
+        "각 1회 성공"
+      ],
+      [
+        "읽기 전용",
+        "2건 정답 · 조작 없음"
+      ]
+    ],
+    "rows": [
+      [
+        "알림 켜기",
+        "2.13초"
+      ],
+      [
+        "저장 대신 취소",
+        "3.05초"
+      ],
+      [
+        "456 입력 후 저장",
+        "4.16초 · 파일 확인"
+      ],
+      [
+        "시험 범위",
+        "녹음한 합성 음성 · 연습 화면"
+      ]
+    ],
+    "modelIds": [
+      "MiniCPM-o-5_5",
+      "OpenSkydive",
+      "스카이다이브",
+      "도구 호출",
+      "한국어",
+      "Yuna",
+      "로컬 TTS"
+    ],
+    "samples": [
+      {
+        "path": "audio/minicpm-openskydive/demo.mp4",
+        "label": "조작 6건과 읽기 2건 · 73초",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/0ea81991bdefc38428535813df4beba09c4ff2c8/audio/minicpm-openskydive/demo.mp4",
+        "fileNote": "MP4"
+      },
+      {
+        "path": "audio/minicpm-openskydive/before.mp4",
+        "label": "알림 한 번에 이어진 추가 조작",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/0ea81991bdefc38428535813df4beba09c4ff2c8/audio/minicpm-openskydive/before.mp4",
+        "fileNote": "MP4"
+      },
+      {
+        "path": "audio/minicpm-openskydive/native.wav",
+        "label": "빨간 화면 · 모델 음성",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/0ea81991bdefc38428535813df4beba09c4ff2c8/audio/minicpm-openskydive/native.wav",
+        "fileNote": "WAV"
+      },
+      {
+        "path": "audio/minicpm-openskydive/yuna.wav",
+        "label": "빨간 화면 · macOS Yuna",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/0ea81991bdefc38428535813df4beba09c4ff2c8/audio/minicpm-openskydive/yuna.wav",
+        "fileNote": "WAV"
+      }
+    ],
+    "files": [
+      [
+        "조작 영상과 오작동 비교",
+        "audio/minicpm-openskydive/"
+      ],
+      [
+        "실측 CSV",
+        "audio/minicpm-openskydive/results.csv"
+      ]
+    ]
+  },
+  {
     "id": "minicpm-o-5-5",
     "detailPage": "audio/minicpm-o-5-5/",
     "group": "audio",
@@ -5251,6 +5337,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-31', kind: '추가', title: 'MiniCPM-o 5.5 × OpenSkydive · 한국어로 저장을 취소하고, 알림을 켜고, 숫자를 입력했습니다', href: 'audio/minicpm-openskydive/' },
   { date: '2026-12-31', kind: '추가', title: 'Nano Code2Video · 맥 한 대로 만든 4K 랠리 영상 40초, 제작 9시간 55분과 샷별 렌더 시간', href: 'video/nano-code2video-metal/' },
   { date: '2026-12-31', kind: '추가', title: 'MiniCPM-o 5.5 · 같은 빨간 화면에 한국어와 영어로 물었습니다. 원음 비교와 서울 날씨 함수 호출', href: 'audio/minicpm-o-5-5/' },
   { date: '2026-12-31', kind: '추가', title: 'DreamLite2 0.39B · 1024×1024 생성 0.21초, 편집 0.29초 · 손그림 편집과 한국어 지시 결과', href: 'image/dreamlite2/' },
