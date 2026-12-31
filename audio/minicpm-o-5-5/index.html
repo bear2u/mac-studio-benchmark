@@ -12,8 +12,8 @@
 <h1>MiniCPM-o 5.5는 빨간색을 어떻게 읽을까?</h1>
 <p class="lead">같은 빨간 화면을 두고 한국어와 영어로 색을 물었습니다. 모델은 두 언어 모두 글로는 정답을 냈습니다. 음성으로 들었을 때는 영어 답변만 또렷했습니다.</p>
 <div class="compare">
-<figure><h3>한국어</h3><p>“지금 화면에 보이는 색깔은 무슨 색인가요?”</p><p><small>모델이 출력한 텍스트</small><br><strong>화면에는 빨간색이 보입니다.</strong></p><audio controls preload="none" aria-label="한국어 질문에 대한 모델 음성" src="ko-red.wav"></audio><figcaption>답변 원음 · <a href="ko-red.wav" download>WAV 2.28초</a></figcaption></figure>
-<figure><h3>영어</h3><p lang="en">“What color do you see on the screen?”</p><p><small>모델이 출력한 텍스트</small><br><strong lang="en">I see red on the screen.</strong></p><audio controls preload="none" aria-label="영어 질문에 대한 모델 음성" src="en-red.wav"></audio><figcaption>답변 원음 · <a href="en-red.wav" download>WAV 1.92초</a></figcaption></figure>
+<figure><h3>한국어</h3><p>“지금 화면에 보이는 색깔은 무슨 색인가요?”</p><p><small>모델이 출력한 텍스트</small><br><strong>화면에는 빨간색이 보입니다.</strong></p><audio controls preload="metadata" aria-label="한국어 질문에 대한 모델 음성" src="ko-red.wav"></audio><figcaption>답변 원음 · <a href="ko-red.wav" download>WAV 2.28초</a></figcaption></figure>
+<figure><h3>영어</h3><p lang="en">“What color do you see on the screen?”</p><p><small>모델이 출력한 텍스트</small><br><strong lang="en">I see red on the screen.</strong></p><audio controls preload="metadata" aria-label="영어 질문에 대한 모델 음성" src="en-red.wav"></audio><figcaption>답변 원음 · <a href="en-red.wav" download>WAV 1.92초</a></figcaption></figure>
 </div>
 <p class="note">각 조건을 한 번씩 실행했습니다. 질문에는 macOS의 Yuna와 Samantha를 사용했고 답변은 같은 모델의 기본 음성으로 합성했습니다. 질문 언어와 화자, 답변 언어 지시가 함께 달라져 원인을 하나로 좁힐 수 없습니다.</p>
 <nav aria-label="실험 목록"><a href="#switch">화면 전환</a><a href="#tool">날씨 함수</a><a href="#timing">처리 시간</a><a href="#conditions">실험 조건</a></nav>
@@ -25,7 +25,7 @@
 <p class="note">녹음한 질문과 실제 응답을 패킷 도착 순서에 맞춰 합쳤습니다. 첫 입력을 모으는 시간 1초를 반영했습니다. 마이크로 끼어들 때 재생이 즉시 멈추는지는 측정하지 않았습니다.</p></div></div></section>
 <section id="tool"><h2>서울 날씨를 확인하는 사이에 일어난 일</h2>
 <p>“Please check the weather in Seoul right now.” 영어로 이렇게 물었습니다. 모델이 보낸 함수 호출에 테스트 코드가 ‘맑음, 17°C’를 반환했습니다. 실제 날씨 조회는 하지 않았습니다.</p>
-<audio controls preload="none" aria-label="영어 날씨 응답 원음" src="tool-blue.wav"></audio>
+<audio controls preload="metadata" aria-label="영어 날씨 응답 원음" src="tool-blue.wav"></audio>
 <p class="note">“Let me check the current weather in Seoul for you. The current temperature in Seoul is seventeen degrees Celsius and it’s sunny.”</p>
 <p><span class="stamp">2.789초</span>첫 응답 음성 데이터 도착<br><span class="stamp">2.943초</span>모델이 <code>get_weather(city="Seoul")</code> 호출 완료<br><span class="stamp">3.220초</span>다음 입력 구간에서 모의 결과 수신 확인</p>
 <p class="note">첫 입력 전송을 기준으로 클라이언트가 이벤트를 받은 시각입니다. 도구 호출은 한 번 확인했으며 성공률을 추정하기에는 표본이 적습니다.</p></section>
