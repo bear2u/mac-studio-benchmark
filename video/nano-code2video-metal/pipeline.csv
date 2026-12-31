@@ -1,0 +1,8 @@
+﻿stage,parent,description,seconds,h_mm_ss,share_of_total_pct,basis
+end_to_end,,시험본 시작부터 4K 마스터 검사까지,35705.3465,9:55:05,100.0,wall_clock
+proof,end_to_end,에이전트 코드 작성과 768×432 시험본 제작 및 심사,3473.11,0:57:53,9.727,team_log
+adjust,end_to_end,시험본 완료부터 4K 실행까지 경과 시간,1530.8717,0:25:31,4.288,residual
+master,end_to_end,저장한 코드로 4K 마스터 제작 및 검사,30701.3648,8:31:41,85.985,wall_clock
+cycles,master,4K Cycles 렌더,29543.2468,8:12:23,82.742,render_logs
+denoise,master,Metal 노이즈 제거,835.0728,0:13:55,2.339,denoise_logs
+other,master,음향·장면 조립·인코딩·검사 등,323.0452,0:05:23,0.905,residual
