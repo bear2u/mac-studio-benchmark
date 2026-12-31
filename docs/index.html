@@ -3087,6 +3087,84 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ]
   },
   {
+    "id": "minicpm-o-5-5",
+    "detailPage": "audio/minicpm-o-5-5/",
+    "group": "audio",
+    "model": "MiniCPM-o 5.5 · 한국어와 영어로 색 묻기",
+    "runtime": "M5 Ultra · Metal · llama.cpp-omni · Q4_K_M",
+    "parameters": "35B MoE · 토큰당 약 3B 활성화",
+    "parameterNote": "공식 LCO GGUF와 음성·시각 모듈 10개를 합쳐 24.66 GB입니다.",
+    "parameterSource": "https://huggingface.co/openbmb/MiniCPM-o-5_5",
+    "metric": "200.5",
+    "unit": "ms · 화면 전환 중 1초 입력 처리 중앙값",
+    "context": "한국어로 빨강과 파랑을 정확히 적었지만 음성은 알아듣기 어려웠습니다. 같은 빨간 화면을 영어로 물으면 답이 또렷했습니다.",
+    "highlights": [
+      [
+        "서울 날씨 모의 호출",
+        "함수와 인자 일치"
+      ],
+      [
+        "서버 최대 물리 메모리",
+        "9.57 GiB"
+      ]
+    ],
+    "rows": [
+      [
+        "화면 전환",
+        "14개 구간 · 최대 541.2 ms"
+      ],
+      [
+        "영어 날씨 질문",
+        "18개 구간 · 최대 1,007.4 ms"
+      ],
+      [
+        "측정 범위",
+        "입력 전송부터 구간 완료까지 · 음성 재생 지연 별도"
+      ]
+    ],
+    "modelIds": [
+      "MiniCPM-o-5_5",
+      "MiniCPM o 5.5",
+      "미니씨피엠",
+      "OpenBMB",
+      "LES",
+      "음성",
+      "실시간",
+      "도구 호출",
+      "멀티모달"
+    ],
+    "samples": [
+      {
+        "path": "audio/minicpm-o-5-5/ko-red.wav",
+        "label": "한국어 · 빨강 · 모델 응답 원음",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/26f85b9204cd05cd23ec5f564fd3c7d4646b4a45/audio/minicpm-o-5-5/ko-red.wav",
+        "fileNote": "WAV"
+      },
+      {
+        "path": "audio/minicpm-o-5-5/en-red.wav",
+        "label": "영어 · 빨강 · 모델 응답 원음",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/26f85b9204cd05cd23ec5f564fd3c7d4646b4a45/audio/minicpm-o-5-5/en-red.wav",
+        "fileNote": "WAV"
+      },
+      {
+        "path": "audio/minicpm-o-5-5/ko-switch.mp4",
+        "label": "빨강에서 파랑으로 전환 · 실험 재구성",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/26f85b9204cd05cd23ec5f564fd3c7d4646b4a45/audio/minicpm-o-5-5/ko-switch.mp4",
+        "fileNote": "MP4"
+      }
+    ],
+    "files": [
+      [
+        "한국어·영어 원음과 14초 실험 보기",
+        "audio/minicpm-o-5-5/"
+      ],
+      [
+        "측정값 CSV",
+        "audio/minicpm-o-5-5/metrics.csv"
+      ]
+    ]
+  },
+  {
     "id": "dev03",
     "group": "audio",
     "model": "Qwen3-TTS · 개발 해설 목소리 3호",
@@ -5059,6 +5137,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2026-12-31', kind: '추가', title: 'MiniCPM-o 5.5 · 같은 빨간 화면에 한국어와 영어로 물었습니다. 원음 비교와 서울 날씨 함수 호출', href: 'audio/minicpm-o-5-5/' },
   { date: '2026-12-31', kind: '추가', title: 'DreamLite2 0.39B · 1024×1024 생성 0.21초, 편집 0.29초 · 손그림 편집과 한국어 지시 결과', href: 'image/dreamlite2/' },
   { date: '2026-12-27', kind: '추가', title: 'H3 Motion Transfer v2.0 · 세 시드의 점프 오차와 두 사람 교체, V3와 Pika 비교 영상', href: 'video/h3-motion-transfer-v2/' },
   { date: '2026-12-27', kind: '추가', title: '10Eros-Max는 9분 49초, 기존 H3 V3는 4분 02초 · 애니메이션 네 컷의 속도와 장단점 비교', href: 'video/h3-singularity-v3/#10eros-max' },
