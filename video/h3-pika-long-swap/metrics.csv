@@ -1,0 +1,6 @@
+case,mode,match_body,source_width,source_height,frames,seconds,pieces,seed,total_s,sampling_s,verdict
+face,head only,on,1024,576,124,5.167,1,6202,457.7,318,success; neckline changed
+face-keep,head only,off,1024,576,124,5.167,1,6202,440.9,316,success
+body,head + outfit,on,768,1216,141,5.875,2,6202,1146.6,697+200,success; face smeared during jump
+knight,head + outfit,on,768,1216,141,5.875,2,6202,1128.0,,success; helmet appears in last piece
+long,head + outfit,on,1024,576,480,20.000,6,6202,2013.8,323+195+314+146+318+149,partial failure; 2 of 3 continued pieces left the scene
