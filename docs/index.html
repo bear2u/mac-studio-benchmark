@@ -177,7 +177,23 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
 </style>
 <style>.shell{min-width:0}.hero p{max-width:58ch}.brand{margin-right:auto}.top .shell{flex-wrap:wrap}.origin-nav{margin-left:auto;white-space:nowrap}.card,.card-main,.samples,.card-head>div{min-width:0;overflow-wrap:anywhere}.card .files-fold{border:0;padding:0;margin:.7rem 0 .3rem}.card .files-fold>summary{color:#2751ac;padding:.28rem 0;min-height:2rem;font-weight:650;font-size:.88rem}.samples figure{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;padding:.55rem 0;margin:0;border-top:1px solid var(--line)}
 .sample figcaption{flex:1 1 12rem}.samples .sample>a{margin-left:auto;font-size:.8rem;text-decoration:none;font-weight:630;white-space:nowrap}.sample a:hover{text-decoration:underline}.samples .related-links{margin-top:.55rem;font-size:.88rem;line-height:1.7}.samples .related-links a{overflow-wrap:anywhere}.shell .note a,.samples .sample a{color:#244eaf}#swap-result{margin-top:1rem}#swap-result h4{margin:0 0 .25rem}
-@media (max-width:530px){.top .shell{gap:.6rem;min-height:3.3rem}.top time{display:none}.search input{min-width:0}.filters button{white-space:nowrap}.workflow-guide,.topics,.group-head{min-width:0;overflow-wrap:anywhere}.top .brand{font-size:.97rem}.top .origin-nav{font-size:.86rem}}</style></head>
+@media (max-width:530px){.top .shell{gap:.6rem;min-height:3.3rem}.top time{display:none}.search input{min-width:0}.filters button{white-space:nowrap}.workflow-guide,.topics,.group-head{min-width:0;overflow-wrap:anywhere}.top .brand{font-size:.97rem}.top .origin-nav{font-size:.86rem}}</style>
+<style>
+.timing-grid { width:100%; table-layout:fixed; border-collapse:collapse; margin:.9rem 0 0; font-size:.9rem; font-variant-numeric:tabular-nums; line-height:1.45; }
+.timing-grid th, .timing-grid td { padding:.52rem .55rem; border-bottom:1px solid var(--line); text-align:right; }
+.timing-grid thead th { font-weight:700; background:var(--tint); color:var(--accent); }
+.timing-grid tr > :first-child { text-align:left; width:35%; }
+.timing-grid tbody th { font-weight:520; color:var(--muted); }
+.timing-grid td { font-weight:700; }
+.timing-grid td:last-child { color:var(--accent); }
+.timing-notes { color:var(--muted); margin:.55rem 0 0; font-size:.8rem; line-height:1.6; }
+@media (max-width:440px) {
+  .timing-grid { font-size:.82rem; }
+  .timing-grid th, .timing-grid td { padding:.5rem .2rem; }
+  .timing-grid tr > :first-child { width:34%; }
+}
+</style>
+</head>
 <body>
 <header class="top">
   <div class="shell">
@@ -2154,37 +2170,38 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
       "샘플링",
       "영상 생성",
       "여우",
-      "15초"
+      "15초",
+      "5초",
+      "속도",
+      "화질",
+      "마기 2 터보",
+      "터보",
+      "MAGI2 Turbo",
+      "MAGI-2 Turbo"
     ],
     "metric": "1.23배",
-    "unit": "샘플링 속도 · Q2 8스텝 대비 Turbo 6스텝",
-    "context": "모델 준비 후 5초 영상을 저장하기까지 Q2는 2분 34.1초, Turbo는 2분 05.4초가 걸렸습니다. Q2는 발밑에 흩날리는 눈이 섬세하고 Turbo는 역광 속 여우의 윤곽이 또렷합니다.",
-    "highlights": [
+    "unit": "Turbo 생성 속도 · 모델 준비 후 MP4 저장까지",
+    "context": "같은 여우 장면에서 Turbo는 5초 영상을 28.7초 더 빨리 저장했습니다. Q2는 발밑의 눈가루가 섬세하고 Turbo는 역광 속 여우의 윤곽이 또렷했습니다.",
+    "rows": [
+      [
+        "Q2 · 8스텝 샘플링",
+        "2분 27초"
+      ],
+      [
+        "Turbo · 6스텝 샘플링",
+        "2분 0초"
+      ],
+      [
+        "5초 생성 시간 단축",
+        "18.6%"
+      ],
       [
         "가중치 절감",
         "47.52 GB"
       ],
       [
-        "Turbo 15초 저장까지 예상",
-        "6분 16초"
-      ]
-    ],
-    "rows": [
-      [
-        "Q2 · 8스텝 샘플링",
-        "2분 26.8초"
-      ],
-      [
-        "Turbo · 6스텝 샘플링",
-        "1분 59.5초"
-      ],
-      [
-        "Turbo 첫 실행",
-        "5분 59.4초"
-      ],
-      [
-        "확산 가중치",
-        "134.78 GB → 87.26 GB"
+        "MLX 최대 활성 메모리",
+        "145.9 GB → 97.9 GB"
       ]
     ],
     "samples": [
@@ -2212,18 +2229,52 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ],
     "files": [
       [
-        "두 영상 함께 재생",
+        "원본 동시 재생",
         "video/magi2-turbo/#compare"
+      ],
+      [
+        "비교 영상 MP4",
+        "video/magi2-turbo/compare.mp4"
       ],
       [
         "5초 실측과 15초 예상",
         "video/magi2-turbo/#time"
       ],
       [
-        "원본과 측정 기록",
-        "video/magi2-turbo/#files"
+        "화질 비교",
+        "video/magi2-turbo/#look"
       ]
-    ]
+    ],
+    "timingTable": {
+      "heads": [
+        "비교 항목",
+        "Q2 8스텝",
+        "Turbo 6스텝"
+      ],
+      "rows": [
+        [
+          "5초 실측",
+          "2분 34초",
+          "2분 5초"
+        ],
+        [
+          "15초 예상",
+          "7분 42초",
+          "6분 16초"
+        ],
+        [
+          "5초 첫 실행",
+          "8분 11초",
+          "5분 59초"
+        ],
+        [
+          "확산 가중치",
+          "134.78 GB",
+          "87.26 GB"
+        ]
+      ],
+      "note": "첫 실행에만 모델 로딩을 포함했습니다. 15초는 5초 클립 세 편을 연속 제작하는 경우의 예상 시간입니다."
+    }
   },
   {
     "id": "h3-pika-long-swap",
@@ -5698,6 +5749,35 @@ function addPermalink(heading, id) {
   heading.append(link);
 }
 
+function renderTimingTable(card, model) {
+  const {heads, rows, note} = model.timingTable;
+  const table = document.createElement('table');
+  table.className = 'timing-grid';
+  table.setAttribute('aria-label', model.model + ' 생성 시간과 가중치 용량');
+  const head = table.createTHead().insertRow();
+  for (const label of heads) {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = label;
+    head.append(th);
+  }
+  const body = table.createTBody();
+  for (const [label, ...values] of rows) {
+    const row = body.insertRow();
+    const header = document.createElement('th');
+    header.scope = 'row';
+    header.textContent = label;
+    row.append(header);
+    for (const value of values) row.insertCell().textContent = value;
+  }
+  const footnote = document.createElement('p');
+  footnote.className = 'timing-notes';
+  footnote.id = model.id + '-timing-note';
+  footnote.textContent = note;
+  table.setAttribute('aria-describedby', footnote.id);
+  card.querySelector('.primary-context').after(table, footnote);
+}
+
 function renderCard(model, swapHostId) {
   const card = document.querySelector('#card-template').content.cloneNode(true);
   const heading = card.querySelector('h3');
@@ -5724,6 +5804,7 @@ function renderCard(model, swapHostId) {
   card.querySelector('.metric-value').textContent = model.metric;
   card.querySelector('.metric-note').textContent = model.unit;
   card.querySelector('.primary-context').textContent = model.context;
+  if (model.timingTable) renderTimingTable(card, model);
   if (model.highlights) {
     const facts = document.createElement('dl');
     facts.className = 'card-facts';
