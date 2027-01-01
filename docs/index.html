@@ -2124,6 +2124,99 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ]
   },
   {
+    "id": "h3-pika-long-swap",
+    "group": "video",
+    "model": "H3 Pika Long Character Swap · 얼굴과 전신 교체",
+    "runtime": "ComfyUI 0.50.0 · Metal/MPS · Ref2VA INT8 · Pika Flex 6스텝",
+    "parameters": "Pruned Ref2VA · 미집계",
+    "parameterNote": "Pika H3 Flex와 Character Swap v1.1 LoRA를 함께 적용했습니다. 모델 파일은 21.0GB입니다.",
+    "parameterSource": "https://civitai.com/models/3098759",
+    "modelIds": [
+      "Pika",
+      "AusBoss",
+      "Character Swap v1.1",
+      "캐릭터 스왑",
+      "인물 교체",
+      "얼굴 교체",
+      "페이스 스왑",
+      "의상 교체",
+      "H3 패밀리"
+    ],
+    "metric": "7.6",
+    "unit": "분 · 5.17초 얼굴 교체",
+    "context": "1024×576, 시드 하나. 5초 안팎 네 클립은 얼굴이, 전신 모드에서는 의상까지 바뀌었고, 20초 클립은 두 구간에서 장면이 튀었습니다.",
+    "highlights": [
+      [
+        "전신 · 5.88초",
+        "19분 7초"
+      ],
+      [
+        "컷 두 번 · 20초",
+        "33분 34초"
+      ]
+    ],
+    "rows": [
+      [
+        "얼굴만 · 1024×576",
+        "몸 맞춤 켬 7분 38초 / 끔 7분 21초"
+      ],
+      [
+        "얼굴 + 의상 · 768×1216",
+        "댄서 19분 7초 / 기사 18분 48초"
+      ],
+      [
+        "20초 · 6조각",
+        "이어 만든 조각 3개 중 2개에서 구도 이탈"
+      ],
+      [
+        "관찰된 문제",
+        "목선 변화, 점프 중 얼굴 뭉개짐, 없던 투구"
+      ],
+      [
+        "Mac 설정",
+        "Kitchen·Sparse Attention 끔 · 텍스트 인코더 Metal"
+      ]
+    ],
+    "samples": [
+      {
+        "kind": "video",
+        "path": "video/h3-pika-long-swap/body.mp4",
+        "label": "전신과 의상 교체 · 왼쪽 원본, 오른쪽 결과",
+        "fileNote": "MP4 · 1.5 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/355dbcd20a73bc53df5e8e1692b8aca7732002f1/video/h3-pika-long-swap/body.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/h3-pika-long-swap/face.mp4",
+        "label": "얼굴 교체 · 위 원본, 아래 결과",
+        "fileNote": "MP4 · 899 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/355dbcd20a73bc53df5e8e1692b8aca7732002f1/video/h3-pika-long-swap/face.mp4"
+      },
+      {
+        "kind": "video",
+        "path": "video/h3-pika-long-swap/long.mp4",
+        "label": "20초 부분 실패 · 위 원본, 아래 결과",
+        "fileNote": "MP4 · 3.6 MB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/355dbcd20a73bc53df5e8e1692b8aca7732002f1/video/h3-pika-long-swap/long.mp4"
+      }
+    ],
+    "files": [
+      [
+        "케이스별 비교 영상",
+        "video/h3-pika-long-swap/#face"
+      ],
+      [
+        "20초 영상의 실패 구간",
+        "video/h3-pika-long-swap/#long"
+      ],
+      [
+        "측정 CSV",
+        "video/h3-pika-long-swap/metrics.csv"
+      ]
+    ],
+    "detailPage": "video/h3-pika-long-swap/"
+  },
+  {
     "id": "nano-code2video-metal",
     "group": "video",
     "model": "Nano Code2Video · 4K 랠리 영상",
@@ -5318,6 +5411,7 @@ const h3Family = [
   ]],
   ['LoRA·어댑터', [
     ['H3 Motion Transfer v2.0 · TARA', '사진으로 춤을 옮기고 두 인물의 손짓과 카메라 이동을 시험했습니다. V3와 Pika의 생성 시간과 프레임별 위치를 비교합니다.', 'h3-motion-transfer-v2', 'video/h3-motion-transfer-v2/', '모션 트랜스퍼 모션트랜스퍼 MotionTransfer TARA redistribute Alissonerdx fro99 댄스 안무 판다 기사 Pika 6스텝'],
+    ['Pika Long Character Swap · Pika Flex × Character Swap v1.1', '사진 한 장으로 얼굴과 의상을 바꿨습니다. 5초 안팎은 동작이 유지됐고 20초 영상은 두 구간에서 장면이 튀었습니다.', 'h3-pika-long-swap', 'video/h3-pika-long-swap/', 'AusBoss 페이스 스왑 얼굴 교체 의상 교체 인물 교체'],
     ['동물 캐릭터 스왑 · RGB MoCap × H3 V3 Turbo', '고양이, 골든 리트리버, 판다가 원본 애니메이션의 회전과 점프를 따라갑니다.', 'h3-animal-swap'],
     ['전신 모션 캡처 · RGB MoCap × Character Swap Preprocessor Map', '애니메이션의 안무를 댄서와 기사에게 옮겼습니다. 회전과 점프의 타이밍 차이를 기록했습니다.', 'h3-rgb-mocap'],
     ['Face Motion v1.0 · Google GNM v4', '애니메이션 속 분노·슬픔·웃음을 두 얼굴에 옮겼습니다. 같은 시점의 표정과 입 벌림을 비교할 수 있습니다.', 'h3-face-motion'],
@@ -5337,6 +5431,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2027-01-02', kind: '추가', title: 'H3 Pika Long Character Swap · 얼굴과 전신 교체', href: 'video/h3-pika-long-swap/' },
   { date: '2026-12-31', kind: '추가', title: 'MiniCPM-o 5.5 × OpenSkydive · 한국어로 저장을 취소하고, 알림을 켜고, 숫자를 입력했습니다', href: 'audio/minicpm-openskydive/' },
   { date: '2026-12-31', kind: '추가', title: 'Nano Code2Video · 맥 한 대로 만든 4K 랠리 영상 40초, 제작 9시간 55분과 샷별 렌더 시간', href: 'video/nano-code2video-metal/' },
   { date: '2026-12-31', kind: '추가', title: 'MiniCPM-o 5.5 · 같은 빨간 화면에 한국어와 영어로 물었습니다. 원음 비교와 서울 날씨 함수 호출', href: 'audio/minicpm-o-5-5/' },
