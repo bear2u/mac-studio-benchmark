@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>MAGI-2 Q2와 Turbo · 5초 실측과 15초 예상 시간 | Mac AI 벤치마크</title>
+<meta name="description" content="640×352 여우 영상 5초를 생성해 저장하기까지 모델 준비 후 Q2는 2분 34.1초, Turbo는 2분 05.4초가 걸렸습니다. 15초 예상 시간과 두 원본을 함께 확인하세요.">
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/video/magi2-turbo/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MAGI-2 Q2와 Turbo로 같은 여우 장면을 만들면?">
+<meta property="og:description" content="640×352 여우 영상 5초를 생성해 저장하기까지 모델 준비 후 Q2는 2분 34.1초, Turbo는 2분 05.4초가 걸렸습니다. 15초 예상 시간과 두 원본을 함께 확인하세요.">
+<meta property="og:image" content="https://bear2u.github.io/mac-studio-benchmark/video/magi2-turbo/cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="두 모델로 각각 생성한 눈 덮인 숲속의 여우">
+<link rel="stylesheet" href="../../reader.css">
+<style>:root{color-scheme:light;--ink:#102537;--text:#283e50;--sub:#536b79;--line:#d8e1e8;--soft:#f3f7f9;--old:#925721;--new:#00685c;--navy:#0b1927;--new-light:#6be0cb;--old-light:#f9c181}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font:1rem/1.68 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.012em;word-break:keep-all;overflow-wrap:anywhere}
+a{color:#11638a;text-underline-offset:.22em}
+a:hover{color:#a34222}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;border-radius:.45rem;background:white;border:1px solid var(--line);padding:.5rem .83rem;font-weight:650}
+button{touch-action:manipulation}
+button:hover{background:var(--soft)}
+:focus-visible{outline:3px solid #2285e7;outline-offset:3px}
+[hidden]{display:none!important}
+[id]{scroll-margin-top:1.2rem}
+.wrap{max-width:68rem;width:91%;margin:auto}
+h1,h2,h3,figure,blockquote,p,dl,dd{margin:0}
+h1,h2,h3{color:var(--ink);line-height:1.28;letter-spacing:-.047em;text-wrap:balance}
+h1{font-size:clamp(2.08rem,4.65vw,3.7rem);font-weight:790;margin:.5rem 0 .86rem}
+h2{font-size:clamp(1.55rem,3.8vw,2.2rem)}
+h3{font-size:1.36rem;margin:2rem 0 .72rem}
+p{max-width:57rem}
+header{padding:clamp(1.75rem,4.5vw,3.2rem) 0 1.55rem}
+.overline,.eyebrow{font:650 .8rem/1.5 ui-monospace,"SF Mono",Menlo,monospace;color:var(--sub);letter-spacing:.045em}
+.overline span{color:#94a7b5;padding:0 .23rem}
+.old{color:var(--old)}.new{color:var(--new)}
+.intro{font-size:clamp(1.1rem,2.35vw,1.32rem);max-width:52rem;letter-spacing:-.026em;line-height:1.58}
+.intro strong,.result strong{color:var(--new)}
+.index,.tabs,.controls-head,.controls-head>div,.index a,.sound,.transport,.scrub,.frames,.play,.screens figcaption{display:flex;align-items:center}
+.index{gap:.48rem 1.3rem;flex-wrap:wrap;margin-top:1.3rem;font-size:.94rem}
+.index a{color:#325774;font-weight:600;text-decoration-color:#9eb6c9}
+.tabs{gap:.48rem;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:1.45rem}
+.tabs button{font-size:.96rem;min-height:2.72rem;letter-spacing:-.025em}
+.tabs button[aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy)}
+.controls-head{flex-wrap:wrap;gap:.65rem 1rem;justify-content:space-between;margin:1.25rem 0 .8rem}
+.controls-head>div{gap:.3rem 1rem;flex-wrap:wrap}
+.controls-head h2{font-size:1.45rem}
+.controls-head span,.controls-head label,.small,.watch{color:var(--sub);font-size:.92rem}
+.controls-head label select{margin-left:.35rem;color:var(--ink);padding:.42rem .5rem}
+.stage{background:var(--navy);color:white;border-radius:.85rem;overflow:hidden}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+.screens figure{min-width:0}
+.screens figcaption{padding:.8rem 1.05rem .74rem;font-size:.97rem;font-variant-numeric:tabular-nums;gap:.25rem .6rem;flex-wrap:wrap;line-height:1.4}
+.screens figcaption b{font-size:1.12rem;color:var(--old-light)}
+.screens figure+figure b{color:var(--new-light)}
+.screens .setting{color:#d2e0ed;letter-spacing:-.01em}
+.screens .elapsed{font-weight:670;margin-left:auto}
+.screens a{font-size:.83rem;color:#bacfe0}
+.screens a:hover{color:white}
+.screens video{width:100%;height:auto;aspect-ratio:var(--ratio,20/11);display:block;background:#020810;object-fit:contain}
+.screens.vertical video{height:clamp(21rem,63vh,42rem);width:100%;aspect-ratio:auto}
+
+.transport{gap:.82rem;padding:.77rem 1rem;flex-wrap:wrap;font-size:.92rem}
+.transport svg{fill:currentColor;display:block;width:1.19rem;height:1.19rem}
+.transport button,.transport select{background:#183349;border-color:#3a5368;color:white;min-height:2.55rem}
+.transport button:hover{background:#2b516c}
+.transport .play{color:#0b1c24;border-color:#fff;background:#fff;gap:.4rem;min-width:7.8rem;justify-content:center}
+.transport .play:hover{background:#d0f7f2}
+.scrub{flex:1;gap:.8rem}
+.scrub input{min-width:3rem;flex:1;accent-color:var(--new-light);cursor:pointer;width:100%;margin:0;height:1.7rem}
+.scrub output{font-variant-numeric:tabular-nums;min-width:6.25rem;text-align:right;color:#e0ebf3;white-space:nowrap;font-size:.92rem}
+.frames{gap:.4rem}
+.frames button{display:grid;place-items:center;padding:.45rem .6rem;min-width:2.6rem}
+.sound{gap:.5rem}
+.sound select{color-scheme:dark;padding:.42rem}
+#play-error{padding:1rem;color:var(--old-light)}
+#observation{padding:1.12rem 0 .5rem;font-size:1.08rem;letter-spacing:-.02em;max-width:58rem}
+.watch,.small{line-height:1.6}
+.rule{border-top:1px solid var(--line);margin-top:clamp(2.8rem,6vw,4.6rem);padding-top:2rem}
+.eyebrow{color:var(--new);margin-bottom:.63rem}
+.rule h2{margin-bottom:1rem}
+.bars{display:grid;gap:1.05rem;padding:1.45rem 0 1.15rem}
+.bar{display:grid;grid-template-columns:12.15rem 1fr 8rem;gap:1rem;align-items:center}
+.bar span{font-weight:660}
+.bar b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar i{border-radius:3px;background:#ecf1f4;overflow:hidden}
+.bar i:before{content:"";display:block;height:1.1rem;width:var(--fraction);background:var(--new)}
+.bar.old i:before{background:#bb7940}
+.bar:nth-child(3){border-top:1px dashed var(--line);padding-top:1rem}
+.result{border-left:3px solid var(--new);padding:.8rem 1.1rem;background:#eff7f5;margin:.5rem 0 1.15rem;max-width:none}
+details{border-bottom:1px solid var(--line);padding:.5rem 0}
+summary{cursor:pointer;color:#175781;font-weight:660;padding:.55rem 0}
+details[open]{padding-bottom:1.15rem}
+.table-box{overflow:auto;margin:.75rem 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.97rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{padding:.84rem .8rem;border-bottom:1px solid var(--line);vertical-align:middle;text-align:right}
+th{text-align:left;font-weight:650;color:var(--ink)}
+thead th{background:var(--soft);text-align:right}
+thead th:first-child{text-align:left}
+tbody tr:last-child{color:var(--ink)}
+td strong{color:var(--new)}
+.storage{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin:1.45rem 0}
+.storage div{padding:.9rem 0 .45rem;border-top:2px solid currentColor}
+.storage small{display:block;font-size:.95rem;line-height:1.4}
+.storage b{display:block;font-size:clamp(1.5rem,3vw,2.1rem);font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.facts{margin:1.65rem 0}
+.facts div{display:grid;grid-template-columns:9rem minmax(0,1fr);border-top:1px solid var(--line);padding:1rem 0}
+dt{font-weight:680;color:var(--ink)}
+.facts dd{max-width:52rem}
+.prompt{font-size:.96rem;padding:1rem;background:var(--soft);margin:.6rem 0 1rem;word-break:normal;letter-spacing:0;max-width:none}
+.prompt strong{display:block;margin-bottom:.45rem}
+.download{display:flex;flex-wrap:wrap;gap:.52rem;margin-top:1.4rem}
+.download a{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:.48rem;font-weight:680;padding:.86rem 1rem;flex:1;min-width:9.5rem;text-decoration:none}
+.download a:hover{background:var(--soft)}
+.download small{font-weight:500;color:var(--sub)}
+@media(max-width:920px){.screens figcaption{row-gap:.31rem}.screens .elapsed{margin-left:0}.screens .setting{margin-right:auto}.screens figcaption a{margin-left:auto}.screens figcaption .setting:after{content:"";width:100%}.transport{gap:.64rem}.bar{grid-template-columns:11.7rem 1fr 7.4rem}.look{gap:1rem}}
+@media(max-width:740px){
+ .wrap{width:92%}
+ .overline{font-size:.73rem;letter-spacing:.01em}
+ .index{gap:.5rem 1rem;font-size:.91rem;margin-top:1rem}
+ .tabs{gap:.4rem;padding-top:1rem}
+ .tabs button{padding:.36rem .68rem;font-size:.91rem;min-height:2.38rem}
+ .controls-head{margin:.85rem 0}
+ .controls-head>div{gap:.3rem .7rem}
+ .controls-head span{font-size:.85rem}
+ .screens:not(.vertical){grid-template-columns:100%;gap:0}
+ .screens figcaption{padding:.52rem .76rem;font-size:.85rem;gap:.3rem .5rem}
+ .screens figcaption b{font-size:1rem}
+ .screens .setting{margin-right:0}
+ .screens .elapsed{margin-left:auto}
+ .screens figcaption a{margin-left:.2rem}
+ .screens.vertical video{height:auto;aspect-ratio:5/9}
+ .vertical figcaption{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.08rem .36rem;min-height:6.45rem}
+ .vertical .setting,.vertical .elapsed{grid-column:1/-1;justify-self:start;margin-left:0}
+ .vertical figcaption a{grid-row:1;grid-column:2;justify-self:end;font-size:.8rem}
+ .transport{padding:.72rem;justify-content:space-between;gap:.55rem .25rem}
+ .transport .play{min-width:6.6rem;padding:.35rem .6rem;font-size:.87rem}
+ .scrub{order:-1;flex:0 0 100%}
+ .sound span{display:none}
+ .sound select{max-width:5.9rem;font-size:.87rem}
+ .frames button{min-width:2.45rem}
+ .bar{grid-template-columns:1fr auto;gap:.2rem 1rem;font-size:.95rem}
+ .bar i{grid-column:1/-1;grid-row:2}
+ .bar i:before{height:.85rem}
+ td,th{padding:.7rem .64rem;font-size:.92rem}
+ .table-box th:first-child{position:sticky;left:0;background:#fff;box-shadow:1px 0 0 var(--line);white-space:normal;min-width:5.8rem;max-width:9rem}
+ .table-box thead th:first-child{background:var(--soft)}
+ .look{grid-template-columns:1fr;gap:.8rem;align-items:start}
+ .storage{gap:.68rem}
+ .storage small{font-size:.8rem}
+ .storage b{font-size:clamp(1.03rem,4.5vw,1.46rem);white-space:nowrap}
+ .facts div{grid-template-columns:1fr;gap:.22rem}
+ .download a{padding:.7rem .8rem;min-width:8.5rem}
+}
+@media(max-width:380px){.overline span{padding:0}.transport .play{min-width:auto}.screens figcaption{font-size:.79rem;column-gap:.38rem}.vertical figcaption{padding:.52rem .4rem}.vertical figcaption b{font-size:.91rem}.vertical figcaption a{font-size:.76rem}}
+@media print{.tabs,.index,.transport,nav,footer,.download,.controls-head label,summary{display:none!important}.look,table,.bars,.facts div{break-inside:avoid}.rule{margin-top:1.5rem}.bar i:before{print-color-adjust:exact}a{color:inherit}.looklist{display:block}details>*{display:block!important}}
+
+#compare{margin-top:.35rem}
+#compare .controls-head{border-top:1px solid var(--line);margin-top:0;padding-top:1.2rem}
+#compare .controls-head a{font-size:.94rem}
+#compare .screens figcaption{column-gap:.5rem}
+#compare .screens .elapsed{white-space:nowrap}
+#compare .screens figcaption a{white-space:nowrap}
+@media(min-width:741px) and (max-width:1050px){#compare .screens figcaption{display:grid;grid-template-columns:auto 1fr auto;gap:.2rem .65rem}#compare figcaption .elapsed{grid-row:2;grid-column:1/-1;margin-left:0}#compare .screens figcaption a{grid-column:3;grid-row:1}#compare .screens .setting{font-size:.95rem}}
+#time .table-box{margin-bottom:1.15rem}
+#time p{margin-bottom:.9rem}
+#time .group-start>*{border-top:2px solid var(--line)}
+#time .projected>*{background:#f1f7f8}
+#time .projected th{color:#13635e}
+#look figure{margin:1.3rem 0 .8rem}
+#look img{display:block;width:100%;height:auto;border-radius:.36rem}
+#look figcaption{display:flex;justify-content:space-between;font-size:.91rem;color:var(--sub);margin-top:.46rem}
+#look p+p{margin-top:1rem}
+#look .quality{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin:0 0 1.3rem}
+#look h3{margin:1rem 0 .48rem;font-size:1.18rem}
+#files .download{margin:1rem 0}
+#files .download a{min-width:10rem}
+#method>.small{margin-top:1rem}
+@media(max-width:650px){#look .quality{grid-template-columns:1fr;gap:.1rem}#files .download a{min-width:8.8rem}.screens .elapsed{font-size:.82rem}.rule{margin-top:2.4rem;padding-top:1.35rem}.intro{font-size:1.04rem}#compare .screens .setting{font-size:.81rem}.index{gap:.4rem .9rem}}
+</style>
+</head>
+<body>
+<nav class="paper-nav" aria-label="벤치마크 바로가기"><div><a href="../../">Mac AI 벤치마크</a><span>/</span><a href="../../?section=video">비디오</a><span class="paper-end"></span><a href="../../archive/?q=video%2Fmagi2-turbo%2F">원본 자료실</a></div></nav>
+<main class="wrap">
+<header>
+  <div class="overline">M5 ULTRA <span>·</span> 256 GB <span>·</span> MLX / METAL <span>·</span> 2027.01.02</div>
+  <h1>MAGI-2 <span class="old">Q2</span>와 <span class="new">Turbo</span> 비교</h1>
+  <p class="intro">모델 준비 후 5초 영상을 MP4로 저장하기까지 Q2 8스텝은 <strong>2분 34.1초</strong>, Turbo 6스텝은 <strong>2분 05.4초</strong>가 걸렸습니다. Q2는 발밑에 흩날리는 눈이 섬세하고 Turbo는 역광 속 여우의 윤곽이 또렷합니다.</p>
+  <div class="index"><a href="#compare">나란히 재생</a><a href="#time">5초와 15초</a><a href="#look">화질과 움직임</a><a href="#method">실행 조건</a><a href="#files">원본과 기록</a></div>
+</header>
+<section id="compare" aria-labelledby="subject">
+  <div class="controls-head">
+    <div><h2 id="subject">설원의 여우</h2><span>640×352 · 5초 · 시드 42</span></div>
+    <a href="compare.mp4">한 화면에 담은 비교 영상 ↗</a>
+  </div>
+  <div class="stage">
+    <div id="pair" class="screens"><figure>
+<figcaption><b>Q2</b><span class="setting">UniPC2 8스텝</span><span class="elapsed">2분 26.8초</span><a href="q2.mp4" aria-label="Q2 원본 새 창에서 열기" target="_blank" rel="noopener noreferrer">원본 ↗</a></figcaption>
+<video src="q2.mp4" width="640" height="352" poster="q2.webp" preload="metadata" controls muted playsinline aria-label="Q2 여우 5초 영상"></video>
+</figure><figure>
+<figcaption><b>Turbo</b><span class="setting">Euler 6스텝 + DMD2</span><span class="elapsed">1분 59.5초</span><a href="turbo.mp4" aria-label="Turbo 원본 새 창에서 열기" target="_blank" rel="noopener noreferrer">원본 ↗</a></figcaption>
+<video src="turbo.mp4" width="640" height="352" poster="turbo.webp" preload="metadata" controls muted playsinline aria-label="Turbo 여우 5초 영상"></video>
+</figure></div>
+        <div class="transport" id="transport" hidden>
+      <button id="play" class="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg><span>함께 재생</span></button>
+      <div class="scrub"><input id="timeline" type="range" min="0" max="5" value="0" step="0.04" aria-label="두 영상의 재생 위치"><output id="clock" for="timeline">0.00 / 5초</output></div>
+      <div class="frames" role="group" aria-label="원본 프레임 이동">
+        <button type="button" id="prev" title="이전 프레임" aria-label="이전 프레임"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h2v16H4zm15 0L7 12l12 8z"/></svg></button>
+        <button type="button" id="next" title="다음 프레임" aria-label="다음 프레임"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 4h2v16h-2zM5 4v16l12-8z"/></svg></button>
+      </div>
+      <label class="sound"><span>소리</span><select id="audio" aria-label="재생할 음향"><option value="off">끔</option><option value="left">Q2</option><option value="right">Turbo</option></select></label>
+    </div>
+    <p id="play-error" role="status" hidden>동시 재생이 제한됐습니다. 각 영상의 재생 버튼이나 원본 링크를 이용하세요.</p>
+
+  </div>
+  <p id="observation">3.12초에서 멈추고 여우의 앞발과 등선을 보세요. Q2에서는 발끝이 눈에 파묻히고, Turbo에서는 들린 발과 눈 위의 긴 그림자가 선명합니다.</p>
+  <p class="watch">영상 상단에는 샘플링 시간이 표시됩니다. 프레임 이동 버튼을 누르면 두 영상이 한 프레임씩(0.08초) 함께 이동합니다. 음향은 한쪽씩 선택해 들을 수 있습니다.</p>
+</section>
+<section class="rule" id="time">
+  <div class="eyebrow">01 &nbsp; / &nbsp; TIME</div>
+  <h2>5초 실측과 15초 예상 시간</h2>
+  <p>한 장면을 두 설정으로 한 번씩 생성했습니다. Turbo는 스텝당 시간이 1.57초 더 길었지만 두 스텝을 덜 거쳐 샘플링 속도가 Q2의 <strong>1.23배</strong>였습니다. MP4 저장까지 걸린 시간은 약 28.7초(18.6%) 줄었습니다.</p>
+  <div class="table-box" role="region" aria-label="모델별 5초 실측과 15초 예상 시간" tabindex="0">
+    <table><thead><tr><th scope="col">구간</th><th scope="col" class="old">Q2 8스텝</th><th scope="col" class="new">Turbo 6스텝</th></tr></thead><tbody><tr class=""><th scope="row">5초 샘플링</th><td>2분 26.8초</td><td>1분 59.5초</td></tr><tr class=""><th scope="row">스텝당 평균</th><td>18.35초</td><td>19.92초</td></tr><tr class=""><th scope="row">5초 MP4 저장까지¹</th><td>2분 34.1초</td><td>2분 05.4초</td></tr><tr class=""><th scope="row">모델 로딩</th><td>5분 33.7초</td><td>3분 47.3초</td></tr><tr class="group-start"><th scope="row">5초 첫 실행 전체</th><td>8분 11.3초</td><td>5분 59.4초</td></tr><tr class="projected"><th scope="row">15초 샘플링 예상</th><td>7분 20.4초</td><td>5분 58.6초</td></tr><tr class="projected"><th scope="row">15초 MP4 저장까지 예상¹</th><td>7분 42.3초</td><td>6분 16.3초</td></tr><tr class="projected"><th scope="row">15초 첫 실행 예상</th><td>13분 19.5초</td><td>10분 10.3초</td></tr></tbody></table>
+  </div>
+  <p class="small">¹ 텍스트와 확산 모델을 준비한 뒤 샘플링부터 MP4 저장까지 잰 시간입니다. 첫 실행 전체는 텍스트 인코딩, 가중치 로딩, 디코딩, 검수용 프레임 저장도 포함합니다. 외장 SSD의 캐시 상태에 따라 첫 실행 시간은 달라질 수 있습니다.</p>
+  <p class="result"><strong>15초는 같은 해상도의 5초 결과로 환산했습니다.</strong> 5초 클립 세 편을 연속 제작한다고 보고 생성 시간을 세 배로 잡았습니다. 첫 실행 예상치에는 초기 준비를 한 번만 더했습니다. 한 번에 15초를 생성할 때는 처리할 프레임 수와 메모리 사용량이 달라집니다.</p>
+  <p class="small">별도로 기록한 Q2 8스텝의 15초 항구 전투는 512×288에서 샘플링 6분 28.8초, 첫 실행 전체 8분 56초였습니다. 장면과 해상도가 달라 이번 속도비에서는 제외했습니다.</p>
+</section>
+<section class="rule" id="look">
+  <div class="eyebrow">02 &nbsp; / &nbsp; PICTURE</div>
+  <h2>같은 시점의 두 화면</h2>
+  <figure><img src="pair.webp" width="1284" height="352" loading="lazy" alt="3.12초에 오른쪽으로 걷는 붉은 여우. 왼쪽은 발아래 눈가루가 날리고 오른쪽은 나무 사이로 해가 비칩니다."><figcaption><span class="old">왼쪽 Q2 8스텝</span><span>3.12초</span><span class="new">오른쪽 Turbo 6스텝</span></figcaption></figure>
+  <div class="quality"><div><h3 class="old">Q2</h3><p>여우가 걸을 때마다 낮게 흩날리는 눈가루가 보입니다. 털과 솔잎의 잔무늬가 잘 남고, 발끝 일부는 눈에 가려집니다.</p></div><div><h3 class="new">Turbo</h3><p>햇빛이 등과 귀의 가장자리를 따라 밝게 번집니다. 눈 위로 뻗은 그림자와 검은 발이 잘 구분되고, 배경의 솔잎은 더 부드럽게 보입니다.</p></div></div>
+  <p>두 영상 모두 5초 내내 여우의 몸 형태와 걷는 방향을 유지했습니다. 이 장면에서는 눈을 밟는 질감을 중시하면 Q2를, 역광과 보행이 잘 보이는 컷을 빠르게 만들려면 Turbo를 고르겠습니다. 원본 음향은 Turbo 쪽이 평균 약 6.9dB 더 작았습니다.</p>
+  <p class="small">이번 비교에서는 모델, 샘플러, 스텝 수와 LoRA 적용 여부가 함께 바뀌었습니다. 이 결과만으로 모델 압축의 효과를 분리하거나 다른 장면의 결과를 예측하기는 어렵습니다.</p>
+</section>
+<section class="rule" id="method">
+  <div class="eyebrow">03 &nbsp; / &nbsp; METHOD</div>
+  <h2>저장 공간과 실행 조건</h2>
+  <div class="storage"><div class="old"><small>기존 Q2</small><b>134.78 GB</b></div><div class="new"><small>Turbo Lite25</small><b>87.26 GB</b></div><div><small>절감량 · 35.3%</small><b>47.52 GB</b></div></div>
+  <p>두 모델의 확산 가중치 파일 41개씩을 합산했습니다. 공통 텍스트 인코더와 디코더, 6스텝용 LoRA 113.28MB는 별도입니다. 1GB는 10억 바이트입니다.</p>
+  <dl class="facts">
+    <div><dt>Mac 환경</dt><dd>Mac Studio M5 Ultra, 통합 메모리 256GB, 외장 SSD에 저장한 모델을 사용했습니다. 기존 Metal 엔진에 Turbo 형식을 추가했습니다. MLX 0.33.0과 PyTorch MPS에서 GPU로 추론했습니다. CPU 대체는 껐습니다. ComfyUI의 CUDA 실행 결과와는 조건이 다릅니다.</dd></div>
+    <div><dt>두 설정</dt><dd><a href="https://huggingface.co/huangserva/MAGI-2-Q2/tree/f6bc10ce68f0945529d58d3c8cd0ecffe4a25a02">huangserva Q2</a>는 UniPC2 BH2 LogSNR 8스텝, LoRA 없이 생성했습니다. <a href="https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/tree/bffdf5f2451379c782fd06d2afc83f3e7f538d49">JonathanColetti Turbo Lite25</a>는 <a href="https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/bffdf5f2451379c782fd06d2afc83f3e7f538d49/workflows/magi2_turbo_t2v_6step_api.json">6스텝 워크플로</a>의 Euler와 <a href="https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/blob/2dbef52368493f0c76e2718aea50e8e3dfcf98cb/loras/magi2_dmd2_v3_4-6step_WIP_g0042.safetensors">DMD2 v3 g0042</a> 강도 1.0을 적용했습니다. 두 설정은 magi2_shifted, 영상 시프트 7, 음향 시프트 3, 헤드당 전문가 8개로 맞췄습니다.</dd></div>
+    <div><dt>가중치</dt><dd>Q2는 전문가 147,456개를 2비트로 저장합니다. Turbo에는 110,576개가 남아 있습니다. Turbo의 전문가 레이어 36개 중 30개는 1.5비트, 6개는 2비트입니다.</dd></div>
+    <div><dt>메모리</dt><dd>샘플링 중 MLX 최대 활성 메모리는 Q2 145.9GB, Turbo 97.9GB였습니다. 시스템 전체 사용량과 MLX 캐시, 별도 디코더는 포함하지 않았습니다.</dd></div>
+    <div><dt>입력과 출력</dt><dd>배포 예제에서 해 뜰 무렵 소나무 숲 옆 눈밭을 걷는 여우를 선택했습니다. Qwen3.5 27B 4비트 텍스트 특징과 영상·음향 초기 노이즈를 두 모델에서 공유했습니다. TurboVAED BF16과 EAR VAE로 복원한 12.5fps 원본 65프레임 중 앞 5초를 사용했습니다. 프레임을 반복해 25fps MP4로 저장했습니다.</dd></div>
+  </dl>
+</section>
+<section class="rule" id="files">
+  <div class="eyebrow">04 &nbsp; / &nbsp; FILES</div>
+  <h2>영상과 측정 기록</h2>
+  <div class="download"><a download href="compare.mp4">나란히 비교 <small>5초 MP4</small></a><a download href="q2.mp4">Q2 원본 <small>5초 MP4</small></a><a download href="turbo.mp4">Turbo 원본 <small>5초 MP4</small></a><a download href="timing.csv">시간과 메모리 <small>CSV</small></a><a download href="steps.csv">스텝별 기록 <small>CSV</small></a><a download href="measurements.json">측정 조건 <small>JSON</small></a></div>
+  <p class="small">비교본은 기본 음향이 Turbo이며 두 번째 트랙은 Q2입니다. 영상과 소리는 MAGI-2가 생성했습니다. 비상업적 모델 비교 실험입니다. <a href="https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/LICENSE">MAGI Model Community License</a></p>
+</section>
+</main>
+<footer class="paper-notes"><div><a href="../../?section=video#magi2-turbo">비디오 벤치마크</a><span class="paper-end"></span><a href="#compare">비교 영상으로 ↑</a></div></footer>
+<script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const stage = $('pair');
+  const figures = Array.from(stage.querySelectorAll('figure'));
+  const videos = figures.map(f => f.querySelector('video'));
+  const audio=$('audio'), rail=$('timeline'), play=$('play');
+  let duration=5, stamp=0, frame=0, running=false;
+  const pad = x => Math.max(0,Math.min(duration,+x || 0));
+  function update(t){
+    rail.value = pad(t);
+    $('clock').textContent = pad(t).toFixed(2) + ' / ' + duration + '초';
+    rail.setAttribute('aria-valuetext', pad(t).toFixed(2) + '초');
+  }
+  function label(on) {
+    play.querySelector('span').textContent = on ? '일시 정지' : '함께 재생';
+    play.querySelector('path').setAttribute('d',on?'M5 4h5v16H5zm9 0h5v16h-5z':'M6 3v18l15-9z');
+  }
+  function audioSet(){
+    videos[0].muted=audio.value!=='left';
+    videos[1].muted=audio.value!=='right';
+  }
+  function stop(){
+    stamp++;
+    running=false;
+    cancelAnimationFrame(frame);
+    for(const v of videos) v.pause();
+    label(false);
+  }
+  function seek(t){
+    const to=pad(t);
+    for(const v of videos) v.currentTime=Math.min(duration-.001,to);
+    update(to);
+  }
+  function fallback(){
+    stop();
+    $('play-error').hidden=false;
+    $('transport').hidden=true;
+    for(const v of videos) v.controls=true;
+  }
+  function tick(){
+    if(!running) return;
+    if(videos.some(v=>v.ended)){stop(); update(duration);return}
+    const main=audio.value==='right'?videos[1]:videos[0];
+    const other=main===videos[1]?videos[0]:videos[1];
+    const t=main.currentTime;
+    if(!other.seeking && !main.seeking && main.readyState>=2 && other.readyState>=2 && Math.abs(other.currentTime-t)>.07 && duration-t>.08) other.currentTime=t;
+    update(t);
+    frame=requestAnimationFrame(tick);
+  }
+  async function start(){
+    if(running){stop();return}
+    if(+rail.value>=duration-.02 || videos.some(v=>v.ended)) seek(0);
+    const tag=++stamp;
+    running=true;label(true);audioSet();
+    try{
+      await Promise.all(videos.map(v=>v.play()));
+      if(tag!==stamp) return;
+      tick();
+    } catch(e) {if(tag===stamp)fallback()}
+  }
+  play.addEventListener('click',start);
+  rail.addEventListener('input',()=>{stop();seek(+rail.value)});
+  $('prev').addEventListener('click',()=>{stop();seek((Math.ceil(+rail.value*12.5-.001)-1)/12.5)});
+  $('next').addEventListener('click',()=>{stop();seek((Math.floor(+rail.value*12.5+.001)+1)/12.5)});
+  audio.addEventListener('change',audioSet);
+  videos.forEach(v=>{
+    v.addEventListener('error',()=>{if(v.error) fallback()});
+    v.addEventListener('ended',()=>{if(running){stop(); update(duration)}});
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  $('transport').hidden=false;
+  for(const v of videos)v.controls=false;
+  if(videos.some(v=>v.error)){fallback();return}
+  audioSet();update(0);
+})();
+</script>
+</body>
+</html>
