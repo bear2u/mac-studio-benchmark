@@ -1,0 +1,86 @@
+---
+layout: null
+permalink: /music/ace-music-reference-lora/
+---
+{% raw %}<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACE Music Reference Slot LoRA v2 · 참조곡 목소리 비교 | Mac AI 벤치마크</title>
+<meta name="description" content="참조곡 4개와 시드 3개로 LoRA 유무를 비교한 24곡. 평균 목소리 유사도는 거의 같았습니다.">
+<link rel="canonical" href="https://bear2u.github.io/mac-studio-benchmark/music/ace-music-reference-lora/">
+<link rel="stylesheet" href="../../reader.css">
+<style>audio{width:100%;min-width:13rem;max-width:26rem}</style></head>
+<body class="paper"><nav class="paper-nav" aria-label="벤치마크 바로가기"><div><a href="../../">Mac AI 벤치마크</a><span>/</span><a href="../../?section=music">음악</a><span class="paper-end"></span><a href="../../archive/?q=music%2Face-music-reference-lora%2F">원본 자료실</a></div></nav>
+<main class="paper-content"><p class="eyebrow">APPLE M5 ULTRA　/　<time datetime="2027-01-02">2027.01.02</time></p>
+<h1>ACE Music Reference Slot LoRA v2 · 참조곡 목소리 비교</h1>
+<p class="lead">참조곡의 목소리와 사운드를 새 곡에 더 가깝게 옮기려는 LoRA입니다. 참조곡 4개로 24곡을 만들어 LoRA 유무를 비교했습니다. 평균 목소리 유사도는 0.90에서 0.88로 거의 같았고, 한국어 곡에서만 두 화자 모델의 점수가 모두 올랐습니다. 짧은 참조를 쓴 작은 시험이라 LoRA의 효과가 없다는 뜻은 아닙니다.</p>
+<nav aria-label="결과 바로가기"><a href="#scores">점수</a><a href="#pop">팝</a><a href="#blues">블루스</a><a href="#celtic">켈트 포크</a><a href="#korean">밥은 먹었니</a><a href="#method">측정 방법</a></nav>
+<section id="scores"><h2>LoRA 없음 → 있음</h2><div class="paper-shift"><table><thead><tr><th>참조곡</th><th>목소리 A · WavLM-SV</th><th>목소리 B · UniSpeechSat-SV</th><th>음정·화성 겹침</th></tr></thead><tbody><tr><th scope="row">팝</th><td>0.87 → 0.86</td><td>0.95 → 0.95</td><td>0.09 → 0.22</td></tr><tr><th scope="row">블루스</th><td>0.90 → 0.86</td><td>0.87 → 0.90</td><td>0.30 → 0.23</td></tr><tr><th scope="row">켈트 포크</th><td>0.92 → 0.86</td><td>0.94 → 0.92</td><td>0.40 → 0.39</td></tr><tr><th scope="row">밥은 먹었니</th><td>0.92 → 0.96</td><td>0.96 → 0.98</td><td>0.41 → 0.55</td></tr><tr><th scope="row">전체 평균</th><td>0.90 → 0.88</td><td>0.93 → 0.94</td><td>0.30 → 0.35</td></tr></tbody></table></div>
+<p class="note">시드 3개의 평균입니다. 목소리는 1에 가까울수록 참조곡과 비슷합니다. 겹침은 크로마를 8초 구간으로 맞춰 본 최댓값이며, 복제 여부를 판정하는 기준은 아닙니다.</p><p><a href="metrics.csv">곡별 측정 CSV</a></p></section>
+<section id="pop"><h2>팝</h2><p>두 화자 모델 모두 LoRA 유무의 차이가 거의 없었습니다. LoRA 없이 만든 시드 22는 전사 결과가 “oh”의 긴 반복으로 나왔고, 전사기가 같은 말을 되풀이했을 가능성도 있습니다.</p><p>참조곡 · 공개 샘플 15초</p><p><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/pop-reference.mp3"></audio></p>
+<div class="paper-shift"><table><thead><tr><th>시드</th><th>LoRA 없음</th><th>LoRA 있음</th></tr></thead><tbody><tr><th scope="row">시드 11</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/pop-base-11.mp3"></audio><br><small>목소리 0.92 / 0.98 · 가사 오류 52.1%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/pop-lora-11.mp3"></audio><br><small>목소리 0.85 / 0.96 · 가사 오류 68.9%</small></td></tr><tr><th scope="row">시드 22</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/pop-base-22.mp3"></audio><br><small>목소리 0.90 / 0.95 · 가사 오류 205.8%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/pop-lora-22.mp3"></audio><br><small>목소리 0.85 / 0.94 · 가사 오류 7.9%</small></td></tr><tr><th scope="row">시드 33</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/pop-base-33.mp3"></audio><br><small>목소리 0.80 / 0.91 · 가사 오류 26.3%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/pop-lora-33.mp3"></audio><br><small>목소리 0.88 / 0.95 · 가사 오류 25.3%</small></td></tr></tbody></table></div>
+<details><summary>설명과 가사</summary><pre>A happy, upbeat Latin pop dance song with bright percussion and rhythmic guitar, female vocals.
+
+[Verse]
+Golden light is on the water
+Every window open wide
+I can hear the city laughing
+With the summer at my side
+
+[Chorus]
+So come on, dance until the morning
+Let the whole street sing along
+Come on, dance until the morning
+We were waiting for this song</pre></details></section>
+<section id="blues"><h2>블루스</h2><p>모델 A에서는 내려가고 모델 B에서는 올라가, 이 측정으로는 어느 쪽이 더 비슷한지 가릴 수 없습니다.</p><p>참조곡 · 공개 샘플 15초</p><p><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/blues-reference.mp3"></audio></p>
+<div class="paper-shift"><table><thead><tr><th>시드</th><th>LoRA 없음</th><th>LoRA 있음</th></tr></thead><tbody><tr><th scope="row">시드 11</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/blues-base-11.mp3"></audio><br><small>목소리 0.92 / 0.91 · 가사 오류 2.9%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/blues-lora-11.mp3"></audio><br><small>목소리 0.85 / 0.89 · 가사 오류 0.0%</small></td></tr><tr><th scope="row">시드 22</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/blues-base-22.mp3"></audio><br><small>목소리 0.88 / 0.85 · 가사 오류 0.0%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/blues-lora-22.mp3"></audio><br><small>목소리 0.91 / 0.95 · 가사 오류 1.7%</small></td></tr><tr><th scope="row">시드 33</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/blues-base-33.mp3"></audio><br><small>목소리 0.90 / 0.85 · 가사 오류 17.4%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/blues-lora-33.mp3"></audio><br><small>목소리 0.83 / 0.87 · 가사 오류 15.7%</small></td></tr></tbody></table></div>
+<details><summary>설명과 가사</summary><pre>A swinging blues and jazz song with horns, piano and upright bass, a distinct raspy, gravelly male vocal.
+
+[Verse]
+Well the rain came down on Monday
+And it washed my name away
+Got a dollar and a ticket
+And a train that&#x27;s been delayed
+
+[Chorus]
+Oh, slow train, carry me over
+Carry me over the hill
+Slow train, carry me over
+If you won&#x27;t, nobody will</pre></details></section>
+<section id="celtic"><h2>켈트 포크</h2><p>두 화자 모델 모두 LoRA를 쓴 쪽이 더 낮았습니다.</p><p>참조곡 · 공개 샘플 15초</p><p><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/celtic-reference.mp3"></audio></p>
+<div class="paper-shift"><table><thead><tr><th>시드</th><th>LoRA 없음</th><th>LoRA 있음</th></tr></thead><tbody><tr><th scope="row">시드 11</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/celtic-base-11.mp3"></audio><br><small>목소리 0.90 / 0.96 · 가사 오류 1.7%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/celtic-lora-11.mp3"></audio><br><small>목소리 0.88 / 0.92 · 가사 오류 9.0%</small></td></tr><tr><th scope="row">시드 22</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/celtic-base-22.mp3"></audio><br><small>목소리 0.93 / 0.95 · 가사 오류 6.7%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/celtic-lora-22.mp3"></audio><br><small>목소리 0.86 / 0.89 · 가사 오류 1.7%</small></td></tr><tr><th scope="row">시드 33</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/celtic-base-33.mp3"></audio><br><small>목소리 0.94 / 0.92 · 가사 오류 2.8%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/celtic-lora-33.mp3"></audio><br><small>목소리 0.83 / 0.94 · 가사 오류 5.6%</small></td></tr></tbody></table></div>
+<details><summary>설명과 가사</summary><pre>A Celtic folk song with loud fiddle, whistle, accordion and driving drums, quiet male vocals.
+
+[Verse]
+The boats went out at break of day
+With lanterns on the sea
+And all the girls along the bay
+Were singing out to me
+
+[Chorus]
+So raise a glass, the tide is turning
+Raise a glass to home
+The fires on the hill are burning
+No more will I roam</pre></details></section>
+<section id="korean"><h2>밥은 먹었니</h2><p>두 화자 모델 모두 LoRA를 쓴 쪽이 더 높았던 유일한 참조곡입니다. 참조곡과 음정·화성이 겹치는 정도도 평균 0.41에서 0.55로 함께 올랐습니다. 이 참조곡은 ACE Music V1 Flash로 만든 곡입니다.</p><p>참조곡 · 앱이 고른 69.48~89.48초 구간을 사용</p><p><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-v1-flash/have-you-eaten-piano.mp3"></audio></p>
+<div class="paper-shift"><table><thead><tr><th>시드</th><th>LoRA 없음</th><th>LoRA 있음</th></tr></thead><tbody><tr><th scope="row">시드 11</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/korean-base-11.mp3"></audio><br><small>목소리 0.89 / 0.97 · 가사 오류 5.2%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/korean-lora-11.mp3"></audio><br><small>목소리 0.97 / 0.99 · 가사 오류 6.5%</small></td></tr><tr><th scope="row">시드 22</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/korean-base-22.mp3"></audio><br><small>목소리 0.97 / 0.98 · 가사 오류 33.8%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/korean-lora-22.mp3"></audio><br><small>목소리 0.96 / 0.98 · 가사 오류 9.1%</small></td></tr><tr><th scope="row">시드 33</th><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/korean-base-33.mp3"></audio><br><small>목소리 0.89 / 0.93 · 가사 오류 6.5%</small></td><td><audio controls preload="none" src="https://raw.githubusercontent.com/bear2u/mac-studio-benchmark/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/korean-lora-33.mp3"></audio><br><small>목소리 0.94 / 0.97 · 가사 오류 5.2%</small></td></tr></tbody></table></div>
+<details><summary>설명과 가사</summary><pre>A warm, quiet Korean ballad with gentle accompaniment and an intimate vocal.
+
+[Verse]
+막차가 떠난 정류장에서
+우산을 접고 앉아 있었어
+젖은 신발을 바라보다가
+네가 준 편지를 꺼내 읽었어
+
+[Chorus]
+괜찮아, 천천히 와도 돼
+불은 켜 둘게, 늦어도 돼
+괜찮아, 천천히 와도 돼
+여기서 내가 기다릴게</pre></details></section>
+<section id="method"><h2>측정 방법</h2>
+<p>Mac Studio M5 Ultra 256GB, ACE Music 앱 v0.4.4, MLX, BF16, LoRA 강도 1.0. 두 조건 모두 <code>--style</code>로 참조곡을 넣고 설명·가사·시드(11, 22, 33)·목표 길이 40초를 같게 했습니다. 좋은 결과만 고르지 않고 24곡을 모두 실었습니다.</p>
+<p>서버 두 개를 동시에 돌려 곡당 12~22초 걸렸습니다. 명령 실행부터 저장까지의 시간이며, 참조곡마다 첫 곡에는 참조 인코딩 약 4초가 들어 있습니다. 동시에 실행했으므로 단독 속도와 다릅니다.</p>
+<p>목소리 점수는 HTDemucs로 분리한 보컬의 화자 임베딩 유사도입니다. 가사 오류는 분리한 보컬을 Cohere Transcribe 2로 전사한 글자 오류율이라 전사기의 실수와 가사 반복도 포함합니다.</p>
+<h3>제작자 수치와 비교할 때</h3><p>제작자는 80초 참조로 목소리 유사도가 0.47에서 0.63으로 올랐다고 밝혔습니다. 여기서는 공개 샘플이 15초이고 앱도 최대 20초만 사용하며, 제작자도 20초는 시험하지 않았다고 적었습니다. 화자 모델도 달라 점수를 직접 비교할 수 없습니다. 이번 점수는 대부분 0.9 안팎에 몰려 있어 작은 차이를 가리기도 어렵습니다.</p>
+<p>LoRA와 오디오 인코더는 연구·학습·개인 용도로만 쓰도록 안내되어 있습니다. 생성에는 <a href="https://acemusic.ai">ACE Music</a>을 사용했고, 팝·블루스·켈트 참조 음원은 제작자가 퍼블릭 도메인이라고 밝힌 녹음입니다. <a href="https://huggingface.co/mcnameface/ACE-Music-V1-Flash-Reference-Slot-LoRA-v2">LoRA 모델 페이지</a></p></section>
+</main></body></html>
+{% endraw %}

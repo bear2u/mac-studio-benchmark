@@ -4410,6 +4410,83 @@ article[aria-labelledby="fish-realtime1-mini"] { word-break: keep-all; overflow-
     ]
   },
   {
+    "id": "ace-music-reference-lora",
+    "group": "music",
+    "model": "ACE Music Reference Slot LoRA v2 · 참조곡 목소리 비교",
+    "parameters": "LoRA 67M · rank 64",
+    "parameterNote": "ACE Music V1 Flash의 언어 모델에 붙이는 어댑터입니다. 파일 크기는 269 MB입니다.",
+    "parameterSource": "https://huggingface.co/mcnameface/ACE-Music-V1-Flash-Reference-Slot-LoRA-v2",
+    "runtime": "ACE Music v0.4.4 · MLX · BF16 · LoRA 강도 1.0",
+    "metric": "0.88",
+    "unit": "목소리 유사도 · LoRA 없이 0.90",
+    "context": "참조곡 4개 × 시드 3개, 조건별 12곡의 평균. 이번 시험에서는 LoRA 유무의 차이가 거의 없었습니다.",
+    "highlights": [
+      [
+        "밥은 먹었니",
+        "0.92 → 0.96"
+      ],
+      [
+        "블루스",
+        "0.90 → 0.86"
+      ],
+      [
+        "켈트 포크",
+        "0.92 → 0.86"
+      ]
+    ],
+    "rows": [
+      [
+        "두 번째 화자 모델",
+        "UniSpeechSat-SV 평균 0.93 → 0.94. 한국어 곡만 두 모델에서 모두 올랐습니다."
+      ],
+      [
+        "음정·화성 겹침",
+        "전체 0.30 → 0.35, 한국어 곡 0.41 → 0.55"
+      ],
+      [
+        "생성 시간",
+        "40초 목표 한 곡에 12~22초. 서버 두 개를 동시에 실행했습니다."
+      ],
+      [
+        "참조 길이",
+        "15~20초. 제작자가 평가에 쓴 80초보다 짧습니다."
+      ],
+      [
+        "비교 조건",
+        "같은 참조곡·설명·가사·시드. 24곡을 모두 실었습니다."
+      ]
+    ],
+    "samples": [
+      {
+        "path": "music/ace-music-reference-lora/korean-base-11.mp3",
+        "label": "한국어 · 시드 11 · LoRA 없음",
+        "fileNote": "MP3 · 801 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/korean-base-11.mp3"
+      },
+      {
+        "path": "music/ace-music-reference-lora/korean-lora-11.mp3",
+        "label": "한국어 · 시드 11 · LoRA 있음",
+        "fileNote": "MP3 · 702 KB",
+        "source": "https://github.com/bear2u/mac-studio-benchmark/blob/20edc55eac769e08cfa08f5b6cb9ffed64933ce9/music/ace-music-reference-lora/korean-lora-11.mp3"
+      }
+    ],
+    "files": [
+      [
+        "24곡 비교해서 듣기",
+        "music/ace-music-reference-lora/"
+      ],
+      [
+        "LoRA 모델 페이지",
+        "https://huggingface.co/mcnameface/ACE-Music-V1-Flash-Reference-Slot-LoRA-v2"
+      ]
+    ],
+    "modelIds": [
+      "ACE-Music-V1-Flash-Reference-Slot-LoRA-v2",
+      "mcnameface"
+    ],
+    "detailPage": "music/ace-music-reference-lora/"
+  },
+  {
     "id": "ace-music-v1-flash",
     "group": "music",
     "model": "ACE Music V1 Flash",
@@ -5588,6 +5665,7 @@ const h3Family = [
 ];
 // Record content changes with their publication date and the destination readers should open.
 const recentUpdates = [
+  { date: '2027-01-02', kind: '추가', title: 'ACE Music Reference Slot LoRA v2 · 참조곡 목소리 비교, LoRA 유무 24곡', href: 'music/ace-music-reference-lora/' },
   { date: '2027-01-02', kind: '수정', title: 'H3 Pika 인물 교체의 동작 원리 · 조각을 잇는 방법과 20초 실패 추가 시험', href: 'video/h3-pika-long-swap/#how' },
   { date: '2027-01-02', kind: '추가', title: 'MAGI-2 Q2와 Turbo · 5초 영상 생성 시간과 화질 비교, 15초 예상 시간', href: 'video/magi2-turbo/' },
   { date: '2027-01-02', kind: '추가', title: 'H3 Pika Long Character Swap · 얼굴과 전신 교체', href: 'video/h3-pika-long-swap/' },
