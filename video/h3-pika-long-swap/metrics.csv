@@ -4,3 +4,5 @@ face-keep,head only,off,1024,576,124,5.167,1,6202,440.9,316,success
 body,head + outfit,on,768,1216,141,5.875,2,6202,1146.6,697+200,success; face smeared during jump
 knight,head + outfit,on,768,1216,141,5.875,2,6202,1128.0,687+195,success; helmet appears in last piece
 long,head + outfit,on,1024,576,480,20.000,6,6202,2013.8,323+195+314+146+318+149,partial failure; 2 of 3 continued pieces left the scene
+long-draft-seed,head + outfit,on,672,352,174,7.250,2,777,317.5,,draft; continued piece left the scene again
+long-draft-upper,head + outfit,on,672,352,174,7.250,2,6202,316.0,,draft with upper-body photo; first piece reframed and microphone lost
